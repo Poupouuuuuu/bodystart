@@ -5,6 +5,7 @@ import { COOKIE_LIEN_COMPTE, lireLienCompte } from '@/lib/lien-compte'
 import {
   MESSAGES_COMPTE,
   estErreurDeLien,
+  estRefusDuLien,
   messagesErreursNouveauMotDePasse,
   type ErreurClientShopify,
 } from '@/lib/erreurs-compte'
@@ -72,13 +73,18 @@ export async function POST(req: NextRequest) {
       resultat = data.customerActivateByUrl
     }
   } catch (err) {
-    // Panne réseau ou Shopify : le lien reste utilisable, nouvel essai possible.
-    console.error('[mot-de-passe] Shopify:', err instanceof Error ? err.message : err)
+    const texte = err instanceof Error ? err.message : String(err)
+    console.error('[mot-de-passe] Shopify:', texte)
+    // Lien d'un client inconnu ou jeton refusé : Shopify répond parfois par une
+    // erreur GraphQL globale (« Client non identifié », texte traduit) au lieu
+    // d'une customerUserError. Shopify a répondu : le lien ne sert plus.
+    if (estRefusDuLien(texte)) return refus([MESSAGES_COMPTE.lienExpire], true)
+    // Panne réseau, HTTP ou limite : le lien reste utilisable, nouvel essai possible.
     const res = refus([MESSAGES_COMPTE.nouveauMotDePasseImpossible], false, 502)
     // Aperçus seulement : le texte de Shopify aide au diagnostic (jamais en prod).
-    if (process.env.VERCEL_ENV === 'preview' && err instanceof Error) {
+    if (process.env.VERCEL_ENV === 'preview') {
       return NextResponse.json(
-        { messages: [MESSAGES_COMPTE.nouveauMotDePasseImpossible], lienExpire: false, detail: err.message.slice(0, 300) },
+        { messages: [MESSAGES_COMPTE.nouveauMotDePasseImpossible], lienExpire: false, detail: texte.slice(0, 300) },
         { status: 502, headers: SANS_CACHE }
       )
     }

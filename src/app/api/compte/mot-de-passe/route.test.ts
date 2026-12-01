@@ -7,7 +7,7 @@ vi.mock('@/lib/shopify/client', () => ({ shopifyFetch }))
 import { POST } from './route'
 import { GET as lienGET } from '@/app/(nutrition)/reset-password/lien/route'
 import { COOKIE_LIEN_COMPTE } from '@/lib/lien-compte'
-import { MESSAGES_COMPTE } from '@/lib/erreurs-compte'
+import { MESSAGES_COMPTE, estRefusDuLien } from '@/lib/erreurs-compte'
 
 const RESET = 'https://bodystart-nutrition-2.myshopify.com/account/reset/123/abcdef0123456789-1764590400'
 const ACTIVATE = 'https://bodystart-nutrition-2.myshopify.com/account/activate/123/abcdef0123456789-1764590400'
@@ -87,6 +87,22 @@ describe('POST /api/compte/mot-de-passe', () => {
     const res = await POST(demande({ password: 'abc' }, RESET))
     expect(await res.json()).toEqual({ messages: [MESSAGES_COMPTE.motDePasseCourt], lienExpire: false })
     expect(res.cookies.get(COOKIE_LIEN_COMPTE)).toBeUndefined()
+  })
+
+  it('client inconnu (erreur GraphQL globale de Shopify) : lien expiré', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    shopifyFetch.mockRejectedValue(new Error('Shopify GraphQL: Client non identifié'))
+    const res = await POST(demande({ password: 'secret123' }, RESET))
+    expect(res.status).toBe(400)
+    expect(await res.json()).toEqual({ messages: [MESSAGES_COMPTE.lienExpire], lienExpire: true })
+  })
+
+  it('refus du lien ou panne : distinction sur le texte de lib/shopify/client', () => {
+    expect(estRefusDuLien('Shopify GraphQL: Client non identifié')).toBe(true)
+    expect(estRefusDuLien('Shopify GraphQL HTTP 500')).toBe(false)
+    expect(estRefusDuLien('Shopify GraphQL: Throttled')).toBe(false)
+    expect(estRefusDuLien('Shopify GraphQL: réponse sans données')).toBe(false)
+    expect(estRefusDuLien('fetch failed')).toBe(false)
   })
 
   it('panne Shopify : 502, nouvel essai possible', async () => {

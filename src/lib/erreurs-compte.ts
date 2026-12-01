@@ -167,3 +167,12 @@ export function messagesErreursNouveauMotDePasse(errors: ErreurClientShopify[]):
   const precis = messages.filter((m) => m !== MESSAGES_COMPTE.nouveauMotDePasseImpossible)
   return precis.length ? precis : [MESSAGES_COMPTE.nouveauMotDePasseImpossible]
 }
+
+/**
+ * Erreur GraphQL renvoyée par Shopify (pas une panne) : lib/shopify/client
+ * préfixe ces erreurs par « Shopify GraphQL: », les pannes HTTP par
+ * « Shopify GraphQL HTTP ». Une limite de débit reste une panne passagère.
+ */
+export function estRefusDuLien(texte: string): boolean {
+  return /^Shopify GraphQL: /.test(texte) && !/sans données|throttl|limit|too many|trop de/i.test(texte)
+}
