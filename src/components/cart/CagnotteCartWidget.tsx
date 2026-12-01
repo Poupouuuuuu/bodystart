@@ -7,12 +7,22 @@ import { toast } from '@/lib/toast'
 import { useLoyaltyMe } from '@/hooks/useLoyaltyMe'
 import { useCustomer } from '@/context/CustomerContext'
 import { useCart } from '@/hooks/useCart'
-import { MESSAGES_CAGNOTTE, codeNonApplicable, formatEurosCentimes, messageRefusCagnotte } from '@/lib/cagnotte-panier'
+import {
+  MESSAGES_CAGNOTTE,
+  PLAFOND_CAGNOTTE,
+  SEUIL_CAGNOTTE,
+  codeNonApplicable,
+  formatEurosCentimes,
+  messageRefusCagnotte,
+} from '@/lib/cagnotte-panier'
+import { REDEEM_CART_CAP_RATIO, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
 
 // Prefix des codes generes par createRedemptionDiscountCode (cf. src/lib/shopify/loyalty-discounts.ts)
 const LOYALTY_CODE_PREFIX = 'LY-'
-const MIN_BALANCE_CENTS = 2000
-const CAP_RATIO = 0.5
+// Seuil et plafond : configuration du programme (lib/loyalty/calculate), pas
+// de valeur en dur ici, pour que les textes suivent un changement de règle.
+const MIN_BALANCE_CENTS = REDEEM_MIN_BALANCE_CENTS
+const CAP_RATIO = REDEEM_CART_CAP_RATIO
 
 const formatEuros = formatEurosCentimes
 
@@ -151,7 +161,7 @@ export function CagnotteCartWidget() {
       <div className="bg-sage border border-spruce/10 rounded-xl px-4 py-3 mx-8 mb-4 flex items-center gap-2">
         <Wallet className="w-4 h-4 text-spruce flex-shrink-0" />
         <p className="text-[12px] font-medium text-ink-mute">
-          Cagnotte : <span className="font-semibold text-spruce">{formatEuros(balanceCents)}</span> · Utilisable dès 20 €
+          Cagnotte : <span className="font-semibold text-spruce">{formatEuros(balanceCents)}</span> · Utilisable dès {SEUIL_CAGNOTTE}
         </p>
       </div>
     )
@@ -246,7 +256,7 @@ export function CagnotteCartWidget() {
       </button>
 
       <p className="text-[11px] text-ink-mute font-medium mt-3 text-center">
-        Plafond 50 % du panier. Ne s&apos;utilise pas sur les frais de port.
+        Plafond {PLAFOND_CAGNOTTE} du panier. Ne s&apos;utilise pas sur les frais de port.
       </p>
     </div>
   )

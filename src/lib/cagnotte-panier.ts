@@ -8,6 +8,8 @@
 //
 // Pur. Testé dans cagnotte-panier.test.ts.
 
+import { REDEEM_CART_CAP_RATIO, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
+
 const TELEPHONE = '07 61 84 75 80'
 
 export function formatEurosCentimes(cents: number): string {
@@ -16,11 +18,20 @@ export function formatEurosCentimes(cents: number): string {
   )
 }
 
+/** « 20 € » pour un montant rond, « 12,50 € » sinon. */
+export function formatEurosCourt(cents: number): string {
+  return cents % 100 === 0 ? `${cents / 100} €` : formatEurosCentimes(cents)
+}
+
+/** Seuil et plafond lus dans la configuration du programme (lib/loyalty/calculate). */
+export const SEUIL_CAGNOTTE = formatEurosCourt(REDEEM_MIN_BALANCE_CENTS)
+export const PLAFOND_CAGNOTTE = `${Math.round(REDEEM_CART_CAP_RATIO * 100)} %`
+
 export const MESSAGES_CAGNOTTE = {
   connexion: 'Ta session a expiré. Reconnecte-toi pour utiliser ta cagnotte.',
   programmeInactif: "Active d'abord le programme fidélité dans ton compte.",
   tropDeDemandes: 'Trop de demandes en peu de temps. Réessaie dans une minute.',
-  soldeInsuffisant: 'Ta cagnotte est utilisable à partir de 20 €.',
+  soldeInsuffisant: `Ta cagnotte est utilisable à partir de ${SEUIL_CAGNOTTE}.`,
   montantInvalide: 'Choisis un montant avec le curseur.',
   panierInvalide: 'Ton panier vient de changer. Ferme-le, rouvre-le et réessaie.',
   reservationImpossible: `Ta cagnotte n'a pas pu être préparée. Réessaie dans un instant, ou appelle-nous au ${TELEPHONE}.`,
@@ -33,7 +44,7 @@ export const MESSAGES_CAGNOTTE = {
 
 export function messagePlafond(maxCents: number): string {
   return maxCents > 0
-    ? `Tu peux utiliser au plus ${formatEurosCentimes(maxCents)} sur ce panier (50 % du montant).`
+    ? `Tu peux utiliser au plus ${formatEurosCentimes(maxCents)} sur ce panier (${PLAFOND_CAGNOTTE} du montant).`
     : 'Ce panier est trop petit pour utiliser ta cagnotte.'
 }
 
