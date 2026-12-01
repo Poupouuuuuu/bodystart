@@ -8,6 +8,8 @@
 
 import { shopifyFetch } from '@/lib/shopify/client'
 import type { ShopifyMoney } from '@/lib/shopify/types'
+import { CHAMP_MASQUE } from '@/lib/variantes-masquees'
+import { sansVariantesMasquees } from './selection'
 
 export interface VarianteAjout {
   id: string
@@ -44,6 +46,7 @@ const REQUETE = `
           title
           availableForSale
           currentlyNotInStock
+          ${CHAMP_MASQUE}
           requiresComponents
           selectedOptions {
             name
@@ -75,22 +78,27 @@ export function chargerProduitAjout(handle: string): Promise<ProduitAjout | null
   const promesse = shopifyFetch<{
     product:
       | (Omit<ProduitAjout, 'variants'> & {
-          variants: { nodes: (VarianteAjout & { currentlyNotInStock?: boolean | null })[] }
+          variants: {
+            nodes: (VarianteAjout & { currentlyNotInStock?: boolean | null; masque?: { value: string } | null })[]
+          }
         })
       | null
   }>(REQUETE, { handle })
-    // Variante vendable mais à 0 (précommande) : en rupture pour l'ajout rapide.
-    .then(({ product }) =>
-      product
-        ? {
-            ...product,
-            variants: product.variants.nodes.map(({ currentlyNotInStock, ...v }) => ({
-              ...v,
-              availableForSale: v.availableForSale && !currentlyNotInStock,
-            })),
-          }
-        : null
-    )
+    // Variantes masquées sur le site retirées (avant de toucher à
+    // availableForSale, la règle lit celui de Storefront). Variante vendable
+    // mais à 0 (précommande) : en rupture pour l'ajout rapide.
+    .then(({ product }) => {
+      if (!product) return null
+      const { options, variantes } = sansVariantesMasquees(product.options, product.variants.nodes)
+      return {
+        ...product,
+        options,
+        variants: variantes.map(({ currentlyNotInStock, masque: _masque, ...v }) => ({
+          ...v,
+          availableForSale: v.availableForSale && !currentlyNotInStock,
+        })),
+      }
+    })
     .catch((err) => {
       enCours.delete(handle)
       throw err
