@@ -7,18 +7,14 @@ import { toast } from '@/lib/toast'
 import { useLoyaltyMe } from '@/hooks/useLoyaltyMe'
 import { useCustomer } from '@/context/CustomerContext'
 import { useCart } from '@/hooks/useCart'
+import { MESSAGES_CAGNOTTE, codeNonApplicable, formatEurosCentimes, messageRefusCagnotte } from '@/lib/cagnotte-panier'
 
 // Prefix des codes generes par createRedemptionDiscountCode (cf. src/lib/shopify/loyalty-discounts.ts)
 const LOYALTY_CODE_PREFIX = 'LY-'
 const MIN_BALANCE_CENTS = 2000
 const CAP_RATIO = 0.5
 
-function formatEuros(cents: number): string {
-  return (cents / 100).toLocaleString('fr-FR', {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }) + ' €'
-}
+const formatEuros = formatEurosCentimes
 
 function eurosToCents(amount: string | number): number {
   const n = typeof amount === 'string' ? parseFloat(amount) : amount
@@ -105,10 +101,29 @@ export function CagnotteCartWidget() {
         await removeDiscountCode(appliedLoyaltyCode.code)
         toast.success('Cagnotte retirée')
       } catch {
-        toast.error('Impossible de retirer la cagnotte')
+        toast.error(MESSAGES_CAGNOTTE.retraitImpossible)
       } finally {
         setBusy(false)
       }
+    }
+    // Code présent mais refusé par Shopify (non cumulable avec une autre
+    // remise) : rien n'est déduit, on le dit au lieu de « Cagnotte appliquée ».
+    if (!appliedLoyaltyCode.applicable) {
+      return (
+        <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4">
+          <p role="status" className="text-[12px] font-medium text-ink mb-2">
+            {MESSAGES_CAGNOTTE.nonApplicable}
+          </p>
+          <button
+            onClick={handleRemove}
+            disabled={busy}
+            className="inline-flex min-h-[44px] items-center gap-1 text-[12px] font-semibold text-ink-mute hover:text-terracotta disabled:opacity-50 transition-colors"
+          >
+            {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />}
+            Retirer la cagnotte
+          </button>
+        </div>
+      )
     }
     return (
       <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4 flex items-center justify-between gap-3">
@@ -159,17 +174,32 @@ export function CagnotteCartWidget() {
           requestedAmountCents: redeemAmount,
         }),
       })
-      const json = await res.json()
-      if (!res.ok) {
-        toast.error(json.detail ?? 'Impossible d\'appliquer ta cagnotte')
+      const json = await res.json().catch(() => null)
+      if (!res.ok || !json?.redemption?.discountCode) {
+        // Jamais json.detail (texte technique : Zod, base de données).
+        toast.error(messageRefusCagnotte(res.status, json))
         return
       }
-      await applyDiscountCode(json.redemption.discountCode)
-      toast.success(`Cagnotte appliquée : -${formatEuros(redeemAmount)}`)
+      const code: string = json.redemption.discountCode
+      let panier
+      try {
+        panier = await applyDiscountCode(code)
+      } catch {
+        // Code réservé mais pas ajouté : il expire seul (1 h), le solde n'est
+        // débité qu'à la commande.
+        toast.error(MESSAGES_CAGNOTTE.ajoutImpossible)
+        return
+      }
+      if (codeNonApplicable(panier?.discountCodes, code)) {
+        await removeDiscountCode(code).catch(() => {})
+        toast.error(MESSAGES_CAGNOTTE.nonApplicable, { duration: 8000 })
+        return
+      }
+      toast.success(`Cagnotte appliquée : −${formatEuros(redeemAmount)}`)
       refresh()
       setRedeemAmount(0)
     } catch {
-      toast.error('Problème réseau. Réessaye.')
+      toast.error(MESSAGES_CAGNOTTE.reseau)
     } finally {
       setBusy(false)
     }

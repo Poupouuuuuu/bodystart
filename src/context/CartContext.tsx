@@ -100,7 +100,10 @@ interface CartContextType {
   /** Pose des attributs en les FUSIONNANT avec ceux du panier (source du guide
    *  /conseil, parrainage…) ; `remove` retire des clés en plus (point relais). */
   setCartAttributes: (attributes: { key: string; value: string }[], options?: { remove?: string[] }) => Promise<void>
-  applyDiscountCode: (code: string) => Promise<void>
+  /** Ajoute un code au panier ; renvoie le panier à jour (lire `applicable`).
+   *  Lève une erreur sans l'afficher : l'appelant choisit le message. */
+  applyDiscountCode: (code: string) => Promise<ShopifyCart | null>
+  /** Retire un code ; lève une erreur sans l'afficher, comme applyDiscountCode. */
   removeDiscountCode: (code: string) => Promise<void>
   /** Lignes cadeaux (paliers) : `planifier` est rappelé sur le panier à jour, dans la file des mutations. */
   syncCadeaux: (planifier: (cart: ShopifyCart) => MutationCadeau[]) => Promise<void>
@@ -495,36 +498,39 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Remplace l'integralite des codes promos du cart par la liste fournie
   // (cartDiscountCodesUpdate ecrase, n'ajoute pas). Pour ajouter sans
   // detruire les codes existants, on merge avant d'envoyer.
+  // Codes de réduction (cagnotte) : pas de toast ici. Avant le 01/12/2026, le
+  // texte brut de Shopify (« [updateCartDiscountCodes] … ») s'affichait au
+  // client ; l'appelant traduit (lib/cagnotte-panier). Le panier lu est celui
+  // de la ref (le dernier), pas celui de la closure.
   const applyDiscountCode = useCallback(async (code: string) => {
-    if (!cart) return
+    const courant = cartRef.current
+    if (!courant) return null
     setIsLoading(true)
     try {
-      const current = (cart.discountCodes ?? []).map((c) => c.code)
+      const current = (courant.discountCodes ?? []).map((c) => c.code)
       const next = current.includes(code) ? current : [...current, code]
-      const updatedCart = await updateCartDiscountCodes(cart.id, next)
+      const updatedCart = await updateCartDiscountCodes(courant.id, next)
+      cartRef.current = updatedCart
       setCart(updatedCart)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors de l\'application du code')
-      throw err
+      return updatedCart
     } finally {
       setIsLoading(false)
     }
-  }, [cart])
+  }, [])
 
   const removeDiscountCode = useCallback(async (code: string) => {
-    if (!cart) return
+    const courant = cartRef.current
+    if (!courant) return
     setIsLoading(true)
     try {
-      const next = (cart.discountCodes ?? []).map((c) => c.code).filter((c) => c !== code)
-      const updatedCart = await updateCartDiscountCodes(cart.id, next)
+      const next = (courant.discountCodes ?? []).map((c) => c.code).filter((c) => c !== code)
+      const updatedCart = await updateCartDiscountCodes(courant.id, next)
+      cartRef.current = updatedCart
       setCart(updatedCart)
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Erreur lors du retrait du code')
-      throw err
     } finally {
       setIsLoading(false)
     }
-  }, [cart])
+  }, [])
 
   // ─── Mondial Relay : point relais ──────────────────────────
   // Relais courant dérivé des attributs du cart (ré-hydraté après reload
