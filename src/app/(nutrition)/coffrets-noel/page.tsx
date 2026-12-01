@@ -43,31 +43,38 @@ export default async function CoffretsNoelPage({ searchParams }: Props) {
 
   return (
     <div className="bg-canvas min-h-screen">
-      <section className="pt-10 md:pt-12">
+      {/* Premier écran (01/12/2026) : sur 375×667, nom, prix et bouton du 1er
+          coffret visibles sans défiler (trafic de la bio Instagram). Intro en
+          une ligne, cartes horizontales sous 640 px ; le texte complet suit
+          les coffrets. */}
+      <section className="pt-5 md:pt-12">
         <div className="container">
           <div className="max-w-3xl">
-            <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute md:mb-4">
               Idées cadeaux
             </p>
-            <h1 className="mb-5 font-display text-[36px] font-extrabold leading-[1.05] tracking-tight text-spruce sm:text-[44px] lg:text-[52px]">
+            <h1 className="mb-2 font-display text-[32px] font-extrabold leading-[1.05] tracking-tight text-spruce sm:text-[44px] md:mb-5 lg:text-[52px]">
               Coffrets de Noël
             </h1>
-            <p className="max-w-[600px] text-[16px] leading-[1.6] text-ink-mute md:text-[17px]">
-              On a composé ces coffrets au comptoir, avec des produits qu&apos;on conseille tous
-              les jours : de quoi faire plaisir à un sportif, du plus gourmand au plus complet.
-              Retrait gratuit à Coignières ou livraison partout en France.
+            <p className="max-w-[600px] text-[15px] leading-[1.5] text-ink-mute md:text-[17px]">
+              Composés au comptoir. Retrait gratuit à Coignières ou livraison en France.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="py-10 md:py-14">
+      <section className="pb-10 pt-5 md:py-14">
         <div className="container">
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
             {coffrets.map((p) => (
-              <PackCardV2 key={p.id} product={p} />
+              <PackCardV2 key={p.id} product={p} compactMobile />
             ))}
           </div>
+          <p className="mt-8 max-w-[600px] text-[15px] leading-[1.6] text-ink-mute md:mt-10 md:text-[16px]">
+            On a composé ces coffrets au comptoir, avec des produits qu&apos;on conseille tous
+            les jours : de quoi faire plaisir à un sportif, du plus gourmand au plus complet.
+            Retrait gratuit à Coignières ou livraison partout en France.
+          </p>
         </div>
       </section>
 
