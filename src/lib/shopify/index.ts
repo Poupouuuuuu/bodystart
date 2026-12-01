@@ -33,8 +33,10 @@ import {
   GET_INVENTORY_FOR_VARIANTS,
 } from './queries/inventory'
 import type { ShopifyProduct, ShopifyCollection, ShopifyCart, ShopifyBlog, ShopifyArticle } from './types'
+import type { CartUserError, CartWarning } from '@/lib/panier-ajout'
 import { computeCardPrice } from '@/lib/product-price'
 import { variantesVisibles } from '@/lib/variantes-masquees'
+import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
 
 // ─── PRODUITS ────────────────────────────────────────────────
 
@@ -42,10 +44,19 @@ import { variantesVisibles } from '@/lib/variantes-masquees'
  * Prix de carte calculé sur toutes les variantes visibles (prixVariantes,
  * variantes masquées écartées : lib/variantes-masquees), puis la liste brute
  * est retirée : les composants client ne reçoivent que le résultat.
+ * Idem pour le résumé de carte (format, parfums, « Nouveau », lib/carte-produit) :
+ * options et métachamp format restent côté serveur. Sans ces champs (requête
+ * qui ne les demande pas), pas de résumé : la carte n'affiche rien de plus.
  */
-export function withCardPrice<T extends ShopifyProduct>(p: T): T {
-  const { prixVariantes, ...rest } = p
-  return { ...rest, cardPrice: computeCardPrice(variantesVisibles(prixVariantes?.nodes ?? p.variants?.nodes ?? [])) } as T
+export function withCardPrice<T extends ShopifyProduct>(p: T, offres?: OffresVariantes | null): T {
+  const { prixVariantes, optionsCarte, formatMeta, ...rest } = p
+  const avecResume = optionsCarte !== undefined || formatMeta !== undefined
+  const visibles = prixVariantes ? { nodes: variantesVisibles(prixVariantes.nodes) } : undefined
+  return {
+    ...rest,
+    cardPrice: computeCardPrice(visibles?.nodes ?? variantesVisibles(p.variants?.nodes ?? [])),
+    ...(avecResume ? { carte: resumeCarte({ ...p, prixVariantes: visibles }, new Date(), offres) } : {}),
+  } as T
 }
 
 /**
@@ -63,23 +74,25 @@ export async function getProducts(options?: {
   sortKey?: string
   reverse?: boolean
   query?: string
+  /** Pastilles « Offerte dès … » des cartes (lib/offres-cartes, côté serveur), lues en même temps que les produits. */
+  offres?: Promise<OffresVariantes | null>
 }) {
-  const data = await shopifyFetch<{
-    products: {
-      pageInfo: { hasNextPage: boolean; endCursor: string | null }
-      nodes: ShopifyProduct[]
-    }
-  }>(
-    GET_PRODUCTS,
-    {
+  const [data, offres] = await Promise.all([
+    shopifyFetch<{
+      products: {
+        pageInfo: { hasNextPage: boolean; endCursor: string | null }
+        nodes: ShopifyProduct[]
+      }
+    }>(GET_PRODUCTS, {
       first: options?.first ?? 250,
       after: options?.after ?? null,
       sortKey: options?.sortKey ?? 'BEST_SELLING',
       reverse: options?.reverse ?? false,
       query: options?.query ?? null,
-    }
-  )
-  return { ...data.products, nodes: data.products.nodes.map(withCardPrice) }
+    }),
+    options?.offres ?? null,
+  ])
+  return { ...data.products, nodes: data.products.nodes.map((p) => withCardPrice(p, offres)) }
 }
 
 export interface SitemapProduct {
@@ -136,7 +149,7 @@ export const getFeaturedProducts = cache(async (): Promise<ShopifyProduct[]> => 
     const data = await shopifyFetch<{ products: { nodes: ShopifyProduct[] } }>(
       GET_FEATURED_PRODUCTS
     )
-    return availableFirst(data.products.nodes.map(withCardPrice))
+    return availableFirst(data.products.nodes.map((p) => withCardPrice(p)))
   } catch {
     // Sans cles API : section vide (graceful)
     return []
@@ -183,23 +196,39 @@ export async function getArticleByHandle(blogHandle: string, articleHandle: stri
 
 // ─── CART ────────────────────────────────────────────────────
 
-export async function createCart(lines?: { merchandiseId: string; quantity: number }[]) {
-  const data = await shopifyFetch<{ cartCreate: { cart: ShopifyCart } }>(
-    CREATE_CART,
-    { lines: lines ?? [] }
-  )
-  return data.cartCreate.cart
+/** Réponse d'une mutation d'ajout : le panier (null si Shopify refuse tout),
+ *  ses erreurs et ses alertes de stock. À lire avec `bilanAjout` (lib/panier-ajout). */
+export interface ResultatAjoutPanier {
+  cart: ShopifyCart | null
+  userErrors: CartUserError[]
+  warnings: CartWarning[]
+}
+
+export async function createCart(
+  lines?: { merchandiseId: string; quantity: number }[]
+): Promise<ResultatAjoutPanier> {
+  const data = await shopifyFetch<{
+    cartCreate: { cart: ShopifyCart | null; userErrors?: CartUserError[]; warnings?: CartWarning[] }
+  }>(CREATE_CART, { lines: lines ?? [] })
+  return {
+    cart: data.cartCreate.cart,
+    userErrors: data.cartCreate.userErrors ?? [],
+    warnings: data.cartCreate.warnings ?? [],
+  }
 }
 
 export async function addToCart(
   cartId: string,
   lines: { merchandiseId: string; quantity: number; attributes?: { key: string; value: string }[] }[]
-) {
-  const data = await shopifyFetch<{ cartLinesAdd: { cart: ShopifyCart } }>(
-    ADD_TO_CART,
-    { cartId, lines }
-  )
-  return data.cartLinesAdd.cart
+): Promise<ResultatAjoutPanier> {
+  const data = await shopifyFetch<{
+    cartLinesAdd: { cart: ShopifyCart | null; userErrors?: CartUserError[]; warnings?: CartWarning[] }
+  }>(ADD_TO_CART, { cartId, lines })
+  return {
+    cart: data.cartLinesAdd.cart,
+    userErrors: data.cartLinesAdd.userErrors ?? [],
+    warnings: data.cartLinesAdd.warnings ?? [],
+  }
 }
 
 export async function updateCartLine(
