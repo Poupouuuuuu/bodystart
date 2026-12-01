@@ -71,9 +71,18 @@ export async function POST(req: NextRequest) {
       })
       resultat = data.customerActivateByUrl
     }
-  } catch {
+  } catch (err) {
     // Panne réseau ou Shopify : le lien reste utilisable, nouvel essai possible.
-    return refus([MESSAGES_COMPTE.nouveauMotDePasseImpossible], false, 502)
+    console.error('[mot-de-passe] Shopify:', err instanceof Error ? err.message : err)
+    const res = refus([MESSAGES_COMPTE.nouveauMotDePasseImpossible], false, 502)
+    // Aperçus seulement : le texte de Shopify aide au diagnostic (jamais en prod).
+    if (process.env.VERCEL_ENV === 'preview' && err instanceof Error) {
+      return NextResponse.json(
+        { messages: [MESSAGES_COMPTE.nouveauMotDePasseImpossible], lienExpire: false, detail: err.message.slice(0, 300) },
+        { status: 502, headers: SANS_CACHE }
+      )
+    }
+    return res
   }
 
   const erreurs = resultat?.customerUserErrors ?? []
