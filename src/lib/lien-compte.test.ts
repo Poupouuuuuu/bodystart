@@ -27,6 +27,8 @@ describe('lien « choisir un mot de passe » des e-mails Shopify', () => {
       RESET.replace('https:', 'http:'),
       RESET.replace('bodystart-nutrition-2.myshopify.com', 'exemple.com'),
       RESET.replace('bodystart-nutrition-2.myshopify.com', 'myshopify.com.exemple.com'),
+      RESET.replace('bodystart-nutrition-2.myshopify.com', 'autre-boutique.myshopify.com'),
+      RESET.replace('bodystart-nutrition-2.myshopify.com', 'bodystart-nutrition-2.myshopify.com.exemple.com'),
       RESET.replace('https://', 'https://moi:secret@'),
       RESET.replace('.com/', '.com:8443/'),
       RESET.replace('/reset/', '/login/'),

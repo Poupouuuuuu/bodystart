@@ -69,6 +69,13 @@ function ForgotPasswordContent() {
               <p className="font-medium text-[14px] mb-8 text-ink-mute">
                 Si un compte existe pour <strong className="text-spruce">{email}</strong>, tu recevras un e-mail dans quelques minutes. Pense à regarder dans les indésirables.
               </p>
+              <p className="font-medium text-[13px] mb-8 -mt-4 text-ink-mute">
+                Tu achètes en boutique sans avoir créé de compte en ligne ? Crée-le sur la page{' '}
+                <Link href="/register" className="font-semibold text-spruce underline underline-offset-2">
+                  Inscription
+                </Link>{' '}
+                avec le même e-mail.
+              </p>
               <Link
                 href="/login"
                 className="w-full flex items-center justify-center py-3.5 text-[14px] font-semibold rounded-full transition-colors bg-fresh text-white hover:bg-fresh-deep"

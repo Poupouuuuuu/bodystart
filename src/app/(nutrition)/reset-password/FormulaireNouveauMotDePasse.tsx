@@ -84,13 +84,16 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           type="password"
           required
           minLength={5}
-          maxLength={100}
+          maxLength={40}
           autoComplete="new-password"
+          aria-describedby="regles-mot-de-passe"
           className={CHAMP}
           value={motDePasse}
           onChange={(e) => setMotDePasse(e.target.value)}
         />
-        <p className="mt-2 text-[12px] text-ink-mute">5 caractères au moins.</p>
+        <p id="regles-mot-de-passe" className="mt-2 text-[12px] text-ink-mute">
+          5 à 40 caractères, sans espace au début ni à la fin.
+        </p>
       </div>
       <div>
         <label htmlFor="confirmation-mot-de-passe" className="mb-2 block text-[12px] font-semibold text-ink">
@@ -101,7 +104,7 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           type="password"
           required
           minLength={5}
-          maxLength={100}
+          maxLength={40}
           autoComplete="new-password"
           className={CHAMP}
           value={confirmation}

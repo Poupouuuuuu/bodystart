@@ -14,6 +14,7 @@ import Script from 'next/script'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { readConsent, CONSENT_EVENT } from '@/lib/consent'
+import { pageSansMesure } from '@/lib/pages-sans-mesure'
 import { metaFlushQueue, metaTrack } from '@/lib/meta-pixel'
 
 const RAW_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim()
@@ -21,6 +22,8 @@ const RAW_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim()
 const PIXEL_ID = /^\d+$/.test(RAW_ID) ? RAW_ID : ''
 
 export default function MetaPixel() {
+  // Choix du mot de passe (lib/pages-sans-mesure) : aucun script tiers.
+  const sansMesure = pageSansMesure(usePathname())
   const [granted, setGranted] = useState(false)
   const everLoaded = useRef(false)
 
@@ -61,7 +64,7 @@ export default function MetaPixel() {
   }, [granted])
 
   // Flag éteint OU pas d'accord publicité → rien (donc aucune requête réseau).
-  if (!PIXEL_ID || !granted) return null
+  if (!PIXEL_ID || !granted || sansMesure) return null
   everLoaded.current = true
 
   return (

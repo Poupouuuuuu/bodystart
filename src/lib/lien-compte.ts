@@ -26,12 +26,20 @@ export const COOKIE_LIEN_COMPTE = 'bs-lien-compte'
 /** Durée du cookie : le temps de choisir un mot de passe, pas plus. */
 export const DUREE_COOKIE_LIEN_COMPTE_S = 60 * 60
 
-const HOTES_SITE = new Set(['bodystart-nutrition.fr', 'www.bodystart-nutrition.fr'])
-const HOTE_MYSHOPIFY = /^[a-z0-9][a-z0-9-]*\.myshopify\.com$/
+/**
+ * Liste blanche exacte des hôtes acceptés : le domaine myshopify de la
+ * boutique (domaine principal Shopify, celui des liens des e-mails) et le
+ * site. Aucun autre domaine, même en .myshopify.com.
+ */
+export const HOTES_LIEN_COMPTE: ReadonlySet<string> = new Set([
+  'bodystart-nutrition-2.myshopify.com',
+  'bodystart-nutrition.fr',
+  'www.bodystart-nutrition.fr',
+])
 const CHEMIN = /^\/account\/(reset|activate)\/(\d{1,20})\/([A-Za-z0-9-]{8,200})\/?$/
 
 /**
- * Lien Shopify valide (https, domaine de la boutique, chemin
+ * Lien Shopify valide (https, hôte de HOTES_LIEN_COMPTE, chemin
  * /account/reset/<id>/<jeton> ou /account/activate/<id>/<jeton>), ou null.
  * Le jeton lui-même n'est vérifié que par Shopify.
  */
@@ -45,7 +53,7 @@ export function lireLienCompte(brut: string | null | undefined): LienCompte | nu
   }
   if (u.protocol !== 'https:' || u.username || u.password || u.port) return null
   const hote = u.hostname.toLowerCase()
-  if (!HOTE_MYSHOPIFY.test(hote) && !HOTES_SITE.has(hote)) return null
+  if (!HOTES_LIEN_COMPTE.has(hote)) return null
   const m = CHEMIN.exec(u.pathname)
   if (!m) return null
   const type = m[1] as TypeLienCompte

@@ -24,7 +24,7 @@ export const MESSAGES_COMPTE = {
   emailDomaine: "Cette adresse e-mail n'est pas valide. Vérifie ce qui suit le @.",
   emailVide: 'Entre ton adresse e-mail.',
   motDePasseCourt: 'Le mot de passe doit contenir au moins 5 caractères.',
-  motDePasseLong: 'Le mot de passe est trop long.',
+  motDePasseLong: 'Le mot de passe est trop long : 40 caractères au plus.',
   motDePasseEspace: 'Le mot de passe ne doit pas commencer ni finir par une espace.',
   motDePasseVide: 'Choisis un mot de passe.',
   nomVide: 'Le prénom et le nom sont obligatoires.',
@@ -37,8 +37,6 @@ export const MESSAGES_COMPTE = {
   // (customerResetByUrl, customerActivateByUrl), 01/12/2026.
   recuperationImpossible: `L'e-mail n'est pas parti. Réessaie dans quelques minutes, ou appelle-nous au ${TELEPHONE}.`,
   tropDeDemandes: 'Trop de demandes en peu de temps. Réessaie dans quelques minutes.',
-  recuperationCompteInactif:
-    "Ton compte n'est pas encore activé. Crée-le avec cet e-mail sur la page Inscription : on t'enverra un e-mail pour choisir ton mot de passe.",
   lienExpire: "Ce lien n'est plus valable (il a déjà servi ou il a expiré). Demande un nouveau lien.",
   compteDejaActive: 'Ton compte est déjà activé : connecte-toi avec ton mot de passe.',
   motDePasseRefuse: "Ce mot de passe n'est pas accepté. Choisis-en un autre.",
@@ -109,12 +107,13 @@ export function messageErreurConnexion(errors: ErreurClientShopify[]): string {
  * Shopify, erreurs comprises, affichait « E-mail envoyé ».
  */
 export function issueRecuperation(errors: ErreurClientShopify[]): { ok: true } | { ok: false; message: string } {
-  const restantes = errors.filter((e) => e.code !== 'UNIDENTIFIED_CUSTOMER')
+  // E-mail inconnu ou client créé en boutique sans compte en ligne : même
+  // réponse qu'un envoi réussi (la page en dit assez pour ce second cas sans
+  // révéler qu'une fiche existe).
+  const restantes = errors.filter((e) => e.code !== 'UNIDENTIFIED_CUSTOMER' && e.code !== 'CUSTOMER_DISABLED')
   if (restantes.length === 0) return { ok: true }
   for (const e of restantes) {
     switch (e.code) {
-      case 'CUSTOMER_DISABLED':
-        return { ok: false, message: MESSAGES_COMPTE.recuperationCompteInactif }
       case 'BLANK':
         return { ok: false, message: MESSAGES_COMPTE.emailVide }
       case 'INVALID':

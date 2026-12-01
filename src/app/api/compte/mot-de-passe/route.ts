@@ -55,7 +55,9 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null)
   const password = typeof body?.password === 'string' ? body.password : ''
   if (!password) return refus([MESSAGES_COMPTE.motDePasseVide], false)
-  if (password.length > 100) return refus([MESSAGES_COMPTE.motDePasseLong], false)
+  // Bornes de Shopify (5 à 40 caractères), vérifiées aussi par lui. Le mot
+  // de passe n'est ni gardé ni journalisé : il part tel quel dans la mutation.
+  if (password.length > 40) return refus([MESSAGES_COMPTE.motDePasseLong], false)
 
   let resultat: Resultat | undefined
   try {

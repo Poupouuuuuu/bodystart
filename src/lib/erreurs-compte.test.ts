@@ -96,11 +96,8 @@ describe('mot de passe oublié : plus de faux succès', () => {
     expect(issueRecuperation([])).toEqual({ ok: true })
     expect(issueRecuperation([{ code: 'UNIDENTIFIED_CUSTOMER', field: ['email'], message: 'Could not find customer' }])).toEqual({ ok: true })
   })
-  it('compte créé en boutique, jamais activé : on explique quoi faire', () => {
-    expect(issueRecuperation([{ code: 'CUSTOMER_DISABLED', field: ['email'] }])).toEqual({
-      ok: false,
-      message: MESSAGES_COMPTE.recuperationCompteInactif,
-    })
+  it('compte créé en boutique, jamais activé : réponse neutre aussi (on ne révèle pas la fiche)', () => {
+    expect(issueRecuperation([{ code: 'CUSTOMER_DISABLED', field: ['email'] }])).toEqual({ ok: true })
   })
   it('e-mail mal écrit, limite de Shopify, erreur inconnue', () => {
     expect(issueRecuperation([{ code: 'INVALID', field: ['email'] }])).toEqual({ ok: false, message: MESSAGES_COMPTE.emailInvalide })
