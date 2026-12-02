@@ -142,6 +142,40 @@ export const CUSTOMER_RECOVER = `
   }
 `
 
+// Nouveau mot de passe depuis le lien d'un e-mail Shopify (lib/lien-compte),
+// appelées côté serveur par /api/compte/mot-de-passe.
+export const CUSTOMER_RESET_BY_URL = `
+  mutation CustomerResetByUrl($url: URL!, $password: String!) {
+    customerResetByUrl(resetUrl: $url, password: $password) {
+      customerAccessToken {
+        accessToken
+        expiresAt
+      }
+      customerUserErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`
+
+export const CUSTOMER_ACTIVATE_BY_URL = `
+  mutation CustomerActivateByUrl($url: URL!, $password: String!) {
+    customerActivateByUrl(activationUrl: $url, password: $password) {
+      customerAccessToken {
+        accessToken
+        expiresAt
+      }
+      customerUserErrors {
+        code
+        field
+        message
+      }
+    }
+  }
+`
+
 // ─── ADDRESS MUTATIONS ──────────────────────────────────────────
 
 export const CUSTOMER_ADDRESS_CREATE = `

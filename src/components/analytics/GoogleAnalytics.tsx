@@ -13,11 +13,14 @@ import Script from 'next/script'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { readConsent, CONSENT_EVENT } from '@/lib/consent'
+import { pageSansMesure } from '@/lib/pages-sans-mesure'
 import { gaFlushQueue } from '@/lib/analytics'
 
 const GA_ID = process.env.NEXT_PUBLIC_GA4_ID ?? ''
 
 export default function GoogleAnalytics() {
+  // Choix du mot de passe (lib/pages-sans-mesure) : aucun script tiers.
+  const sansMesure = pageSansMesure(usePathname())
   const [granted, setGranted] = useState(false)
   const everLoaded = useRef(false)
 
@@ -59,7 +62,7 @@ export default function GoogleAnalytics() {
   }, [granted])
 
   // Flag éteint OU consentement non donné → rien (donc aucune requête réseau).
-  if (!GA_ID || !granted) return null
+  if (!GA_ID || !granted || sansMesure) return null
   everLoaded.current = true
 
   return (
