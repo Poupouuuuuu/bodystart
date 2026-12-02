@@ -35,13 +35,15 @@ import {
 import type { ShopifyProduct, ShopifyCollection, ShopifyCart, ShopifyBlog, ShopifyArticle } from './types'
 import type { CartUserError, CartWarning } from '@/lib/panier-ajout'
 import { computeCardPrice } from '@/lib/product-price'
+import { variantesVisibles } from '@/lib/variantes-masquees'
 import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
 
 // ─── PRODUITS ────────────────────────────────────────────────
 
 /**
- * Prix de carte calculé sur TOUTES les variantes (prixVariantes), puis la
- * liste brute est retirée : les composants client ne reçoivent que le résultat.
+ * Prix de carte calculé sur toutes les variantes visibles (prixVariantes,
+ * variantes masquées écartées : lib/variantes-masquees), puis la liste brute
+ * est retirée : les composants client ne reçoivent que le résultat.
  * Idem pour le résumé de carte (format, parfums, « Nouveau », lib/carte-produit) :
  * options et métachamp format restent côté serveur. Sans ces champs (requête
  * qui ne les demande pas), pas de résumé : la carte n'affiche rien de plus.
@@ -49,11 +51,21 @@ import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
 export function withCardPrice<T extends ShopifyProduct>(p: T, offres?: OffresVariantes | null): T {
   const { prixVariantes, optionsCarte, formatMeta, ...rest } = p
   const avecResume = optionsCarte !== undefined || formatMeta !== undefined
+  const visibles = prixVariantes ? { nodes: variantesVisibles(prixVariantes.nodes) } : undefined
   return {
     ...rest,
-    cardPrice: computeCardPrice(prixVariantes?.nodes ?? p.variants?.nodes),
-    ...(avecResume ? { carte: resumeCarte(p, new Date(), offres) } : {}),
+    cardPrice: computeCardPrice(visibles?.nodes ?? variantesVisibles(p.variants?.nodes ?? [])),
+    ...(avecResume ? { carte: resumeCarte({ ...p, prixVariantes: visibles }, new Date(), offres) } : {}),
   } as T
+}
+
+/**
+ * Fiche produit : variantes masquées retirées (sélecteur de saveurs et
+ * formats, lien ?variant=, JSON-LD). La liste n'est jamais vide.
+ */
+export function sansVariantesMasquees<T extends ShopifyProduct>(p: T): T {
+  if (!p.variants?.nodes) return p
+  return { ...p, variants: { ...p.variants, nodes: variantesVisibles(p.variants.nodes) } }
 }
 
 export async function getProducts(options?: {
@@ -114,7 +126,7 @@ export const getProductByHandle = cache(async (handle: string) => {
     GET_PRODUCT_BY_HANDLE,
     { handle }
   )
-  return data.product ? withCardPrice(data.product) : null
+  return data.product ? withCardPrice(sansVariantesMasquees(data.product)) : null
 })
 
 /**

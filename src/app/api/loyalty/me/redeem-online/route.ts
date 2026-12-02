@@ -98,7 +98,10 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
-    return NextResponse.json({ error: 'reserve_failed', detail: result.detail }, { status: 500 })
+    // Détail technique (base, Shopify) dans les journaux seulement : le
+    // navigateur du client n'en a pas besoin (lib/cagnotte-panier).
+    console.error('[loyalty/me/redeem-online] reserve_failed:', result.detail)
+    return NextResponse.json({ error: 'reserve_failed' }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true, redemption: result.redemption })
