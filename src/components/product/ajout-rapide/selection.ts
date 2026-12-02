@@ -8,7 +8,12 @@
 //   chocolat seulement) reste choisissable : les autres options passent sur
 //   la variante disponible la plus proche du choix en cours.
 //
+// - Variantes masquées sur le site (lib/variantes-masquees) retirées, avec les
+//   valeurs qui n'ont plus aucune variante : mêmes choix que sur la fiche.
+//
 // Pur. Testé dans selection.test.ts.
+
+import { variantesVisibles, type VarianteMasquable } from '@/lib/variantes-masquees'
 
 export interface VarianteChoix {
   id: string
@@ -31,6 +36,26 @@ export function optionsAChoisir<O extends { name: string; optionValues: { name: 
 ): O[] {
   if (variantes.length <= 1) return []
   return options.filter((o) => o.optionValues.length > 1 || o.name.toLowerCase() !== 'title')
+}
+
+/**
+ * Retire les variantes masquées sur le site et les valeurs d'option restées
+ * sans variante (« Matcha Latte » arrêtée et épuisée), comme la fiche, qui
+ * construit ses pastilles à partir des variantes.
+ */
+export function sansVariantesMasquees<
+  O extends { name: string; optionValues: { name: string }[] },
+  V extends VarianteChoix & VarianteMasquable,
+>(options: O[], variantes: V[]): { options: O[]; variantes: V[] } {
+  const visibles = variantesVisibles(variantes)
+  if (visibles.length === variantes.length) return { options, variantes }
+  return {
+    options: options.map((o) => ({
+      ...o,
+      optionValues: o.optionValues.filter(({ name }) => visibles.some((v) => valeurDe(v, o.name) === name)),
+    })),
+    variantes: visibles,
+  }
 }
 
 export function choixInitial(variantes: VarianteChoix[]): Choix {
