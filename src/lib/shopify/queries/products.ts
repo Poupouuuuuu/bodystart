@@ -1,3 +1,5 @@
+import { CHAMP_MASQUE } from '@/lib/variantes-masquees'
+
 export const PRODUCT_CARD_FRAGMENT = `
   fragment ProductCard on Product {
     id
@@ -53,6 +55,7 @@ export const PRODUCT_CARD_FRAGMENT = `
         id
         availableForSale
         currentlyNotInStock
+        ${CHAMP_MASQUE}
         price {
           amount
           currencyCode
@@ -121,6 +124,7 @@ export const INDEX_RECHERCHE = `
             id
             title
             availableForSale
+            ${CHAMP_MASQUE}
             price {
               amount
               currencyCode
@@ -172,6 +176,7 @@ export const GET_PRODUCT_BY_HANDLE = `
           title
           availableForSale
           quantityAvailable
+          ${CHAMP_MASQUE}
           sku
           barcode
           image {
@@ -317,6 +322,7 @@ const CHAMPS_CARTE_ACCUEIL = `
             id
             availableForSale
             currentlyNotInStock
+            ${CHAMP_MASQUE}
             price {
               amount
               currencyCode
