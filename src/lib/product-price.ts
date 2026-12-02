@@ -19,6 +19,8 @@ export interface PrixVariante {
   id?: string
   currentlyNotInStock?: boolean | null
   availableForSale: boolean
+  /** Metafield bodystart.masquer_site (lib/variantes-masquees). */
+  masque?: { value: string } | null
   price: Money
   compareAtPrice: Money | null
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { choisir, choixInitial, etatValeur, optionsAChoisir, varianteDuChoix } from './selection'
+import { choisir, choixInitial, etatValeur, optionsAChoisir, sansVariantesMasquees, varianteDuChoix } from './selection'
 
 const v = (id: string, saveur: string, poids: string, dispo = true) => ({
   id,
@@ -40,5 +40,24 @@ describe('sélection de l’ajout rapide', () => {
   it('n’affiche pas l’option Title d’un produit sans variante', () => {
     const titre = [{ name: 'Title', optionValues: [{ name: 'Default Title' }] }]
     expect(optionsAChoisir(titre, [{ id: 'a', availableForSale: true, selectedOptions: [] }])).toEqual([])
+  })
+  it('retire les variantes masquées et les valeurs restées sans variante, comme la fiche', () => {
+    const masquee = (id: string, saveur: string, poids: string, dispo: boolean) => ({ ...v(id, saveur, poids, dispo), masque: { value: 'true' } })
+    const variantes = [
+      v('choc-1', 'Chocolat', '1 kg'),
+      masquee('choc-5', 'Chocolat', '500 g', false),
+      masquee('mat-5', 'Matcha Latte', '500 g', false),
+      masquee('mat-1', 'Matcha Latte', '1 kg', false),
+      masquee('van-5', 'Vanille', '500 g', true), // encore en stock : reste
+    ]
+    const options = [
+      { name: 'Saveur', optionValues: [{ name: 'Chocolat' }, { name: 'Matcha Latte' }, { name: 'Vanille' }] },
+      { name: 'Poids', optionValues: [{ name: '500 g' }, { name: '1 kg' }] },
+    ]
+    const vue = sansVariantesMasquees(options, variantes)
+    expect(vue.variantes.map((x) => x.id)).toEqual(['choc-1', 'van-5'])
+    expect(vue.options.map((o) => o.optionValues.map((x) => x.name))).toEqual([['Chocolat', 'Vanille'], ['500 g', '1 kg']])
+    // Sans metafield : rien ne bouge.
+    expect(sansVariantesMasquees(options, VARIANTES).variantes).toBe(VARIANTES)
   })
 })
