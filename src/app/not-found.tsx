@@ -65,9 +65,7 @@ export default async function NotFound() {
         apercu={apercu}
         previsualisation={process.env.VERCEL_ENV !== 'production'}
       />
-      <Suspense fallback={null}>
-        <CartDrawerLazy />
-      </Suspense>
+      <CartDrawerLazy />
       <main id="main" className="flex-1 bg-canvas">
         <div className="container flex min-h-[70vh] items-center py-16 md:py-24">
           <div className="grid w-full items-center gap-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">

@@ -108,9 +108,7 @@ export default async function NutritionLayout({ children }: { children: React.Re
         apercu={apercu}
         previsualisation={process.env.VERCEL_ENV !== 'production'}
       />
-      <Suspense fallback={null}>
-        <CartDrawerLazy />
-      </Suspense>
+      <CartDrawerLazy />
       <main id="main" className="flex-1">{children}</main>
       <Footer theme={themeServeur} />
       <BackToTop />
