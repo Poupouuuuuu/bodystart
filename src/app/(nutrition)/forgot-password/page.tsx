@@ -9,6 +9,7 @@ import { useState, Suspense } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { recoverCustomerPassword } from '@/lib/shopify/customer'
+import { MESSAGES_COMPTE, issueRecuperation } from '@/lib/erreurs-compte'
 import Image from '@/components/ui/Image'
 
 function ForgotPasswordContent() {
@@ -21,11 +22,16 @@ function ForgotPasswordContent() {
     e.preventDefault()
     setLoading(true)
     setError(null)
+    // Les erreurs de Shopify sont lues (avant le 01/12/2026, toute réponse
+    // affichait « E-mail envoyé ») ; un e-mail inconnu reste une réussite
+    // apparente : on ne dit pas si un compte existe (lib/erreurs-compte).
     try {
-      await recoverCustomerPassword(email)
-      setSent(true)
+      const { errors } = await recoverCustomerPassword(email.trim())
+      const issue = issueRecuperation(errors)
+      if (issue.ok) setSent(true)
+      else setError(issue.message)
     } catch {
-      setError('Une erreur est survenue. Réessaie.')
+      setError(MESSAGES_COMPTE.recuperationImpossible)
     }
     setLoading(false)
   }
@@ -48,7 +54,7 @@ function ForgotPasswordContent() {
             Mot de passe oublié
           </h1>
           <p className="font-medium text-[15px] text-ink-mute">
-            Entre ton email pour recevoir un lien de réinitialisation
+            Entre ton e-mail pour recevoir un lien de réinitialisation
           </p>
         </div>
 
@@ -59,9 +65,16 @@ function ForgotPasswordContent() {
               <div className="w-20 h-20 rounded-full bg-sage flex items-center justify-center mx-auto mb-6">
                 <CheckCircle2 className="w-10 h-10 text-spruce" />
               </div>
-              <h2 className="font-display font-extrabold text-2xl tracking-tight mb-3 text-spruce">Email envoyé !</h2>
+              <h2 className="font-display font-extrabold text-2xl tracking-tight mb-3 text-spruce">E-mail envoyé</h2>
               <p className="font-medium text-[14px] mb-8 text-ink-mute">
-                Si un compte existe pour <strong className="text-spruce">{email}</strong>, tu recevras un email dans quelques minutes.
+                Si un compte existe pour <strong className="text-spruce">{email}</strong>, tu recevras un e-mail dans quelques minutes. Pense à regarder dans les indésirables.
+              </p>
+              <p className="font-medium text-[13px] mb-8 -mt-4 text-ink-mute">
+                Tu achètes en boutique sans avoir créé de compte en ligne ? Crée-le sur la page{' '}
+                <Link href="/register" className="font-semibold text-spruce underline underline-offset-2">
+                  Inscription
+                </Link>{' '}
+                avec le même e-mail.
               </p>
               <Link
                 href="/login"
@@ -73,13 +86,13 @@ function ForgotPasswordContent() {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-6">
               {error && (
-                <div className="p-4 bg-terracotta/10 border border-terracotta/20 rounded-xl text-[13px] text-terracotta font-medium">
+                <div role="alert" className="p-4 bg-terracotta/10 border border-terracotta/20 rounded-xl text-[13px] text-terracotta font-medium">
                   {error}
                 </div>
               )}
               <div>
                 <label htmlFor="email" className="block text-[12px] font-semibold mb-2 text-ink">
-                  Adresse email
+                  Adresse e-mail
                 </label>
                 <input
                   id="email"

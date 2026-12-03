@@ -1,5 +1,11 @@
 import { describe, it, expect } from 'vitest'
-import { MESSAGES_COMPTE, messageErreurConnexion, messagesErreursInscription } from './erreurs-compte'
+import {
+  MESSAGES_COMPTE,
+  issueRecuperation,
+  messageErreurConnexion,
+  messagesErreursInscription,
+  messagesErreursNouveauMotDePasse,
+} from './erreurs-compte'
 
 describe('messagesErreursInscription : customerUserErrors traduits par code', () => {
   it('TAKEN : un compte existe déjà', () => {
@@ -82,5 +88,46 @@ describe('messageErreurConnexion', () => {
   })
   it('compte pas encore activé', () => {
     expect(messageErreurConnexion([{ code: 'CUSTOMER_DISABLED', message: 'x' }])).toBe(MESSAGES_COMPTE.compteDesactive)
+  })
+})
+
+describe('mot de passe oublié : plus de faux succès', () => {
+  it('aucune erreur, ou e-mail inconnu : même réponse (on ne dit pas si un compte existe)', () => {
+    expect(issueRecuperation([])).toEqual({ ok: true })
+    expect(issueRecuperation([{ code: 'UNIDENTIFIED_CUSTOMER', field: ['email'], message: 'Could not find customer' }])).toEqual({ ok: true })
+  })
+  it('compte créé en boutique, jamais activé : réponse neutre aussi (on ne révèle pas la fiche)', () => {
+    expect(issueRecuperation([{ code: 'CUSTOMER_DISABLED', field: ['email'] }])).toEqual({ ok: true })
+  })
+  it('e-mail mal écrit, limite de Shopify, erreur inconnue', () => {
+    expect(issueRecuperation([{ code: 'INVALID', field: ['email'] }])).toEqual({ ok: false, message: MESSAGES_COMPTE.emailInvalide })
+    expect(issueRecuperation([{ code: null, message: 'Resetting password limit exceeded. Please try again later.' }])).toEqual({
+      ok: false,
+      message: MESSAGES_COMPTE.tropDeDemandes,
+    })
+    expect(issueRecuperation([{ code: 'XYZ', message: 'boom' }])).toEqual({ ok: false, message: MESSAGES_COMPTE.recuperationImpossible })
+  })
+})
+
+describe('nouveau mot de passe : messages', () => {
+  it('lien expiré ou déjà utilisé', () => {
+    expect(messagesErreursNouveauMotDePasse([{ code: 'TOKEN_INVALID', field: ['resetUrl'] }])).toEqual([MESSAGES_COMPTE.lienExpire])
+    expect(messagesErreursNouveauMotDePasse([{ code: 'INVALID', field: ['activationUrl'] }])).toEqual([MESSAGES_COMPTE.lienExpire])
+    expect(messagesErreursNouveauMotDePasse([{ code: 'UNIDENTIFIED_CUSTOMER' }])).toEqual([MESSAGES_COMPTE.lienExpire])
+  })
+  it('mot de passe trop court, espaces, déjà activé', () => {
+    expect(
+      messagesErreursNouveauMotDePasse([
+        { code: 'TOO_SHORT', field: ['password'] },
+        { code: 'PASSWORD_STARTS_OR_ENDS_WITH_WHITESPACE', field: ['password'] },
+      ])
+    ).toEqual([MESSAGES_COMPTE.motDePasseCourt, MESSAGES_COMPTE.motDePasseEspace])
+    expect(messagesErreursNouveauMotDePasse([{ code: 'ALREADY_ENABLED' }])).toEqual([MESSAGES_COMPTE.compteDejaActive])
+  })
+  it('jamais le texte brut de Shopify', () => {
+    expect(messagesErreursNouveauMotDePasse([{ code: 'XYZ', message: 'Internal error' }])).toEqual([
+      MESSAGES_COMPTE.nouveauMotDePasseImpossible,
+    ])
+    expect(messagesErreursNouveauMotDePasse([])).toEqual([MESSAGES_COMPTE.nouveauMotDePasseImpossible])
   })
 })
