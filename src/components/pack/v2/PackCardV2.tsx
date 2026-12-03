@@ -16,6 +16,12 @@ interface PackCardV2Props {
    * une grille de 3 colonnes faisait une page qui semblait vide.
    */
   featured?: boolean
+  /**
+   * Sous 640 px : carte horizontale (photo à gauche, nom, prix et bouton à
+   * droite) pour voir un coffret entier au premier écran (/coffrets-noel,
+   * 01/12/2026). Au-delà de 640 px, carte habituelle.
+   */
+  compactMobile?: boolean
 }
 
 const FRANCO_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS / 100 // euros
@@ -63,7 +69,8 @@ function extractShortBenefit(description?: string): string | null {
   return (lastSpace > 60 ? cut.slice(0, lastSpace) : cut) + '…'
 }
 
-export default function PackCardV2({ product, featured = false }: PackCardV2Props) {
+export default function PackCardV2({ product, featured = false, compactMobile = false }: PackCardV2Props) {
+  const compact = compactMobile && !featured
   const variant = product.variants.nodes[0]
   const soldOut = product.availableForSale === false
   const priceAmount = variant ? parseFloat(variant.price.amount) : 0
@@ -97,7 +104,7 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
       href={`/products/${product.handle}`}
       className={cn(
         'carte-produit group flex overflow-hidden rounded-[20px] bg-white shadow-card transition-all duration-300 ease-out-expo hover:-translate-y-1.5 hover:shadow-lift',
-        featured ? 'flex-col md:flex-row' : 'flex-col'
+        featured ? 'flex-col md:flex-row' : compact ? 'flex-row sm:flex-col' : 'flex-col'
       )}
     >
       {/* ─── Visuel ─── */}
@@ -106,7 +113,11 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
       <div
         className={cn(
           'relative overflow-hidden',
-          featured ? 'aspect-square w-full md:aspect-auto md:w-[46%] md:flex-shrink-0 md:min-h-[440px]' : 'aspect-square w-full'
+          featured
+            ? 'aspect-square w-full md:aspect-auto md:w-[46%] md:flex-shrink-0 md:min-h-[440px]'
+            : compact
+              ? 'aspect-square w-[40%] flex-shrink-0 self-start sm:w-full sm:self-auto'
+              : 'aspect-square w-full'
         )}
       >
         {/* Si épuisé : badge « Épuisé » (anthracite) ; sinon pastille économies. */}
@@ -125,7 +136,7 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
             src={photoCoffret.url}
             alt={photoCoffret.altText ?? product.title}
             fill
-            sizes={featured ? '(max-width: 768px) 100vw, 560px' : '(max-width: 768px) 80vw, 360px'}
+            sizes={featured ? '(max-width: 768px) 100vw, 560px' : compact ? '(max-width: 640px) 40vw, (max-width: 768px) 50vw, 360px' : '(max-width: 768px) 80vw, 360px'}
             className={cn(
               'bg-white object-cover transition-transform duration-500 group-hover:scale-105',
               soldOut && 'opacity-60'
@@ -137,31 +148,41 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
             alt={product.title}
             variant="card"
             imagePack={product.featuredImage}
-            sizes={featured ? '(max-width: 768px) 100vw, 560px' : '(max-width: 768px) 50vw, 360px'}
+            sizes={featured ? '(max-width: 768px) 100vw, 560px' : compact ? '(max-width: 640px) 40vw, (max-width: 768px) 50vw, 360px' : '(max-width: 768px) 50vw, 360px'}
             className={cn(soldOut && 'opacity-60')}
           />
         )}
       </div>
 
       {/* ─── Corps ─── */}
-      <div className={cn('flex flex-1 flex-col', featured ? 'p-6 md:justify-center md:p-10' : 'p-5 md:p-6')}>
+      <div className={cn('flex flex-1 flex-col', featured ? 'p-6 md:justify-center md:p-10' : compact ? 'min-w-0 p-4 sm:p-5 md:p-6' : 'p-5 md:p-6')}>
         <h3
           className={cn(
             'mb-2 font-display font-bold leading-tight text-ink',
-            featured ? 'text-[24px] md:text-[30px] text-spruce' : 'text-[17px] md:text-[18px]'
+            featured
+              ? 'text-[24px] md:text-[30px] text-spruce'
+              : compact
+                ? 'line-clamp-2 text-[16px] sm:line-clamp-none sm:text-[17px] md:text-[18px]'
+                : 'text-[17px] md:text-[18px]'
           )}
         >
           {product.title}
         </h3>
 
         {benefit && (
-          <p className={cn('mb-4 text-ink-mute', featured ? 'text-[15.5px] leading-[1.6] line-clamp-3' : 'text-[13.5px] leading-[1.55] line-clamp-2')}>
+          <p
+            className={cn(
+              'mb-4 text-ink-mute',
+              featured ? 'text-[15.5px] leading-[1.6] line-clamp-3' : 'text-[13.5px] leading-[1.55] line-clamp-2',
+              compact && 'hidden sm:block'
+            )}
+          >
             {benefit}
           </p>
         )}
 
         {/* Composants */}
-        <div className="inline-flex items-center gap-1.5 text-[12px] text-ink-mute font-medium mb-5">
+        <div className={cn('inline-flex items-center gap-1.5 text-[12px] text-ink-mute font-medium mb-5', compact && 'hidden sm:inline-flex')}>
           <Package className="w-3.5 h-3.5" />
           {components ? `${components} produits inclus` : 'Pack complet'}
         </div>
@@ -170,8 +191,13 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
             texte est centré verticalement, donc pas de mt-auto (sinon un trou
             entre « X produits inclus » et le prix). */}
         <div className={featured ? 'mt-8' : 'mt-auto'}>
-          <div className="flex items-baseline gap-2 mb-3">
-            <span className={cn('font-display font-extrabold text-spruce', featured ? 'text-[30px] md:text-[34px]' : 'text-[22px] md:text-[24px]')}>
+          <div className={cn('flex items-baseline gap-2', compact ? 'mb-2 sm:mb-3' : 'mb-3')}>
+            <span
+              className={cn(
+                'font-display font-extrabold text-spruce',
+                featured ? 'text-[30px] md:text-[34px]' : compact ? 'text-[20px] sm:text-[22px] md:text-[24px]' : 'text-[22px] md:text-[24px]'
+              )}
+            >
               {formatPrice({ amount: priceAmount.toFixed(2), currencyCode: currency })}
             </span>
             {hasSavings && (
@@ -182,13 +208,18 @@ export default function PackCardV2({ product, featured = false }: PackCardV2Prop
           </div>
 
           {isFranco && (
-            <div className="inline-flex items-center gap-1.5 bg-sage text-spruce text-[11.5px] font-semibold px-2.5 py-1 rounded-full mb-3">
+            <div className={cn('inline-flex items-center gap-1.5 bg-sage text-spruce text-[11.5px] font-semibold px-2.5 py-1 rounded-full mb-3', compact && 'hidden sm:inline-flex')}>
               <Truck className="w-3 h-3" />
               Livraison offerte
             </div>
           )}
 
-          <div className="inline-flex items-center gap-2 bg-fresh text-white font-semibold text-[14px] px-5 py-2.5 rounded-full transition-colors group-hover:bg-fresh-deep">
+          <div
+            className={cn(
+              'inline-flex items-center gap-2 bg-fresh text-white font-semibold rounded-full transition-colors group-hover:bg-fresh-deep',
+              compact ? 'min-h-[44px] px-4 text-[13.5px] sm:px-5 sm:text-[14px]' : 'text-[14px] px-5 py-2.5'
+            )}
+          >
             {coffret ? 'Voir le coffret' : 'Voir le pack'}
             <ArrowRight className="w-3.5 h-3.5" />
           </div>
