@@ -164,6 +164,13 @@ function LoginContent() {
             Créer un compte
           </Link>
         </p>
+        <p className="mx-auto mt-3 max-w-[34ch] text-center text-[13px] text-ink-mute">
+          Tu achètes en boutique sans avoir créé de compte en ligne ? Crée-le sur la page{' '}
+          <Link href="/register" className="font-semibold text-spruce underline underline-offset-2">
+            Inscription
+          </Link>{' '}
+          avec le même e-mail.
+        </p>
       </div>
     </div>
   )

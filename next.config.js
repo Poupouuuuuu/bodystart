@@ -186,16 +186,19 @@ const nextConfig = {
       // Adresses en 404 que des visiteurs essaient (relevé de Digital, 11/2026),
       // souvent héritées des adresses par défaut de Shopify : 301 vers la page
       // du site qui répond à la même question.
-      { source: '/contact', destination: '/conseil', permanent: true },
-      { source: '/pages/contact', destination: '/conseil', permanent: true },
+      // Contact : /about porte l'adresse, le téléphone et l'e-mail (Digital, 02/12).
+      { source: '/contact', destination: '/about', permanent: true },
+      { source: '/pages/contact', destination: '/about', permanent: true },
       { source: '/a-propos', destination: '/about', permanent: true },
       { source: '/pages/a-propos', destination: '/about', permanent: true },
       { source: '/pages/livraison', destination: '/livraison', permanent: true },
-      { source: '/retours', destination: '/cgv', permanent: true },
+      // Retours : section « Politique de retour » de /livraison (Digital, 02/12).
+      { source: '/retours', destination: '/livraison#retours', permanent: true },
+      { source: '/policies/refund-policy', destination: '/livraison#retours', permanent: true },
       { source: '/policies/shipping-policy', destination: '/livraison', permanent: true },
       { source: '/policies/privacy-policy', destination: '/confidentialite', permanent: true },
       { source: '/policies/legal-notice', destination: '/mentions-legales', permanent: true },
-      // refund-policy, terms-of-service, terms-of-sale… : tout est dans les CGV.
+      // terms-of-service, terms-of-sale… : tout est dans les CGV.
       { source: '/policies/:path*', destination: '/cgv', permanent: true },
       // Recherche à l'ancienne (/products?q=…) : le catalogue ignore q, la
       // page de recherche le lit. Les autres paramètres sont abandonnés.

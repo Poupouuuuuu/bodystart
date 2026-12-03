@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
-import { ArrowRight, Store, Truck, MessageCircle, ShieldCheck, MapPin, Clock, Phone } from 'lucide-react'
+import { ArrowRight, Store, Truck, MessageCircle, ShieldCheck, MapPin, Clock, Phone, Mail } from 'lucide-react'
+import { CONTACT_EMAIL } from '@/lib/store-info'
 import { buildPageMetadata } from '@/lib/seo'
 
 // Page E-E-A-T : qui on est, pourquoi nous faire confiance. Sert aussi de
@@ -156,6 +157,12 @@ export default function AboutPage() {
             <li className="flex items-start gap-3 text-[15px] text-ink">
               <Phone className="w-4 h-4 text-spruce flex-shrink-0 mt-1" />
               <a href="tel:+33761847580" className="-my-2.5 inline-flex min-h-[44px] items-center hover:text-fresh transition-colors">07 61 84 75 80</a>
+            </li>
+            <li className="flex items-start gap-3 text-[15px] text-ink">
+              <Mail className="w-4 h-4 text-spruce flex-shrink-0 mt-1" />
+              <a href={`mailto:${CONTACT_EMAIL}`} className="-my-2.5 inline-flex min-h-[44px] items-center break-all hover:text-fresh transition-colors">
+                {CONTACT_EMAIL}
+              </a>
             </li>
           </ul>
           <div className="flex flex-wrap gap-3">
