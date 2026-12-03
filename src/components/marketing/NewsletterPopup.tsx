@@ -12,6 +12,10 @@
 // - Une fois par visiteur tous les 30 jours (date posée dès l'affichage).
 // - Soumission → /api/subscribe (abonne le contact dans Shopify). Le code part
 //   par email via l'automatisation Shopify Email : on ne l'affiche jamais ici.
+// - E7 (02/12/2026) : la popup ne s'affiche que si l'offre est tenue
+//   (métachamp bodystart.newsletter_promesse, lu par GET /api/subscribe, une
+//   fois par visite) ; le message de succès dit la vérité selon le cas
+//   (nouveau contact, déjà connu, déjà abonné : lib/newsletter-inscription).
 
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { usePathname } from 'next/navigation'
@@ -19,6 +23,7 @@ import Link from 'next/link'
 import { X, Mail, Check, Loader2 } from 'lucide-react'
 import { useCustomer } from '@/context/CustomerContext'
 import { CONSENT_EVENT, readConsent } from '@/lib/consent'
+import { MESSAGES_NEWSLETTER, messageErreurInscription, messageSucces } from '@/lib/newsletter-inscription'
 import {
   NEWSLETTER_DELAY_MS,
   NEWSLETTER_FLAG,
@@ -29,6 +34,8 @@ import {
 } from '@/lib/newsletter-popup'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+// Réponse de GET /api/subscribe gardée le temps de la visite : '1' ou '0'.
+const PROMESSE_KEY = 'bs_newsletter_promesse'
 
 export default function NewsletterPopup() {
   const pathname = usePathname()
@@ -37,6 +44,9 @@ export default function NewsletterPopup() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
+  const [texteSucces, setTexteSucces] = useState<string>(MESSAGES_NEWSLETTER.inscrit)
+  // L'offre « -5 % » est-elle tenue ? null = pas encore demandé.
+  const [promesse, setPromesse] = useState<boolean | null>(null)
   const shownRef = useRef(false)
   const [pageViews, setPageViews] = useState(0)
 
@@ -85,11 +95,46 @@ export default function NewsletterPopup() {
     setOpen(false)
   }, [markSeen])
 
+  // L'offre est-elle tenue ? Demandé une fois par visite, seulement pour un
+  // visiteur à qui la popup pourrait s'afficher. En cas de doute : non.
+  useEffect(() => {
+    if (promesse !== null || isLoading || !consentAnswered || excluded || isLoggedIn) return
+    try {
+      const garde = sessionStorage.getItem(PROMESSE_KEY)
+      if (garde === '1' || garde === '0') {
+        setPromesse(garde === '1')
+        return
+      }
+    } catch {
+      /* sessionStorage indispo : on demande au serveur */
+    }
+    let annule = false
+    fetch('/api/subscribe')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (annule) return
+        const ok = j?.promesse === true
+        setPromesse(ok)
+        try {
+          sessionStorage.setItem(PROMESSE_KEY, ok ? '1' : '0')
+        } catch {
+          /* rien à garder */
+        }
+      })
+      .catch(() => {
+        if (!annule) setPromesse(false)
+      })
+    return () => {
+      annule = true
+    }
+  }, [promesse, isLoading, consentAnswered, excluded, isLoggedIn])
+
   // Armement des déclencheurs, page par page (désarmés au changement de page :
   // un délai lancé sur l'accueil ne s'ouvre jamais sur une fiche produit).
   useEffect(() => {
     if (isLoading || pageViews === 0) return // connecté ? page comptée ?
     if (!consentAnswered || excluded || isLoggedIn || shownRef.current) return
+    if (promesse !== true) return // offre non tenue : pas de popup « -5 % »
     let seen = false
     try {
       const raw = localStorage.getItem(NEWSLETTER_FLAG)
@@ -113,7 +158,7 @@ export default function NewsletterPopup() {
       if (timer) clearTimeout(timer)
       document.removeEventListener('mouseout', onMouseOut)
     }
-  }, [isLoading, consentAnswered, excluded, isLoggedIn, show, pageViews])
+  }, [isLoading, consentAnswered, excluded, isLoggedIn, show, pageViews, promesse])
 
   // Fermeture à la touche Échap
   useEffect(() => {
@@ -139,7 +184,7 @@ export default function NewsletterPopup() {
     const value = email.trim().toLowerCase()
     if (!EMAIL_RE.test(value)) {
       setStatus('error')
-      setErrorMsg('Entre un email valide.')
+      setErrorMsg(MESSAGES_NEWSLETTER.emailInvalide)
       return
     }
     setStatus('loading')
@@ -150,11 +195,17 @@ export default function NewsletterPopup() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email: value }),
       })
-      if (!res.ok) throw new Error('bad status')
+      const json = await res.json().catch(() => null)
+      if (!res.ok) {
+        setStatus('error')
+        setErrorMsg(messageErreurInscription(res.status))
+        return
+      }
+      setTexteSucces(messageSucces(json?.status, json?.promesse === true))
       setStatus('success')
     } catch {
       setStatus('error')
-      setErrorMsg('Oups, réessaie dans un instant.')
+      setErrorMsg(MESSAGES_NEWSLETTER.panne)
     }
   }
 
@@ -195,7 +246,7 @@ export default function NewsletterPopup() {
                 C&apos;est bon !
               </h2>
               <p className="text-[15px] text-ink leading-relaxed mb-7">
-                Ton code arrive dans ta boîte mail (pense à regarder les spams).
+                {texteSucces}
               </p>
               <button
                 onClick={close}
