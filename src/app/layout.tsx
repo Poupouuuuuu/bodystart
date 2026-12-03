@@ -114,6 +114,8 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
 }
 
+const SONDE_418 = "(function(){var L=window.__sonde=window.__sonde||[];function d(n){if(n.nodeType===3)return '#t:'+(n.textContent||'').trim().slice(0,15);if(n.nodeType===8)return '#c:'+(n.data||'').slice(0,12);var s=n.nodeName.toLowerCase();if(n.id)s+='#'+n.id;var ty=n.getAttribute&&n.getAttribute('type');if(ty)s+='['+ty+']';if(typeof n.className==='string'&&n.className)s+='.'+n.className.split(' ')[0].slice(0,20);return s}new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(t!==document.body&&t!==document.head&&t.id!=='main')return;var a=[].map.call(m.addedNodes,d),r=[].map.call(m.removedNodes,d);if(!a.length&&!r.length)return;L.push([Math.round(performance.now()),document.readyState,t.nodeName.toLowerCase()+(t.id?'#'+t.id:''),a.join(' '),r.length?'- '+r.join(' '):'',m.previousSibling?'apres '+d(m.previousSibling):''])})}).observe(document.documentElement,{childList:true,subtree:true});document.addEventListener('DOMContentLoaded',function(){L.push([Math.round(performance.now()),'DCL'])});window.addEventListener('error',function(e){L.push([Math.round(performance.now()),'ERR',String(e.message).slice(0,60)])})})();"
+
 export default function RootLayout({
   children,
 }: {
@@ -130,6 +132,11 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        {/* SONDE 418, branche de diagnostic jamais fusionnée : journal des
+            insertions sous <body>, <head> et <main> avant l'hydratation. */}
+        {process.env.VERCEL_ENV !== 'production' && (
+          <script dangerouslySetInnerHTML={{ __html: SONDE_418 }} />
+        )}
         {/* dns-prefetch suffit pour cdn.shopify.com (images produits below-the-fold) */}
         <link rel="dns-prefetch" href="https://cdn.shopify.com" />
       </head>
