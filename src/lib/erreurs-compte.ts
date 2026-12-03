@@ -94,9 +94,13 @@ export function messagesErreursInscription(errors: ErreurClientShopify[]): strin
   return [MESSAGES_COMPTE.inscriptionGenerique]
 }
 
-/** Message d'une connexion refusée par Shopify (customerAccessTokenCreate). */
-export function messageErreurConnexion(errors: ErreurClientShopify[]): string {
-  if (errors.some((e) => e.code === 'CUSTOMER_DISABLED')) return MESSAGES_COMPTE.compteDesactive
+/**
+ * Message d'une connexion refusée par Shopify (customerAccessTokenCreate).
+ * Toujours le même, compte créé en boutique jamais activé compris (décision
+ * de Gestion du 01/12/2026) : la page ne dit pas si une fiche existe pour cet
+ * e-mail. La page Connexion porte une phrase générale pour ces clients.
+ */
+export function messageErreurConnexion(_errors: ErreurClientShopify[]): string {
   return MESSAGES_COMPTE.identifiantsIncorrects
 }
 

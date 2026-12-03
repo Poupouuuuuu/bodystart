@@ -86,8 +86,8 @@ describe('messageErreurConnexion', () => {
       MESSAGES_COMPTE.identifiantsIncorrects
     )
   })
-  it('compte pas encore activé', () => {
-    expect(messageErreurConnexion([{ code: 'CUSTOMER_DISABLED', message: 'x' }])).toBe(MESSAGES_COMPTE.compteDesactive)
+  it('compte pas encore activé : même réponse, on ne révèle pas la fiche', () => {
+    expect(messageErreurConnexion([{ code: 'CUSTOMER_DISABLED', message: 'x' }])).toBe(MESSAGES_COMPTE.identifiantsIncorrects)
   })
 })
 

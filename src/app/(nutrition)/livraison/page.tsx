@@ -151,7 +151,7 @@ export default async function LivraisonPage() {
         </section>
 
         {/* Retours : « Politique de remboursement » lue dans Shopify (source unique) */}
-        <section className="mb-16 md:mb-20">
+        <section id="retours" className="mb-16 scroll-mt-28 md:mb-20">
           <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-8">
             Politique de retour
           </h2>
