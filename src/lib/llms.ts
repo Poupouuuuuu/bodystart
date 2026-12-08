@@ -101,7 +101,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
   if (fetes) {
     const sansInsecable = (t: string) => t.replace(/\u00a0/g, ' ')
     out.push(
-      `Horaires des fêtes : ${fetes.lignes.map(sansInsecable).join(' ; ')}. ${sansInsecable(fetes.exception)}`,
+      `Horaires des fêtes : ${fetes.lignes.map((l) => sansInsecable(l.charAt(0).toLowerCase() + l.slice(1))).join(' ; ')}. ${sansInsecable(fetes.exception)}`,
       ''
     )
   }

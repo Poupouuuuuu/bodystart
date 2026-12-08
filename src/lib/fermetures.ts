@@ -115,7 +115,7 @@ export const HORAIRES_FETES = {
     `Jeudi 24/12${NBSP}: 11${NBSP}h à 16${NBSP}h`,
     `Vendredi 25, samedi 26 et dimanche 27/12${NBSP}: fermé`,
     `Lundi 28, mardi 29 et mercredi 30/12${NBSP}: 11${NBSP}h à 19${NBSP}h`,
-    `Jeudi 31/12 et vendredi 1er/01${NBSP}: fermé`,
+    `Jeudi 31/12 et vendredi 01/01${NBSP}: fermé`,
     `Samedi 02/01${NBSP}: 11${NBSP}h à 19${NBSP}h`,
   ],
   /** Exception aux « jours fériés compris » de la règle générale. */
