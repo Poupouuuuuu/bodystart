@@ -21,6 +21,7 @@ import {
 } from '@/lib/shipping'
 import { STORE } from '@/lib/store-info'
 import { VILLES_DESSERVIES, formatKm, listeFr, villesLivraisonLocale } from '@/lib/zone-locale'
+import { horairesFetesActifs } from './fermetures'
 
 export interface LlmsProduct {
   title: string
@@ -75,7 +76,7 @@ function brands(products: LlmsProduct[], max = 8): string[] {
     .map(([v]) => v)
 }
 
-export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string): string {
+export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: Date = new Date()): string {
   const site = siteUrl.replace(/\/$/, '')
   // L'ordre reçu est celui des ventes (BEST_SELLING) : conservé dans chaque groupe.
   const products = allProducts.filter(isLlmsEligible)
@@ -95,6 +96,15 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string): strin
       `Ouvert du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche.`,
     ''
   )
+  // Horaires des fêtes (lib/fermetures) : retirés seuls le 02/01 au soir.
+  const fetes = horairesFetesActifs(now)
+  if (fetes) {
+    const sansInsecable = (t: string) => t.replace(/\u00a0/g, ' ')
+    out.push(
+      `Horaires des fêtes : ${fetes.lignes.map(sansInsecable).join(' ; ')}. ${sansInsecable(fetes.exception)}`,
+      ''
+    )
+  }
 
   out.push('## Pages clés', '')
   out.push(

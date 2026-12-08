@@ -69,6 +69,16 @@ describe('llms.txt', () => {
     expect(txt).toContain('du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche, même quand un jour férié tombe un dimanche.')
   })
 
+  it('horaires des fêtes : présents jusqu’au 02/01 au soir, puis retirés seuls', () => {
+    const avant = buildLlmsTxt(POOL, 'https://bodystart-nutrition.fr/', new Date('2026-12-10T10:00:00Z'))
+    const ligne = avant.split('\n').find((l) => l.startsWith('Horaires des fêtes'))!
+    expect(ligne).toContain('Jeudi 24/12 : 11 h à 16 h')
+    expect(ligne).toContain('fermé le 25/12 et le 01/01')
+    expect(ligne).not.toMatch(/\u00a0|[–—]/)
+    const apres = buildLlmsTxt(POOL, 'https://bodystart-nutrition.fr/', new Date('2027-01-03T10:00:00Z'))
+    expect(apres).not.toContain('Horaires des fêtes')
+  })
+
   it('zone desservie : les 12 communes avec trajet, livraison locale vérifiée', () => {
     expect(txt).toContain('## Zone desservie')
     expect(txt).toContain("agglomération de Saint-Quentin-en-Yvelines")

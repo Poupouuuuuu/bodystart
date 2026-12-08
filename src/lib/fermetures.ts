@@ -1,45 +1,126 @@
 // ============================================================
-// Fermetures exceptionnelles de la boutique (source unique)
+// Jours spéciaux de la boutique (source unique)
 // ============================================================
 // La règle générale ne change pas : ouvert du lundi au samedi, 11 h à 19 h,
 // jours fériés compris (store-info, BODY_START_STORES). Ici, seulement les
-// exceptions décidées par la direction, jour par jour (heure de Paris) :
-// - bandeau du header (mode saison, thème « annonce », prioritaire) ;
-// - statut « ouvert / fermé » de /stores et /conseil ;
-// - ligne « Fermeture exceptionnelle » de /stores ;
-// - JSON-LD du Store (specialOpeningHoursSpecification).
-// Une fermeture passée ne s'affiche plus nulle part : on peut la laisser ici
-// ou la retirer au ménage suivant.
+// exceptions décidées par la direction (heure de Paris) :
+// - jours fermés ou à horaires réduits : statut « ouvert / fermé » de /stores
+//   et /conseil, JSON-LD du Store (specialOpeningHoursSpecification) ;
+// - bandeaux du header (thème « annonce », prioritaire ; pendant une période
+//   décorée, il en garde le décor : lib/saison, annoncesDansLesSaisons) ;
+// - dates limites de Noël (/livraison, tiroir du panier, /stores) ;
+// - horaires des fêtes (/stores, pied de page, llms.txt).
+// Tout expire seul : rien de passé ne s'affiche, on peut laisser les entrées
+// ici ou les retirer au ménage suivant.
 //
 // Pur, sans réseau. Testé dans fermetures.test.ts.
 
 import type { PeriodeSaison } from './saison'
 
-export interface FermetureExceptionnelle {
-  /** Jour fermé, heure de Paris (AAAA-MM-JJ). */
+const NBSP = ' '
+
+export interface JourSpecial {
+  /** Jour concerné, heure de Paris (AAAA-MM-JJ). */
   date: string
   /** « mercredi 11 novembre » */
   libelle: string
-  /** Bandeau du header, de `du` à `au` (ISO UTC, inclus). */
-  bandeau: { du: string; au: string; texte: string; lien: string | null }
+  /** null : fermé toute la journée ; sinon les horaires de ce jour. */
+  horaires: { ouvre: string; ferme: string } | null
 }
 
-const NBSP = ' '
+export interface BandeauAnnonce {
+  /** Bornes ISO UTC, incluses. */
+  du: string
+  au: string
+  texte: string
+  lien: string | null
+}
 
-export const FERMETURES_EXCEPTIONNELLES: FermetureExceptionnelle[] = [
+export const JOURS_SPECIAUX: JourSpecial[] = [
+  // Décision de la direction du 10/11/2026 : fermé le mercredi 11/11/2026.
+  { date: '2026-11-11', libelle: 'mercredi 11 novembre', horaires: null },
+  // Fêtes 2026 : décisions de l'utilisateur du 02/12/2026 (demande de l'Agent
+  // Digital du 08/12). Le dimanche 27/12 est fermé comme tous les dimanches.
+  { date: '2026-12-24', libelle: 'jeudi 24 décembre', horaires: { ouvre: '11:00', ferme: '16:00' } },
+  { date: '2026-12-25', libelle: 'vendredi 25 décembre', horaires: null },
+  { date: '2026-12-26', libelle: 'samedi 26 décembre', horaires: null },
+  { date: '2026-12-31', libelle: 'jeudi 31 décembre', horaires: null },
+  { date: '2027-01-01', libelle: 'vendredi 1er janvier', horaires: null },
+]
+
+export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
   {
-    // Décision de la direction du 10/11/2026 (via Claude Gestion, demande de
-    // l'Agent Digital) : boutique fermée le mercredi 11/11/2026.
-    date: '2026-11-11',
-    libelle: 'mercredi 11 novembre',
-    bandeau: {
-      du: '2026-11-10T00:00:00.000Z',
-      au: '2026-11-11T22:59:59.000Z', // 11/11, 23 h 59 59 à Paris
-      texte: `Boutique fermée exceptionnellement le mercredi 11 novembre · Commandes Click & Collect prêtes jeudi 12/11 dès 11${NBSP}h`,
-      lien: '/livraison',
-    },
+    du: '2026-11-10T00:00:00.000Z',
+    au: '2026-11-11T22:59:59.000Z', // 11/11, 23 h 59 59 à Paris
+    texte: `Boutique fermée exceptionnellement le mercredi 11 novembre · Commandes Click & Collect prêtes jeudi 12/11 dès 11${NBSP}h`,
+    lien: '/livraison',
+  },
+  // Dates limites de Noël : chaque bandeau ne cite que les dates encore à venir.
+  {
+    du: '2026-12-08T23:00:00.000Z', // 09/12 à minuit
+    au: '2026-12-17T10:59:59.000Z', // 17/12 à midi
+    texte: `Commande avant le 17/12 midi en relais, le 18/12 midi en Colissimo, ou retire en boutique jusqu'au 24/12 à 16${NBSP}h.`,
+    lien: '/livraison#noel',
+  },
+  {
+    du: '2026-12-17T11:00:00.000Z',
+    au: '2026-12-18T10:59:59.000Z', // 18/12 à midi
+    texte: `Commande avant le 18/12 midi en Colissimo, ou retire en boutique jusqu'au 24/12 à 16${NBSP}h.`,
+    lien: '/livraison#noel',
+  },
+  {
+    du: '2026-12-18T11:00:00.000Z',
+    au: '2026-12-24T14:59:59.000Z', // 24/12 à 16 h
+    texte: `Pour Noël, retire ta commande en boutique jusqu'au jeudi 24/12 à 16${NBSP}h.`,
+    lien: '/livraison#noel',
+  },
+  {
+    du: '2026-12-24T15:00:00.000Z', // 24/12 à 16 h
+    au: '2026-12-27T22:59:59.000Z', // 27/12, 23 h 59 59
+    texte: `Boutique fermée jusqu'au lundi 28/12 à 11${NBSP}h. Le site reste ouvert${NBSP}: les commandes partent le lundi 28.`,
+    lien: '/stores',
+  },
+  {
+    du: '2026-12-30T18:00:00.000Z', // 30/12 à 19 h
+    au: '2027-01-01T22:59:59.000Z', // 01/01, 23 h 59 59
+    texte: `Boutique fermée les 31/12 et 01/01. On rouvre le samedi 02/01 à 11${NBSP}h.`,
+    lien: '/stores',
   },
 ]
+
+export interface DateLimite {
+  mode: string
+  quand: string
+  /** Fin d'affichage de la ligne (ISO UTC, incluse) : la date limite elle-même. */
+  jusqua: string
+}
+
+/** Dates limites pour Noël 2026 (décisions du 02/12/2026). */
+export const DATES_LIMITES_NOEL: DateLimite[] = [
+  { mode: 'Point relais', quand: `commande avant le jeudi 17/12 à 12${NBSP}h`, jusqua: '2026-12-17T10:59:59.000Z' },
+  { mode: 'Colissimo', quand: `commande avant le vendredi 18/12 à 12${NBSP}h`, jusqua: '2026-12-18T10:59:59.000Z' },
+  { mode: 'Retrait en boutique', quand: `jusqu'au jeudi 24/12 à 16${NBSP}h`, jusqua: '2026-12-24T14:59:59.000Z' },
+]
+
+/** Envoi des commandes pendant la fermeture de Noël (affiché jusqu'au 27/12 au soir). */
+export const ENVOI_FETES = {
+  texte: 'Les commandes du site passées du 24/12 après-midi au 27/12 partent le lundi 28/12.',
+  jusqua: '2026-12-27T22:59:59.000Z',
+}
+
+/** Horaires des fêtes 2026 (/stores, pied de page, llms.txt), affichés jusqu'au 02/01 au soir. */
+export const HORAIRES_FETES = {
+  jusqua: '2027-01-02T22:59:59.000Z',
+  lignes: [
+    `Jeudi 24/12${NBSP}: 11${NBSP}h à 16${NBSP}h`,
+    `Vendredi 25, samedi 26 et dimanche 27/12${NBSP}: fermé`,
+    `Lundi 28, mardi 29 et mercredi 30/12${NBSP}: 11${NBSP}h à 19${NBSP}h`,
+    `Jeudi 31/12 et vendredi 1er/01${NBSP}: fermé`,
+    `Samedi 02/01${NBSP}: 11${NBSP}h à 19${NBSP}h`,
+  ],
+  /** Exception aux « jours fériés compris » de la règle générale. */
+  exception: `Exception aux jours fériés${NBSP}: fermé le 25/12 et le 01/01.`,
+}
 
 /**
  * Couleurs sobres du bandeau d'annonce : fond sage, texte et liseré spruce
@@ -58,43 +139,80 @@ export function decalerDate(date: string, jours: number): string {
   return new Date(Date.UTC(a, m - 1, j + jours)).toISOString().slice(0, 10)
 }
 
-/** Le jour `date` (AAAA-MM-JJ, Paris) est-il une fermeture exceptionnelle ? */
-export function estJourFerme(date: string, fermetures: FermetureExceptionnelle[] = FERMETURES_EXCEPTIONNELLES): boolean {
-  return fermetures.some((f) => f.date === date)
+/** Horaires spéciaux du jour `date` : null s'il est fermé, undefined s'il suit la règle générale. */
+export function horairesDuJour(
+  date: string,
+  jours: JourSpecial[] = JOURS_SPECIAUX
+): { ouvre: string; ferme: string } | null | undefined {
+  const j = jours.find((x) => x.date === date)
+  return j ? j.horaires : undefined
 }
 
-/** Fermetures du jour ou à venir (heure de Paris), dans l'ordre. */
-export function fermeturesAVenir(
-  now: Date,
-  fermetures: FermetureExceptionnelle[] = FERMETURES_EXCEPTIONNELLES
-): FermetureExceptionnelle[] {
+/** Le jour `date` (AAAA-MM-JJ, Paris) est-il fermé toute la journée ? */
+export function estJourFerme(date: string, jours: JourSpecial[] = JOURS_SPECIAUX): boolean {
+  return horairesDuJour(date, jours) === null
+}
+
+/**
+ * Plage d'ouverture effective d'un jour : la plage habituelle (undefined si le
+ * jour est fermé d'habitude), sauf jour spécial (fermé ou horaires réduits).
+ */
+export function plageEffective<P extends { open: string; close: string }>(
+  date: string,
+  habituelle: P | undefined,
+  jours: JourSpecial[] = JOURS_SPECIAUX
+): { open: string; close: string } | undefined {
+  const s = horairesDuJour(date, jours)
+  if (s === null) return undefined
+  if (s) return { open: s.ouvre, close: s.ferme }
+  return habituelle
+}
+
+/** Jours spéciaux du jour ou à venir (heure de Paris), dans l'ordre. */
+export function joursSpeciauxAVenir(now: Date, jours: JourSpecial[] = JOURS_SPECIAUX): JourSpecial[] {
   const aujourdhui = dateDeParis(now)
-  return fermetures.filter((f) => f.date >= aujourdhui).sort((a, b) => a.date.localeCompare(b.date))
+  return jours.filter((j) => j.date >= aujourdhui).sort((a, b) => a.date.localeCompare(b.date))
 }
 
-/** Bandeaux des fermetures, au format du mode saison (thème « annonce », sans décor). */
-export function periodesAnnonce(fermetures: FermetureExceptionnelle[] = FERMETURES_EXCEPTIONNELLES): PeriodeSaison[] {
-  return fermetures.map((f) => ({
+/** Bandeaux, au format du mode saison (thème « annonce », sans décor). */
+export function periodesAnnonce(bandeaux: BandeauAnnonce[] = BANDEAUX_ANNONCE): PeriodeSaison[] {
+  return bandeaux.map((b) => ({
     theme: 'annonce',
-    du: new Date(f.bandeau.du).toISOString(),
-    au: new Date(f.bandeau.au).toISOString(),
-    texte: f.bandeau.texte,
-    lien: f.bandeau.lien,
+    du: new Date(b.du).toISOString(),
+    au: new Date(b.au).toISOString(),
+    texte: b.texte,
+    lien: b.lien,
     ...ANNONCE,
     decor: null,
   }))
 }
 
+/** Dates limites de Noël encore à venir à `now` (vide après le 24/12 à 16 h). */
+export function datesLimitesActives(now: Date, lignes: DateLimite[] = DATES_LIMITES_NOEL): DateLimite[] {
+  const t = now.getTime()
+  return lignes.filter((l) => t <= Date.parse(l.jusqua) + 999)
+}
+
+/** Phrase sur l'envoi des commandes pendant la fermeture, ou null hors période. */
+export function envoiFetesActif(now: Date): string | null {
+  return now.getTime() <= Date.parse(ENVOI_FETES.jusqua) + 999 ? ENVOI_FETES.texte : null
+}
+
+/** Horaires des fêtes à afficher à `now`, ou null après le 02/01 au soir. */
+export function horairesFetesActifs(now: Date): typeof HORAIRES_FETES | null {
+  return now.getTime() <= Date.parse(HORAIRES_FETES.jusqua) + 999 ? HORAIRES_FETES : null
+}
+
 /**
- * JSON-LD : un jour fermé = OpeningHoursSpecification de ce seul jour, ouvert
- * et fermé à 00:00 (forme reconnue par Google pour une fermeture).
+ * JSON-LD : un jour spécial à venir = OpeningHoursSpecification de ce seul
+ * jour ; fermé = ouvert et fermé à 00:00 (forme reconnue par Google).
  */
-export function horairesSpeciauxJsonLd(now: Date, fermetures: FermetureExceptionnelle[] = FERMETURES_EXCEPTIONNELLES) {
-  return fermeturesAVenir(now, fermetures).map((f) => ({
+export function horairesSpeciauxJsonLd(now: Date, jours: JourSpecial[] = JOURS_SPECIAUX) {
+  return joursSpeciauxAVenir(now, jours).map((j) => ({
     '@type': 'OpeningHoursSpecification',
-    validFrom: f.date,
-    validThrough: f.date,
-    opens: '00:00',
-    closes: '00:00',
+    validFrom: j.date,
+    validThrough: j.date,
+    opens: j.horaires ? j.horaires.ouvre : '00:00',
+    closes: j.horaires ? j.horaires.ferme : '00:00',
   }))
 }

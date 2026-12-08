@@ -6,7 +6,7 @@
 import { unstable_cache } from 'next/cache'
 import { cookies } from 'next/headers'
 import { periodesAnnonce } from '@/lib/fermetures'
-import { COOKIE_APERCU_SAISON, lireApercu, lireSaison, type ApercuSaison, type PeriodeSaison } from '@/lib/saison'
+import { COOKIE_APERCU_SAISON, annoncesDansLesSaisons, lireApercu, lireSaison, type ApercuSaison, type PeriodeSaison } from '@/lib/saison'
 import { shopifyFetch } from './client'
 
 const GET_SAISON = `query Saison { shop { metafield(namespace: "bodystart", key: "saison") { value } } }`
@@ -30,7 +30,9 @@ export async function getSaison(): Promise<PeriodeSaison[]> {
   // Fermetures déjà passées écartées : plus rien à afficher.
   const annonces = periodesAnnonce().filter((p) => Date.parse(p.au) >= Date.now())
   try {
-    return [...annonces, ...(await saisonEnCache())].sort((a, b) => a.du.localeCompare(b.du))
+    const saisons = await saisonEnCache()
+    // Une annonce pendant une période décorée en garde le décor (lib/saison).
+    return [...annoncesDansLesSaisons(annonces, saisons), ...saisons].sort((a, b) => a.du.localeCompare(b.du))
   } catch {
     return annonces
   }

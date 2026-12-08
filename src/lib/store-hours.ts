@@ -1,9 +1,10 @@
 // Horaires de la boutique : statut « ouvert maintenant » en heure de Paris et
 // résumé lisible, calculés depuis BODY_START_STORES[].hours (source unique).
 // Fonctions pures (l'instant est passé en paramètre), testées. Les fermetures
-// exceptionnelles (lib/fermetures) comptent comme des jours fermés.
+// exceptionnelles (lib/fermetures) comptent comme des jours fermés, et les
+// horaires réduits (24/12) remplacent la plage habituelle.
 
-import { dateDeParis, decalerDate, estJourFerme } from './fermetures'
+import { dateDeParis, decalerDate, plageEffective } from './fermetures'
 
 export interface PlageHoraire {
   /** Nom FR du jour (« Lundi »…), comme dans BODY_START_STORES. */
@@ -50,7 +51,8 @@ function plage(hours: PlageHoraire[], jour: number): PlageHoraire | undefined {
 export function statutOuverture(hours: PlageHoraire[], now: Date): { ouvert: boolean; libelle: string } {
   const { jour, minutes: cur } = heureDeParis(now)
   const date = dateDeParis(now)
-  const ouvre = (d: number) => (estJourFerme(decalerDate(date, d)) ? undefined : plage(hours, (jour + d) % 7))
+  // Jours spéciaux (lib/fermetures) : fermés, ou horaires réduits (24/12).
+  const ouvre = (d: number) => plageEffective(decalerDate(date, d), plage(hours, (jour + d) % 7))
   const aujourdhui = ouvre(0)
   if (aujourdhui) {
     if (cur >= minutes(aujourdhui.open) && cur < minutes(aujourdhui.close)) {

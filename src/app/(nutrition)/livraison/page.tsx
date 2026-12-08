@@ -14,6 +14,8 @@ import {
   formatShippingPrice,
 } from '@/lib/shipping'
 import { CONTACT_EMAIL } from '@/lib/store-info'
+import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
+import { datesLimitesActives, envoiFetesActif } from '@/lib/fermetures'
 
 const FRANCO = formatShippingPrice(FREE_SHIPPING_THRESHOLD_CENTS)
 const MR_PRICE = formatShippingPrice(MONDIAL_RELAY.priceCents)
@@ -75,6 +77,8 @@ const HERO_HIGHLIGHTS = [
 
 export default async function LivraisonPage() {
   const refund = await getRefundPolicy()
+  // Page régénérée toutes les 15 min : les dates limites passées disparaissent seules.
+  const maintenant = new Date()
 
   return (
     <div className="bg-canvas min-h-screen">
@@ -116,6 +120,14 @@ export default async function LivraisonPage() {
 
       <div className="container pb-16 md:pb-24 max-w-4xl">
         <h2 className="sr-only">Livraison & Retours détail</h2>
+
+        {/* Dates limites de Noël (lib/fermetures) : bandeau → #noel ; retirées seules. */}
+        <DatesLimitesNoel
+          id="noel"
+          lignes={datesLimitesActives(maintenant)}
+          envoi={envoiFetesActif(maintenant)}
+          className="mb-16 md:mb-20"
+        />
 
         {/* Modes de livraison */}
         <section className="mb-16 md:mb-20">

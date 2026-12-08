@@ -24,6 +24,8 @@ import { CagnotteCartWidget } from './CagnotteCartWidget'
 import RelayPickupBlock from './RelayPickupBlock'
 import PaliersCadeaux from './PaliersCadeaux'
 import { MentionCodePromo, TarifsLivraison } from './TarifsLivraison'
+import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
+import { datesLimitesActives } from '@/lib/fermetures'
 import SuggestionPalier from './SuggestionPalier'
 import { choisirSuggestion } from '@/lib/paliers/suggestion'
 import TitrePanierVide from '@/components/saison/PanierVideSaison'
@@ -684,6 +686,9 @@ export default function CartDrawer() {
                 </button>
               </div>
             )}
+
+            {/* Dates limites de Noël (lib/fermetures) : sous le choix livraison / retrait, retirées seules. */}
+            <DatesLimitesNoel compact lignes={datesLimitesActives(new Date())} className="mb-4" />
 
             {/* Point relais Mondial Relay (livraison uniquement, FACULTATIF).
                 Au-dessus du sous-total depuis le 16/10/2026 : plus bas, sous la
