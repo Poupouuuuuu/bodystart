@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { dateDeParis, decalerDate, estJourFerme } from '@/lib/fermetures'
+import { dateDeParis, decalerDate, plageEffective } from '@/lib/fermetures'
 
 interface StoreStatusV2Props {
   hours: { day: string; open: string; close: string }[]
@@ -31,11 +31,12 @@ function computeStatus(hours: StoreStatusV2Props['hours']): { open: boolean; reo
   const todayDate = dateDeParis(new Date())
 
   // Créneau OUVERT (≠ 'Fermé') dans `d` jours ; aucun un jour de fermeture
-  // exceptionnelle (lib/fermetures).
+  // exceptionnelle, horaires réduits un jour spécial (lib/fermetures).
   const slotIn = (d: number) =>
-    estJourFerme(decalerDate(todayDate, d))
-      ? undefined
-      : hours.find((h) => h.day === DAY_NAMES[(todayIdx + d) % 7] && h.open !== 'Fermé')
+    plageEffective(
+      decalerDate(todayDate, d),
+      hours.find((h) => h.day === DAY_NAMES[(todayIdx + d) % 7] && h.open !== 'Fermé')
+    )
 
   const today = slotIn(0)
   if (today) {

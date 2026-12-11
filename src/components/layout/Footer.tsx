@@ -4,6 +4,7 @@ import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
 import { decorSaison } from '@/components/saison/decors'
 import type { ThemeSaison } from '@/lib/saison'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
+import { horairesFetesActifs } from '@/lib/fermetures'
 import {
   MapPin,
   Phone,
@@ -97,6 +98,7 @@ const INSTAGRAM_URL = 'https://www.instagram.com/bodystart_nutrition/'
 
 /** theme : période du mode saison au rendu (frise décorative en tête, lib/saison). */
 export default async function Footer({ theme = null }: { theme?: ThemeSaison | null }) {
+  const fetes = horairesFetesActifs(new Date())
   const Frise = decorSaison(theme)?.Frise
   const paiement = await getMoyensPaiement()
   const badges = TRUST_BADGES.map((b) => (b.icon === ShieldCheck ? { ...b, sub: paiement.court } : b))
@@ -228,6 +230,17 @@ export default async function Footer({ theme = null }: { theme?: ThemeSaison | n
                   <Clock className="w-4 h-4 text-spruce mt-0.5 flex-shrink-0" />
                   <span>Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</span>
                 </li>
+                {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 02/01 au soir. */}
+                {fetes && (
+                  <li className="text-sm">
+                    <Link
+                      href="/stores#horaires-fetes"
+                      className="inline-flex min-h-[44px] -my-2 items-center pl-7 font-semibold text-spruce underline underline-offset-2 hover:text-fresh-deep transition-colors"
+                    >
+                      Fêtes&nbsp;: fermé les 25/12 et 01/01, horaires ici
+                    </Link>
+                  </li>
+                )}
               </ul>
             </div>
 

@@ -40,6 +40,11 @@ export interface PeriodeSaison {
   /** Texte sur l'accent (blanc ou presque noir, le plus contrasté). */
   texteSurAccent: string
   decor: DecorSaison
+  /**
+   * Bandeau d'annonce posé pendant une période décorée (annoncesDansLesSaisons) :
+   * thème, couleurs et décor de la période, texte de l'annonce ; passe avant elle.
+   */
+  prioritaire?: boolean
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -141,7 +146,42 @@ export function lireSaison(brut: unknown): PeriodeSaison[] {
 export function periodeActive(periodes: PeriodeSaison[], now: Date): PeriodeSaison | null {
   const t = now.toISOString()
   const actives = periodes.filter((p) => p.du <= t && t <= p.au)
-  return actives.find((p) => p.theme === 'annonce') ?? actives[0] ?? null
+  return actives.find((p) => p.theme === 'annonce' || p.prioritaire) ?? actives[0] ?? null
+}
+
+/**
+ * Annonces (fermetures, dates limites : lib/fermetures) face aux périodes du
+ * metafield (08/12/2026). Une annonce pendant une période d'un autre thème
+ * (Noël…) en garde le thème, les couleurs et le décor, et n'en prend que le
+ * texte et le lien : sans ça, le bandeau des dates limites de Noël éteignait
+ * tout le décor de Noël du site. Hors de toute période, elle reste une annonce
+ * sobre. Une annonce à cheval est coupée aux bornes de la période.
+ */
+export function annoncesDansLesSaisons(annonces: PeriodeSaison[], saisons: PeriodeSaison[]): PeriodeSaison[] {
+  const decorees = saisons.filter((s) => s.theme !== 'annonce')
+  const ms = (iso: string) => Date.parse(iso)
+  const iso = (t: number) => new Date(t).toISOString()
+  const resultat: PeriodeSaison[] = []
+  for (const a of annonces) {
+    const debut = ms(a.du)
+    const finExclue = ms(a.au) + 1000
+    const coupes = new Set<number>([debut, finExclue])
+    for (const s of decorees) {
+      for (const t of [ms(s.du), ms(s.au) + 1000]) if (t > debut && t < finExclue) coupes.add(t)
+    }
+    const bornes = [...coupes].sort((x, y) => x - y)
+    for (let i = 0; i < bornes.length - 1; i++) {
+      const du = bornes[i]
+      const au = bornes[i + 1] - 1000
+      const s = decorees.find((p) => ms(p.du) <= du && du <= ms(p.au))
+      resultat.push(
+        s
+          ? { ...s, du: iso(du), au: iso(au), texte: a.texte, lien: a.lien, prioritaire: true }
+          : { ...a, du: iso(du), au: iso(au) }
+      )
+    }
+  }
+  return resultat
 }
 
 /**

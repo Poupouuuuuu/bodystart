@@ -14,7 +14,9 @@ import StoreStatusV2 from '@/components/stores/StoreStatusV2'
 import { buildPageMetadata } from '@/lib/seo'
 import { CONTACT_EMAIL, GOOGLE_DIRECTIONS_URL, GOOGLE_LISTING_URL } from '@/lib/store-info'
 import { getGoogleRating, formatRating } from '@/lib/shopify/google-rating'
-import { fermeturesAVenir } from '@/lib/fermetures'
+import { datesLimitesActives, envoiFetesActif, horairesFetesActifs, joursSpeciauxAVenir } from '@/lib/fermetures'
+import { formatHeure } from '@/lib/store-hours'
+import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
 
@@ -89,9 +91,13 @@ const EYEBROW = 'text-[11px] font-semibold uppercase tracking-[0.2em] text-musta
 
 export default async function StoresPage() {
   const store = BODY_START_STORES[0]
-  // Fermetures exceptionnelles du jour ou à venir (lib/fermetures) : la page
-  // est régénérée toutes les 15 min, la ligne disparaît le lendemain.
-  const fermetures = fermeturesAVenir(new Date())
+  // Jours spéciaux, horaires des fêtes et dates limites de Noël
+  // (lib/fermetures) : la page est régénérée toutes les 15 min, tout disparaît seul.
+  const maintenant = new Date()
+  const joursSpeciaux = joursSpeciauxAVenir(maintenant)
+  const fetes = horairesFetesActifs(maintenant)
+  const datesLimites = datesLimitesActives(maintenant)
+  const envoiFetes = envoiFetesActif(maintenant)
   const [rating, paiement] = await Promise.all([getGoogleRating(), getMoyensPaiement()])
   const FAQ = faqBoutique(paiement)
 
@@ -141,11 +147,25 @@ export default async function StoresPage() {
                   <Clock className="w-5 h-5 text-spruce flex-shrink-0 mt-0.5" />
                   <span className="text-[15px] text-ink">
                     {HOURS_DISPLAY}
-                    {fermetures.map((f) => (
-                      <span key={f.date} className="mt-1 block font-semibold text-spruce">
-                        Fermeture exceptionnelle le {f.libelle}
+                    {fetes ? (
+                      <span id="horaires-fetes" className="mt-2 block scroll-mt-28">
+                        <span className="block font-semibold text-spruce">Horaires des fêtes</span>
+                        {fetes.lignes.map((l) => (
+                          <span key={l} className="block text-[14px]">
+                            {l}
+                          </span>
+                        ))}
+                        <span className="mt-1 block text-[13px] text-ink-mute">{fetes.exception}</span>
                       </span>
-                    ))}
+                    ) : (
+                      joursSpeciaux.map((j) => (
+                        <span key={j.date} className="mt-1 block font-semibold text-spruce">
+                          {j.horaires
+                            ? `Horaires spéciaux le ${j.libelle}\u00a0: ${formatHeure(j.horaires.ouvre)} à ${formatHeure(j.horaires.ferme)}`
+                            : `Fermeture exceptionnelle le ${j.libelle}`}
+                        </span>
+                      ))
+                    )}
                   </span>
                 </li>
                 {/* Téléphone et email : cibles de 44 px de haut. -my-2 garde le rythme de la
@@ -169,6 +189,8 @@ export default async function StoresPage() {
                   </a>
                 </li>
               </ul>
+
+              <DatesLimitesNoel compact lignes={datesLimites} envoi={envoiFetes} className="mt-6" />
 
               <div className="flex flex-wrap gap-3 mt-7">
                 <a href={MAPS_DIRECTIONS} target="_blank" rel="noopener noreferrer" className={BTN_PRIMARY}>
