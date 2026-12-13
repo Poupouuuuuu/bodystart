@@ -70,4 +70,5 @@ jobs:
           # echoue si une assertion echoue.
           pg_prove --verbose -h localhost -U ci -d bodystart_test \
             supabase/tests/finalize.test.sql \
-            supabase/tests/loyalty_staff.test.sql
+            supabase/tests/loyalty_staff.test.sql \
+            supabase/tests/loyalty_cards.test.sql
