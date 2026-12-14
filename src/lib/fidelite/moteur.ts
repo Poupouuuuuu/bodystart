@@ -3,9 +3,10 @@
  * fonctions SQL fidelite_* de la migration 00020, côté serveur uniquement,
  * avec le client service_role.
  *
- * Rien ne l'appelle encore, à part le cron quotidien (désactivé tant que
- * FIDELITE_MOTEUR n'est pas « actif » en production). Le webhook Shopify et la
- * caisse passeront dessus au lancement, à la place de finalize_order_loyalty.
+ * Appelé seulement si FIDELITE_MOTEUR vaut « actif » en production
+ * (moteurActif) : webhook orders/paid (commande-payee.ts), webhook des
+ * remboursements et annulations (retours-commande.ts), cron quotidien. La
+ * caisse passera dessus au lancement, à la place de finalize_order_loyalty.
  *
  * Ce qui ne dépend pas du choix remise ou carte cadeau (point 3.3) est ici :
  * taux de l'achat, gain, bonus, parrainage, utilisation (minimum, plafond),
@@ -221,22 +222,57 @@ export type ResultatRetour =
   | { traite: false; raison: 'deja_traite' | 'commande_inconnue' }
   | { traite: true; gainRetireCents: number; detteAjouteeCents: number; cagnotteRecrediteeCents: number; soldeCents: number; detteCents: number }
 
+type RetourSql = {
+  idempotent_skip: boolean
+  reason?: string
+  earn_reversed_cents?: number
+  debt_added_cents?: number
+  spend_recredited_cents?: number
+  balance_cents?: number
+  debt_cents?: number
+}
+
 /** Retour : retire la cagnotte gagnée (dette si déjà utilisée) et recrédite la cagnotte utilisée. */
 export async function retourAchat(client: SupabaseClient, entree: EntreeRetour): Promise<ResultatRetour> {
-  const r = await appeler<{
-    idempotent_skip: boolean
-    reason?: string
-    earn_reversed_cents?: number
-    debt_added_cents?: number
-    spend_recredited_cents?: number
-    balance_cents?: number
-    debt_cents?: number
-  }>(client, 'fidelite_retour', {
+  const r = await appeler<RetourSql>(client, 'fidelite_retour', {
     p_refund_ref: entree.refundRef,
     p_order_ref: entree.orderRef,
     p_refunded_eligible_cents: Math.max(0, Math.round(entree.baseRembourseeCents)),
     p_spend_recredit_cents: entree.cagnotteARecrediterCents == null ? null : Math.max(0, Math.round(entree.cagnotteARecrediterCents)),
   })
+  return resultatRetour(r)
+}
+
+export type EntreeRetourCumule = {
+  /** Référence unique du remboursement (id Shopify du refund, ou « annulation-<commande> »). */
+  refundRef: string
+  orderRef: string
+  /**
+   * Produits remboursés depuis le début de la commande, ce remboursement
+   * compris (après remises, hors cartes cadeaux).
+   */
+  produitsRembourseCumulCents: number
+  /** Produits de la commande (même lecture). */
+  produitsCommandeCents: number
+}
+
+/**
+ * Retour par part cumulée (migration 00023) : la base calcule elle-même,
+ * sous le verrou du client, ce qui reste à retirer et à recréditer. Rejoué,
+ * en double ou dans le désordre, un remboursement ne retire jamais plus que
+ * la part cumulée.
+ */
+export async function retourCumule(client: SupabaseClient, entree: EntreeRetourCumule): Promise<ResultatRetour> {
+  const r = await appeler<RetourSql>(client, 'fidelite_retour_cumul', {
+    p_refund_ref: entree.refundRef,
+    p_order_ref: entree.orderRef,
+    p_refunded_products_cents: Math.max(0, Math.round(entree.produitsRembourseCumulCents)),
+    p_order_products_cents: Math.max(0, Math.round(entree.produitsCommandeCents)),
+  })
+  return resultatRetour(r)
+}
+
+function resultatRetour(r: RetourSql): ResultatRetour {
   if (r.idempotent_skip) return { traite: false, raison: 'deja_traite' }
   if (r.reason === 'unknown_order') return { traite: false, raison: 'commande_inconnue' }
   return {

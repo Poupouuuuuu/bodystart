@@ -1,7 +1,7 @@
 -- ============================================================
 -- supabase/tests/loyalty_engine.test.sql
 -- pgTAP : migration 00020 (moteur de cagnotte de la règle du 31/10, E1b),
--- avec la signature d'achat de 00021.
+-- avec la signature d'achat de 00021 et celle de la reprise de 00024.
 -- Lancé en CI via .github/workflows/pgtap.yml.
 --
 -- Couvre : tables et droits, fin de validité (mêmes cas que
@@ -57,7 +57,7 @@ select is(
      'public.fidelite_utiliser(uuid, text, integer, text, integer, uuid, integer, numeric)',
      'public.fidelite_retour(text, text, integer, integer)',
      'public.fidelite_expirer()',
-     'public.fidelite_reprise_soldes()',
+     'public.fidelite_reprise_soldes(integer, text)',
      'public.fidelite_anonymiser(integer, integer)'
    ]) f),
   true,

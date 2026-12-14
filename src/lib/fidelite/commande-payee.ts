@@ -27,9 +27,8 @@
  * Une erreur (base, Shopify) remonte : le webhook répond 500 et Shopify
  * réessaie ; le crédit déjà fait n'est pas refait.
  *
- * Pas encore traité ici, à faire juste après et avant tout lancement :
- * annulations (orders/cancelled) et remboursements (refunds/create), qui
- * appelleront retourAchat (fidelite_retour).
+ * Annulations et remboursements, partiels compris : retours-commande.ts,
+ * appelé par le webhook des commandes mises à jour (fidelite_retour_cumul).
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { extractPhoneE164, type ShopifyOrderPayload } from '@/lib/loyalty/parse-shopify-order'

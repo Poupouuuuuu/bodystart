@@ -92,8 +92,22 @@ export class ErreurBaseCommande extends Error {
 const PASSERELLE_CARTE_CADEAU = 'gift_card'
 const PAIEMENTS_COMPTES = new Set(['sale', 'capture'])
 
-function quantite(q: number | null | undefined): number {
+/** Quantité entière positive, 0 sinon. */
+export function quantiteLigne(q: number | null | undefined): number {
   return typeof q === 'number' && Number.isInteger(q) && q > 0 ? q : 0
+}
+
+/**
+ * Ligne après remises : prix × quantité, moins les remises réparties sur la
+ * ligne (bornées au brut). Même lecture pour le crédit et pour les retours.
+ */
+export function netLigneCents(ligne: LigneCommandeShopify): { netCents: number; remiseCents: number } {
+  const brut = moneyStringToCents(ligne.price) * quantiteLigne(ligne.quantity)
+  const remise = Array.isArray(ligne.discount_allocations)
+    ? ligne.discount_allocations.reduce((s, a) => s + moneyStringToCents(a?.amount), 0)
+    : moneyStringToCents(ligne.total_discount)
+  const remiseCents = Math.min(remise, brut)
+  return { netCents: brut - remiseCents, remiseCents }
 }
 
 /** La commande a-t-elle été payée (en partie) en carte cadeau ? */
@@ -133,17 +147,12 @@ export function baseDeCagnotte(
 
   for (const ligne of commande.line_items ?? []) {
     if (!ligne) continue
-    const brut = moneyStringToCents(ligne.price) * quantite(ligne.quantity)
-    const remise = Array.isArray(ligne.discount_allocations)
-      ? ligne.discount_allocations.reduce((s, a) => s + moneyStringToCents(a?.amount), 0)
-      : moneyStringToCents(ligne.total_discount)
-    const remiseRetenue = Math.min(remise, brut)
-    const net = brut - remiseRetenue
+    const { netCents, remiseCents } = netLigneCents(ligne)
     if (ligne.gift_card === true) {
-      cartesCadeauAcheteesCents += net
+      cartesCadeauAcheteesCents += netCents
     } else {
-      produitsCents += net
-      remisesCents += remiseRetenue
+      produitsCents += netCents
+      remisesCents += remiseCents
     }
   }
 

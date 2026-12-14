@@ -9,6 +9,7 @@ import {
   montantUtilisableMax,
   moteurActif,
   retourAchat,
+  retourCumule,
   utiliserCagnotte,
 } from './moteur'
 import { REGLE_ANCIENNETE } from './regles'
@@ -197,6 +198,36 @@ describe('retourAchat', () => {
       raison: 'commande_inconnue',
     })
     expect(inconnue.rpc).toHaveBeenCalledWith('fidelite_retour', { p_refund_ref: 'r2', p_order_ref: 'o9', p_refunded_eligible_cents: 100, p_spend_recredit_cents: 400 })
+  })
+})
+
+describe('retourCumule', () => {
+  it('passe la part cumulée à fidelite_retour_cumul (centimes entiers, jamais négatifs)', async () => {
+    const ok = fauxClient({}, {
+      fidelite_retour_cumul: {
+        data: { idempotent_skip: false, earn_reversed_cents: 75, debt_added_cents: 0, spend_recredited_cents: 20, balance_cents: 300, debt_cents: 0 },
+      },
+    })
+    expect(
+      await retourCumule(ok.client, { refundRef: '9001', orderRef: '6123', produitsRembourseCumulCents: 2500.4, produitsCommandeCents: 10000 })
+    ).toEqual({ traite: true, gainRetireCents: 75, detteAjouteeCents: 0, cagnotteRecrediteeCents: 20, soldeCents: 300, detteCents: 0 })
+    expect(ok.rpc).toHaveBeenCalledWith('fidelite_retour_cumul', {
+      p_refund_ref: '9001',
+      p_order_ref: '6123',
+      p_refunded_products_cents: 2500,
+      p_order_products_cents: 10000,
+    })
+
+    const neg = fauxClient({}, { fidelite_retour_cumul: { data: { idempotent_skip: true } } })
+    expect(
+      await retourCumule(neg.client, { refundRef: '9002', orderRef: '6123', produitsRembourseCumulCents: -5, produitsCommandeCents: -1 })
+    ).toEqual({ traite: false, raison: 'deja_traite' })
+    expect(neg.rpc).toHaveBeenCalledWith('fidelite_retour_cumul', {
+      p_refund_ref: '9002',
+      p_order_ref: '6123',
+      p_refunded_products_cents: 0,
+      p_order_products_cents: 0,
+    })
   })
 })
 
