@@ -73,4 +73,5 @@ jobs:
             supabase/tests/loyalty_staff.test.sql \
             supabase/tests/loyalty_cards.test.sql \
             supabase/tests/loyalty_engine.test.sql \
-            supabase/tests/loyalty_referral_bs.test.sql
+            supabase/tests/loyalty_referral_bs.test.sql \
+            supabase/tests/loyalty_order_outcomes.test.sql

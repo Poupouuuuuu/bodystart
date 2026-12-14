@@ -21,6 +21,14 @@
  *   8. Si appliedRedemptionId : update loyalty_redemptions SET status='applied', shopify_order_id
  *
  * Idempotence cote Postgres via loyalty_processed_orders.
+ *
+ * Carte de fidélité (moteur du 31/10, 14/12/2026) : si moteurActif()
+ * (production ET FIDELITE_MOTEUR=actif), après les blocs ambassadeur, la
+ * commande part dans traiterCommandePayee (lib/fidelite/commande-payee.ts) à
+ * la place des étapes 3 à 8. Moteur coupé (aujourd'hui, et toujours en
+ * aperçu), rien ne change : route.test.ts le vérifie.
+ * Annulations et remboursements pour ce moteur : brique suivante, avant tout
+ * lancement.
  */
 import { NextResponse } from 'next/server'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
@@ -28,6 +36,8 @@ import { verifyShopifyHmac } from '@/lib/loyalty/verify-hmac'
 import { parseShopifyOrder, moneyStringToCents } from '@/lib/loyalty/parse-shopify-order'
 import { spendAmbassadorCagnotte } from '@/lib/loyalty/ambassador-redemption'
 import { finalizeOrderLoyalty } from '@/lib/loyalty/finalize'
+import { moteurActif } from '@/lib/fidelite/moteur'
+import { traiterCommandePayee } from '@/lib/fidelite/commande-payee'
 import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import {
@@ -199,6 +209,21 @@ export async function POST(req: Request) {
   } catch (err) {
     console.error('[loyalty webhook] ambassador spend error:', err)
     ambassadorSpendResult = { spend: 'error', detail: err instanceof Error ? err.message : 'unknown' }
+  }
+
+  // ─── Carte de fidélité : moteur du 31/10, seulement s'il est actif ───
+  if (moteurActif()) {
+    try {
+      const moteur = await traiterCommandePayee(supabase, ambPayload)
+      return NextResponse.json({ ok: true, moteur, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
+    } catch (err) {
+      // 500 : Shopify réessaie ; un crédit déjà fait n'est pas refait (order_ref unique).
+      console.error('[loyalty webhook] moteur fidélité error:', err)
+      return NextResponse.json(
+        { error: 'moteur_failed', detail: err instanceof Error ? err.message : 'unknown' },
+        { status: 500 }
+      )
+    }
   }
 
   if (!parsed.phoneE164) {
