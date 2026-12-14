@@ -70,15 +70,21 @@ describe('crediterAchat', () => {
             expires_at: '2028-12-31T23:00:00+00:00',
             is_first_purchase: false,
             welcome_bonus_unlocked_cents: 0,
-            referral_bonus_cents: 0,
-            referrer_id: null,
+            referral_bonus_cents: 500,
+            referee_bonus_cents: 0,
+            referee_had_bs_discount: true,
+            referrer_id: 'p1',
             balance_cents: 900,
             debt_cents: 0,
           },
         },
       }
     )
-    const r = await crediterAchat(client, { ...entree, codeParrain: '  BS-ABCDE ' }, REGLE_ANCIENNETE)
+    const r = await crediterAchat(
+      client,
+      { ...entree, codeParrain: '  bs-abcde ', codesRemise: [' bs-abcde', 'NOEL10', '', null, 'BS-ABCDE'] },
+      REGLE_ANCIENNETE
+    )
     expect(r).toEqual({
       credite: true,
       tauxBp: 400,
@@ -86,8 +92,10 @@ describe('crediterAchat', () => {
       finDeValidite: '2028-12-31T23:00:00+00:00',
       premierAchat: false,
       bonusDebloqueCents: 0,
-      parrainageCents: 0,
-      parrainId: null,
+      parrainageFilleulCents: 0,
+      parrainageParrainCents: 500,
+      remiseBsEue: true,
+      parrainId: 'p1',
       soldeCents: 900,
       detteCents: 0,
     })
@@ -101,6 +109,7 @@ describe('crediterAchat', () => {
       p_referred_by_code_used: 'BS-ABCDE',
       p_staff_user_id: null,
       p_referral_bonus_cents: 500,
+      p_discount_codes: ['BS-ABCDE', 'NOEL10'],
     })
   })
 

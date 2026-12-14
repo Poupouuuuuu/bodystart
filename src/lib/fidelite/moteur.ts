@@ -80,6 +80,12 @@ export type EntreeAchat = {
   le: Date
   /** Code de parrainage saisi au 1er achat, s'il y en a un. */
   codeParrain?: string | null
+  /**
+   * Codes de réduction appliqués à la commande. Si le code du parrain y
+   * figure, le filleul a eu la remise de l'ancien code BS- (10 € dès 60 €,
+   * jusqu'au 31/03/2027) et ne touche pas les 5 € de parrainage (00021).
+   */
+  codesRemise?: Array<string | null | undefined> | null
   staffUserId?: string | null
 }
 
@@ -92,7 +98,11 @@ export type ResultatAchat =
       finDeValidite: string
       premierAchat: boolean
       bonusDebloqueCents: number
-      parrainageCents: number
+      /** Parrainage versé à l'acheteur (0 s'il a eu la remise BS-). */
+      parrainageFilleulCents: number
+      /** Parrainage versé à son parrain. */
+      parrainageParrainCents: number
+      remiseBsEue: boolean
       parrainId: string | null
       soldeCents: number
       detteCents: number
@@ -105,9 +115,17 @@ type RetourAchatSql = {
   is_first_purchase?: boolean
   welcome_bonus_unlocked_cents?: number
   referral_bonus_cents?: number
+  referee_bonus_cents?: number
+  referee_had_bs_discount?: boolean
   referrer_id?: string | null
   balance_cents?: number
   debt_cents?: number
+}
+
+/** Codes de réduction sans vides ni doublons ; null si non transmis. */
+function codesNettoyes(codes: EntreeAchat['codesRemise']): string[] | null {
+  if (!codes) return null
+  return [...new Set(codes.map((c) => (typeof c === 'string' ? c.trim().toUpperCase() : '')).filter((c) => c.length > 0))]
 }
 
 /**
@@ -133,9 +151,10 @@ export async function crediterAchat(client: SupabaseClient, entree: EntreeAchat,
     p_eligible_cents: Math.max(0, Math.round(entree.baseCents)),
     p_rate_bp: tauxBp,
     p_purchased_at: entree.le.toISOString(),
-    p_referred_by_code_used: entree.codeParrain?.trim() || null,
+    p_referred_by_code_used: entree.codeParrain?.trim().toUpperCase() || null,
     p_staff_user_id: entree.staffUserId ?? null,
     p_referral_bonus_cents: CAGNOTTE.parrainageCents,
+    p_discount_codes: codesNettoyes(entree.codesRemise),
   })
   if (r.idempotent_skip) return { credite: false, raison: 'deja_traite', tauxBp }
 
@@ -146,7 +165,9 @@ export async function crediterAchat(client: SupabaseClient, entree: EntreeAchat,
     finDeValidite: r.expires_at ?? '',
     premierAchat: r.is_first_purchase ?? false,
     bonusDebloqueCents: r.welcome_bonus_unlocked_cents ?? 0,
-    parrainageCents: r.referral_bonus_cents ?? 0,
+    parrainageFilleulCents: r.referee_bonus_cents ?? 0,
+    parrainageParrainCents: r.referral_bonus_cents ?? 0,
+    remiseBsEue: r.referee_had_bs_discount ?? false,
     parrainId: r.referrer_id ?? null,
     soldeCents: r.balance_cents ?? 0,
     detteCents: r.debt_cents ?? 0,
