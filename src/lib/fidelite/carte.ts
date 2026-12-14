@@ -13,14 +13,20 @@ import { niveauDuClient, regleActive, type Achat, type EtatNiveau, type Regle } 
 
 export type DonneesCarte = {
   carte: { numero: string; statut: 'active' | 'blocked'; debutLe: Date; tauxMinimumBp: number | null }
-  soldeCents: number
+  /** Cagnotte disponible (lots débloqués, non expirés), jamais négative. */
+  disponibleCents: number
+  /** Dette après un retour (migration 00020), jamais négative. */
+  detteCents: number
   achats: Achat[]
 }
 
 export type EtatCarte = {
   numero: string
   active: boolean
+  /** Solde affiché : disponible moins dette (négatif tant qu'une dette court). */
   soldeCents: number
+  disponibleCents: number
+  detteCents: number
   niveau: EtatNiveau
 }
 
@@ -29,7 +35,9 @@ export function etatDeLaCarte(donnees: DonneesCarte, regle: Regle, maintenant: D
   return {
     numero: donnees.carte.numero,
     active: donnees.carte.statut === 'active',
-    soldeCents: donnees.soldeCents,
+    soldeCents: donnees.disponibleCents - donnees.detteCents,
+    disponibleCents: donnees.disponibleCents,
+    detteCents: donnees.detteCents,
     niveau: niveauDuClient(regle, {
       carteCreeeLe: donnees.carte.debutLe,
       achats: donnees.achats,
@@ -40,18 +48,19 @@ export function etatDeLaCarte(donnees: DonneesCarte, regle: Regle, maintenant: D
 }
 
 /**
- * Plus ancien instant dont les achats peuvent compter : le 1er janvier de
- * l'année précédente à 00 h, heure de Paris. Couvre les 12 derniers mois,
+ * Plus ancien instant dont les achats peuvent compter : le 1er janvier d'il y
+ * a deux ans à 00 h, heure de Paris. Couvre l'année de carte écoulée (contrôle
+ * à la date anniversaire, jusqu'à 24 mois en arrière), les 12 derniers mois,
  * l'année civile écoulée (révision des paliers) et les fenêtres glissantes des
  * achats de l'année en cours.
  */
 export function debutDeLHistorique(maintenant: Date): Date {
-  const anneePrecedente = anneeDeParis(maintenant) - 1
-  return new Date(Date.UTC(anneePrecedente - 1, 11, 31, 23, 0, 0))
+  const anneeDeDebut = anneeDeParis(maintenant) - 2
+  return new Date(Date.UTC(anneeDeDebut - 1, 11, 31, 23, 0, 0))
 }
 
 type LigneCarte = { card_number: string; status: 'active' | 'blocked'; started_at: string; min_rate_bp: number | null }
-type LigneClient = { loyalty_balance_cents: number }
+type LigneClient = { loyalty_balance_cents: number; loyalty_debt_cents: number | null }
 type LigneAchat = { eligible_cents: number; refunded_cents: number; purchased_at: string }
 
 /** Lit la carte, le solde et les achats utiles. null si le client n'a pas de carte. */
@@ -62,7 +71,11 @@ export async function chargerCarte(client: SupabaseClient, customerId: string, m
       .select('card_number, status, started_at, min_rate_bp')
       .eq('customer_id', customerId)
       .maybeSingle<LigneCarte>(),
-    client.from('loyalty_customers').select('loyalty_balance_cents').eq('id', customerId).maybeSingle<LigneClient>(),
+    client
+      .from('loyalty_customers')
+      .select('loyalty_balance_cents, loyalty_debt_cents')
+      .eq('id', customerId)
+      .maybeSingle<LigneClient>(),
     client
       .from('loyalty_purchases')
       .select('eligible_cents, refunded_cents, purchased_at')
@@ -83,7 +96,8 @@ export async function chargerCarte(client: SupabaseClient, customerId: string, m
       debutLe: new Date(carte.data.started_at),
       tauxMinimumBp: carte.data.min_rate_bp,
     },
-    soldeCents: fiche.data.loyalty_balance_cents,
+    disponibleCents: fiche.data.loyalty_balance_cents,
+    detteCents: fiche.data.loyalty_debt_cents ?? 0,
     achats: (achats.data ?? []).map((a) => ({
       le: new Date(a.purchased_at),
       montantCents: a.eligible_cents - a.refunded_cents,

@@ -44,3 +44,9 @@ export function moisEcoules(debut: string, fin: string): number {
   if (ajouterMois(debut, mois) > fin) mois -= 1
   return Math.max(0, mois)
 }
+
+/** Veille d'un jour (« 2028-03-01 » → « 2028-02-29 »). */
+export function veille(jour: string): string {
+  const [a, m, j] = jour.split('-').map(Number)
+  return new Date(Date.UTC(a, m - 1, j - 1)).toISOString().slice(0, 10)
+}

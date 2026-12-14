@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ajouterMois, anneeDeParis, jourDeParis, moisEcoules } from './dates'
+import { ajouterMois, anneeDeParis, jourDeParis, moisEcoules, veille } from './dates'
 
 describe('jourDeParis', () => {
   it('compte le jour à Paris, pas en UTC (hiver UTC+1, été UTC+2)', () => {
@@ -35,5 +35,14 @@ describe('moisEcoules', () => {
 
   it('vaut 0 si la fin précède le début', () => {
     expect(moisEcoules('2027-05-01', '2027-04-01')).toBe(0)
+  })
+})
+
+describe('veille', () => {
+  it('jour précédent, changements de mois et d’année, 29 février', () => {
+    expect(veille('2028-01-15')).toBe('2028-01-14')
+    expect(veille('2028-03-01')).toBe('2028-02-29')
+    expect(veille('2027-03-01')).toBe('2027-02-28')
+    expect(veille('2028-01-01')).toBe('2027-12-31')
   })
 })
