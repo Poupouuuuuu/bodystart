@@ -9,9 +9,10 @@
  *
  * Ce qui ne dépend pas du choix remise ou carte cadeau (point 3.3) est ici :
  * taux de l'achat, gain, bonus, parrainage, utilisation (minimum, plafond),
- * retour, expiration, anonymisation. Le calcul de la base à partir d'une
- * commande Shopify et la façon d'appliquer la cagnotte au paiement viendront
- * avec ce choix.
+ * retour, expiration, anonymisation. La base d'une commande Shopify est dans
+ * base-commande.ts (elle ne dépend pas de ce choix non plus). La façon
+ * d'appliquer la cagnotte au paiement et le non-cumul avec un code en % au
+ * paiement viendront avec ce choix.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { chargerCarte } from './carte'
