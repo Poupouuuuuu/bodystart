@@ -6,6 +6,7 @@
  *
  * Spec V2 §5 (methode A).
  */
+import { FIN_CODES_BS } from '@/lib/fidelite/codes-bs'
 import { shopifyAdminFetch } from './client'
 
 const CREATE_BASIC_DISCOUNT = `
@@ -57,7 +58,11 @@ interface DeleteResponse {
  *   - Code = referralCode (BS-XXXXX) du parrain.
  *   - Montant fixe -10 €.
  *   - Prerequisite : subtotal ≥ 60 € (la commande doit faire au moins ce montant).
- *   - Pas d'endsAt : le code reste valide tant que le parrain a un compte.
+ *   - Date de fin : 31/03/2027 à 23 h 59, heure de Paris (FIN_CODES_BS,
+ *     décision du 14/12/2026, option A) : tous les codes BS- s'arrêtent le
+ *     même jour, une seule règle en caisse. Les codes créés avant ont leur
+ *     date de fin posée au lancement (scripts/fidelite-fin-codes-bs.ts).
+ *     Après cette date, plus aucun code n'est créé (ensureReferralCodeShopify).
  *   - appliesOncePerCustomer = true : Shopify empeche la reutilisation par
  *     le meme compte client connecte (defense partielle vs guest fraud).
  *   - usageLimit = null : le code doit pouvoir servir a plusieurs filleuls.
@@ -78,12 +83,12 @@ export async function createReferralDiscountCode(opts: {
       title: `Parrainage ${opts.referralCode}${titleSuffix}`,
       code: opts.referralCode,
       startsAt: new Date().toISOString(),
-      // endsAt omis → code valide indefiniment
+      endsAt: FIN_CODES_BS,
       context: { all: 'ALL' }, // customerSelection retiré des versions récentes de l'API
       customerGets: {
         value: {
           discountAmount: {
-            amount: 10.0, // 10 euros (parrainage à vie)
+            amount: 10.0, // 10 euros, jusqu'au 31/03/2027
             appliesOnEachItem: false,
           },
         },
