@@ -26,6 +26,8 @@ const config: Config = {
         // Verts (CTA + titres). JAMAIS de grande surface vert.
         fresh:   jeton('fresh'),  // boutons / CTA, hover plus fonce
         'fresh-deep': jeton('fresh-deep'),  // hover des CTA fresh
+        achat: jeton('achat'),  // boutons d'achat : ajouter, réserver, payer
+        'achat-deep': jeton('achat-deep'),  // hover des boutons d'achat
         spruce:  jeton('spruce'),  // titres forts, accents verts
         sage:    jeton('sage'),  // pastilles benefices, surfaces vert pale
 

@@ -333,7 +333,7 @@ export function ProductCardShop({
               }
               className={cn(
                 'press inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full text-[14px] font-semibold text-white shadow-soft transition-colors',
-                etat === 'ajoute' ? 'bg-spruce' : 'bg-fresh hover:bg-fresh-deep'
+                etat === 'ajoute' ? 'bg-spruce' : 'bg-achat hover:bg-achat-deep'
               )}
             >
               {etat === 'ajout' ? (

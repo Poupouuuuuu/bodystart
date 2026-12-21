@@ -13,6 +13,11 @@
   --color-canvas: 250 248 243;       /* fond principal page */
   /* card = #FFFFFF (utiliser bg-white) */
 
+  /* Boutons d'achat (ajouter au panier, reserver, payer) et leur survol. A part
+     de fresh pour changer leur couleur sans toucher aux liens ni aux titres. */
+  --color-achat: 59 122 63;
+  --color-achat-deep: 47 100 51;
+
   /* Teinte des ombres (shadow-soft, card, lift, hero et ombres sur mesure) */
   --color-ombre: 45 90 45;
 

@@ -247,7 +247,7 @@ export default function FeuilleAjoutRapide({
               onClick={() => variante && onAjouter(variante.id)}
               className={cn(
                 'press inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-semibold transition-colors',
-                disponible ? 'bg-fresh text-white hover:bg-fresh-deep' : 'cursor-not-allowed bg-spruce/10 text-spruce/40'
+                disponible ? 'bg-achat text-white hover:bg-achat-deep' : 'cursor-not-allowed bg-spruce/10 text-spruce/40'
               )}
             >
               {disponible && variante ? `Ajouter · ${formatPrice(variante.price)}` : 'Épuisé'}

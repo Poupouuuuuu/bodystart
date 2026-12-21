@@ -13,7 +13,7 @@ describe('jetons de couleur', () => {
   const ombres = [...config.matchAll(/var\(--color-([a-z-]+)\)/g)].map((m) => m[1])
 
   it('sont bien lus depuis les variables CSS', () => {
-    expect(lus).toHaveLength(10)
+    expect(lus).toHaveLength(12)
     expect(ombres).toContain('ombre')
   })
 

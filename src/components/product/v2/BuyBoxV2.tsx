@@ -631,7 +631,7 @@ export default function BuyBoxV2({
                 // physique au clic, comme les CTA du hero.
                 'flex h-[56px] flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-all duration-200 ease-out-expo',
                 selectedVariant?.availableForSale && !adding
-                  ? 'bg-fresh shadow-card hover:bg-fresh-deep hover:shadow-lift active:scale-[0.985]'
+                  ? 'bg-achat shadow-card hover:bg-achat-deep hover:shadow-lift active:scale-[0.985]'
                   : 'cursor-not-allowed bg-ink-mute/40'
               )}
             >
@@ -814,7 +814,7 @@ export default function BuyBoxV2({
             className={cn(
               'shrink-0 h-12 md:h-11 px-6 md:px-7 rounded-full text-white font-semibold text-[15px] md:text-[14px] flex items-center justify-center gap-2 transition-colors',
               selectedVariant?.availableForSale && !adding
-                ? 'bg-fresh hover:bg-fresh-deep'
+                ? 'bg-achat hover:bg-achat-deep'
                 : 'bg-ink-mute/40 cursor-not-allowed'
             )}
           >

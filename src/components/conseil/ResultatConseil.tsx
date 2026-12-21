@@ -275,7 +275,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               type="button"
               onClick={reserver}
               disabled={lignesPanier.length === 0 || enCours !== null}
-              className="btn-primary mt-5 min-h-[52px] w-full px-5 text-center"
+              className="btn-primary mt-5 min-h-[52px] bg-achat hover:bg-achat-deep w-full px-5 text-center"
             >
               <Store className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
               {enCours === 'retrait' ? 'Réservation…' : 'Je réserve, retrait immédiat en boutique'}
@@ -373,7 +373,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               type="button"
               onClick={reserver}
               disabled={lignesPanier.length === 0 || enCours !== null}
-              className="flex h-12 flex-1 items-center justify-center rounded-full bg-fresh px-5 text-[15px] font-semibold text-white transition-colors hover:bg-fresh-deep disabled:opacity-50"
+              className="flex h-12 flex-1 items-center justify-center rounded-full bg-achat px-5 text-[15px] font-semibold text-white transition-colors hover:bg-achat-deep disabled:opacity-50"
             >
               {enCours === 'retrait' ? 'Réservation…' : 'Je réserve en boutique'}
             </button>
