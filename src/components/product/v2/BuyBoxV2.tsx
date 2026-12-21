@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
-import { ShoppingCart, Check, Minus, Plus, Truck, Store, MapPin, ShieldCheck, RotateCcw, Award, Star, Mail, Gift } from 'lucide-react'
+import { ShoppingCart, Check, Minus, Plus, Truck, Store, MapPin, ShieldCheck, RotateCcw, Award, Star, Mail, Gift, CalendarDays } from 'lucide-react'
 import { formatPrice, cn } from '@/lib/utils'
 import { formatPoids } from '@/lib/typo'
 import { GOOGLE_LISTING_URL, GOOGLE_RATING, type GoogleRating } from '@/lib/store-info'
@@ -17,6 +17,7 @@ import { initialImageIndex, libelleVariante, pickDefaultVariant, variantFromSear
 import TrackViewItem from '@/components/analytics/TrackViewItem'
 import { discountPctOf } from '@/lib/product-price'
 import { mentionCadeauFiche, type CadeauFiche } from '@/lib/paliers'
+import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
 import type { ShopifyImage, ShopifyProductVariant, BodyStartStore } from '@/lib/shopify/types'
 
 interface BuyBoxV2Props {
@@ -690,6 +691,10 @@ export default function BuyBoxV2({
               <li className="flex items-start gap-2.5">
                 <Store className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
                 <span>Utilisable en boutique à Coignières et sur le site</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CalendarDays className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
+                <span>Valable {VALIDITE_CARTE}</span>
               </li>
               <li className="flex items-start gap-2.5">
                 <Gift className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />

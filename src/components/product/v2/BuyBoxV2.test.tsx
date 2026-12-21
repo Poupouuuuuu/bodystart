@@ -230,6 +230,7 @@ describe('carte cadeau', () => {
     expect(screen.queryByRole('button', { name: 'Augmenter la quantité' })).toBeNull()
     expect(texte).toContain('Code reçu par e-mail')
     expect(texte).toContain('une carte par commande')
+    expect(texte).toContain('Valable 12\u00a0mois après l\u2019achat')
     expect(texte).not.toMatch(/retour|retrait|livraison offerte|point relais|en stock/i)
     expect(fetch).not.toHaveBeenCalled()
   })

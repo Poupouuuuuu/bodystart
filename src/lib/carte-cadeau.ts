@@ -26,6 +26,12 @@ export const MESSAGES_CARTE_CADEAU = {
   dejaLa: 'Cette carte cadeau est déjà dans ton panier (une seule par commande).',
 } as const
 
+/**
+ * Validité affichée au client avant l'achat (décidée par le gérant, 21/12/2026).
+ * Doit rester égale à l'expiration réglée dans l'admin Shopify, qui seule fait foi.
+ */
+export const VALIDITE_CARTE = '12\u00a0mois après l\u2019achat'
+
 /** Phrase du panier, sous le bouton de paiement (texte validé par Digital le 21/12/2026). */
 export const PHRASE_CODE_CARTE = 'Carte cadeau\u00a0? Tu taperas son code à l\u2019étape du paiement.'
 
