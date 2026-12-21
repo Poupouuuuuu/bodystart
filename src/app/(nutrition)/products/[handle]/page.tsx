@@ -27,6 +27,7 @@ import { productSchema } from '@/lib/jsonld/product'
 import { guidesDeFiche, rayonDeFiche } from '@/lib/rayon-fiche'
 import { altProduit } from '@/lib/alt-produit'
 import { pointsForts } from '@/lib/points-forts'
+import { estCarteCadeau } from '@/lib/carte-cadeau'
 import { cadeauDeFiche, type CadeauFiche } from '@/lib/paliers'
 import { lirePaliers } from '@/lib/paliers/serveur'
 import { periodeServeur } from '@/lib/saison'
@@ -155,6 +156,10 @@ export default async function ProductPage({ params }: Props) {
   // l'identité du magasin actif.
   const activeStore = BODY_START_STORES.find((s) => s.isActive)
 
+  // Carte cadeau (Shopify isGiftCard) : pas de suggestions, de valeurs
+  // nutritionnelles, de précautions, ni de livraison ou retour (lib/carte-cadeau).
+  const carteCadeau = estCarteCadeau(product)
+
   // Suggestions : ce qui VA AVEC ce produit (créatine, shaker, crème de riz,
   // collation sous une whey…), jamais un concurrent de la même famille ni une
   // marque exclue des blocs automatiques (lib/merchandising). Avant le
@@ -162,7 +167,9 @@ export default async function ProductPage({ params }: Props) {
   let relatedProducts: import('@/lib/shopify/types').ShopifyProduct[] = []
   try {
     // Parmi les 3 meilleures ventes de chaque famille, selon la fiche (SEO 2).
-    relatedProducts = pickComplements(product, (await getProducts({ first: 100, sortKey: 'BEST_SELLING' })).nodes, 4, 3)
+    if (!carteCadeau) {
+      relatedProducts = pickComplements(product, (await getProducts({ first: 100, sortKey: 'BEST_SELLING' })).nodes, 4, 3)
+    }
   } catch {
     // Pas de suggestions si Shopify ne répond pas (section masquée)
   }
@@ -199,7 +206,8 @@ export default async function ProductPage({ params }: Props) {
   const format = extractFormat(product.metafields)
   // Bloc « Précautions d'emploi » (complément alimentaire) : pas pour les aliments
   // courants (barres, snacks, boissons) ni les accessoires (relecture UE, 25/09/2026).
-  const showPrecautions = !['Barres protéinées', 'Snacks', 'Boissons', 'Accessoires'].includes(product.productType ?? '')
+  const showPrecautions =
+    !carteCadeau && !['Barres protéinées', 'Snacks', 'Boissons', 'Accessoires'].includes(product.productType ?? '')
 
   // Détails de livraison (source unique : src/lib/shipping.ts) — résout
   // l'avertissement Search Console « shippingDetails manquant (dans offers) ».
@@ -252,8 +260,8 @@ export default async function ProductPage({ params }: Props) {
       siteUrl,
       offre: {
         seller: { '@type': 'Organization', name: 'BodyStart Nutrition' },
-        shippingDetails,
-        hasMerchantReturnPolicy: merchantReturnPolicy,
+        // Carte cadeau : rien à expédier, et ses conditions de retour sont dans les CGV.
+        ...(carteCadeau ? {} : { shippingDetails, hasMerchantReturnPolicy: merchantReturnPolicy }),
       },
       extra: buildAggregateRating(rating),
     },
@@ -331,6 +339,7 @@ export default async function ProductPage({ params }: Props) {
             imagePack={productIsBundle && !coffret ? (images[0] ?? null) : null}
             altImages={altProduit({ title: product.title, vendor: product.vendor, format })}
             cadeauFiche={cadeauFiche}
+            carteCadeau={carteCadeau}
             rating={rating}
             googleRating={googleRating}
           />
@@ -360,7 +369,7 @@ export default async function ProductPage({ params }: Props) {
       {/* Masquee pour les bundles : un pack n'a pas de valeurs nutritionnelles
           propres (elles sont sur chaque composant) → la section "seront ajoutees
           prochainement" n'a pas de sens sur un pack. */}
-      {!productIsBundle && <NutritionTableV2 metafields={product.metafields} />}
+      {!productIsBundle && !carteCadeau && <NutritionTableV2 metafields={product.metafields} />}
 
       {/* ─── Composition + Allergenes (metafields custom.composition + custom.allergenes) ─── */}
       <CompositionV2 metafields={product.metafields} />

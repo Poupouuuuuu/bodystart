@@ -9,7 +9,7 @@
 import { createElement } from 'react'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, cleanup, waitFor } from '@testing-library/react'
-import type { ShopifyProductVariant } from '@/lib/shopify/types'
+import { BODY_START_STORES, type ShopifyProductVariant } from '@/lib/shopify/types'
 
 const viewContent = vi.fn()
 vi.mock('@/lib/meta-pixel', () => ({
@@ -192,5 +192,53 @@ describe('barre d’achat fixe : visibilité du bouton principal', () => {
     document.documentElement.style.setProperty('--bandeau-cookies', '0px')
     await waitFor(() => expect(observateurs.length).toBe(2))
     expect(observateurs[1].marge).toBe('0px 0px -8px 0px')
+  })
+})
+
+describe('carte cadeau', () => {
+  const carte = (id: string, montant: string): ShopifyProductVariant => ({
+    ...variant(id, montant, true),
+    title: montant,
+    quantityAvailable: 0,
+    price: { amount: montant.replace(/[^\d]/g, ''), currencyCode: 'EUR' },
+    selectedOptions: [{ name: 'Valeurs', value: montant }],
+  })
+  const rendre = (carteCadeau: boolean) => {
+    window.history.replaceState({}, '', '/products/carte-cadeau')
+    return render(
+      createElement(BuyBoxV2, {
+        images: [img('carte')],
+        variants: [carte('25', '25 €'), carte('50', '50 €'), carte('100', '100 €')],
+        title: 'Carte cadeau',
+        handle: 'carte-cadeau',
+        productType: '',
+        collectionName: null,
+        collectionHandle: null,
+        vendor: 'BodyStart Nutrition',
+        productId: 'gid://shopify/Product/1',
+        // Avec la boutique, comme la vraie fiche : c'est elle qui déclenche la lecture du stock.
+        activeStore: BODY_START_STORES.find((b) => b.isActive),
+        carteCadeau,
+      })
+    ).container.textContent ?? ''
+  }
+
+  it('choix du montant, sans quantité, livraison, retrait, retour ni stock', () => {
+    const texte = rendre(true)
+    expect(texte).toContain('Montant')
+    expect(texte).not.toContain('Saveur')
+    expect(screen.queryByRole('button', { name: 'Augmenter la quantité' })).toBeNull()
+    expect(texte).toContain('Code reçu par e-mail')
+    expect(texte).toContain('une carte par commande')
+    expect(texte).not.toMatch(/retour|retrait|livraison offerte|point relais|en stock/i)
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('les autres fiches gardent quantité, livraison et stock', () => {
+    const texte = rendre(false)
+    expect(texte).toContain('Saveur')
+    expect(screen.getByRole('button', { name: 'Augmenter la quantité' })).toBeTruthy()
+    expect(texte).not.toContain('Code reçu par e-mail')
+    expect(fetch).toHaveBeenCalled()
   })
 })

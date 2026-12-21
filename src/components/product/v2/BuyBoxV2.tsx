@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import Link from 'next/link'
-import { ShoppingCart, Check, Minus, Plus, Truck, Store, MapPin, ShieldCheck, RotateCcw, Award, Star } from 'lucide-react'
+import { ShoppingCart, Check, Minus, Plus, Truck, Store, MapPin, ShieldCheck, RotateCcw, Award, Star, Mail, Gift } from 'lucide-react'
 import { formatPrice, cn } from '@/lib/utils'
 import { formatPoids } from '@/lib/typo'
 import { GOOGLE_LISTING_URL, GOOGLE_RATING, type GoogleRating } from '@/lib/store-info'
@@ -77,6 +77,12 @@ interface BuyBoxV2Props {
   altImages?: string
   /** Black Week : palier qui offre une variante de cette fiche (mention sous le prix). */
   cadeauFiche?: CadeauFiche | null
+  /**
+   * Carte cadeau Shopify (lib/carte-cadeau) : « Montant » au lieu de « Saveur »,
+   * pas de quantité (une par commande), ni livraison, ni retrait, ni retour, ni
+   * stock en boutique (il n'est pas suivi : la fiche disait « Indisponible »).
+   */
+  carteCadeau?: boolean
 }
 
 const LOW_STOCK_THRESHOLD = 5
@@ -128,6 +134,7 @@ export default function BuyBoxV2({
   imagePack = null,
   altImages,
   cadeauFiche = null,
+  carteCadeau = false,
 }: BuyBoxV2Props) {
   // Variante d'ouverture (rendu serveur, donc sans ?variant=) :
   // - bundle : une variante COMPLÈTE (composants tous présents), pour ne pas
@@ -335,7 +342,7 @@ export default function BuyBoxV2({
   useEffect(() => {
     // Produits composés (packs, coffrets) compris : /api/inventory renvoie pour
     // eux le stock du composant le moins disponible (cf. lib/shopify).
-    if (!productId || !activeStore?.shopifyLocationId) return
+    if (carteCadeau || !productId || !activeStore?.shopifyLocationId) return
     let cancelled = false
     const params = new URLSearchParams({
       productId,
@@ -357,7 +364,7 @@ export default function BuyBoxV2({
     return () => {
       cancelled = true
     }
-  }, [productId, activeStore?.shopifyLocationId])
+  }, [carteCadeau, productId, activeStore?.shopifyLocationId])
 
   const storeStock = activeStore ? variantStock?.[selectedVariant.id] : undefined
   const showExactStock = storeStock !== undefined && storeStock > 0 && storeStock <= LOW_STOCK_THRESHOLD
@@ -515,7 +522,7 @@ export default function BuyBoxV2({
               {variants.length > 1 && flavors.length > 1 && (
                 <div className="mb-3 sm:mb-5">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-1.5 sm:mb-2.5">
-                    Saveur
+                    {carteCadeau ? 'Montant' : 'Saveur'}
                     {/* Sous sm, les pastilles défilent : la saveur choisie peut être hors champ. */}
                     <span className="sm:hidden normal-case tracking-normal font-medium text-ink"> · {formatPoids(selectedFlavor)}</span>
                   </p>
@@ -603,6 +610,7 @@ export default function BuyBoxV2({
 
           {/* Quantite + Ajouter au panier */}
           <div className={cn('flex items-stretch gap-3', selectedUnavailable ? 'mt-4' : 'mt-1 sm:mt-7')}>
+            {!carteCadeau && (
             <div className="inline-flex items-center border border-spruce/20 rounded-full overflow-hidden h-[56px] bg-white">
               <button
                 onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -620,6 +628,7 @@ export default function BuyBoxV2({
                 <Plus className="w-4 h-4" />
               </button>
             </div>
+            )}
 
             <button
               ref={mainCtaRef}
@@ -667,10 +676,37 @@ export default function BuyBoxV2({
             </button>
           </div>
 
+          {/* Carte cadeau : rien à livrer. Aucune promesse de délai (l'envoi de
+              l'e-mail dépend d'un réglage Shopify) ni liste de moyens de paiement
+              (tous n'acceptent peut-être pas une carte cadeau : non vérifié). */}
+          {carteCadeau && (
+            <ul data-carte-cadeau="" className="saison-reassurance mt-5 space-y-2 text-[13px] text-ink sm:mt-6 sm:space-y-2.5">
+              <li className="flex items-start gap-2.5">
+                <Mail className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
+                <span>
+                  <span className="font-semibold">Code reçu par e-mail</span>, à transmettre à qui tu veux
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Store className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
+                <span>Utilisable en boutique à Coignières et sur le site</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Gift className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
+                <span>Sans frais de livraison, une carte par commande</span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
+                <span>Paiement sécurisé</span>
+              </li>
+            </ul>
+          )}
+
           {/* Retrait et livraison (28/11/2026), juste sous le bouton : tarifs et
               seuil de lib/shipping, rien en dur. « Immédiat » seulement si la
               variante est en stock à Coignières (stock lu en direct), sinon la
               promesse serait fausse. */}
+          {!carteCadeau && (
           <ul className="saison-reassurance mt-5 space-y-2 text-[13px] text-ink sm:mt-6 sm:space-y-2.5">
             <li className="flex items-start gap-2.5">
               <Store className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
@@ -701,6 +737,7 @@ export default function BuyBoxV2({
               <span>Paiement sécurisé (CB, Apple Pay, Google Pay, PayPal, Klarna)</span>
             </li>
           </ul>
+          )}
 
           {/* Stock (DA §B.Fiche produit.1 : decision Adam) */}
           {/* Produits composés (packs, coffrets) : stock du composant le moins
@@ -710,7 +747,7 @@ export default function BuyBoxV2({
           {/* L'ESPACE est réservé dès le 1er rendu (min-h + placeholder) : le
               stock arrive par fetch client ~1s après — avant, le bloc
               s'insérait d'un coup et décalait toute la page sous le doigt (CLS). */}
-          {productId && activeStore?.shopifyLocationId && (
+          {!carteCadeau && productId && activeStore?.shopifyLocationId && (
             <div className="mt-5 pt-4 sm:mt-6 sm:pt-5 border-t border-spruce/10 min-h-[42px]">
               {variantStock === null ? (
                 <div className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-mute/50">
@@ -796,7 +833,7 @@ export default function BuyBoxV2({
           <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-4">
             <div className="min-w-0 md:flex-1">
               <p className="hidden truncate text-[14px] font-semibold text-ink md:block">{title}</p>
-              {choixVariante && (
+              {choixVariante && !carteCadeau && (
                 <p className="truncate text-[12px] leading-[1.3] text-ink-mute" title={choixVariante}>
                   {choixVariante}
                 </p>

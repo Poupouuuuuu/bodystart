@@ -5,7 +5,9 @@
 // - les blocs AUTOMATIQUES (complément des vedettes de l'accueil, suggestions
 //   sous une fiche, « Complète ta commande ») ne mettent jamais en avant les
 //   marques exclues ci-dessous. Elles restent au catalogue. Les vedettes de
-//   l'accueil choisies dans le metafield (lib/vedettes) font exception.
+//   l'accueil choisies dans le metafield (lib/vedettes) font exception ;
+// - la carte cadeau n'y entre jamais non plus (22/12/2026) : ses ventes en
+//   caisse la mettraient dans « Ce qui part vite » ;
 // - une suggestion n'est jamais un produit CONCURRENT du produit affiché (pas
 //   de whey sous une whey) : on propose ce qui va avec (créatine, shaker,
 //   crème de riz, collation…).
@@ -19,8 +21,8 @@ const norm = (s?: string | null) =>
 
 const EXCLUDED = new Set(EXCLUDED_AUTO_VENDORS.map(norm))
 
-export function isAutoPromotable(p: { vendor?: string | null }): boolean {
-  return !EXCLUDED.has(norm(p.vendor))
+export function isAutoPromotable(p: { vendor?: string | null; isGiftCard?: boolean | null }): boolean {
+  return !EXCLUDED.has(norm(p.vendor)) && p.isGiftCard !== true
 }
 
 export type Family =
@@ -100,6 +102,7 @@ interface Candidate {
   productType?: string | null
   tags?: string[] | null
   availableForSale?: boolean
+  isGiftCard?: boolean | null
 }
 
 /** Empreinte stable d'une chaîne (FNV-1a 32 bits) : même fiche, même choix. */

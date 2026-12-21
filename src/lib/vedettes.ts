@@ -5,7 +5,7 @@
 //   exclues des blocs automatiques y sont admises : choix explicite) ;
 // - s'il en manque, complément par les meilleures ventes en chiffre d'affaires
 //   sur 60 jours, hors boissons, barres, snacks, accessoires, packs et produits
-//   à moins de 20 €, marques exclues retirées (bloc automatique).
+//   à moins de 20 €, marques exclues et carte cadeau retirées (bloc automatique).
 // Pur et sans dépendance serveur (testé).
 
 import { familyOf, isAutoPromotable } from './merchandising'
@@ -44,6 +44,7 @@ interface Candidat {
   productType?: string | null
   tags?: string[] | null
   availableForSale?: boolean
+  isGiftCard?: boolean | null
   priceRange?: { minVariantPrice?: { amount: string } | null } | null
 }
 

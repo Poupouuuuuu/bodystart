@@ -157,4 +157,22 @@ describe('parseShopifyOrder', () => {
     expect(result.firstName).toBe('Marie')
     expect(result.lastName).toBe('Lambert')
   })
+
+  it('carte cadeau retirée de la base des commissions', () => {
+    const ligne = (price: string, gift_card: boolean, extra = {}) => ({ price, quantity: 1, gift_card, ...extra })
+    const base = (subtotal_price: string, line_items: ShopifyOrderPayload['line_items']) =>
+      parseShopifyOrder({ id: 1, subtotal_price, customer: { phone: '+33612345678' }, line_items }).paidItemsCents
+    // Carte de 50 € et 30 € de produits : commission sur 30 €.
+    expect(base('80.00', [ligne('50.00', true), ligne('30.00', false)])).toBe(3000)
+    // Code de 15 % sur les produits seulement : 30 - 4,50.
+    expect(
+      base('75.50', [ligne('50.00', true), ligne('30.00', false, { discount_allocations: [{ amount: '4.50' }] })])
+    ).toBe(2550)
+    // Carte seule : 0, jamais négatif.
+    expect(base('50.00', [ligne('50.00', true)])).toBe(0)
+    expect(base('40.00', [ligne('50.00', true)])).toBe(0)
+    // Sans carte ou sans lignes : comme avant.
+    expect(base('30.00', [ligne('30.00', false)])).toBe(3000)
+    expect(base('30.00', undefined)).toBe(3000)
+  })
 })
