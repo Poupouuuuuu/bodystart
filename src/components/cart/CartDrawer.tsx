@@ -816,7 +816,7 @@ export default function CartDrawer() {
                 d'environ 320 px à environ 180 px sur mobile, et les articles
                 récupèrent cette place. ─── */}
             {cart && (
-              <div className="flex-shrink-0 border-t border-spruce/10 bg-canvas px-5 pb-4 pt-3.5 shadow-[0_-8px_20px_-12px_rgba(45,90,45,0.12)] sm:px-8 sm:pb-5">
+              <div className="flex-shrink-0 border-t border-spruce/10 bg-canvas px-5 pb-4 pt-3.5 shadow-[0_-8px_20px_-12px_rgb(var(--color-ombre)/0.12)] sm:px-8 sm:pb-5">
                 <div className="mb-3 flex items-baseline justify-between">
                   <span className="text-[14px] font-bold text-ink">Total</span>
                   <span className="font-display text-2xl font-extrabold tabular-nums text-spruce">

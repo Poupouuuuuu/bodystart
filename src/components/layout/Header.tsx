@@ -517,7 +517,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                           key={result.id}
                           href={`/products/${result.handle}${result.variantId ? `?variant=${result.variantId}` : ''}`}
                           onClick={() => setIsSearchOpen(false)}
-                          className="group relative flex flex-col rounded-2xl border overflow-hidden transition-all hover:-translate-y-0.5 bg-white border-spruce/10 hover:border-spruce/30 hover:shadow-[0_8px_30px_rgba(45,90,45,0.08)]"
+                          className="group relative flex flex-col rounded-2xl border overflow-hidden transition-all hover:-translate-y-0.5 bg-white border-spruce/10 hover:border-spruce/30 hover:shadow-[0_8px_30px_rgb(var(--color-ombre)/0.08)]"
                         >
                           <div className="relative aspect-square overflow-hidden bg-canvas">
                             {result.availableForSale === false && (

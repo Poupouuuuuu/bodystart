@@ -161,7 +161,7 @@ export default function ProductGalleryV2({
                 // Une SEULE ombre portée, TEINTÉE verte : le cumul précédent
                 // (drop-shadow-2xl sur le bouton + une ombre noire ici) grisait
                 // le fond végétal sous le produit.
-                className="object-contain [filter:drop-shadow(0_22px_28px_rgba(45,90,45,0.30))] transition-transform duration-500 ease-out-expo group-hover:scale-[1.06]"
+                className="object-contain [filter:drop-shadow(0_22px_28px_rgb(var(--color-ombre)/0.30))] transition-transform duration-500 ease-out-expo group-hover:scale-[1.06]"
                 priority={selectedIndex === priorityIndex}
                 // `priority` précharge sans priorité réseau haute (Next 15) :
                 // l'image produit est le LCP de la fiche, elle passe devant.

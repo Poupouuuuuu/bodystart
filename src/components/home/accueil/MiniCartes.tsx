@@ -42,7 +42,7 @@ export default function MiniCartes({ produits, pastilles }: { produits: ShopifyP
                       fill
                       sizes="120px"
                       className={cn(
-                        'object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgba(45,90,45,0.3))]',
+                        'object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgb(var(--color-ombre)/0.3))]',
                         p.availableForSale === false && 'opacity-60 saturate-[0.55]'
                       )}
                     />

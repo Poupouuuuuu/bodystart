@@ -166,7 +166,7 @@ relancé un jour, il faudra rebâtir un outil admin propre (authentifié staff).
 
 ## Design System — Premium V2 « éditorial chaleureux » (refonte 2026-08)
 
-Source de vérité : `tailwind.config.ts` (palette + ombres) et `src/styles/globals.css`.
+Source de vérité des couleurs : les variables `--color-*` de `src/styles/globals.css` (canaux R V B, lues par `tailwind.config.ts` ; `--color-ombre` = teinte de toutes les ombres). Hors Tailwind : `rgb(var(--color-spruce) / 0.1)`, jamais la valeur en dur. Seules exceptions, sans cette feuille de style : e-mails, `app/global-error.tsx`, `themeColor`.
 Direction validée par Adam : registre Ritual / Huel / Aesop. **Ne pas réintroduire les tokens V1.**
 
 - **Surfaces** : `bg-canvas` (#FAF8F3, fond de page), `bg-white` (cartes), `bg-sage` (#EEF4EC, 3ᵉ surface / pastilles)

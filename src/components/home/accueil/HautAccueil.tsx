@@ -31,25 +31,25 @@ import MiniCartes from './MiniCartes'
 
 /** Hors saison : couleurs du site (contrastes AA sur la crème #FAF8F3). */
 const PALETTE_SITE: PaletteHero = {
-  '--h-fond': '#FAF8F3',
-  '--h-texte': '#2D5A2D',
-  '--h-texte-doux': '#6B6B66',
-  '--h-sur-titre': '#2A2A2A',
-  '--h-accent': '#3B7A3F',
-  '--h-trait': '#C9A227',
-  '--h-ligne': 'rgba(45,90,45,0.14)',
-  '--h-ligne-forte': 'rgba(45,90,45,0.24)',
+  '--h-fond': 'rgb(var(--color-canvas))',
+  '--h-texte': 'rgb(var(--color-spruce))',
+  '--h-texte-doux': 'rgb(var(--color-ink-mute))',
+  '--h-sur-titre': 'rgb(var(--color-ink))',
+  '--h-accent': 'rgb(var(--color-fresh))',
+  '--h-trait': 'rgb(var(--color-mustard))',
+  '--h-ligne': 'rgb(var(--color-spruce) / 0.14)',
+  '--h-ligne-forte': 'rgb(var(--color-spruce) / 0.24)',
   '--h-voile': '#FFFFFF',
-  '--h-voile-fort': '#EEF4EC',
-  '--h-bouton': '#3B7A3F',
+  '--h-voile-fort': 'rgb(var(--color-sage))',
+  '--h-bouton': 'rgb(var(--color-fresh))',
   '--h-bouton-texte': '#FFFFFF',
   '--h-rond': 'rgba(255,255,255,0.16)',
   '--h-rond-texte': '#FFFFFF',
-  '--h-lien': '#2D5A2D',
-  '--h-liseret': '#C9A227',
+  '--h-lien': 'rgb(var(--color-spruce))',
+  '--h-liseret': 'rgb(var(--color-mustard))',
   // Soulignement des mots en couleur (hors saison seulement : en saison, la
   // couleur d'accent du thème suffit).
-  '--h-souligne': '#C9A227',
+  '--h-souligne': 'rgb(var(--color-mustard))',
 }
 
 // Titre court (« Ta créatine 500 g offerte ») : très grand, .display-hero

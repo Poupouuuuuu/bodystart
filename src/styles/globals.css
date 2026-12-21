@@ -4,27 +4,34 @@
 
 /* ─── CSS Variables — BodyStart ──────────────────────────── */
 :root {
-  /* ─── REDESIGN V2 (source de verite, cf. tailwind.config.ts) ─── */
+  /* ─── JETONS DE COULEUR, seule source de verite (22/12/2026) ───
+     Canaux R V B sans virgule, lus par tailwind.config.ts : bg-canvas,
+     text-ink, border-spruce/10… Hors Tailwind : rgb(var(--color-spruce) / 0.1).
+     Non branches ici, car sans cette feuille de style : e-mails, page d'erreur
+     globale (app/global-error.tsx) et themeColor (app/layout.tsx). */
   /* Surfaces */
-  --color-canvas: #FAF8F3;       /* fond principal page */
+  --color-canvas: 250 248 243;       /* fond principal page */
   /* card = #FFFFFF (utiliser bg-white) */
 
+  /* Teinte des ombres (shadow-soft, card, lift, hero et ombres sur mesure) */
+  --color-ombre: 45 90 45;
+
   /* Verts (jamais en grande surface) */
-  --color-fresh: #3B7A3F;        /* CTA */
-  --color-fresh-deep: #2F6433;   /* hover CTA */
-  --color-spruce: #2D5A2D;       /* titres forts, accents */
-  --color-sage: #EEF4EC;         /* pastilles benefices */
+  --color-fresh: 59 122 63;        /* CTA */
+  --color-fresh-deep: 47 100 51;   /* hover CTA */
+  --color-spruce: 45 90 45;       /* titres forts, accents */
+  --color-sage: 238 244 236;         /* pastilles benefices */
 
   /* Textes */
-  --color-ink: #2A2A2A;
-  --color-ink-mute: #6B6B66;
+  --color-ink: 42 42 42;
+  --color-ink-mute: 107 107 102;
 
   /* Accents contextuels */
-  --color-mustard: #C9A227;
-  --color-mustard-ink: #5C4A14;
+  --color-mustard: 201 162 39;
+  --color-mustard-ink: 92 74 20;
   /* Assombri #B85C3E → #A44F33 (a11y) : l'ancien tombait à 4,27:1 sur canvas
      et 4,0:1 sur bg-terracotta/10 — sous le seuil AA 4,5:1 pour du texte 13-14px. */
-  --color-terracotta: #A44F33;
+  --color-terracotta: 164 79 51;
 
   /* ─── V1 (DEPRECATED, conserve pour pages non-refondues) ─── */
   --color-brand-primary: #2D5A3D;
@@ -68,7 +75,7 @@
      clavier — aucun halo au clic souris. Outline (≠ ring/box-shadow) : ne
      rentre pas en conflit avec les ombres existantes. */
   :focus-visible {
-    outline: 2px solid #3B7A3F; /* fresh */
+    outline: 2px solid rgb(var(--color-fresh));
     outline-offset: 2px;
   }
 

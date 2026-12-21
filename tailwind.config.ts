@@ -1,5 +1,9 @@
 import type { Config } from 'tailwindcss'
 
+// Valeurs des jetons : variables CSS de src/styles/globals.css (canaux R V B,
+// pour que les opacités du type `bg-spruce/10` continuent de fonctionner).
+const jeton = (nom: string) => `rgb(var(--color-${nom}) / <alpha-value>)`
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -13,27 +17,28 @@ const config: Config = {
         // cf. tech-specs/redesign-v2-direction-artistique.md §A.Palette
         // Regle : vert JAMAIS en grande surface, surfaces claires dominantes.
         // Utilisation a-la-Tailwind : `bg-canvas`, `text-ink`, `bg-fresh`, etc.
+        // Les valeurs vivent dans src/styles/globals.css (`--color-*`), nulle part ailleurs.
 
         // Surfaces (cream + blanc)
-        canvas:  '#FAF8F3',  // fond principal page
+        canvas:  jeton('canvas'),  // fond principal page
         // 'card' n'est pas defini : utiliser `bg-white` (norme Tailwind)
 
         // Verts (CTA + titres). JAMAIS de grande surface vert.
-        fresh:   '#3B7A3F',  // boutons / CTA, hover plus fonce
-        'fresh-deep': '#2F6433',  // hover des CTA fresh
-        spruce:  '#2D5A2D',  // titres forts, accents verts
-        sage:    '#EEF4EC',  // pastilles benefices, surfaces vert pale
+        fresh:   jeton('fresh'),  // boutons / CTA, hover plus fonce
+        'fresh-deep': jeton('fresh-deep'),  // hover des CTA fresh
+        spruce:  jeton('spruce'),  // titres forts, accents verts
+        sage:    jeton('sage'),  // pastilles benefices, surfaces vert pale
 
         // Textes
-        ink:     '#2A2A2A',  // texte courant
-        'ink-mute': '#6B6B66',  // texte secondaire (gris doux)
+        ink:     jeton('ink'),  // texte courant
+        'ink-mute': jeton('ink-mute'),  // texte secondaire (gris doux)
 
         // Accents contextuels (badges, alertes — limite a 1-2 elements/section)
-        mustard:     '#C9A227',  // best-seller, medaille
-        'mustard-ink': '#5C4A14',  // texte brun fonce sur fond mustard
+        mustard:     jeton('mustard'),  // best-seller, medaille
+        'mustard-ink': jeton('mustard-ink'),  // texte brun fonce sur fond mustard
         // Assombri #B85C3E → #A44F33 (a11y sprint 4) : l'ancien tombait sous le
         // seuil AA 4,5:1 en texte sur canvas / fonds terracotta/10.
-        terracotta:  '#A44F33',  // promo, stock bas, alerte
+        terracotta:  jeton('terracotta'),  // promo, stock bas, alerte
 
         // ─── V1 (DEPRECATED, conserve pour pages non-refondues) ──
         // A retirer au fur et a mesure que les pages migrent vers V2.
@@ -70,10 +75,10 @@ const config: Config = {
         // une ombre noire sur un fond crème « salit » l'image, une ombre teintée
         // de la couleur d'ambiance se fond dans la page. C'est un des marqueurs
         // les plus nets entre un rendu générique et un rendu soigné.
-        'soft': '0 1px 2px rgba(45,90,45,0.04), 0 2px 8px rgba(45,90,45,0.04)',
-        'card': '0 2px 4px rgba(45,90,45,0.04), 0 8px 24px -8px rgba(45,90,45,0.10)',
-        'lift': '0 4px 8px rgba(45,90,45,0.05), 0 16px 40px -12px rgba(45,90,45,0.16)',
-        'hero': '0 24px 70px -24px rgba(45,90,45,0.30)',
+        'soft': '0 1px 2px rgb(var(--color-ombre) / 0.04), 0 2px 8px rgb(var(--color-ombre) / 0.04)',
+        'card': '0 2px 4px rgb(var(--color-ombre) / 0.04), 0 8px 24px -8px rgb(var(--color-ombre) / 0.10)',
+        'lift': '0 4px 8px rgb(var(--color-ombre) / 0.05), 0 16px 40px -12px rgb(var(--color-ombre) / 0.16)',
+        'hero': '0 24px 70px -24px rgb(var(--color-ombre) / 0.30)',
       },
       transitionTimingFunction: {
         // Sorties « spring-like » (decel forte) : le mouvement démarre vite et

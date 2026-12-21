@@ -146,7 +146,7 @@ export default function BundleGalleryV2({
               priority
               fetchPriority="high"
               sizes="(max-width: 639px) 70vw, (max-width: 1024px) calc(100vw - 32px), 580px"
-              className="object-contain [filter:drop-shadow(0_22px_28px_rgba(45,90,45,0.30))]"
+              className="object-contain [filter:drop-shadow(0_22px_28px_rgb(var(--color-ombre)/0.30))]"
             />
           </div>
         </div>

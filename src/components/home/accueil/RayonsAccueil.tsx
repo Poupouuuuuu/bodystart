@@ -44,7 +44,7 @@ export default function RayonsAccueil({ rayons }: { rayons: RayonAccueil[] }) {
                         sizes="72px"
                         className={cn(
                           'object-contain transition-transform duration-500 ease-out-expo group-hover:scale-[1.07]',
-                          !r.fondBlanc && '[filter:drop-shadow(0_6px_8px_rgba(45,90,45,0.28))]'
+                          !r.fondBlanc && '[filter:drop-shadow(0_6px_8px_rgb(var(--color-ombre)/0.28))]'
                         )}
                       />
                     </span>

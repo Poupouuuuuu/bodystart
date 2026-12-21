@@ -242,7 +242,7 @@ export function ProductCardShop({
               // la carte. Ombre portée TEINTÉE verte, jamais noire.
               className={cn(
                 'relative z-10 h-[84%] w-auto max-w-[90%] object-contain transition-transform duration-500 ease-out-expo [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.05]',
-                '[filter:drop-shadow(0_16px_20px_rgba(45,90,45,0.26))]',
+                '[filter:drop-shadow(0_16px_20px_rgb(var(--color-ombre)/0.26))]',
                 soldOut && 'opacity-60 saturate-[0.55]'
               )}
             />
