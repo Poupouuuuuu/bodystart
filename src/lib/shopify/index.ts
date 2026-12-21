@@ -49,11 +49,13 @@ import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
  * qui ne les demande pas), pas de résumé : la carte n'affiche rien de plus.
  */
 export function withCardPrice<T extends ShopifyProduct>(p: T, offres?: OffresVariantes | null): T {
-  const { prixVariantes, optionsCarte, formatMeta, ...rest } = p
+  const { prixVariantes, optionsCarte, formatMeta, isGiftCard, ...rest } = p
   const avecResume = optionsCarte !== undefined || formatMeta !== undefined
   const visibles = prixVariantes ? { nodes: variantesVisibles(prixVariantes.nodes) } : undefined
   return {
     ...rest,
+    // Seulement si c'en est une : ~110 produits partent dans la charge de /products.
+    ...(isGiftCard ? { isGiftCard } : {}),
     cardPrice: computeCardPrice(visibles?.nodes ?? variantesVisibles(p.variants?.nodes ?? [])),
     ...(avecResume ? { carte: resumeCarte({ ...p, prixVariantes: visibles }, new Date(), offres) } : {}),
   } as T

@@ -16,6 +16,7 @@ import {
   messageRefusCagnotte,
 } from '@/lib/cagnotte-panier'
 import { REDEEM_CART_CAP_RATIO, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
+import { contientCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 
 // Prefix des codes generes par createRedemptionDiscountCode (cf. src/lib/shopify/loyalty-discounts.ts)
 const LOYALTY_CODE_PREFIX = 'LY-'
@@ -40,10 +41,10 @@ export function CagnotteCartWidget() {
   const [redeemAmount, setRedeemAmount] = useState(0)
   const [busy, setBusy] = useState(false)
 
-  const subtotalCents = useMemo(
-    () => eurosToCents(cart?.cost?.subtotalAmount?.amount ?? '0'),
-    [cart]
-  )
+  // Hors carte cadeau : une remise ne s'y applique pas, alors que la cagnotte
+  // est débitée du montant réservé. Sinon, avec 100 € de carte et 20 € de
+  // produits, le client réserverait 60 € et n'en verrait déduits que 20.
+  const subtotalCents = useMemo(() => eurosToCents(sousTotalHorsCarte(cart)), [cart])
 
   // Detection cagnotte appliquee : si un discountCode du cart commence par LY-
   const appliedLoyaltyCode = useMemo(() => {
@@ -167,6 +168,18 @@ export function CagnotteCartWidget() {
     )
   }
 
+  // Carte cadeau seule au panier : rien sur quoi utiliser la cagnotte.
+  if (panierCarteSeule(cart)) {
+    return (
+      <div className="bg-sage border border-spruce/10 rounded-xl px-4 py-3 mx-8 mb-4 flex items-center gap-2">
+        <Wallet className="w-4 h-4 text-spruce flex-shrink-0" />
+        <p className="text-[12px] font-medium text-ink-mute">
+          Ta cagnotte ne s&apos;utilise pas sur une carte cadeau.
+        </p>
+      </div>
+    )
+  }
+
   // Cas D : enrolled, balance >= 20 €, slider
   const cap = Math.floor(subtotalCents * CAP_RATIO)
   const maxRedeemCents = Math.min(balanceCents, cap)
@@ -256,7 +269,7 @@ export function CagnotteCartWidget() {
       </button>
 
       <p className="text-[11px] text-ink-mute font-medium mt-3 text-center">
-        Plafond {PLAFOND_CAGNOTTE} du panier. Ne s&apos;utilise pas sur les frais de port.
+        Plafond {PLAFOND_CAGNOTTE} du panier{contientCarte(cart) ? ', hors carte cadeau' : ''}. Ne s&apos;utilise pas sur les frais de port.
       </p>
     </div>
   )

@@ -26,6 +26,7 @@
 // achetées, Shopify offre les 2 Crunch et le shaker saute (accepté, message).
 
 import type { ShopifyCart } from '@/lib/shopify/types'
+import { sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import {
   CADEAU_ATTR, baseCadeaux, baseLivraison, cadeauxPayants, etatPaliers, idNumerique, periodeActive, planCadeaux, transfertsCadeaux,
   type ActionCadeau, type EtatPalier, type LigneCadeau, type Palier, type Periode,
@@ -121,7 +122,8 @@ export function calculerCadeaux(
   const baseDe = (palier: Palier & { ensemble?: number }) =>
     baseCadeaux(lignes, ensembles[palier.ensemble ?? -1] ?? new Set<string>())
   const remisesCommande = (cart.discountAllocations ?? []).reduce((s, a) => s + Number(a.discountedAmount.amount), 0)
-  const livraison = baseLivraison(Number(cart.cost.subtotalAmount.amount), remisesCommande)
+  // Carte cadeau hors base, comme le sous-total que Shopify compare au seuil de livraison.
+  const livraison = baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
 
   const signature = signatureCodes(cart)
   const ctx = {

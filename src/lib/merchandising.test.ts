@@ -91,3 +91,13 @@ describe('pickComplements, choix varié par fiche', () => {
     expect(out.map((x) => x.handle)).toEqual(['creatine-seule'])
   })
 })
+
+describe('carte cadeau', () => {
+  it('jamais dans un bloc automatique, même en stock et bien vendue', () => {
+    expect(isAutoPromotable({ vendor: 'BodyStart Nutrition', isGiftCard: true })).toBe(false)
+    expect(isAutoPromotable({ vendor: 'BodyStart Nutrition', isGiftCard: false })).toBe(true)
+    const carte = { ...p('carte-cadeau', 'Créatine'), isGiftCard: true }
+    const out = pickComplements(p('whey', 'Protéines'), [carte, p('creatine', 'Créatine')], 4, 1).map((x) => x.handle)
+    expect(out).toEqual(['creatine'])
+  })
+})
