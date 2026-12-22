@@ -1,5 +1,38 @@
 import { CHAMP_MASQUE } from '@/lib/variantes-masquees'
 
+// Toutes les variantes, champs minimaux : prix, parfums et formats de la carte,
+// calculés côté serveur (withCardPrice) puis réduits. Un seul texte pour toutes
+// les requêtes de cartes : sans selectedOptions ni image, la carte perd ses
+// parfums sans la moindre erreur (vu sur l'aperçu de l'accueil le 22/12/2026).
+export const VARIANTES_CARTE = `
+    prixVariantes: variants(first: 100) {
+      nodes {
+        # id et currentlyNotInStock : pastille « Offerte dès … » et produit
+        # tout à 0 (lib/carte-produit), calculés côté serveur puis retirés.
+        id
+        availableForSale
+        currentlyNotInStock
+        ${CHAMP_MASQUE}
+        # Parfums et formats choisis sur la carte (lib/choix-carte).
+        selectedOptions {
+          name
+          value
+        }
+        image {
+          url
+        }
+        price {
+          amount
+          currencyCode
+        }
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
+`
+
 export const PRODUCT_CARD_FRAGMENT = `
   fragment ProductCard on Product {
     id
@@ -48,34 +81,7 @@ export const PRODUCT_CARD_FRAGMENT = `
         title
       }
     }
-    # Toutes les variantes, champs minimaux : prix de carte calculé côté
-    # serveur (lib/product-price, via lib/shopify), puis réduites (carte.choix).
-    prixVariantes: variants(first: 100) {
-      nodes {
-        # id et currentlyNotInStock : pastille « Offerte dès … » et produit
-        # tout à 0 (lib/carte-produit), calculés côté serveur puis retirés.
-        id
-        availableForSale
-        currentlyNotInStock
-        ${CHAMP_MASQUE}
-        # Parfums et formats choisis sur la carte (lib/choix-carte).
-        selectedOptions {
-          name
-          value
-        }
-        image {
-          url
-        }
-        price {
-          amount
-          currencyCode
-        }
-        compareAtPrice {
-          amount
-          currencyCode
-        }
-      }
-    }
+    ${VARIANTES_CARTE}
     variants(first: 2) {
       # first: 2 (et pas 1) : le « + » des cartes doit savoir si le produit a
       # PLUSIEURS variantes (nodes.length > 1) pour ne jamais ajouter la 1re à
@@ -328,23 +334,7 @@ const CHAMPS_CARTE_ACCUEIL = `
             title
           }
         }
-        # Toutes les variantes, champs minimaux : prix de carte (cf. PRODUCT_CARD_FRAGMENT).
-        prixVariantes: variants(first: 100) {
-          nodes {
-            id
-            availableForSale
-            currentlyNotInStock
-            ${CHAMP_MASQUE}
-            price {
-              amount
-              currencyCode
-            }
-            compareAtPrice {
-              amount
-              currencyCode
-            }
-          }
-        }
+        ${VARIANTES_CARTE}
         variants(first: 2) {
           # first: 2 (et pas 1), comme PRODUCT_CARD_FRAGMENT : le quick-add
           # « + » de ProductCardShop (home best-sellers) doit savoir si le
