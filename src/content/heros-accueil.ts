@@ -81,7 +81,7 @@ export const DIAPOS: DiapoAccueil[] = [
     alt: 'Sac de gainer Mutant Mass posé sur une pierre noire, avec des flocons d’avoine et du caramel',
     titre: ['Prise', 'de masse.'],
     texte: 'Des gainers de 2,27 à 6,8 kg, pour ceux qui ont du mal à prendre du poids.',
-    boutons: [{ label: 'Voir les gainers', href: '/products?cat=proteines&tag=gainer' }],
+    boutons: [{ label: 'Voir les gainers', href: '/categories/gainers' }],
     stock: { etiquette: 'gainer' },
   },
   {

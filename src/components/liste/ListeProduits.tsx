@@ -37,6 +37,8 @@ interface Props {
   produits: ShopifyProduct[]
   /** Page d'un rayon : ce rayon, sans onglets des autres. */
   rayon?: string
+  /** Page d'une famille du rayon (gainers…) : pas de tuile qui renvoie vers les autres familles. */
+  uneFamille?: boolean
   /** Stock à Coignières par produit (« Plus que 3 »). */
   stockByProductId?: Record<string, number>
   /** « Tous les produits » : 12 cartes, « Voir plus », et les liens des pages suivantes. */
@@ -59,7 +61,7 @@ function LecteurAdresse({ onLire }: { onLire: (params: URLSearchParams) => unkno
   return null
 }
 
-export default function ListeProduits({ produits, rayon, stockByProductId, parPages = false }: Props) {
+export default function ListeProduits({ produits, rayon, uneFamille = false, stockByProductId, parPages = false }: Props) {
   const rayonFixe = rayon ?? null
   const [filtres, setFiltres] = useState<Filtres>(() => filtresDepart(rayonFixe))
   // Cartes montrées par « Voir plus », pour cette sélection-là : une autre repart à 12.
@@ -150,7 +152,7 @@ export default function ListeProduits({ produits, rayon, stockByProductId, parPa
   }
 
   const parDefaut = memesFiltres(filtres, filtresDepart(rayonFixe))
-  const tuiles = rayon === 'proteines' && !filtres.famille && !filtres.parfum
+  const tuiles = rayon === 'proteines' && !uneFamille && !filtres.famille && !filtres.parfum
   const objectif = OBJECTIFS_LISTE.find((o) => o.cle === filtres.objectif)
   const n = liste.lignes.length
 

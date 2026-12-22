@@ -48,7 +48,7 @@ export const ONGLETS: Onglet[] = [
     label: 'Prise de masse',
     familles: ['gainer', 'glucides'],
     liens: [
-      { label: 'Voir les gainers', href: '/products?cat=proteines&tag=gainer' },
+      { label: 'Voir les gainers', href: '/categories/gainers' },
       { label: 'Voir la crème de riz et les glucides', href: '/categories/glucides' },
     ],
   },

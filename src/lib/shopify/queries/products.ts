@@ -155,6 +155,38 @@ export const INDEX_RECHERCHE = `
   }
 `
 
+// Tableau comparatif d'une famille (lib/comparatif) : seulement ce qu'il lit.
+export const FICHES_COMPARABLES = `
+  query FichesComparables($query: String!) {
+    products(first: 50, sortKey: BEST_SELLING, query: $query) {
+      nodes {
+        handle
+        title
+        format: metafield(namespace: "custom", key: "format") {
+          value
+        }
+        valeurs: metafield(namespace: "custom", key: "valeurs_nutritionnelles") {
+          value
+        }
+        variants(first: 100) {
+          nodes {
+            id
+            availableForSale
+            ${CHAMP_MASQUE}
+            price {
+              amount
+            }
+            selectedOptions {
+              name
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 export const GET_PRODUCT_BY_HANDLE = `
   query GetProductByHandle($handle: String!) {
     product(handle: $handle) {

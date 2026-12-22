@@ -26,8 +26,9 @@ export interface Dose {
   mot: string
 }
 
-const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ | /g, ' ').trim()
-const nombre = (s: string) => parseFloat(s.replace(/[  \s]/g, '').replace(',', '.'))
+export const normTexte = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/ | /g, ' ').trim()
+const norm = normTexte
+export const nombre = (s: string) => parseFloat(s.replace(/[  \s]/g, '').replace(',', '.'))
 
 const NOMBRE = String.raw`(\d{1,3}(?:[  \s]\d{3})+(?:[.,]\d+)?|\d+(?:[.,]\d+)?)`
 const PIECES: [RegExp, string][] = [
@@ -111,7 +112,7 @@ export function lireTableau(contenu: string | null | undefined): TableauNutritio
   return tableau.entetes.length ? tableau : null
 }
 
-const POUR_100 = /pour 100 ?(g|ml)\b/
+export const POUR_100 = /pour 100 ?(g|ml)\b/
 const MOTS_DOSE = 'dose|portion|mesure|prise|barre|canette|bouteille|shot|cookie'
 
 /** Mot du premier « dose », « portion », « canette »… du texte ; « dose » sinon, ou quand il en faut 2 (« 24 g (2 mesures) »). */
@@ -121,7 +122,7 @@ const motDeDose = (texte: string) => {
 }
 
 /** Quantité d'une dose écrite dans un titre de colonne, null si absente, ambiguë ou pour 100 g. */
-function doseDeTitre(titre: string): Dose | null {
+export function doseDeTitre(titre: string): Dose | null {
   const t = norm(titre)
   if (!/^(pour|par)\b|^\d/.test(t) || POUR_100.test(t)) return null
   if (/\d\s*(a|-|ou)\s*\d/.test(t)) return null // « 11,5 à 15,5 g », « 1-2/jour »
@@ -164,7 +165,9 @@ export function doseDeFiche(valeurs: string | null | undefined, formatMeta: stri
 
 // ─── Prix ───
 
-const euros = (montant: number) => formatPrice({ amount: montant.toFixed(2), currencyCode: 'EUR' })
+/** Arrondi au centime le plus proche : `toFixed` seul rend 1,84 pour 36,90 / 20 = 1,845. */
+export const euros = (montant: number) =>
+  formatPrice({ amount: (Math.round(montant * 100 + 1e-6) / 100).toFixed(2), currencyCode: 'EUR' })
 const chiffre = (n: number) => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(n)
 const pluriel = (n: number, mot: string) => (n > 1 ? `${mot}s` : mot)
 /** Pas « le dose » : masculin pour quatre mots seulement. */
@@ -185,6 +188,9 @@ export function prixAuKilo(prix: number, q: Quantite | null): string | null {
   return `${euros((prix / q.valeur) * 1000)} ${q.unite === 'g' ? 'le kilo' : 'le litre'}`
 }
 
+/** Doses entières d'un pot. Arrondi des divisions décimales : 2,01 kg de 30 g font 67 doses, pas 66. */
+export const dosesEntieres = (contenu: number, dose: number) => Math.floor(contenu / dose + 1e-6)
+
 /**
  * « 75 doses de 30 g, soit 1,20 € la dose ». Nombre de doses entières. Null si
  * la dose n'est pas écrite, si les unités ne se comparent pas (ml et g), ou si
@@ -193,8 +199,7 @@ export function prixAuKilo(prix: number, q: Quantite | null): string | null {
 export function prixALaDose(prix: number, q: Quantite | null, dose: Dose | null): string | null {
   if (!q || !dose || q.unite !== dose.quantite.unite || dose.quantite.valeur <= 0) return null
   const d = dose.quantite
-  // Arrondi des divisions décimales : 2,01 kg de 30 g font 67 doses, pas 66.
-  const doses = Math.floor(q.valeur / d.valeur + 1e-6)
+  const doses = dosesEntieres(q.valeur, d.valeur)
   if (doses < 2) return null
   const parDose = euros(prix / doses)
   if (d.unite !== 'g' && d.unite !== 'ml' && d.valeur === 1) {

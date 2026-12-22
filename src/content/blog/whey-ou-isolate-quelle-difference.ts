@@ -128,7 +128,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Tu débutes et tu hésites encore ? On a écrit un guide dédié : [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant). Et pour comparer toutes les références, direction notre rayon [protéines en poudre](/categories/proteines)."
+          "text": "Tu débutes et tu hésites encore ? On a écrit un guide dédié : [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant). Et pour comparer les produits en stock : [nos isolates](/categories/whey-isolate), [nos clear whey](/categories/clear-whey), ou tout notre rayon [protéines en poudre](/categories/proteines)."
         }
       ]
     },

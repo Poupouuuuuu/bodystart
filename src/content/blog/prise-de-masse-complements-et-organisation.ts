@@ -77,7 +77,7 @@ export const priseDeMasseComplementsEtOrganisation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "C'est la question qu'on entend le plus au comptoir à Coignières : « quel gainer pour prendre du poids ? ». On répond toujours par une autre question : combien de calories tu manges déjà ? Si tes repas couvrent ton surplus, tu n'as pas besoin de gainer. Si ton appétit bloque, un shake entre les repas est la façon la plus simple de combler l'écart."
+          "text": "C'est la question qu'on entend le plus au comptoir à Coignières : « quel gainer pour prendre du poids ? ». On répond toujours par une autre question : combien de calories tu manges déjà ? Si tes repas couvrent ton surplus, tu n'as pas besoin de gainer. Si ton appétit bloque, un shake entre les repas est la façon la plus simple de combler l'écart : compare [nos gainers dose par dose](/categories/gainers)."
         },
         {
           "type": "p",
