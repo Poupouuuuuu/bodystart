@@ -84,6 +84,10 @@ const NUANCES: Record<string, Teintes> = {
   Watermelon: ['#EF5668', '#5FAE56'],
   'Blood Orange': ['#E2502A'],
   Cola: ['#5A2A1C'],
+  // Pump 3G et Moonstruck II ZERO, en ligne le 28/12 (Agent Digital, 22/12/2026)
+  'Icy Blue Raz': ['#2F7FE0'],
+  'Candy Coke': ['#5A2A1C'],
+  'Fruit Fight': ['#E4572E'],
   'Bubble Gum': ['#F79AC0'],
   Tropical: ['#F59B2B', '#E84F7A'],
 }
@@ -110,7 +114,7 @@ const FAMILLES: [couleur: string, parfums: string[]][] = [
       'Apple Raspberry',
     ],
   ],
-  ['#8E1B2F', ['Cerise', 'Cherry', 'Sour Cherry']],
+  ['#8E1B2F', ['Cerise', 'Cherry', 'Sour Cherry', 'Devil Cherry']],
   ['#6F4E37', ['Pêche Ice Tea']],
   ['#F39C12', ['Orange', 'Tangy Orange', 'Citron', 'Lemon', 'Pink Lemonade', 'Lime Lemon', 'Twisted Limeade', 'Citrus Berry']],
   ['#F7C531', ['Tropical Fruits', 'Tropical Sourz', 'Mad Mango', 'Ananas', 'Passion', 'Piña Colada']],

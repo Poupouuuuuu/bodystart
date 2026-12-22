@@ -27,7 +27,7 @@ export const FAMILLES_PARFUM: readonly FamilleParfum[] = [
 const REGLES: readonly [cle: string | null, motif: RegExp][] = [
   [null, /white choc|strudel/],
   // Bonbon ou goût « bleu », pas un fruit rouge.
-  ['fruits', /blue raspberry|apple raspberry|citrus berry/],
+  ['fruits', /blue raspberry|blue raz|apple raspberry|citrus berry/],
   ['cookie', /cookie/],
   ['caramel', /caramel/],
   ['noisette-pistache', /noisette|pista|hazelnut|chocotella/],

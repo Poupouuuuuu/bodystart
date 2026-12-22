@@ -14,6 +14,16 @@ describe('couleurs des parfums', () => {
     expect(fondParfum('Framboise')).toBe('#D6334A')
   })
 
+  it('parfums des fiches du 28/12 (Pump 3G, Moonstruck II ZERO)', () => {
+    expect(['Fruit Burst', 'Icy Blue Raz', 'Candy Coke', 'Devil Cherry', 'Fruit Fight'].map(fondParfum)).toEqual([
+      '#2D8CFF',
+      '#2F7FE0',
+      '#5A2A1C',
+      '#8E1B2F',
+      '#E4572E',
+    ])
+  })
+
   it('parfum inconnu : gris, jamais une couleur inventée', () => {
     expect(teintesParfum('Energy Burst')).toEqual([COULEUR_INCONNUE])
     expect(fondParfum('')).toBe(COULEUR_INCONNUE)
