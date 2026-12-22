@@ -35,7 +35,7 @@ import {
 import type { ShopifyProduct, ShopifyCollection, ShopifyCart, ShopifyBlog, ShopifyArticle } from './types'
 import type { CartUserError, CartWarning } from '@/lib/panier-ajout'
 import { computeCardPrice } from '@/lib/product-price'
-import { variantesVisibles } from '@/lib/variantes-masquees'
+import { aDesVariantes, variantesVisibles } from '@/lib/variantes-masquees'
 import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
 
 // ─── PRODUITS ────────────────────────────────────────────────
@@ -94,7 +94,7 @@ export async function getProducts(options?: {
     }),
     options?.offres ?? null,
   ])
-  return { ...data.products, nodes: data.products.nodes.map((p) => withCardPrice(p, offres)) }
+  return { ...data.products, nodes: data.products.nodes.filter(aDesVariantes).map((p) => withCardPrice(p, offres)) }
 }
 
 export interface SitemapProduct {
@@ -110,9 +110,12 @@ export async function getSitemapProducts(): Promise<SitemapProduct[]> {
   let after: string | null = null
   for (let page = 0; page < 4; page++) {
     const data: {
-      products: { pageInfo: { hasNextPage: boolean; endCursor: string | null }; nodes: SitemapProduct[] }
+      products: {
+        pageInfo: { hasNextPage: boolean; endCursor: string | null }
+        nodes: (SitemapProduct & { variants?: { nodes: { id: string }[] } })[]
+      }
     } = await shopifyFetch(GET_SITEMAP_PRODUCTS, { first: 250, after })
-    out.push(...data.products.nodes)
+    out.push(...data.products.nodes.filter(aDesVariantes).map(({ handle, updatedAt, productType, tags }) => ({ handle, updatedAt, productType, tags })))
     if (!data.products.pageInfo.hasNextPage) break
     after = data.products.pageInfo.endCursor
   }
@@ -128,7 +131,7 @@ export const getProductByHandle = cache(async (handle: string) => {
     GET_PRODUCT_BY_HANDLE,
     { handle }
   )
-  return data.product ? withCardPrice(sansVariantesMasquees(data.product)) : null
+  return data.product && aDesVariantes(data.product) ? withCardPrice(sansVariantesMasquees(data.product)) : null
 })
 
 /**
@@ -139,7 +142,7 @@ export const getCoffrets = cache(async (): Promise<ShopifyProduct[]> => {
   const data = await shopifyFetch<{ products: { nodes: ShopifyProduct[] } }>(GET_COFFRETS, {
     query: `tag:${COFFRETS_TAG}`,
   })
-  return data.products.nodes.filter(estCoffret)
+  return data.products.nodes.filter((p) => estCoffret(p) && aDesVariantes(p))
 })
 
 export const getFeaturedProducts = cache(async (): Promise<ShopifyProduct[]> => {
@@ -151,7 +154,7 @@ export const getFeaturedProducts = cache(async (): Promise<ShopifyProduct[]> => 
     const data = await shopifyFetch<{ products: { nodes: ShopifyProduct[] } }>(
       GET_FEATURED_PRODUCTS
     )
-    return availableFirst(data.products.nodes.map((p) => withCardPrice(p)))
+    return availableFirst(data.products.nodes.filter(aDesVariantes).map((p) => withCardPrice(p)))
   } catch {
     // Sans cles API : section vide (graceful)
     return []
@@ -173,7 +176,9 @@ export const getCollectionByHandle = cache(async (handle: string, productsFirst 
     GET_COLLECTION_BY_HANDLE,
     { handle, productsFirst }
   )
-  return data.collection
+  const { collection } = data
+  if (!collection?.products) return collection
+  return { ...collection, products: { ...collection.products, nodes: collection.products.nodes.filter(aDesVariantes) } }
 })
 
 // ─── BLOG ────────────────────────────────────────────────────
