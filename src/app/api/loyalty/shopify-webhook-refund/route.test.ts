@@ -21,6 +21,8 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
     return process.env.FIDELITE_MOTEUR === 'actif'
   },
 }))
+const essai = vi.hoisted(() => vi.fn(async () => false))
+vi.mock('@/lib/fidelite/essai', () => ({ commandeDEssai: essai }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: m.client }))
 vi.mock('@/lib/loyalty/revoke', () => ({ revokeReferralReward: m.revokeReferral, reverseLoyaltySpend: m.reverseSpend }))
@@ -151,5 +153,16 @@ describe('POST /api/loyalty/shopify-webhook-refund, moteur de la carte actif (pr
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'moteur_failed', detail: 'connexion perdue' })
     for (const f of leviers()) expect(f).not.toHaveBeenCalled()
+  })
+})
+
+describe('essai en caisse, cagnotte fermée', () => {
+  it('remboursement d’une commande d’essai : nouveau moteur ; toute autre : l’ancien', async () => {
+    essai.mockResolvedValueOnce(true)
+    await appeler(PARTIEL)
+    expect(m.traiter).toHaveBeenCalledTimes(1)
+    await appeler(TOTAL)
+    expect(m.traiter).toHaveBeenCalledTimes(1)
+    for (const f of leviers()) expect(f).toHaveBeenCalled()
   })
 })

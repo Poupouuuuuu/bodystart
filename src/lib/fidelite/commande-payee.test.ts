@@ -51,6 +51,11 @@ describe('commande payée', () => {
     expect(m.adherer).not.toHaveBeenCalled()
   })
 
+  it('vente d’essai, cagnotte fermée : l’ouverture n’est pas déclenchée', async () => {
+    expect((await traiterCommandePayee(base([membre]), commande(), undefined, true)).issue).toBe('credite')
+    expect(m.ouvrir).not.toHaveBeenCalled()
+  })
+
   it('bon : débité avant le gain, au montant vraiment déduit', async () => {
     const r = await traiterCommandePayee(base([membre]), commande({ discount_codes: [{ code: 'bon5', amount: '5.00' }] }))
     expect(m.bon).toHaveBeenCalledWith(expect.anything(), { customerId: 'c1', orderRef: '77', cents: 500, canal: 'online' })
