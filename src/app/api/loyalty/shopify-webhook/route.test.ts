@@ -21,9 +21,11 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
     return process.env.FIDELITE_MOTEUR === 'actif'
   },
 }))
-const essai = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null))
+const essai = vi.hoisted(() => vi.fn(async () => false))
 const dejaEssai = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai, commandeDEssai: dejaEssai }))
+const note = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/fidelite/journal', async (vrai) => ({ ...(await vrai<typeof import('@/lib/fidelite/journal')>()), noterAlerte: note }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: m.from }) }))
 vi.mock('@/lib/loyalty/finalize', () => ({ finalizeOrderLoyalty: m.finalize }))
@@ -47,6 +49,7 @@ import { POST } from './route'
 
 type Appel = { table: string; methode: string; args: unknown[] }
 let appels: Appel[] = []
+let connu = true
 
 /** Base factice : client trouvé par téléphone, parrain BS-AB2CD connu, aucun ambassadeur ni réservation. */
 function installerBase() {
@@ -67,7 +70,7 @@ function installerBase() {
     q.then = (res: any, rej: any) => {
       let data: unknown = null
       if (table === 'loyalty_customers') {
-        data = filtres.some((f) => f.methode === 'in') ? [{ id: 'p1', referral_code: 'BS-AB2CD' }] : { id: 'c1' }
+        data = filtres.some((f) => f.methode === 'in') ? [{ id: 'p1', referral_code: 'BS-AB2CD' }] : connu ? { id: 'c1' } : null
       }
       if (table === 'ambassadors' || table === 'loyalty_redemptions') data = []
       return Promise.resolve({ data, error: null }).then(res, rej)
@@ -105,6 +108,7 @@ beforeEach(() => {
   m.finalize.mockResolvedValue(RESULTAT_FINALIZE)
   m.spendAmb.mockResolvedValue({ spent: false, reason: 'no_redemption' })
   m.traiter.mockResolvedValue({ issue: 'credite', orderRef: '6123456789', canal: 'online', customerId: 'c1', baseCents: 4000, gainCents: 120 })
+  connu = true
   installerBase()
   vi.spyOn(console, 'log').mockImplementation(() => {})
   vi.spyOn(console, 'error').mockImplementation(() => {})
@@ -134,6 +138,23 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte coupé', () => {
     })
     expect(m.traiter).not.toHaveBeenCalled()
     expect(appels.some((a) => a.table === 'loyalty_order_outcomes')).toBe(false)
+  })
+
+  it('acheteur inconnu : personne n’est inscrit ni ne reçoit de code sans l’avoir demandé', async () => {
+    connu = false
+    const res = await appeler({ ...COMMANDE, discount_codes: [{ code: 'BIENVENUE5', amount: '5.00' }] })
+    expect(await res.json()).toMatchObject({ ok: true, skip_reason: 'not_a_member' })
+    expect(m.upsertCustomer).not.toHaveBeenCalled()
+    expect(m.ensureCode).not.toHaveBeenCalled()
+    expect(m.finalize).not.toHaveBeenCalled()
+  })
+
+  it('acheteur inconnu avec un code BS- : inscrit, pour que son parrain soit payé', async () => {
+    connu = false
+    m.upsertCustomer.mockResolvedValue({ id: 'c9', referralCode: 'BS-ZZZZZ', email: null })
+    await appeler(COMMANDE)
+    expect(m.upsertCustomer).toHaveBeenCalledTimes(1)
+    expect(m.finalize.mock.calls[0][1]).toMatchObject({ customerId: 'c9', referredByCodeUsed: 'BS-AB2CD' })
   })
 
   it('commande sans téléphone : même saut qu’aujourd’hui', async () => {
@@ -186,10 +207,9 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte actif (productio
 
 describe('essai en caisse, cagnotte fermée', () => {
   it('vente de la fiche d’essai : nouveau moteur sans reprise des membres, l’ancien n’est pas appelé', async () => {
-    const completee = { ...COMMANDE, complete: true }
-    essai.mockResolvedValueOnce(completee)
+    essai.mockResolvedValueOnce(true)
     expect((await appeler(COMMANDE)).status).toBe(200)
-    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), completee, undefined, true)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
     expect(m.finalize).not.toHaveBeenCalled()
   })
 

@@ -22,7 +22,12 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
   },
 }))
 const essai = vi.hoisted(() => vi.fn(async () => false))
-vi.mock('@/lib/fidelite/essai', () => ({ commandeDEssai: essai }))
+const venteEssai = vi.hoisted(() => vi.fn(async () => false))
+vi.mock('@/lib/fidelite/essai', () => ({ commandeDEssai: essai, venteDEssai: venteEssai }))
+const rattraper = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null))
+vi.mock('@/lib/fidelite/commande-payee', async (vrai) => ({ ...(await vrai<typeof import('@/lib/fidelite/commande-payee')>()), rattraperCommande: rattraper }))
+const note = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/fidelite/journal', async (vrai) => ({ ...(await vrai<typeof import('@/lib/fidelite/journal')>()), noterAlerte: note }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: m.client }))
 vi.mock('@/lib/loyalty/revoke', () => ({ revokeReferralReward: m.revokeReferral, reverseLoyaltySpend: m.reverseSpend }))
@@ -164,5 +169,28 @@ describe('essai en caisse, cagnotte fermée', () => {
     await appeler(TOTAL)
     expect(m.traiter).toHaveBeenCalledTimes(1)
     for (const f of leviers()) expect(f).toHaveBeenCalled()
+  })
+})
+
+describe('client associé après la vente', () => {
+  const RECENTE = { ...COMMANDE, financial_status: 'paid', processed_at: new Date(Date.now() - 36e5).toISOString(), customer: { id: 42 } }
+
+  it('fermée : la fiche d’essai seulement ; ouverte : toutes', async () => {
+    rattraper.mockClear()
+    await appeler(RECENTE)
+    expect(rattraper).not.toHaveBeenCalled()
+    venteEssai.mockResolvedValueOnce(true)
+    await appeler(RECENTE)
+    expect(rattraper).toHaveBeenLastCalledWith(CLIENT, RECENTE, true)
+    vi.stubEnv('FIDELITE_MOTEUR', 'actif')
+    await appeler(RECENTE)
+    expect(rattraper).toHaveBeenLastCalledWith(CLIENT, RECENTE, false)
+  })
+
+  it('journal : présence du client et du numéro, jamais leur valeur', async () => {
+    note.mockClear()
+    await appeler({ ...RECENTE, customer: { id: 42, phone: '+33700000009', email: 'a@exemple.fr' } })
+    expect(note).toHaveBeenCalledWith('maj', { commande: '6123456789', client: true, telephone: true, essai: false, resultat: 'ancien moteur' })
+    expect(JSON.stringify(note.mock.calls)).not.toMatch(/700000009|exemple/)
   })
 })
