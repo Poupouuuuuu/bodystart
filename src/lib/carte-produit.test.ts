@@ -110,6 +110,7 @@ describe('pastille « Offerte dès … »', () => {
     const offres = offresDePaliers(config, { [SHAKER]: false }, MAINTENANT)
     expect(offres[CREA]).toEqual({ libelle: 'Offerte dès 100\u00a0€', fin: '2026-11-28T23:59:59+01:00' })
     expect(offres[SHAKER]).toBeUndefined()
+    expect(offresDePaliers(config, {}, MAINTENANT)[SHAKER].libelle).toBe('Offert dès 150\u00a0€')
   })
   it('rien hors période', () => {
     expect(offresDePaliers(config, {}, new Date('2026-11-29T00:30:00+01:00'))).toEqual({})

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { acheteursRecents, synchroniserBons, synchroniserDiamant } from '@/lib/fidelite/bons'
 import { jourDeParis } from '@/lib/fidelite/dates'
+import { retirerAnciennesAlertes } from '@/lib/fidelite/anciennes-alertes'
 import { relierAnciens } from '@/lib/fidelite/fiches'
 import { noterAlerte } from '@/lib/fidelite/journal'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
@@ -20,7 +21,8 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 //    l'expiration). 4. Étiquettes de bons et du cadeau Diamant en retard.
 //
 // Cagnotte fermée : seulement le lien entre les anciens membres et leur fiche
-// Shopify (lib/fidelite/fiches). Hors production : rien.
+// Shopify (lib/fidelite/fiches), et le retrait des alertes de commande créées par
+// l'application en juin 2026. Hors production : rien.
 //
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 
@@ -37,6 +39,7 @@ export async function GET(req: Request) {
   if (process.env.VERCEL_ENV !== 'production') return NextResponse.json({ ok: true, actif: false })
   const supabase = getLoyaltyAdminClient()
   const anciens = await relierAnciens(supabase).catch((err) => (console.error('[fidelite/quotidien] anciens membres :', err), null))
+  await retirerAnciennesAlertes().catch((err) => console.error('[fidelite/quotidien] anciennes alertes :', err))
   if (anciens) noterAlerte('anciens', { resultat: `${anciens.vus} vus, ${anciens.relies} reliés, ${anciens.fini ? 'fini' : 'à suivre'}` })
   if (!moteurActif()) return NextResponse.json({ ok: true, actif: false, anciens })
 

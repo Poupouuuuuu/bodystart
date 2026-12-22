@@ -101,10 +101,13 @@ const cadeauDe = (annee: number): CadeauDiamant => ({
   jusquAu: `${annee + 1}-03-31`,
 })
 
+/** Premier cadeau en 2027 : la cagnotte ouvre fin décembre 2026 (Gestion, 22/12/2026). */
+export const PREMIERE_ANNEE_DIAMANT = 2027
+
 /** Années dont le cadeau peut encore servir : la précédente jusqu'au 31 mars, puis celle en cours. */
 export function anneesDiamant(maintenant: Date): CadeauDiamant[] {
   const jour = jourDeParis(maintenant)
-  return [cadeauDe(anneeDeParis(maintenant) - 1), cadeauDe(anneeDeParis(maintenant))].filter((c) => jour <= c.jusquAu)
+  return [cadeauDe(anneeDeParis(maintenant) - 1), cadeauDe(anneeDeParis(maintenant))].filter((c) => c.annee >= PREMIERE_ANNEE_DIAMANT && jour <= c.jusquAu)
 }
 
 /** Atteint avec ces achats ? Un niveau Diamant gardé au 1er janvier ne redonne pas le cadeau. */
