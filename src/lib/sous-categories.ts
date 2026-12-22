@@ -1,5 +1,5 @@
 // ============================================================
-// Sous-catégories du catalogue (pastilles de /products)
+// Sous-catégories du catalogue (onglets de famille des listes)
 // ============================================================
 // Un produit est rangé sous une sous-catégorie quand il porte l'une de ses
 // étiquettes Shopify (casse et accents ignorés).
@@ -26,7 +26,7 @@ export const PRIORITE_PROTEINES = ['vegetale', 'mix', 'clear-whey', 'isolate', '
 /**
  * Pastilles de chaque rayon, par clé de rayon (= `?cat=` de /products = slug
  * de /categories/[slug]). Source unique du catalogue et des pages catégorie
- * (déplacées depuis ProductsPageClient le 28/11/2026, contenu inchangé).
+ * (lib/liste-produits).
  * Sous-catégories Protéines du 18/11/2026 (Gestion et Boutique) ; caséine
  * retirée (plus en rayon depuis le 25/10/2026).
  */

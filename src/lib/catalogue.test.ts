@@ -18,6 +18,19 @@ describe('pagination du catalogue', () => {
     expect(ordre.at(-1)?.handle).toBe('p1')
     expect(ordre[1].handle).toBe('p2')
   })
+  it('« Les plus vendus » : ordre des ventes, petits prix après les pots dans la première page seulement', () => {
+    const p = (handle: string, productType: string, dispo = true) => ({ handle, productType, availableForSale: dispo })
+    const pots = Array.from({ length: 10 }, (_, i) => p(`pot-${i}`, 'Protéines'))
+    const ventes = [p('barre', 'Barres protéinées'), ...pots.slice(0, 5), p('canette', 'Boissons'), ...pots.slice(5), p('shaker', 'Accessoires'), p('fini', 'Protéines', false)]
+    const ordre = ordreCatalogue(ventes).map((x) => x.handle)
+    expect(ordre).toEqual([...pots.map((x) => x.handle), 'barre', 'canette', 'shaker', 'fini'])
+    // Les 12 premiers sont les 12 plus vendus en stock.
+    const douze = ventes.filter((x) => x.availableForSale).slice(0, 12).map((x) => x.handle)
+    expect(new Set(ordre.slice(0, 12))).toEqual(new Set(douze))
+    // Repasser la liste déjà rangée (pages 2, 3…) ne change rien ; un épuisé ne remonte jamais.
+    expect(ordreCatalogue(ordreCatalogue(ventes))).toEqual(ordreCatalogue(ventes))
+    expect(ordreCatalogue([p('a', 'Boissons'), p('b', 'Protéines', false)]).map((x) => x.handle)).toEqual(['a', 'b'])
+  })
   it('liens : la page 1 est /products', () => {
     expect(lienPage(1)).toBe('/products')
     expect(lienPage(2)).toBe('/products/page/2')

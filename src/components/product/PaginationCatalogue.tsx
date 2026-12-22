@@ -11,12 +11,11 @@ import { cn } from '@/lib/utils'
  */
 export default function PaginationCatalogue({ page, pages }: { page: number; pages: number }) {
   if (pages <= 1) return null
-  const pastille =
-    'inline-flex h-11 min-w-[44px] items-center justify-center rounded-full px-3 text-[14px] font-semibold transition-colors'
-  const lien = cn(pastille, 'bg-white text-spruce shadow-soft hover:bg-sage')
+  const pastille = 'inline-flex h-11 min-w-[44px] items-center justify-center border-[1.5px] px-3 text-[15px] font-[550] transition-colors'
+  const lien = cn(pastille, 'border-ligne hover:border-ink')
   return (
     <nav aria-label="Pages du catalogue" className="mt-8">
-      <p className="mb-3 text-center text-[12px] text-ink-mute">Tout le catalogue, page par page</p>
+      <p className="mb-3 text-center text-[14px] text-ink-mute">Tout le catalogue, page par page</p>
       <ul className="flex flex-wrap items-center justify-center gap-1.5">
         {page > 1 && (
           <li>
@@ -29,7 +28,7 @@ export default function PaginationCatalogue({ page, pages }: { page: number; pag
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
           <li key={n}>
             {n === page ? (
-              <span aria-current="page" className={cn(pastille, 'saison-actif bg-spruce text-white')}>
+              <span aria-current="page" className={cn(pastille, 'saison-actif border-ink bg-ink text-white')}>
                 {n}
               </span>
             ) : (

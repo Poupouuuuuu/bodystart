@@ -12,6 +12,7 @@
 //
 // Pur, sans réseau. Testé dans catalogue.test.ts.
 
+import { familyOf, type Family } from '@/lib/merchandising'
 import { availableFirst } from '@/lib/product-order'
 
 export const PAR_PAGE = 12
@@ -22,12 +23,10 @@ export function estPackCatalogue(p: { productType?: string | null }): boolean {
 }
 
 /**
- * Tête de la vue par défaut (demande de Gestion, 28/11/2026) : les vedettes de
- * l'accueil (metafield bodystart.accueil_vedettes, dans son ordre), en stock
- * seulement, puis tout le reste dans l'ordre reçu (meilleures ventes), sans
- * doublon. Une vedette épuisée, absente du catalogue (pack) ou citée deux
- * fois ne prend pas de place en tête. Avant : la Crunch Bar à 2,90 € et une
- * canette ouvraient le catalogue.
+ * Vedettes de Gestion en tête (metafield bodystart.accueil_vedettes, dans son
+ * ordre), en stock seulement, puis tout le reste dans l'ordre reçu, sans
+ * doublon. Sert aux onglets de l'accueil (lib/accueil-rayons). Du 28/11 au
+ * 22/12/2026, elles ouvraient aussi /products ; depuis, voir ordreCatalogue.
  */
 export function vedettesDabord<T extends { handle: string; availableForSale?: boolean; carte?: { epuise?: true } | null }>(
   produits: T[],
@@ -45,9 +44,23 @@ export function vedettesDabord<T extends { handle: string; availableForSale?: bo
   return [...tete, ...produits.filter((p) => !pris.has(p.handle))]
 }
 
-/** Ordre de la vue par défaut de /products : meilleures ventes, épuisés en fin de liste. */
-export function ordreCatalogue<T extends { availableForSale?: boolean }>(produits: T[]): T[] {
-  return availableFirst(produits)
+/** Petits prix pris au comptoir. */
+const EN_FIN: Family[] = ['collation', 'boisson', 'shaker', 'accessoire']
+
+/**
+ * Ordre de la vue par défaut de /products, annoncé « Les plus vendus » : le
+ * classement des ventes de Shopify, caisse comprise (Gestion, 22/12/2026 : « les
+ * vraies ventes »). Dans la première page seulement, barres, boissons,
+ * accessoires et carte cadeau passent après les pots, comme sur l'accueil : les 12 premiers
+ * restent les 12 plus vendus, sans canette en ouverture. Épuisés en fin de liste.
+ */
+export function ordreCatalogue<
+  T extends { availableForSale?: boolean; productType?: string | null; tags?: string[] | null; isGiftCard?: boolean | null },
+>(produits: T[]): T[] {
+  const ordre = availableFirst(produits)
+  const tete = ordre.slice(0, PAR_PAGE).filter((p) => p.availableForSale !== false)
+  const enFin = (p: T) => p.isGiftCard === true || EN_FIN.includes(familyOf(p))
+  return [...tete.filter((p) => !enFin(p)), ...tete.filter(enFin), ...ordre.slice(tete.length)]
 }
 
 export function nombreDePages(total: number): number {

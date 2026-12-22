@@ -2,7 +2,7 @@
  * Registre des pages catégories SEO (/categories/[slug]).
  *
  * Les slugs sont VOLONTAIREMENT identiques aux filtres `?cat=` de /products
- * (cf. ProductsPageClient) : une seule taxonomie.
+ * (cf. lib/liste-produits) : une seule taxonomie.
  * Chaque intro est UNIQUE, answer-first (c'est quoi / pour qui / comment
  * choisir), voix de marque, allégations UE 1924/2006 propres.
  *
@@ -25,11 +25,12 @@ export interface CategoryPage {
   /** ≤ 155 car. */
   metaDescription: string
   h1: string
+  /** Titre du texte de conseil, sous la grille. */
+  titreConseil: string
   /** 100-200 mots, answer-first. Inline autorisé : aucun (texte brut). */
   intro: string[]
   /** Produits phares liés dans le bloc « Nos choix » (handles RÉELS). */
   featured: { handle: string; label: string }[]
-  related: { slug: string; label: string }[]
   /** Article(s) de blog liés (slugs du registre blog). */
   guides: { slug: string; label: string }[]
   /** FAQ affichée sous la grille + JSON-LD FAQPage (texte brut, mot pour mot). */
@@ -66,6 +67,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       "Whey, isolate, mix, clear whey, gainer, protéines végétales et d'œuf : en rayon à Coignières (78), livrées partout en France. Conseil gratuit en boutique.",
     h1: 'Protéines en poudre : whey, isolate, mix et gainers',
+    titreConseil: 'Bien choisir ta protéine',
     intro: [
       "Une protéine en poudre sert à une chose simple : atteindre ton quota de protéines du jour quand l'assiette ne suffit pas. Les protéines contribuent au maintien et au développement de la masse musculaire. C'est le complément le plus utile en musculation, et le premier qu'on conseille au comptoir.",
       "Comment choisir ? Si tu débutes ou que tu cherches le meilleur rapport qualité-prix, une whey concentrée (~70-80 % de protéines) fait parfaitement le travail. Si tu digères mal le lactose ou que tu veux le produit le plus pur en sèche, passe sur une isolate (≥ 90 % de protéines, quasi sans lactose). Et si ton problème est de manger assez en prise de masse, un gainer ajoute des calories pratiques à ta journée.",
@@ -74,12 +76,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'whey-native-protimuscle', label: 'Whey Native Protimuscle, la valeur sûre' },
       { handle: 'iso-fusion-protein', label: 'Iso Fusion Protein, pois, œuf et lait' },
       { handle: 'mutant-mass', label: 'Mutant Mass, le gainer prise de masse' },
-    ],
-    related: [
-      { slug: 'creatine', label: 'Créatine' },
-      { slug: 'glucides', label: 'Glucides' },
-      { slug: 'acides-amines', label: 'Acides aminés' },
-      { slug: 'barres-proteinees', label: 'Barres protéinées' },
     ],
     guides: [
       { slug: 'whey-ou-isolate-quelle-difference', label: 'Whey ou isolate : quelle différence ?' },
@@ -101,6 +97,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       "Créatine monohydrate pure ou aromatisée, des marques qu'on utilise nous-mêmes. 3 g par jour. Conseil gratuit à Coignières, livraison offerte dès 85 €.",
     h1: 'Créatine monohydrate : pure ou aromatisée',
+    titreConseil: 'Bien choisir ta créatine',
     intro: [
       "La créatine est l'un des compléments les plus étudiés de la nutrition sportive. Prise à raison de 3 g par jour, elle améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée, comme les séries lourdes en musculation. La forme de référence est la créatine monohydrate, à prendre tous les jours, à l'heure qui t'arrange.",
       "Comment choisir ? Toutes nos créatines sont de la créatine monohydrate en poudre : la différence se joue sur le goût (neutre, à mélanger à ta boisson, ou aromatisée) et la finesse de mouture (micronisée, elle se dissout mieux). L'une des versions aromatisées ajoute aussi bêta-alanine, taurine et vitamines B. Pas besoin de phase de charge : la régularité fait tout. Comme tout complément, elle s'utilise dans le cadre d'une alimentation variée et équilibrée et d'un mode de vie sain. Elle s'adresse aux adultes qui s'entraînent de façon intense.",
@@ -108,10 +105,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     featured: [
       { handle: 'dedicated-nutrition-micronized-creatine-monohydrate', label: 'Micronized Creatine Monohydrate Dedicated, sans arôme' },
       { handle: 'clear-pro-creatine', label: 'Clear Pro Creatine Eric Favre, version aromatisée' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'pre-workout', label: 'Pré-workout' },
     ],
     guides: [
       { slug: 'creatine-avant-ou-apres-seance', label: 'Créatine : avant ou après la séance ?' },
@@ -151,6 +144,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       'Crunch Bar, Barre Délice, Flapjack : environ 20 g de protéines par barre, dès 2,90 €. Retrait gratuit à Coignières, livraison offerte dès 85 €.',
     h1: 'Barres protéinées : environ 20 g de protéines par barre',
+    titreConseil: 'Bien choisir ta barre',
     intro: [
       "Une barre protéinée, c'est l'en-cas pratique quand tu n'as pas de shaker sous la main : autour de 20 g de protéines dans une barre qui se glisse dans un sac de sport ou un tiroir de bureau. On en a trois styles en rayon : la Crunch Bar de Warrior qui croustille, la Barre Délice d'Eric Favre enrobée de chocolat, et le Flapjack de Warrior, moelleux, aux flocons d'avoine.",
       "Comment choisir ? Regarde d'abord la texture et le goût : c'est ce qui fait qu'on la finit. Puis la source de protéines (lait, collagène, soja, féverole ou gélatine selon la barre) et les édulcorants : les barres au maltitol peuvent avoir des effets laxatifs en cas de consommation excessive. Compte une à deux barres par jour, pas plus. Une barre reste un en-cas : elle ne remplace pas un repas.",
@@ -159,10 +153,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'crunch-bar-barre-proteinee', label: 'Crunch Bar Warrior, la croustillante' },
       { handle: 'barre-delice-needs-barre-proteinee', label: 'Barre Délice Eric Favre, 3 goûts' },
       { handle: 'warrior-raw-protein-flapjack-75-g', label: 'Flapjack Warrior, aux flocons d’avoine' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'creatine', label: 'Créatine' },
     ],
     guides: [
       { slug: 'combien-de-proteines-par-jour', label: 'Combien de protéines par jour ?' },
@@ -199,6 +189,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       'Pré-workout avec ou sans caféine : on le choisit avec toi au comptoir de notre boutique de Coignières (78). Conseil gratuit, sans rendez-vous.',
     h1: 'Pré-workout : avec ou sans caféine ?',
+    titreConseil: 'Bien choisir ton pré-workout',
     // Version « en boutique, conseil au comptoir » (décision de Gestion du
     // 18/11/2026) : les pré-workouts se choisissent en boutique, la page
     // reste au menu et au sitemap même sans produit en ligne.
@@ -218,10 +209,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       titre: 'Pour composer le tien, en ligne',
       texte: "Les ingrédients qu'on retrouve dans la plupart des formules, à l'unité :",
     },
-    related: [
-      { slug: 'acides-amines', label: 'Acides aminés' },
-      { slug: 'creatine', label: 'Créatine' },
-    ],
     guides: [{ slug: 'pre-workout-avec-ou-sans-cafeine', label: 'Pré-workout : avec ou sans caféine ?' }],
     faq: [
       {
@@ -254,6 +241,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       'EAA complets, BCAA, glutamine, citrulline et bêta-alanine. Le rayon acides aminés au complet, à Coignières et en livraison partout en France.',
     h1: 'Acides aminés : EAA, BCAA, glutamine et citrulline',
+    titreConseil: 'Bien choisir tes acides aminés',
     intro: [
       "Les acides aminés sont les briques des protéines. En complément, on les utilise de façon ciblée : les EAA (9 acides aminés essentiels) comme boisson d'entraînement complète, les BCAA en boisson pendant la séance, la citrulline et la bêta-alanine autour de l'entraînement, la glutamine après.",
       "Comment choisir ? Si ton apport en protéines est déjà solide, les acides aminés sont un confort, pas une priorité. Si tu dois choisir un seul produit, les EAA contiennent les BCAA plus les six autres essentiels. Entraînement à jeun ou alimentation végétarienne : c'est là qu'ils prennent le plus de sens.",
@@ -262,10 +250,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'hit-eaa', label: 'HIT EAA DY Nutrition, les essentiels à 26,90 €' },
       { handle: 'yeaah-eaa', label: 'YEAAH EAA Dedicated' },
       { handle: 'citrulline-malate-2-1-applied-nutrition-poudre-300-g', label: 'Citrulline Malate 2:1 Applied Nutrition, la citrulline à l’unité' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'pre-workout', label: 'Pré-workout' },
     ],
     guides: [{ slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' }],
   },
@@ -277,6 +261,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       'L-carnitine, CLA et formules avec caféine pour accompagner une sèche. À utiliser avec un déficit calorique. Conseil en boutique à Coignières.',
     h1: 'Brûleurs : L-carnitine et CLA',
+    titreConseil: 'Bien choisir ton brûleur',
     intro: [
       "Soyons clairs : aucun complément ne fait perdre de gras sans déficit calorique. Les produits de ce rayon (L-carnitine, CLA, formules avec caféine) s'utilisent en accompagnement d'une sèche déjà structurée : alimentation contrôlée, entraînement régulier, sommeil correct.",
       "Comment choisir ? La L-carnitine est le grand classique autour de l'entraînement, le CLA un acide gras en softgel, à prendre une fois par jour, et les formules complètes combinent plusieurs ingrédients (caféine, plantes, vitamines) pour les pratiquants avancés. Si tu démarres ta sèche, viens en boutique avec tes objectifs : on te dira honnêtement si un brûleur a sa place dans ton plan. Et parfois, la réponse est non.",
@@ -284,10 +269,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     featured: [
       { handle: 'l-carnitine-1500-120-gelules', label: 'L-Carnitine 1500, la carnitine en gélules' },
       { handle: 'cla-dy-90-softgels', label: 'CLA DY Nutrition, 1 softgel par jour' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'sante', label: 'Santé & bien-être' },
     ],
     guides: [
       { slug: 'comment-faire-une-seche', label: 'Comment faire une sèche : le guide complet' },
@@ -303,6 +284,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       "Crème de riz, Cluster Dextrin et boissons d'effort : des glucides pratiques pour la prise de masse et l'entraînement. Conseil gratuit à Coignières.",
     h1: "Glucides : crème de riz, Cluster Dextrin et boissons d'effort",
+    titreConseil: 'Bien choisir tes glucides',
     intro: [
       "Les glucides en poudre servent deux objectifs : ajouter des calories en prise de masse sans manger plus de volume (crème de riz), et apporter des glucides pendant ou autour des séances longues (Cluster Dextrin, boissons d'effort glucidiques).",
       "Comment choisir ? Pour augmenter tes apports quotidiens, la crème de riz se mélange à la whey ou au lait en collation. Pour les séances longues, une dextrine cyclique comme le Cluster Dextrin se boit pendant l'effort. Le bon choix dépend surtout de ton volume d'entraînement : on en parle en boutique si besoin.",
@@ -311,10 +293,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'creme-de-riz-bio', label: 'Crème de Riz Nutrimuscle' },
       { handle: 'cluster-dextrin-dextrine-cyclique-1-2-kg', label: 'Cluster Dextrin Nutrimuscle, l’intra-training' },
       { handle: 'cream-of-rice-creme-de-riz-2-kg', label: 'Cream of Rice Trained by JP, sac de 2 kg' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'creatine', label: 'Créatine' },
     ],
     guides: [{ slug: 'prise-de-masse-complements-et-organisation', label: 'Prise de masse : comment s’organiser ?' }],
   },
@@ -328,6 +306,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     metaDescription:
       'Vitamine D, magnésium, ZMA, oméga 3, collagène : le rayon santé et bien-être du sportif. En stock à Coignières, livraison partout en France.',
     h1: 'Santé & bien-être : vitamines, minéraux et essentiels',
+    titreConseil: 'Bien choisir tes essentiels',
     intro: [
       "Avant les compléments de performance, il y a les fondations : la vitamine D contribue au fonctionnement normal du système immunitaire, le magnésium contribue à réduire la fatigue et à une fonction musculaire normale, les oméga 3 EPA et DHA contribuent à une fonction cardiaque normale (effet obtenu avec 250 mg d'EPA et de DHA par jour). C'est le rayon qu'on recommande de regarder en premier, surtout l'hiver.",
       "Comment choisir ? Pars de ton besoin réel : coup de fatigue et entraînement intense → magnésium bisglycinate ou ZMA ; peu d'exposition au soleil d'octobre à mars → vitamine D3 ; peu de poisson gras dans l'assiette → oméga 3. Pour le collagène, choisis-le sur sa composition (dose, origine, format). Un produit à la fois, choisi pour une raison précise, en complément d'une alimentation variée et équilibrée et d'un mode de vie sain.",
@@ -338,10 +317,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'vitamine-d3-k2-osavi-60-softgels', label: 'Vitamine D3 + K2 Osavi, 1 softgel par jour' },
       { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY Nutrition' },
       { handle: 'collagene-hydrolyse-osavi-type-i-iii-poudre-660-g', label: 'Collagène Hydrolysé Osavi Type I & III' },
-    ],
-    related: [
-      { slug: 'proteines', label: 'Protéines' },
-      { slug: 'bruleurs', label: 'Brûleurs' },
     ],
     guides: [
       { slug: 'vitamine-d-combien-quand-pourquoi', label: 'Vitamine D : combien, quand, pourquoi ?' },

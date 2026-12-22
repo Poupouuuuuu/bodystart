@@ -9,6 +9,7 @@ export const IMAGES_LOCALES: Readonly<Record<string, readonly number[]>> = {
   '/accueil/rayon-acides-amines.webp': [384, 640],
   '/accueil/rayon-barres-boissons.webp': [384, 640],
   '/accueil/rayon-prise-de-masse.webp': [384, 640],
+  '/accueil/rayon-proteines-large.webp': [384, 640, 828, 1080],
   '/accueil/rayon-proteines.webp': [384, 640],
   '/accueil/rayon-sante.webp': [384, 640],
   '/assets/devanture.webp': [384, 640, 828, 1080],
