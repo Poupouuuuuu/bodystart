@@ -1,4 +1,4 @@
-// Fabrique supabase/cagnotte/installer.sql : les migrations 00019 à 00026 en un
+// Fabrique supabase/cagnotte/installer.sql : les migrations 00019 à 00027 en un
 // seul fichier à coller dans l'éditeur SQL de Supabase. Rejouable : la 2e fois,
 // rien n'est refait. À relancer après toute modification de ces migrations
 // (contrôlé par src/lib/fidelite/installation.test.ts).
@@ -6,8 +6,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const DOSSIER = 'supabase/migrations/'
 export function assembler() {
-  const fichiers = readdirSync(DOSSIER).filter((f) => /^000(19|2[0-6])_/.test(f)).sort()
-  if (fichiers.length !== 8) throw new Error(`8 migrations attendues, ${fichiers.length} trouvées`)
+  const fichiers = readdirSync(DOSSIER).filter((f) => /^000(19|2[0-7])_/.test(f)).sort()
+  if (fichiers.length !== 9) throw new Error(`9 migrations attendues, ${fichiers.length} trouvées`)
   const corps = fichiers.map((f) => `-- >>> ${f}\n${readFileSync(DOSSIER + f, 'utf8').trim()}\n`).join('\n')
   if (corps.includes('$installation$')) throw new Error('balise réservée')
   return `-- ============================================================
@@ -50,8 +50,8 @@ with controles(ok) as (values
     'loyalty_refunds_processed', 'loyalty_order_outcomes', 'fidelite_etat', 'fidelite_releves'))),
   ((select count(*) = 8 from information_schema.columns where table_schema = 'public' and table_name = 'loyalty_customers'
     and column_name in ('loyalty_debt_cents', 'anonymized_at', 'parrain_a_vie', 'accord_le', 'accord_canal', 'accord_ref', 'bon_max_cents', 'shopify_caisse_id'))),
-  ((select count(distinct proname) = 7 from pg_proc where pronamespace = 'public'::regnamespace and proname in (
-    'fidelite_crediter_achat', 'fidelite_utiliser_bon', 'fidelite_retour_cumul', 'fidelite_ouvrir', 'fidelite_releve', 'fidelite_expirer', 'fidelite_anonymiser'))),
+  ((select count(distinct proname) = 8 from pg_proc where pronamespace = 'public'::regnamespace and proname in (
+    'fidelite_crediter_achat', 'fidelite_utiliser_bon', 'fidelite_retour_cumul', 'fidelite_ouvrir', 'fidelite_releve', 'fidelite_expirer', 'fidelite_anonymiser', 'fidelite_quitter'))),
   ((select coalesce(bool_and(has_table_privilege('service_role', 'public.' || t, d)), false)
     from unnest(array['loyalty_lots', 'loyalty_purchases', 'loyalty_order_spends', 'fidelite_etat', 'fidelite_releves']) t, unnest(array['select', 'insert', 'update']) d)),
   ((select not coalesce(bool_or(has_table_privilege(r, 'public.' || t, 'select')), true)

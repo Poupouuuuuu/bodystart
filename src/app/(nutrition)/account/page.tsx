@@ -8,6 +8,7 @@ import { AdminAmbassadorsPanel } from '@/components/account/AdminAmbassadorsPane
 import AdressesCompte from '@/components/account/AdressesCompte'
 import { AmbassadorPanel } from '@/components/account/AmbassadorPanel'
 import CoordonneesCompte from '@/components/account/CoordonneesCompte'
+import DepartCagnotte from '@/components/account/DepartCagnotte'
 import ReleveCagnotte from '@/components/account/ReleveCagnotte'
 import SqueletteCompte from '@/components/account/SqueletteCompte'
 import TableauDeBord, { type RaccourciCompte } from '@/components/account/TableauDeBord'
@@ -53,7 +54,12 @@ function AccountContent() {
       <AmbassadorPanel />
     ) : tab === 'admin' && isAdmin ? (
       <>
-        {CAGNOTTE_OUVERTE && <ReleveCagnotte />}
+        {CAGNOTTE_OUVERTE && (
+          <>
+            <ReleveCagnotte />
+            <DepartCagnotte />
+          </>
+        )}
         <AdminAmbassadorsPanel />
       </>
     ) : null

@@ -20,6 +20,23 @@ interface Ligne {
   bon_max_cents: number
 }
 
+async function etiqueter(numero: string, poser: string[], retirer: string[]): Promise<void> {
+  const r = await shopifyAdminFetch<Record<'tagsAdd' | 'tagsRemove', { userErrors: { message: string }[] }>>(ETIQUETTES, {
+    id: `gid://shopify/Customer/${numero}`,
+    poser,
+    retirer,
+  })
+  const erreurs = [...r.tagsAdd.userErrors, ...r.tagsRemove.userErrors]
+  if (erreurs.length) throw new Error(erreurs.map((e) => e.message).join(' | '))
+}
+
+const numeros = (comptes: (string | null)[]) => [...new Set(comptes.flatMap((c) => (c ? [c.split('/').pop()!] : [])))]
+
+/** Départ du programme : ferme tous les bons. Un échec remonte, le départ attend. */
+export async function retirerBons(comptes: (string | null)[]): Promise<void> {
+  for (const numero of numeros(comptes)) await etiqueter(numero, [], BONS.map((b) => b.etiquette))
+}
+
 /** Une étiquette en retard ne fait jamais échouer un crédit : le passage quotidien recommence. */
 export async function synchroniserBons(client: SupabaseClient, ids: (string | null | undefined)[]): Promise<number> {
   const uniques = [...new Set(ids.filter((i): i is string => !!i))]
@@ -33,20 +50,12 @@ export async function synchroniserBons(client: SupabaseClient, ids: (string | nu
   for (const l of (data ?? []) as Ligne[]) {
     const bons = bonsPour(l.loyalty_balance_cents - l.loyalty_debt_cents)
     const max = bons.at(-1)?.cents ?? 0
-    const comptes = [...new Set([l.shopify_customer_id, l.shopify_caisse_id].flatMap((c) => (c ? [c.split('/').pop()!] : [])))]
+    const comptes = numeros([l.shopify_customer_id, l.shopify_caisse_id])
     if (max === l.bon_max_cents || comptes.length === 0) continue
     try {
       const poser = bons.map((b) => b.etiquette as string)
       const retirer = BONS.map((b) => b.etiquette as string).filter((e) => !poser.includes(e))
-      for (const numero of comptes) {
-        const r = await shopifyAdminFetch<Record<'tagsAdd' | 'tagsRemove', { userErrors: { message: string }[] }>>(ETIQUETTES, {
-          id: `gid://shopify/Customer/${numero}`,
-          poser,
-          retirer,
-        })
-        const erreurs = [...r.tagsAdd.userErrors, ...r.tagsRemove.userErrors]
-        if (erreurs.length) throw new Error(erreurs.map((e) => e.message).join(' | '))
-      }
+      for (const numero of comptes) await etiqueter(numero, poser, retirer)
       const { error: e } = await client.from('loyalty_customers').update({ bon_max_cents: max }).eq('id', l.id)
       if (e) throw new Error(e.message)
       faits++

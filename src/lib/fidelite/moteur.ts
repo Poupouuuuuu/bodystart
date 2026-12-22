@@ -197,6 +197,10 @@ export async function anonymiserInactifs(client: SupabaseClient, limite = 500): 
 
 export const moteurActif = (): boolean => CAGNOTTE_OUVERTE && process.env.VERCEL_ENV === 'production'
 
+/** Départ demandé par le client : efface ses données et son solde, tout de suite. */
+export const quitter = (client: SupabaseClient, customerId: string) =>
+  appeler<{ deja_parti: boolean; perdu_cents: number }>(client, 'fidelite_quitter', { p_customer_id: customerId })
+
 /** Relevé sans donnée personnelle (équipe, Finances). `garder` : l'enregistre à la date du jour de Paris. */
 export const releve = (client: SupabaseClient, garder = false) =>
   appeler<Record<string, unknown>>(client, garder ? 'fidelite_enregistrer_releve' : 'fidelite_releve', {})
