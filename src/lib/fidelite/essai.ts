@@ -12,24 +12,35 @@ const DELAI_MS = 4000
 
 const possible = () => !CAGNOTTE_OUVERTE && process.env.VERCEL_ENV === 'production'
 
-/** Vente d'une fiche d'essai ? Shopify ne met plus les étiquettes dans la commande (2025-01) : on les lit. */
-export async function venteDEssai(commande: { customer?: { id?: string | number | null } | null }): Promise<boolean> {
+type Vente = {
+  customer?: { id?: string | number | null; phone?: string | null; default_address?: { phone?: string | null } | null } | null
+}
+type Fiche = { customer: { tags: string[]; defaultAddress: { phone: string | null } | null } | null }
+
+/**
+ * La vente, si elle vient d'une fiche d'essai ; null sinon. Shopify ne met plus
+ * les étiquettes dans la commande (2025-01) : on les lit. Le numéro de
+ * l'adresse de la fiche complète la vente si la caisse n'en transmet aucun.
+ */
+export async function venteDEssai<T extends Vente>(commande: T): Promise<T | null> {
   const numero = String(commande.customer?.id ?? '').split('/').pop()?.trim()
-  if (!possible() || !numero) return false
+  if (!possible() || !numero) return null
   let minuteur: ReturnType<typeof setTimeout> | undefined
   try {
     const { customer } = await Promise.race([
-      shopifyAdminFetch<{ customer: { tags: string[] } | null }>(`query FicheDEssai($id: ID!) { customer(id: $id) { tags } }`, {
+      shopifyAdminFetch<Fiche>(`query FicheDEssai($id: ID!) { customer(id: $id) { tags defaultAddress { phone } } }`, {
         id: `gid://shopify/Customer/${numero}`,
       }),
       new Promise<never>((_, non) => {
         minuteur = setTimeout(() => non(new Error('Shopify trop lent')), DELAI_MS)
       }),
     ])
-    return customer?.tags.includes(ETIQUETTE_ESSAI) ?? false
+    if (!customer?.tags.includes(ETIQUETTE_ESSAI)) return null
+    const connu = commande.customer?.phone || commande.customer?.default_address?.phone
+    return connu ? commande : { ...commande, customer: { ...commande.customer, default_address: customer.defaultAddress } }
   } catch (err) {
     console.error('[cagnotte] étiquette d’essai illisible, ancien moteur :', err)
-    return false
+    return null
   } finally {
     clearTimeout(minuteur)
   }

@@ -21,7 +21,7 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
     return process.env.FIDELITE_MOTEUR === 'actif'
   },
 }))
-const essai = vi.hoisted(() => vi.fn(async () => false))
+const essai = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null))
 const dejaEssai = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai, commandeDEssai: dejaEssai }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
@@ -186,9 +186,10 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte actif (productio
 
 describe('essai en caisse, cagnotte fermée', () => {
   it('vente de la fiche d’essai : nouveau moteur sans reprise des membres, l’ancien n’est pas appelé', async () => {
-    essai.mockResolvedValueOnce(true)
+    const completee = { ...COMMANDE, complete: true }
+    essai.mockResolvedValueOnce(completee)
     expect((await appeler(COMMANDE)).status).toBe(200)
-    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), completee, undefined, true)
     expect(m.finalize).not.toHaveBeenCalled()
   })
 

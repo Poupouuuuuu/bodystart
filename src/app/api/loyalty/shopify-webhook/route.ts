@@ -215,10 +215,11 @@ export async function POST(req: Request) {
   // ─── Carte de fidélité : nouvelle cagnotte, seulement si elle est ouverte ───
   // Fermée : seulement pour la fiche d'essai (étiquette cagnotte-essai).
   // Vente renvoyée par Shopify : si l'essai l'a déjà traitée, elle y reste, même sans étiquette lisible.
-  const essai = (await venteDEssai(ambPayload)) || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
+  const venteEssai = await venteDEssai(ambPayload)
+  const essai = !!venteEssai || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
   if (moteurActif() || essai) {
     try {
-      const moteur = await traiterCommandePayee(supabase, ambPayload, undefined, essai)
+      const moteur = await traiterCommandePayee(supabase, venteEssai ?? ambPayload, undefined, essai)
       return NextResponse.json({ ok: true, moteur, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
     } catch (err) {
       // 500 : Shopify réessaie ; un crédit déjà fait n'est pas refait (order_ref unique).
