@@ -18,11 +18,11 @@ export async function POST(req: NextRequest) {
   const corps = Corps.safeParse(await req.json().catch(() => null))
   if (!corps.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 })
   try {
-    const cart = await avecJeton(async (jeton) => {
+    const r = await avecJeton(async (jeton) => {
       const { email } = await lireIdentite(jeton)
-      return updateCartBuyerIdentity(corps.data.cartId, { customerAccessToken: jeton, ...(email ? { email } : {}) })
+      return { cart: await updateCartBuyerIdentity(corps.data.cartId, { customerAccessToken: jeton, ...(email ? { email } : {}) }) }
     })
-    return cart ? NextResponse.json({ cart }) : NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+    return r ? NextResponse.json(r) : NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   } catch (err) {
     console.warn('[compte/panier] non rattaché :', err)
     return NextResponse.json({ error: 'indisponible' }, { status: 503 })

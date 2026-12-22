@@ -18,9 +18,10 @@ export async function compteFetch<T>(jeton: string, query: string, variables?: R
     cache: 'no-store',
   })
   if (res.status === 401) throw new SessionExpiree('jeton refusé')
-  const j = (await res.json().catch(() => null)) as { data?: T; errors?: { message: string }[] } | null
-  if (!res.ok || !j?.data || j.errors?.length) {
-    throw new Error(`compte Shopify : HTTP ${res.status}${j?.errors ? ` ${j.errors.map((e) => e.message).join(' | ')}` : ''}`)
+  // `errors` est une liste, ou un simple texte quand Shopify refuse l'appel.
+  const j = (await res.json().catch(() => null)) as { data?: T; errors?: unknown } | null
+  if (!res.ok || !j?.data || j.errors) {
+    throw new Error(`compte Shopify : HTTP ${res.status} ${j?.errors ? JSON.stringify(j.errors).slice(0, 300) : ''}`)
   }
   return j.data
 }
