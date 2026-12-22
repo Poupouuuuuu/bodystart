@@ -15,6 +15,7 @@ const PhoneField = dynamic(() => import('@/components/ui/PhoneField'), {
 
 const ERREURS: Record<string, string> = {
   invalid_phone: 'Numéro invalide. Vérifie le format.',
+  code_parrain: "Ce code n'existe pas. Vérifie-le avec ton pote, ou laisse la case vide.",
   phone_refused: "On ne peut pas activer ta cagnotte avec ce numéro en ligne. Passe nous voir en boutique, on s'en occupe.",
 }
 
@@ -42,7 +43,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         // Code parrain gardé 60 jours (?parrain=) : crée le lien avec le parrain.
-        body: JSON.stringify({ phone, accord, referredByCode: parrain.trim().toUpperCase() || readReferralCookie() }),
+        body: JSON.stringify({ phone, accord, referredByCode: parrain.trim().toUpperCase() || readReferralCookie(), codeSaisi: !!parrain.trim() }),
       })
       const json = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) {
@@ -85,7 +86,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
       {CAGNOTTE_OUVERTE && (
         <div>
           <label htmlFor="cagnotte-parrain" className="mb-2 block text-[15px] font-semibold">
-            Code d&apos;un pote <span className="font-normal text-[#c9c7c2]">(facultatif)</span>
+            Code d&apos;un pote <span className="font-normal text-[#c9c7c2]">(facultatif, avant ton premier achat)</span>
           </label>
           <input
             id="cagnotte-parrain"

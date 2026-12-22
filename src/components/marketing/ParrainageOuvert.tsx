@@ -5,7 +5,7 @@ export default function ParrainageOuvert() {
   return (
     <PageProgramme
       titre="Parraine un pote : 5 € pour lui, 5 € pour toi"
-      chapeau="Ton pote donne ton code à son premier achat de 60 € ou plus, en boutique ou sur le site. Vous recevez chacun 5 € dans votre cagnotte."
+      chapeau="Ton pote active sa cagnotte avec ton code. À son premier achat de 60 € ou plus, en boutique ou sur le site, vous recevez chacun 5 €."
       action={{ label: 'Voir mon code', href: '/account?tab=referral' }}
       carte={
         <Chiffres
@@ -17,8 +17,8 @@ export default function ParrainageOuvert() {
       }
       etapes={[
         { titre: 'Tu partages', texte: 'Ton code est dans ton espace client. Envoie-le comme tu veux.' },
-        { titre: 'Ton pote achète', texte: 'À son premier achat, dès 60 € (hors frais de port), il donne ton code en caisse ou le saisit sur le site.' },
-        { titre: 'Vous gagnez 5 € chacun', texte: 'Crédités dans vos cagnottes dès que son achat est payé. Ton pote démarre avec 5 € au lieu de 3 €.' },
+        { titre: 'Il active sa cagnotte', texte: 'Sur son téléphone, dans son espace client, il entre ton code. À faire avant son premier achat.' },
+        { titre: 'Vous gagnez 5 € chacun', texte: 'À son premier achat, dès 60 € hors frais de port, en boutique ou sur le site. Il démarre avec 5 € au lieu de 3 €.' },
       ]}
     >
       <section className="pleine-largeur">

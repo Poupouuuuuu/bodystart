@@ -31,7 +31,7 @@ export default function PageCagnotte() {
         />
       }
       etapes={[
-        { titre: 'Tu achètes, tu cumules', texte: '3 % de chaque achat vont dans ta cagnotte, en boutique comme sur le site. Tous les produits comptent, réserve et packs compris.' },
+        { titre: 'Tu achètes, tu cumules', texte: '3 % de chaque achat vont dans ta cagnotte, en boutique comme sur le site. Tous les produits comptent, packs compris.' },
         { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre à 3 %. Tu passes à 4 % dès 300 € d'achats dans l'année, puis à 5 % dès 600 €, à partir de ton achat suivant." },
         { titre: 'Tu l’utilises par bons', texte: "5, 10 ou 20 €, jusqu'à la moitié de ton panier. Bon de 5 € dès 10 € d'achat, de 10 € dès 20 €, de 20 € dès 40 €. Un bon par achat." },
         { titre: '3 € offerts pour commencer', texte: 'Ton premier achat avec ton numéro te rapporte 3 € en plus.' },

@@ -110,12 +110,12 @@ export const utiliserBon = (client: SupabaseClient, e: { customerId: string; ord
 /** Au premier passage après l'ouverture : reprend les membres et les soldes actuels. Ensuite, ne fait rien. */
 export const ouvrir = (client: SupabaseClient) => appeler<{ deja_ouverte: boolean }>(client, 'fidelite_ouvrir', {})
 
-/** Fiche d'un nouveau membre et date de son accord ; sans effet s'il l'a déjà. */
-export async function adherer(client: SupabaseClient, customerId: string, canal: 'site' | 'boutique'): Promise<void> {
+/** Fiche d'un nouveau membre et preuve de son accord : date, lieu, et vente si c'est en caisse. Sans effet s'il l'a déjà. */
+export async function adherer(client: SupabaseClient, customerId: string, canal: 'site' | 'boutique', vente?: { le: Date; ref: string }): Promise<void> {
   await appeler(client, 'fidelite_creer_carte', { p_customer_id: customerId, p_bonus_cents: 0 })
   const { error } = await client
     .from('loyalty_customers')
-    .update({ accord_le: new Date().toISOString(), accord_canal: canal })
+    .update({ accord_le: (vente?.le ?? new Date()).toISOString(), accord_canal: canal, accord_ref: vente?.ref ?? null })
     .eq('id', customerId)
     .is('accord_le', null)
   if (error) throw new ErreurCagnotte('base', `[adherer] ${error.message}`)

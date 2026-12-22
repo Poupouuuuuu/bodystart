@@ -3,8 +3,8 @@
  * seulement si moteurActif() ; sinon l'ancien moteur fait comme avant.
  *
  *   1. Client : son compte Shopify, jamais le téléphone tapé pour la livraison.
- *      En boutique, un client rattaché à la vente avec un numéro devient membre
- *      s'il ne l'est pas (CGV 13.1). En ligne, il faut avoir activé sa cagnotte.
+ *      En boutique, le numéro du client rattaché à la vente suffit : sa cagnotte
+ *      est trouvée ou créée, sans qu'il ouvre jamais le site. En ligne, il faut avoir activé sa cagnotte.
  *   2. Bon BON5, BON10 ou BON20 : Shopify a déjà fait la remise, on débite.
  *   3. Gain, bonus, parrainage, au taux d'avant l'achat.
  *   4. Issue écrite dans loyalty_order_outcomes ; étiquettes de bons à jour.
@@ -27,8 +27,6 @@ export type CommandePayee = ShopifyOrderPayload &
     source_name?: string | null
     processed_at?: string | null
     created_at?: string | null
-    note?: string | null
-    note_attributes?: ({ name?: string | null; value?: string | null } | null)[] | null
   }
 
 export type IssueCommande = 'credite' | 'deja_traite' | 'caisse_sans_client' | 'client_inconnu' | 'sans_carte' | 'carte_bloquee' | 'client_anonymise'
@@ -53,17 +51,11 @@ const ISSUE_EN_BASE: Record<Exclude<IssueCommande, 'deja_traite'>, string> = {
   client_anonymise: 'anonymized',
 }
 
-const CODE_PARRAIN = /\bBS-[A-Z0-9]{5}\b/i
+const CODE_PARRAIN = /^BS-[A-Z0-9]{5}$/
 
-/** Code d'un parrain : code de réduction, champ du panier, ou note écrite en caisse. */
-export function codeParrain(c: CommandePayee): string | null {
-  const textes = [...(c.discount_codes ?? []).map((d) => d?.code), ...(c.note_attributes ?? []).map((n) => n?.value), c.note]
-  for (const t of textes) {
-    const code = CODE_PARRAIN.exec(t ?? '')?.[0]
-    if (code) return code.toUpperCase()
-  }
-  return null
-}
+/** Ancien code BS- utilisé comme remise de 10 € (jusqu'au 31/03/2027). Sinon, le code se donne à l'activation. */
+export const codeParrain = (c: CommandePayee): string | null =>
+  (c.discount_codes ?? []).map((d) => d?.code?.trim().toUpperCase() ?? '').find((code) => CODE_PARRAIN.test(code)) ?? null
 
 export type Dependances = {
   lireTransactions: (orderId: string) => Promise<TransactionShopify[]>
@@ -77,30 +69,44 @@ function instantDeVente(c: CommandePayee): Date {
   return new Date()
 }
 
+type Fiche = { id: string; shopify_customer_id: string | null; shopify_caisse_id: string | null }
+
 async function trouverClient(client: SupabaseClient, c: CommandePayee, canal: Canal): Promise<string | null> {
   const numero = String(c.customer?.id ?? '').split('/').pop()?.trim()
   if (!numero) return null
   const gid = `gid://shopify/Customer/${numero}`
   const lire = async (colonne: string, valeurs: string[]) => {
-    const { data, error } = await client.from('loyalty_customers').select('id, shopify_customer_id').in(colonne, valeurs).limit(1).maybeSingle()
+    const { data, error } = await client
+      .from('loyalty_customers')
+      .select('id, shopify_customer_id, shopify_caisse_id')
+      .in(colonne, valeurs)
+      .limit(1)
+      .maybeSingle()
     if (error) throw new Error(`Recherche du client : ${error.message}`)
-    return data as { id: string; shopify_customer_id: string | null } | null
+    return data as Fiche | null
   }
-  const connu = await lire('shopify_customer_id', [numero, gid])
+  // bon_max_cents à -1 : les étiquettes partent aussi sur la fiche qu'on relie.
+  const relier = async (id: string, colonne: 'shopify_customer_id' | 'shopify_caisse_id') => {
+    const { error } = await client.from('loyalty_customers').update({ [colonne]: gid, bon_max_cents: -1 }).eq('id', id).is(colonne, null)
+    if (error) throw new Error(`Rattachement du client : ${error.message}`)
+    return id
+  }
+  const connu = (await lire('shopify_customer_id', [numero, gid])) ?? (await lire('shopify_caisse_id', [gid]))
   if (connu) return connu.id
 
-  // Numéro ou e-mail de la fiche client Shopify, seulement pour une fiche de
-  // cagnotte encore reliée à aucun compte.
-  const telephone = normalizeToE164(c.customer?.phone ?? c.customer?.default_address?.phone ?? '')
-  const email = c.customer?.email?.trim().toLowerCase()
-  const libre = (canal === 'in_store' && telephone ? await lire('phone', [telephone]) : null) ?? (email ? await lire('email', [email]) : null)
-  if (libre) {
-    if (libre.shopify_customer_id) return null
-    const { error } = await client.from('loyalty_customers').update({ shopify_customer_id: gid }).eq('id', libre.id).is('shopify_customer_id', null)
-    if (error) throw new Error(`Rattachement du client : ${error.message}`)
-    return libre.id
+  // En caisse, le numéro est la carte : il désigne la cagnotte, même si elle est
+  // née d'un compte en ligne que la caisse ne connaît pas.
+  const telephone = canal === 'in_store' ? normalizeToE164(c.customer?.phone ?? c.customer?.default_address?.phone ?? c.phone ?? '') : null
+  if (telephone) {
+    const fiche = await lire('phone', [telephone])
+    if (fiche) return fiche.shopify_caisse_id ? fiche.id : relier(fiche.id, 'shopify_caisse_id')
   }
-  if (canal !== 'in_store' || !telephone) return null
+  // Même e-mail : seulement pour une cagnotte encore reliée à aucun compte.
+  const email = c.customer?.email?.trim().toLowerCase()
+  const libre = email ? await lire('email', [email]) : null
+  if (libre) return libre.shopify_customer_id ? null : relier(libre.id, 'shopify_customer_id')
+
+  if (!telephone) return null
   const nouveau = await createLoyaltyCustomer(client, {
     phone: telephone,
     firstName: c.customer?.first_name?.trim() ?? '',
@@ -143,7 +149,7 @@ export async function traiterCommandePayee(
   } else {
     touches.push(r.customerId)
     try {
-      if (canal === 'in_store') await adherer(client, r.customerId, 'boutique')
+      if (canal === 'in_store') await adherer(client, r.customerId, 'boutique', { le: instantDeVente(commande), ref: orderRef })
       if (bon) {
         // Montant vraiment déduit : une petite commande peut borner la remise.
         const deduit = moneyStringToCents(remise?.amount ?? null)

@@ -1,4 +1,4 @@
-// Fabrique supabase/cagnotte/installer.sql : les migrations 00019 à 00025 en un
+// Fabrique supabase/cagnotte/installer.sql : les migrations 00019 à 00026 en un
 // seul fichier à coller dans l'éditeur SQL de Supabase. Rejouable : la 2e fois,
 // rien n'est refait. À relancer après toute modification de ces migrations
 // (contrôlé par src/lib/fidelite/installation.test.ts).
@@ -6,8 +6,8 @@ import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const DOSSIER = 'supabase/migrations/'
 export function assembler() {
-  const fichiers = readdirSync(DOSSIER).filter((f) => /^000(19|2[0-5])_/.test(f)).sort()
-  if (fichiers.length !== 7) throw new Error(`7 migrations attendues, ${fichiers.length} trouvées`)
+  const fichiers = readdirSync(DOSSIER).filter((f) => /^000(19|2[0-6])_/.test(f)).sort()
+  if (fichiers.length !== 8) throw new Error(`8 migrations attendues, ${fichiers.length} trouvées`)
   const corps = fichiers.map((f) => `-- >>> ${f}\n${readFileSync(DOSSIER + f, 'utf8').trim()}\n`).join('\n')
   if (corps.includes('$installation$')) throw new Error('balise réservée')
   return `-- ============================================================
@@ -48,8 +48,8 @@ with controles(ok) as (values
   ((select count(*) = 10 from pg_tables where schemaname = 'public' and rowsecurity and tablename in (
     'loyalty_cards', 'loyalty_purchases', 'loyalty_wallet_registrations', 'loyalty_lots', 'loyalty_order_spends', 'loyalty_lot_spends',
     'loyalty_refunds_processed', 'loyalty_order_outcomes', 'fidelite_etat', 'fidelite_releves'))),
-  ((select count(*) = 6 from information_schema.columns where table_schema = 'public' and table_name = 'loyalty_customers'
-    and column_name in ('loyalty_debt_cents', 'anonymized_at', 'parrain_a_vie', 'accord_le', 'accord_canal', 'bon_max_cents'))),
+  ((select count(*) = 8 from information_schema.columns where table_schema = 'public' and table_name = 'loyalty_customers'
+    and column_name in ('loyalty_debt_cents', 'anonymized_at', 'parrain_a_vie', 'accord_le', 'accord_canal', 'accord_ref', 'bon_max_cents', 'shopify_caisse_id'))),
   ((select count(distinct proname) = 7 from pg_proc where pronamespace = 'public'::regnamespace and proname in (
     'fidelite_crediter_achat', 'fidelite_utiliser_bon', 'fidelite_retour_cumul', 'fidelite_ouvrir', 'fidelite_releve', 'fidelite_expirer', 'fidelite_anonymiser'))),
   ((select coalesce(bool_and(has_table_privilege('service_role', 'public.' || t, d)), false)

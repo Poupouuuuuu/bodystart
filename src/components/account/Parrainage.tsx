@@ -17,7 +17,7 @@ export default function Parrainage({ etat }: { etat: LoyaltyMeState }) {
   const code = active ? etat.customer.referralCode : null
   const url = getSiteUrl()
   const lien = code && url ? `${url}/?parrain=${code}` : null
-  const offre = CAGNOTTE_OUVERTE ? "5 € dans ta cagnotte à ton premier achat dès 60 €" : "10 € de remise sur ta première commande dès 60 € d'achat"
+  const offre = CAGNOTTE_OUVERTE ? "5 € dans ta cagnotte à ton premier achat dès 60 € si tu l'actives" : "10 € de remise sur ta première commande dès 60 € d'achat"
   const message = `Salut ! Je commande mes compléments sur ${getSiteDomain() || 'BodyStart'}. T'as ${offre} avec mon code ${code}.${lien ? ` Lien direct : ${lien}` : ''}`
   const { filleulsCount: filleuls, earnedNetCents: gagne } = active ? etat.referral : { filleulsCount: 0, earnedNetCents: 0 }
 
@@ -43,7 +43,7 @@ export default function Parrainage({ etat }: { etat: LoyaltyMeState }) {
         </h2>
         <p className="mt-2.5 max-w-[56ch]">
           {CAGNOTTE_OUVERTE
-            ? 'Il donne ton code à son premier achat, dès 60\u00a0€, en boutique ou sur le site. Vous recevez chacun 5\u00a0€ dans votre cagnotte.'
+            ? 'Il active sa cagnotte avec ton code. À son premier achat dès 60\u00a0€, en boutique ou sur le site, vous recevez chacun 5\u00a0€.'
             : 'Il a 10\u00a0€ de remise sur sa première commande, dès 60\u00a0€ d\'achat. Toi, ses achats remplissent ta cagnotte.'}{' '}
           <Link href="/parrainage" className="whitespace-nowrap underline underline-offset-[3px]">
             Comment ça marche

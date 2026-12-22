@@ -30,6 +30,12 @@ describe('étiquettes de bons', () => {
     expect(admin).not.toHaveBeenCalled()
   })
 
+  it('compte en ligne et fiche de caisse : les bons s’ouvrent sur les deux', async () => {
+    await synchroniserBons(base([fiche({ shopify_caisse_id: 'gid://shopify/Customer/43', bon_max_cents: -1 })]), ['c'])
+    expect(admin.mock.calls.map((c) => c[1].id)).toEqual(['gid://shopify/Customer/42', 'gid://shopify/Customer/43'])
+    expect(update).toHaveBeenCalledTimes(1)
+  })
+
   it('Shopify refuse : rien n’est noté, le passage quotidien recommencera', async () => {
     admin.mockResolvedValue({ ...ok, tagsAdd: { userErrors: [{ message: 'non' }] } })
     expect(await synchroniserBons(base([fiche()]), ['c'])).toBe(0)

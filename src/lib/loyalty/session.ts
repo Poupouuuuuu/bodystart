@@ -11,6 +11,7 @@
  */
 import { cookies } from 'next/headers'
 import { getCustomer } from '@/lib/shopify/customer-server'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { getLoyaltyAdminClient } from './supabase-admin'
 
 const SHOPIFY_TOKEN_COOKIE = 'body-start-customer-token'
@@ -92,7 +93,11 @@ export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
     .from('loyalty_customers')
     .select(SELECT)
     .in('shopify_customer_id', [shopify.id, numeroCompte])
-  const siennes = byShopifyId.data ?? []
+  let siennes = byShopifyId.data ?? []
+  // Fiche de caisse à laquelle le client a ajouté son e-mail (nouvelle cagnotte).
+  if (CAGNOTTE_OUVERTE && siennes.length === 0) {
+    siennes = (await admin.from('loyalty_customers').select(SELECT).in('shopify_caisse_id', [shopify.id])).data ?? []
+  }
   const sienne = siennes.find((l) => l.shopify_customer_id === shopify.id) ?? siennes[0]
   if (sienne) {
     return { state: 'enrolled', shopify, customer: rowToCustomer(sienne) }

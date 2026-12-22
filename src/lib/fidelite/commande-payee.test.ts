@@ -8,7 +8,7 @@ vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer
 import { codeParrain, traiterCommandePayee, type CommandePayee } from './commande-payee'
 import { ErreurCagnotte } from './moteur'
 
-type Fiche = { id: string; shopify_customer_id: string | null; phone?: string; email?: string }
+type Fiche = { id: string; shopify_customer_id: string | null; shopify_caisse_id?: string | null; phone?: string; email?: string }
 const trace = vi.fn(async (..._: unknown[]) => ({ error: null }))
 const relie = vi.fn()
 const base = (fiches: Fiche[] = []) =>
@@ -77,7 +77,7 @@ describe('à qui est l’achat', () => {
 
   it('fiche libre au même e-mail : reliée ; déjà reliée à un autre compte : jamais', async () => {
     expect((await traiterCommandePayee(base([{ id: 'l', shopify_customer_id: null, email: 'a@exemple.fr' }]), commande())).customerId).toBe('l')
-    expect(relie).toHaveBeenCalledWith({ shopify_customer_id: 'gid://shopify/Customer/42' })
+    expect(relie).toHaveBeenCalledWith({ shopify_customer_id: 'gid://shopify/Customer/42', bon_max_cents: -1 })
     expect((await traiterCommandePayee(base([{ id: 'a', shopify_customer_id: '9', email: 'a@exemple.fr' }]), commande())).customerId).toBeNull()
   })
 
@@ -85,8 +85,19 @@ describe('à qui est l’achat', () => {
     m.creer.mockResolvedValue({ id: 'neuf' })
     const r = await traiterCommandePayee(base([]), commande({ source_name: 'pos' }))
     expect(m.creer).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ phone: '+33612345678', firstName: 'Ana', source: 'in_store', shopifyCustomerId: 'gid://shopify/Customer/42' }))
-    expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'neuf', 'boutique')
+    // Preuve de l'accord : la vente où le numéro a été donné.
+    expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'neuf', 'boutique', { le: new Date('2027-03-01T10:00:00Z'), ref: '77' })
     expect(r.issue).toBe('credite')
+  })
+
+  it('en caisse, cagnotte née d’un compte en ligne : le numéro la retrouve et relie la fiche de caisse', async () => {
+    const enLigne = { id: 'web', shopify_customer_id: 'gid://shopify/Customer/9', phone: '+33612345678' }
+    expect((await traiterCommandePayee(base([enLigne]), commande({ source_name: 'pos' }))).customerId).toBe('web')
+    expect(relie).toHaveBeenCalledWith({ shopify_caisse_id: 'gid://shopify/Customer/42', bon_max_cents: -1 })
+    expect(m.creer).not.toHaveBeenCalled()
+    relie.mockClear()
+    expect((await traiterCommandePayee(base([{ ...enLigne, shopify_caisse_id: 'gid://shopify/Customer/42' }]), commande({ customer: { id: 42 } }))).customerId).toBe('web')
+    expect(relie).not.toHaveBeenCalled()
   })
 
   it('en caisse sans client, ou client sans numéro : rien', async () => {
@@ -96,11 +107,9 @@ describe('à qui est l’achat', () => {
 })
 
 describe('code parrain', () => {
-  it('lu dans les codes, le panier ou la note écrite en caisse', () => {
-    expect(codeParrain(commande({ discount_codes: [{ code: 'bs-abcde' }] }))).toBe('BS-ABCDE')
-    expect(codeParrain(commande({ note_attributes: [{ name: 'parrain', value: 'BS-FGHJK' }] }))).toBe('BS-FGHJK')
-    expect(codeParrain(commande({ note: 'Code de son pote : bs-23456.' }))).toBe('BS-23456')
-    expect(codeParrain(commande({ note: 'BS-1234567', discount_codes: [{ code: 'BON5' }] }))).toBeNull()
+  it('seulement l’ancien code BS- utilisé comme remise', () => {
+    expect(codeParrain(commande({ discount_codes: [{ code: ' bs-abcde ' }] }))).toBe('BS-ABCDE')
+    expect(codeParrain(commande({ discount_codes: [{ code: 'BON5' }, { code: 'BS-1234567' }] }))).toBeNull()
   })
 })
 

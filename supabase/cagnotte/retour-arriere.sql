@@ -42,6 +42,8 @@ begin
     drop column if exists parrain_a_vie,
     drop column if exists accord_le,
     drop column if exists accord_canal,
+    drop column if exists accord_ref,
+    drop column if exists shopify_caisse_id,
     drop column if exists bon_max_cents;
 
   -- Types de mouvements d'avant (migration 00017).
