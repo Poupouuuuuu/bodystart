@@ -40,6 +40,8 @@ export interface ShopifyProductVariant {
   id: string
   title: string
   availableForSale: boolean
+  /** Vendable sans stock (vente après rupture). Fiche produit et prix de carte. */
+  currentlyNotInStock?: boolean | null
   quantityAvailable: number
   price: ShopifyMoney
   compareAtPrice: ShopifyMoney | null

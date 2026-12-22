@@ -44,7 +44,7 @@ export default function VetementsPage() {
         <div className="relative container py-24 md:py-32">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2.5 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/10 rounded-full text-white/60 text-xs font-bold mb-8 uppercase tracking-wider">
-              <span className="w-2 h-2 bg-[#7cb98b] rounded-full animate-pulse" />
+              <span className="w-2 h-2 bg-[#7cb98b] rounded-rond animate-pulse" />
               En cours de conception
             </div>
 
@@ -80,7 +80,7 @@ export default function VetementsPage() {
                 <p className="text-white/25 text-xs mt-3">Early-bird &middot; -20% au lancement &middot; 0 spam</p>
               </div>
             ) : (
-              <div className="inline-flex items-center gap-3 px-6 py-4 bg-white/10 backdrop-blur-sm border border-white/15 rounded-[20px] text-white font-semibold">
+              <div className="inline-flex items-center gap-3 px-6 py-4 bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl text-white font-semibold">
                 <CheckCircle2 className="w-5 h-5 text-[#7cb98b]" />
                 On vous pr&eacute;vient d&egrave;s le lancement !
               </div>
@@ -106,7 +106,7 @@ export default function VetementsPage() {
           {FEATURES.map(({ icon: Icon, title, desc }) => (
             <div
               key={title}
-              className="p-7 rounded-[20px] bg-white shadow-sm hover:shadow-lg transition-all duration-300 group"
+              className="p-7 rounded-2xl bg-white shadow-sm hover:shadow-lg transition-all duration-300 group"
             >
               <div className="w-12 h-12 bg-[#f4f6f1] rounded-2xl flex items-center justify-center mb-5 group-hover:bg-[#1a2e23] transition-colors duration-300">
                 <Icon className="w-5 h-5 text-[#4a5f4c] group-hover:text-white transition-colors duration-300" />
@@ -130,7 +130,7 @@ export default function VetementsPage() {
             {STYLES.map(({ label, icon: Icon, desc }) => (
               <div
                 key={label}
-                className="text-center p-6 rounded-[20px] border border-white/8 hover:border-[#89a890]/30 transition-colors duration-300"
+                className="text-center p-6 rounded-2xl border border-white/8 hover:border-[#89a890]/30 transition-colors duration-300"
               >
                 <div className="w-10 h-10 mx-auto mb-3 rounded-full bg-white/10 flex items-center justify-center">
                   <Icon className="w-5 h-5 text-[#89a890]" />

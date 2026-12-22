@@ -16,7 +16,7 @@ export default function BoutiqueConseil() {
   const tel = telInternational(boutique.phone)
 
   return (
-    <div className="rounded-[20px] bg-white p-5 shadow-card sm:p-6">
+    <div className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">Notre boutique</p>
         <StatutBoutique hours={boutique.hours} />

@@ -2,7 +2,7 @@
  * Registre des pages catégories SEO (/categories/[slug]).
  *
  * Les slugs sont VOLONTAIREMENT identiques aux filtres `?cat=` de /products
- * (mapping productType inchangé, cf. ProductsPageClient) : une seule taxonomie.
+ * (cf. ProductsPageClient) : une seule taxonomie.
  * Chaque intro est UNIQUE, answer-first (c'est quoi / pour qui / comment
  * choisir), voix de marque, allégations UE 1924/2006 propres.
  *
@@ -14,6 +14,11 @@ export interface CategoryPage {
   slug: string
   /** productType Shopify exact (filtre Storefront `product_type:'…'`). */
   productType: string
+  /**
+   * Autres types Shopify affichés sur la même page, après le premier (menu du
+   * 22/12/2026) : Snacks et Boissons avec les barres, Boosters dans Santé.
+   */
+  autresTypes?: string[]
   label: string
   /** Title SEO sans le suffixe global (≤ 60 car.). */
   metaTitle: string
@@ -139,7 +144,8 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   {
     slug: 'barres-proteinees',
     productType: 'Barres protéinées',
-    label: 'Barres protéinées',
+    autresTypes: ['Snacks', 'Boissons'],
+    label: 'Barres et boissons',
     // Créé le 25/09/2026 : Search Console montrait l’accueil sur « barre protéinée » (35 affichages, position 7).
     metaTitle: 'Barres protéinées : environ 20 g de protéines par barre',
     metaDescription:
@@ -290,27 +296,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     ],
   },
   {
-    slug: 'boosters',
-    productType: 'Boosters',
-    label: 'Boosters',
-    metaTitle: 'Boosters : formules à base de plantes et de zinc',
-    metaDescription:
-      'Fenugrec, tribulus, maca, ashwagandha, zinc : les formules du rayon boosters, en gélules ou en boisson. En boutique à Coignières (78), livraison France.',
-    h1: 'Boosters : formules à base de plantes et de zinc',
-    intro: [
-      "Ce rayon regroupe des formules à base de plantes traditionnelles (fenugrec, tribulus, maca, ashwagandha) et de zinc, en gélules ou en boisson. Ce ne sont pas des médicaments : on les choisit pour leur composition et on les utilise dans le cadre d'une hygiène de vie globale.",
-      "Comment choisir ? Regarde la composition et le format (gélules pour une cure, boisson prête à boire) plutôt que les promesses. Attention aux formules avec caféine, comme la Testorine en boisson (100 mg par bouteille). Ces formules s'adressent aux adultes et sont déconseillées aux femmes enceintes ou allaitantes. Si tu hésites, pose-nous la question en boutique : on connaît chaque référence du rayon.",
-    ],
-    featured: [
-      { handle: 'testorine-booster-boisson', label: 'Testorine, format boisson' },
-    ],
-    related: [
-      { slug: 'sante', label: 'Santé & bien-être' },
-      { slug: 'pre-workout', label: 'Pré-workout' },
-    ],
-    guides: [{ slug: 'complements-debutant-musculation', label: 'Par quoi commencer en musculation ?' }],
-  },
-  {
     slug: 'glucides',
     productType: 'Glucides',
     label: 'Glucides',
@@ -336,6 +321,8 @@ export const CATEGORY_PAGES: CategoryPage[] = [
   {
     slug: 'sante',
     productType: 'Santé',
+    // Le rayon Boosters a rejoint Santé le 22/12/2026 (301 dans next.config).
+    autresTypes: ['Boosters'],
     label: 'Santé & bien-être',
     metaTitle: 'Santé : vitamines, magnésium, oméga 3, collagène',
     metaDescription:
@@ -344,6 +331,8 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     intro: [
       "Avant les compléments de performance, il y a les fondations : la vitamine D contribue au fonctionnement normal du système immunitaire, le magnésium contribue à réduire la fatigue et à une fonction musculaire normale, les oméga 3 EPA et DHA contribuent à une fonction cardiaque normale (effet obtenu avec 250 mg d'EPA et de DHA par jour). C'est le rayon qu'on recommande de regarder en premier, surtout l'hiver.",
       "Comment choisir ? Pars de ton besoin réel : coup de fatigue et entraînement intense → magnésium bisglycinate ou ZMA ; peu d'exposition au soleil d'octobre à mars → vitamine D3 ; peu de poisson gras dans l'assiette → oméga 3. Pour le collagène, choisis-le sur sa composition (dose, origine, format). Un produit à la fois, choisi pour une raison précise, en complément d'une alimentation variée et équilibrée et d'un mode de vie sain.",
+      // Texte de l'ancien rayon Boosters, repris tel quel (avertissement compris).
+      "Ce rayon regroupe aussi des formules à base de plantes traditionnelles (fenugrec, tribulus, maca, ashwagandha) et de zinc, en gélules ou en boisson. Ce ne sont pas des médicaments : on les choisit pour leur composition et on les utilise dans le cadre d'une hygiène de vie globale. Attention aux formules avec caféine, comme la Testorine en boisson (100 mg par bouteille). Ces formules s'adressent aux adultes et sont déconseillées aux femmes enceintes ou allaitantes.",
     ],
     featured: [
       { handle: 'vitamine-d3-k2-osavi-60-softgels', label: 'Vitamine D3 + K2 Osavi, 1 softgel par jour' },
@@ -364,6 +353,11 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     ],
   },
 ]
+
+/** Types Shopify du rayon, dans l'ordre d'affichage. */
+export function typesDuRayon(c: Pick<CategoryPage, 'productType' | 'autresTypes'>): string[] {
+  return [c.productType, ...(c.autresTypes ?? [])]
+}
 
 export function getCategoryPage(slug: string): CategoryPage | undefined {
   return CATEGORY_PAGES.find((c) => c.slug === slug)

@@ -8,12 +8,12 @@ import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter, usePathname } from 'next/navigation'
-import { ShoppingBag, Menu, X, ChevronDown, Search, User, Loader2, Phone, Navigation, MapPin } from 'lucide-react'
+import { ShoppingBag, X, ChevronDown, Search, User, Loader2 } from 'lucide-react'
 import { useCart } from '@/hooks/useCart'
 import { useCustomer } from '@/context/CustomerContext'
 import { cn, formatPrice } from '@/lib/utils'
-import { BODY_START_STORES, type ShopifyCollection } from '@/lib/shopify/types'
-import { GOOGLE_DIRECTIONS_URL } from '@/lib/store-info'
+import type { ShopifyCollection } from '@/lib/shopify/types'
+import { RAYONS_VISIBLES } from '@/lib/menu'
 import { FREE_SHIPPING_LABEL } from '@/lib/shipping'
 import {
   COOKIE_APERCU_SAISON,
@@ -28,6 +28,7 @@ import {
   type PeriodeSaison,
 } from '@/lib/saison'
 import DecorSaison from './DecorSaison'
+import PanneauRayons from './PanneauRayons'
 import LogoSaison from '@/components/saison/LogoSaison'
 
 type SearchResult = {
@@ -45,36 +46,6 @@ type SearchResult = {
   variantTitle?: string | null
 }
 
-type NavCategory = { label: string; href: string; children?: { label: string; href: string }[] }
-
-const NAV_CATEGORIES: NavCategory[] = [
-  { label: 'Accueil', href: '/' },
-  { label: 'Tous les produits', href: '/products' },
-  { label: 'Packs & Économies', href: '/packs' },
-  { label: 'La boutique', href: '/stores' },
-  { label: 'Conseil gratuit', href: '/conseil' },
-]
-
-// Rayons du burger mobile — 1 tap vers la catégorie (le burger est LA nav
-// principale sur téléphone : sans ça, « créatine » = ouvrir /products puis
-// manipuler les filtres, ou scroller jusqu'au footer).
-// Source de vérité des 9 slugs SEO : src/lib/categories.ts (import évité
-// exprès — le registre embarque les intros complètes, trop lourd en client).
-// Accessoires/Boissons n'ont pas de page SEO → filtre /products?cat=.
-const MOBILE_CATEGORY_LINKS: { label: string; href: string }[] = [
-  { label: 'Protéines', href: '/categories/proteines' },
-  { label: 'Créatine', href: '/categories/creatine' },
-  { label: 'Barres protéinées', href: '/categories/barres-proteinees' },
-  { label: 'Pré-workout', href: '/categories/pre-workout' },
-  { label: 'Acides aminés', href: '/categories/acides-amines' },
-  { label: 'Brûleurs', href: '/categories/bruleurs' },
-  { label: 'Boosters', href: '/categories/boosters' },
-  { label: 'Glucides', href: '/categories/glucides' },
-  { label: 'Santé & bien-être', href: '/categories/sante' },
-  { label: 'Accessoires', href: '/products?cat=accessoires' },
-  { label: 'Boissons', href: '/products?cat=boissons' },
-]
-
 interface HeaderProps {
   collections?: ShopifyCollection[]
   /** Mode saison : périodes du metafield bodystart.saison (lib/saison). */
@@ -86,15 +57,15 @@ interface HeaderProps {
   /** Hors production : ?saison_date=AAAA-MM-JJ force la date, ?saison= le
    * thème (black-week, noel, halloween, aucun ; auto pour revenir aux dates). */
   previsualisation?: boolean
+  /** La carte cadeau est publiée : son lien peut entrer dans le menu. */
+  carteCadeau?: boolean
 }
 
-const STORE = BODY_START_STORES.find((s) => s.isActive) ?? BODY_START_STORES[0]
-// « 07 61 84 75 80 » → tel:+33761847580
-const STORE_TEL = `tel:+33${STORE.phone.replace(/\s/g, '').replace(/^0/, '')}`
+/** Icônes de l'en-tête. */
+const ICONE = 'h-[23px] w-[23px]'
 
-export default function Header({ saison = [], rangServeur = -1, apercu = null, previsualisation = false }: HeaderProps) {
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [mobileCatsOpen, setMobileCatsOpen] = useState(false)
+export default function Header({ saison = [], rangServeur = -1, apercu = null, previsualisation = false, carteCadeau = false }: HeaderProps) {
+  const [menuOuvert, setMenuOuvert] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
@@ -266,9 +237,8 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
     setIsSearchOpen(false)
     // Le Header vit dans le layout : son state survit aux navigations. Sans
     // cette ligne, naviguer via le LOGO (seul lien sans onClick de fermeture)
-    // laissait le menu burger déplié par-dessus la nouvelle page.
-    setMobileOpen(false)
-    setMobileCatsOpen(false)
+    // laissait le menu déplié par-dessus la nouvelle page.
+    setMenuOuvert(false)
   }, [pathname])
 
   return (
@@ -276,7 +246,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
     // guirlande de Noël, s'efface pour ne pas couvrir le contenu).
     <header
       data-defile={scrolled || undefined}
-      className={cn('sticky top-0 z-50 transition-shadow duration-300', scrolled ? 'shadow-md' : 'shadow-none')}
+      className="sticky top-0 z-50"
     >
       {/* ─── Bandeau promo (top bar) ─── Mode saison (lib/saison) : même
           bandeau, texte, lien et couleurs de la période ; liseré accent_2 en
@@ -293,62 +263,52 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
             {periode.lien ? (
               <Link
                 href={periode.lien}
-                className={cn('block text-center text-[11px] font-semibold py-2 underline-offset-2 hover:underline', periode.decor && 'px-8 sm:px-10')}
+                className={cn('block text-center text-[12px] leading-snug sm:text-[13px] font-semibold py-[9px] underline-offset-2 hover:underline', periode.decor && 'px-8 sm:px-10')}
               >
                 {periode.texte}
               </Link>
             ) : (
-              <p className={cn('text-center text-[11px] font-semibold py-2', periode.decor && 'px-8 sm:px-10')}>{periode.texte}</p>
+              <p className={cn('text-center text-[12px] leading-snug sm:text-[13px] font-semibold py-[9px]', periode.decor && 'px-8 sm:px-10')}>{periode.texte}</p>
             )}
           </div>
         </div>
       ) : (
-        <div className="bg-ink relative z-50">
-          <div className="container">
-            <p className="text-center text-[11px] text-white/80 font-medium py-2">
-              Livraison offerte {FREE_SHIPPING_LABEL} · Click &amp; Collect gratuit · Conseil gratuit en boutique
-            </p>
-          </div>
-        </div>
+        <p className="relative z-50 bg-ink px-4 py-[9px] text-center text-[13px] leading-snug text-white">
+          Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Livraison offerte{' '}
+          {FREE_SHIPPING_LABEL}.
+        </p>
       )}
 
       {/* ─── Header principal ─── */}
       {/* saison-entete, saison-lien-nav : liseré et soulignés du thème pendant
           une période décorée (lib/saison, CSS_THEME), rien hors période. */}
-      <div className="saison-entete border-b transition-colors relative z-40 bg-white border-spruce/10">
-        <nav className="container relative">
-          <div className="flex items-center justify-between h-16 gap-4">
-
-            {/* Logo — ferme le burger même si on est DÉJÀ sur '/' (l'effet
-                [pathname] ne se déclenche pas quand le pathname ne change pas) */}
-            <Link href="/" className="relative flex-shrink-0 flex min-h-[44px] items-center" onClick={() => setMobileOpen(false)}>
-              {/* PAS de priority : le hero de la home doit rester le SEUL preload
-                  prioritaire (2 preloads high se concurrençaient) ; le logo, 10 Ko,
-                  arrive de toute façon très tôt. */}
-              <Image
-                src="/assets/logos/logo-v2-horizontal.png"
-                alt="BodyStart Nutrition"
-                width={155}
-                height={50}
-                className="h-10 w-auto"
-              />
-              <LogoSaison theme={theme} />
-            </Link>
-
-            {/* Nav desktop */}
-            <div className="hidden lg:flex items-center gap-1 flex-1 justify-center">
-              {NAV_CATEGORIES.map((item) => {
-                const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
+      <div className="saison-entete relative z-40 border-b border-ligne bg-white">
+        <nav
+          aria-label="Principale"
+          className="pleine-largeur grid h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-[68px]"
+        >
+          <div className="flex min-w-0 items-center gap-5 min-[1200px]:gap-6">
+            <PanneauRayons
+              ouvert={menuOuvert}
+              setOuvert={(ouvert) => {
+                if (ouvert) setIsSearchOpen(false) // exclusion mutuelle avec la recherche
+                setMenuOuvert(ouvert)
+              }}
+              pathname={pathname}
+              connecte={isLoggedIn}
+              carteCadeau={carteCadeau}
+            />
+            <div className="hidden items-center gap-5 min-[1061px]:flex min-[1200px]:gap-6">
+              {RAYONS_VISIBLES.map((item) => {
+                const active = pathname === item.href
                 return (
                   <Link
-                    key={item.label}
+                    key={item.href}
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'saison-lien-nav flex items-center gap-1.5 px-3 py-2 rounded-full text-sm transition-colors whitespace-nowrap',
-                      active
-                        ? 'text-spruce bg-sage font-semibold'
-                        : 'font-medium text-ink hover:text-spruce hover:bg-sage'
+                      'saison-lien-nav whitespace-nowrap border-b-2 py-3 text-[15px] font-medium',
+                      active ? 'border-ink' : 'border-transparent hover:border-ink'
                     )}
                   >
                     {item.label}
@@ -356,84 +316,72 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                 )
               })}
             </div>
+          </div>
 
-            {/* Actions droite */}
-            <div className="flex items-center gap-2 flex-shrink-0">
-              {/* Recherche — visible sur TOUTES les tailles (était hidden md:flex :
-                  sous 768px il n'existait AUCUN moyen d'atteindre la recherche). */}
-              <button
-                onClick={() => {
-                  // Exclusion mutuelle avec le menu burger : le dropdown recherche
-                  // (z-30) se rendrait DERRIÈRE le panneau mobile (z-50) → clavier
-                  // ouvert sur un champ invisible.
-                  setMobileOpen(false)
-                  setIsSearchOpen(!isSearchOpen)
-                }}
-                className="flex h-11 w-11 items-center justify-center rounded-full transition-colors text-ink hover:text-spruce hover:bg-sage"
-                aria-label="Rechercher"
-                aria-expanded={isSearchOpen}
-              >
-                {isSearchOpen ? <X className="w-5 h-5" /> : <Search className="w-5 h-5" />}
-              </button>
+          {/* Ferme le menu même si on est DÉJÀ sur '/' (l'effet [pathname] ne
+              se déclenche pas quand le pathname ne change pas). Le logo vert
+              reste au pied de page. */}
+          <Link
+            href="/"
+            aria-label="BodyStart Nutrition, accueil"
+            className="mot-marque relative flex min-h-[44px] items-center text-[21px] md:text-[25px]"
+            onClick={() => setMenuOuvert(false)}
+          >
+            BODYSTART
+            <LogoSaison theme={theme} />
+          </Link>
 
-              {/* Mon compte */}
-              {isLoggedIn ? (
-                <Link
-                  href="/account"
-                  className="hidden md:flex items-center gap-2 px-3 py-2 rounded-full transition-colors text-sm font-medium text-ink hover:bg-sage"
-                  aria-label="Mon compte"
-                >
-                  <div className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold bg-fresh text-white">
-                    {customer?.firstName?.[0]?.toUpperCase() ?? <User className="w-3.5 h-3.5" />}
-                  </div>
-                  <span className="hidden lg:inline">{customer?.firstName ?? 'Compte'}</span>
-                </Link>
+          <div className="-mr-2.5 flex items-center justify-end md:gap-1">
+            <button
+              onClick={() => {
+                // Exclusion mutuelle avec le menu : les deux panneaux s'ouvrent au
+                // même endroit, sous l'en-tête.
+                setMenuOuvert(false)
+                setIsSearchOpen(!isSearchOpen)
+              }}
+              className="grid h-11 w-11 place-items-center"
+              aria-label="Rechercher"
+              aria-expanded={isSearchOpen}
+            >
+              {isSearchOpen ? <X className={ICONE} strokeWidth={1.7} /> : <Search className={ICONE} strokeWidth={1.7} />}
+            </button>
+
+            {/* Sous 380 px, pas la place : le compte est dans le menu. */}
+            <Link
+              href={isLoggedIn ? '/account' : '/login'}
+              className="hidden h-11 w-11 place-items-center min-[380px]:grid"
+              aria-label={isLoggedIn ? 'Mon compte' : 'Connexion'}
+            >
+              {isLoggedIn && customer?.firstName ? (
+                <span className="grid h-7 w-7 place-items-center rounded-rond bg-ink text-[13px] font-semibold text-white">
+                  {customer.firstName[0].toUpperCase()}
+                </span>
               ) : (
-                <Link
-                  href="/login"
-                  className="hidden md:flex p-2 rounded-full transition-colors text-ink hover:text-spruce hover:bg-sage"
-                  aria-label="Connexion"
-                >
-                  <User className="w-5 h-5" />
-                </Link>
+                <User className={ICONE} strokeWidth={1.7} />
               )}
+            </Link>
 
-              {/* Panier — ferme le burger d'abord : sinon le menu restait
-                  déplié DERRIÈRE le drawer et réapparaissait à sa fermeture */}
-              <button
-                onClick={() => {
-                  setMobileOpen(false)
-                  openCart()
-                }}
-                className="relative flex h-11 items-center gap-2 px-4 sm:px-5 text-white rounded-full text-sm font-semibold transition-colors ml-1 bg-fresh hover:bg-fresh-deep"
-                aria-label={
-                  totalQuantity > 0
-                    ? `Ouvrir le panier, ${totalQuantity} article${totalQuantity > 1 ? 's' : ''}`
-                    : 'Ouvrir le panier'
-                }
-              >
-                <ShoppingBag className="w-4 h-4" />
-                <span className="hidden sm:inline">Panier</span>
-                {totalQuantity > 0 && (
-                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500 text-white text-[10px] rounded-full flex items-center justify-center font-bold leading-none border-2 border-white">
-                    {totalQuantity > 9 ? '9+' : totalQuantity}
-                  </span>
-                )}
-              </button>
-
-              {/* Burger mobile */}
-              <button
-                className="lg:hidden flex h-11 w-11 items-center justify-center rounded-full transition-colors ml-1 text-ink hover:bg-sage"
-                onClick={() => {
-                  setIsSearchOpen(false) // exclusion mutuelle avec la recherche
-                  setMobileOpen(!mobileOpen)
-                }}
-                aria-label="Menu"
-                aria-expanded={mobileOpen}
-              >
-                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
-            </div>
+            {/* Panier : ferme le menu d'abord, sinon il restait déplié
+                DERRIÈRE le drawer et réapparaissait à sa fermeture */}
+            <button
+              onClick={() => {
+                setMenuOuvert(false)
+                openCart()
+              }}
+              className="relative grid h-11 w-11 place-items-center"
+              aria-label={
+                totalQuantity > 0
+                  ? `Ouvrir le panier, ${totalQuantity} article${totalQuantity > 1 ? 's' : ''}`
+                  : 'Ouvrir le panier'
+              }
+            >
+              <ShoppingBag className={ICONE} strokeWidth={1.7} />
+              {totalQuantity > 0 && (
+                <span className="absolute right-0.5 top-1 grid h-[18px] min-w-[18px] place-items-center rounded-rond bg-achat px-[5px] text-[11.5px] font-bold leading-none text-white">
+                  {totalQuantity > 99 ? '99+' : totalQuantity}
+                </span>
+              )}
+            </button>
           </div>
         </nav>
 
@@ -441,7 +389,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
         <div
           ref={searchPanelRef}
           className={cn(
-            "absolute left-0 w-full border-b transition-[max-height,opacity] duration-300 ease-out z-30 shadow-xl bg-white border-spruce/10",
+            "absolute left-0 w-full border-b transition-[max-height,opacity] duration-300 ease-out z-30 bg-white border-ligne",
             isSearchOpen ? "max-h-[85vh] opacity-100" : "max-h-0 opacity-0 overflow-hidden"
           )}
           style={{ top: '100%' }}
@@ -473,7 +421,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher un produit, une marque, un objectif..."
                   aria-label="Rechercher un produit"
-                  className="w-full text-base font-medium py-4 pl-14 pr-14 rounded-full outline-none border-2 transition-colors bg-canvas border-spruce/15 text-ink focus:border-fresh placeholder-ink-mute [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full text-base font-medium py-4 pl-14 pr-14 outline-none border transition-colors bg-white border-ink-mute text-ink focus:border-ink focus:shadow-[inset_0_0_0_1px_rgb(var(--color-ink))] placeholder-ink-mute [&::-webkit-search-cancel-button]:hidden"
                 />
                 {isSearching ? (
                   <Loader2 className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-fresh" />
@@ -508,20 +456,20 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
               <div className="container max-w-5xl mx-auto pb-6">
                 {searchResults.length > 0 ? (
                   <>
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] mb-4 text-ink-mute">
+                    <p className="mb-4 text-[14px] text-ink-mute">
                       {searchTotal} produit{searchTotal > 1 ? 's' : ''} trouvé{searchTotal > 1 ? 's' : ''}
                     </p>
-                    <div className="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
+                    <div className="grid grid-cols-2 gap-x-[3px] gap-y-5 md:grid-cols-3">
                       {searchResults.map((result) => (
                         <Link
                           key={result.id}
                           href={`/products/${result.handle}${result.variantId ? `?variant=${result.variantId}` : ''}`}
                           onClick={() => setIsSearchOpen(false)}
-                          className="group relative flex flex-col rounded-2xl border overflow-hidden transition-all hover:-translate-y-0.5 bg-white border-spruce/10 hover:border-spruce/30 hover:shadow-[0_8px_30px_rgb(var(--color-ombre)/0.08)]"
+                          className="group relative flex flex-col"
                         >
-                          <div className="relative aspect-square overflow-hidden bg-canvas">
+                          <div className="relative aspect-square overflow-hidden bg-sage">
                             {result.availableForSale === false && (
-                              <span className="absolute top-2 left-2 z-10 inline-flex items-center bg-ink text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">
+                              <span className="absolute top-2 left-2 z-10 bg-white px-2 py-1 text-[13px] font-semibold leading-tight text-ink">
                                 Épuisé
                               </span>
                             )}
@@ -531,7 +479,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                                 alt={result.title}
                                 fill
                                 sizes="(min-width: 768px) 200px, 50vw"
-                                className={cn("object-contain p-3 transition-transform duration-300 group-hover:scale-105", result.availableForSale === false && "opacity-60")}
+                                className={cn("object-contain p-3", result.availableForSale === false && "opacity-60")}
                               />
                             ) : (
                               <div className="absolute inset-0 flex items-center justify-center">
@@ -539,14 +487,14 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                               </div>
                             )}
                           </div>
-                          <div className="flex flex-col gap-1 p-3">
-                            <p className="text-sm font-semibold line-clamp-2 leading-snug min-h-[2.5rem] text-ink">
+                          <div className="flex flex-col gap-0.5 py-2 pr-2">
+                            <p className="line-clamp-2 text-[15px] font-semibold leading-snug underline-offset-[3px] group-hover:underline">
                               {result.title}
                             </p>
                             {result.variantTitle && (
-                              <p className="text-xs font-medium text-ink-mute line-clamp-1">{result.variantTitle}</p>
+                              <p className="line-clamp-1 text-[14px] text-ink-mute">{result.variantTitle}</p>
                             )}
-                            <p className="text-sm font-bold mt-0.5 text-spruce">
+                            <p className="mt-0.5 text-[15px] font-semibold">
                               {result.from && <span className="mr-1 font-medium text-ink-mute">dès</span>}
                               {formatPrice({ amount: result.price, currencyCode: result.currency })}
                             </p>
@@ -572,13 +520,10 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                 ) : (
                   !isSearching && (
                     <div className="text-center py-12">
-                      <div className="w-14 h-14 rounded-full mx-auto mb-4 flex items-center justify-center bg-sage">
-                        <Search className="w-6 h-6 text-ink-mute" />
-                      </div>
-                      <p className="text-sm font-semibold mb-1 text-ink">
+                      <p className="mb-1 text-[16px] font-semibold">
                         Aucun produit trouvé
                       </p>
-                      <p className="text-xs text-ink-mute">
+                      <p className="text-[15px] text-ink-mute">
                         Essaie avec un autre mot-clé
                       </p>
                     </div>
@@ -590,105 +535,6 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
         </div>
       </div>
 
-      {/* ─── Menu mobile ─── */}
-      {mobileOpen && (
-        <div className="lg:hidden border-t max-h-[80vh] overflow-y-auto animate-slide-up relative z-50 bg-white border-spruce/10">
-          <div className="container py-4 space-y-1">
-            {NAV_CATEGORIES.map((item) => {
-              const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href)
-              return (
-                <div key={item.label}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? 'page' : undefined}
-                    className={cn(
-                      'saison-lien-nav flex items-center justify-between px-4 py-3.5 text-sm transition-colors rounded-2xl',
-                      active
-                        ? 'text-spruce bg-sage font-semibold'
-                        : 'font-medium text-ink hover:text-spruce hover:bg-sage'
-                    )}
-                    onClick={() => setMobileOpen(false)}
-                  >
-                    {item.label}
-                  </Link>
-
-                  {/* Rayons en accordéon, juste sous « Tous les produits » */}
-                  {item.href === '/products' && (
-                    <div>
-                      <button
-                        onClick={() => setMobileCatsOpen(!mobileCatsOpen)}
-                        aria-expanded={mobileCatsOpen}
-                        className="flex items-center justify-between w-full px-4 py-3.5 text-sm font-medium text-ink hover:text-spruce hover:bg-sage rounded-2xl transition-colors"
-                      >
-                        Catégories
-                        <ChevronDown
-                          className={cn(
-                            'w-4 h-4 text-ink-mute transition-transform',
-                            mobileCatsOpen && 'rotate-180'
-                          )}
-                        />
-                      </button>
-                      {mobileCatsOpen && (
-                        <div className="ml-4 pl-3 border-l border-spruce/10 space-y-0.5 pb-1">
-                          {MOBILE_CATEGORY_LINKS.map((cat) => (
-                            <Link
-                              key={cat.href}
-                              href={cat.href}
-                              onClick={() => setMobileOpen(false)}
-                              className="block px-4 py-2.5 text-sm font-medium text-ink-mute hover:text-spruce hover:bg-sage rounded-xl transition-colors"
-                            >
-                              {cat.label}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </div>
-              )
-            })}
-
-            {/* Mobile Auth */}
-            <div className="border-y py-4 my-4 border-spruce/10">
-              <Link
-                href={isLoggedIn ? '/account' : '/login'}
-                className="flex items-center gap-3 px-4 py-3 text-sm font-medium transition-colors rounded-2xl text-ink hover:text-spruce hover:bg-sage"
-                onClick={() => setMobileOpen(false)}
-              >
-                <User className="w-4 h-4" />
-                {isLoggedIn ? 'Mon Compte' : 'Connexion / Inscription'}
-              </Link>
-            </div>
-
-            {/* La boutique, en bas du menu : adresse, horaires, appel, itinéraire */}
-            <div className="rounded-[20px] bg-sage p-4">
-              <p className="flex items-start gap-2 text-[14px] font-semibold text-spruce">
-                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
-                {STORE.address}, Coignières
-              </p>
-              <p className="mt-1 pl-6 text-[14px] text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
-              <div className="mt-3 grid grid-cols-2 gap-2">
-                <a
-                  href={STORE_TEL}
-                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-fresh px-4 text-[14px] font-semibold text-white hover:bg-fresh-deep transition-colors"
-                >
-                  <Phone className="h-4 w-4" aria-hidden="true" />
-                  Appeler
-                </a>
-                <a
-                  href={GOOGLE_DIRECTIONS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-spruce hover:bg-canvas transition-colors"
-                >
-                  <Navigation className="h-4 w-4" aria-hidden="true" />
-                  Itinéraire
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </header>
   )
 }

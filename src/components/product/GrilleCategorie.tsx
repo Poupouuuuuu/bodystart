@@ -53,7 +53,7 @@ export default function GrilleCategorie({
         />
       )}
       {/* 2 colonnes dès le mobile, cohérent avec /products (même carte). */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6 mb-14">
+      <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 lg:grid-cols-4 lg:gap-y-9 mb-14">
         {affiches.map((p) => (
           <ProductCardShop key={p.id} product={p} />
         ))}

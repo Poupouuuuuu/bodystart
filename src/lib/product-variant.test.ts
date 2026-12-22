@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { pickDefaultVariant, variantFromSearch, initialImageIndex, libelleVariante } from './product-variant'
+import { pickDefaultVariant, variantFromSearch, initialImageIndex, libelleVariante, pickOpeningVariant } from './product-variant'
 
 // YEAAH EAA (données réelles du 29/09/2026) : Fruit Punch épuisé, deux saveurs en stock.
 const gid = (n: string) => `gid://shopify/ProductVariant/${n}`
@@ -95,5 +95,40 @@ describe('libelleVariante : choix rappelé dans la barre d’achat fixe', () => 
   it('options identiques partout (doublon Shopify) : toutes les valeurs plutôt que rien', () => {
     const a = opt('Chocolat / 1kg', ['Saveur', 'Chocolat'], ['Poids', '1kg'])
     expect(libelleVariante(a, [a, { ...a }])).toBe('Chocolat · 1\u00a0kg')
+  })
+})
+
+describe('pickOpeningVariant : la fiche s’ouvre comme la carte (règle du 22/12/2026)', () => {
+  const v = (n: number, parfum: string, format: string, prix: string, dispo: boolean, photo = `${parfum}.png`) => ({
+    id: `gid://shopify/ProductVariant/${n}`,
+    title: `${parfum} / ${format}`,
+    availableForSale: dispo,
+    price: { amount: prix, currencyCode: 'EUR' },
+    compareAtPrice: null,
+    image: { url: `https://cdn.shopify.com/${photo}` },
+    selectedOptions: [
+      { name: 'Saveur', value: parfum },
+      { name: 'Format', value: format },
+    ],
+  })
+  const photo = 'https://cdn.shopify.com/Vanille.png'
+
+  it('plus grand format en stock du parfum, jamais un format épuisé', () => {
+    const l = [v(1, 'Vanille', '1 kg', '44.90', true), v(2, 'Vanille', '2,25 kg', '89.90', true), v(3, 'Vanille', '5 kg', '159.90', false)]
+    expect(pickOpeningVariant(l, photo)?.id).toContain('/2')
+  })
+  it('parfum de départ : celui qui a le plus de formats en stock', () => {
+    const l = [
+      v(1, 'Vanille', '1 kg', '44.90', true),
+      v(2, 'Vanille', '2,25 kg', '89.90', false),
+      v(3, 'Chocolat', '1 kg', '44.90', true),
+      v(4, 'Chocolat', '2,25 kg', '89.90', true),
+    ]
+    expect(pickOpeningVariant(l, photo)?.id).toContain('/4')
+  })
+  it('tout est épuisé ou variante unique : la première, comme avant', () => {
+    const l = [v(1, 'Vanille', '1 kg', '44.90', false), v(2, 'Vanille', '2,25 kg', '89.90', false)]
+    expect(pickOpeningVariant(l, photo)?.id).toContain('/1')
+    expect(pickOpeningVariant([l[0]], photo)?.id).toContain('/1')
   })
 })

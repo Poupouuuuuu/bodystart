@@ -28,7 +28,7 @@ interface ProductGalleryV2Props {
 }
 
 /**
- * Galerie V2 — palette DA claire + fond vegetal bg-vegetal-800.webp (coherent /products + home).
+ * Galerie V2 — fond gris clair, comme les cartes produit.
  * Cf. tech-specs/redesign-v2-direction-artistique.md §B.Fiche produit.1
  */
 export default function ProductGalleryV2({
@@ -119,29 +119,13 @@ export default function ProductGalleryV2({
             verte (même langage que les cartes produit) et rayon porté à 24px —
             l'image est le premier vendeur, elle doit avoir la présence du hero
             plutôt que celle d'un cadre administratif. */}
-        {/* PERF : le fond vegetal etait un background CSS -> decouvert apres le
-            CSS, non preload, et c'est LUI le plus grand element peint (LCP) sur
-            mobile. En <Image priority>, il est preload avec le HTML.
-            `unoptimized` : fichier deja leger (800 px, 20 Ko, flou qui ne
-            perd rien) et MEME URL que le fond des cartes produit plus bas
-            (cross-sell) : un seul telechargement par fiche au lieu de deux
-            (43 + 44 Ko avant le 08/10/2026). */}
         {/* saison-toile, saison-badge-citrouille : déco du thème pendant une
             période décorée (components/saison/halloween/styles.ts). */}
         {/* Téléphone (28/11/2026) : photo réduite (HAUTEUR_MOBILE) pour que
             nom, prix, choix et bouton d'achat tiennent au premier écran. Sans
             svh (vieux navigateurs), la hauteur est ignorée et le 4/3 reprend
             la main. */}
-        <div className={cn('saison-toile group pointer-events-none relative flex aspect-[4/3] sm:aspect-square w-full items-center justify-center overflow-hidden rounded-[24px] bg-sage shadow-card', HAUTEUR_MOBILE)}>
-          <Image
-            src="/bg-vegetal-800.webp"
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            unoptimized
-            className="object-cover"
-          />
+        <div className={cn('saison-toile group pointer-events-none relative flex aspect-[4/3] sm:aspect-square w-full items-center justify-center overflow-hidden rounded-2xl bg-sage shadow-card', HAUTEUR_MOBILE)}>
           {currentImage ? (
             // <button> (était un div onClick) : le zoom était inatteignable au
             // clavier — important pour lire une étiquette de composition.

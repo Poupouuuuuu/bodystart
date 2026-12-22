@@ -370,7 +370,7 @@ function Choix({
       onClick={onClick}
       aria-pressed={choisi}
       className={cn(
-        'press flex min-h-[60px] w-full items-center gap-4 rounded-[20px] bg-white px-5 py-3.5 text-left shadow-card transition-shadow hover:shadow-lift',
+        'press flex min-h-[60px] w-full items-center gap-4 rounded-2xl bg-white px-5 py-3.5 text-left shadow-card transition-shadow hover:shadow-lift',
         choisi && 'ring-2 ring-fresh'
       )}
     >
@@ -421,7 +421,7 @@ function EcranContraintes({
           <label
             key={o.valeur}
             className={cn(
-              'flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[20px] bg-white px-5 py-3.5 shadow-card transition-shadow hover:shadow-lift',
+              'flex min-h-[60px] cursor-pointer items-center gap-4 rounded-2xl bg-white px-5 py-3.5 shadow-card transition-shadow hover:shadow-lift',
               o.coche && 'ring-2 ring-fresh'
             )}
           >

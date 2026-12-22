@@ -92,8 +92,7 @@ export default function CrossSellV2({ products, currentHandle }: CrossSellV2Prop
                 className="group w-[42%] min-w-[150px] shrink-0 snap-start bg-white rounded-2xl border border-spruce/10 overflow-hidden transition-all hover:-translate-y-1 hover:shadow-[0_8px_30px_rgb(var(--color-ombre)/0.08)] sm:w-auto sm:min-w-0"
               >
                 <div
-                  className="relative w-full aspect-[4/5] bg-cover bg-bottom bg-no-repeat overflow-hidden"
-                  style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+                  className="relative w-full aspect-[4/5] bg-sage overflow-hidden"
                 >
                   {soldOut && (
                     <span className="absolute top-3 left-3 z-30 inline-flex items-center bg-ink text-white text-[10px] font-semibold px-2.5 py-1 rounded-full shadow-sm">

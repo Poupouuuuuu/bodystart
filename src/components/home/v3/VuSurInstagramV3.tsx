@@ -41,7 +41,7 @@ export default function VuSurInstagramV3() {
                 href={f.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group block overflow-hidden rounded-[20px] bg-white shadow-card transition-shadow hover:shadow-lift press"
+                className="group block overflow-hidden rounded-2xl bg-white shadow-card transition-shadow hover:shadow-lift press"
                 aria-label={`Voir la vidéo de ${f.author} sur Instagram`}
               >
                 <div className="relative aspect-[4/5] overflow-hidden bg-sage">

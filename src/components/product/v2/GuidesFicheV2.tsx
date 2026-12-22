@@ -27,7 +27,7 @@ export default function GuidesFicheV2({ guides }: { guides: GuideFiche[] }) {
               <li key={g.slug}>
                 <Link
                   href={`/blog/${g.slug}`}
-                  className="group flex h-full flex-col rounded-[20px] bg-white p-5 shadow-card transition-shadow hover:shadow-lift"
+                  className="group flex h-full flex-col rounded-2xl bg-white p-5 shadow-card transition-shadow hover:shadow-lift"
                 >
                   <span className="font-display text-[17px] font-bold leading-snug text-spruce">{frenchSpacing(g.title)}</span>
                   <span className="mt-2 line-clamp-2 text-[14px] leading-relaxed text-ink-mute">{frenchSpacing(g.excerpt)}</span>

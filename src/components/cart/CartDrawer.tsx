@@ -900,7 +900,7 @@ export default function CartDrawer() {
                     /* tracking best-effort */
                   }
                 }}
-                className="press flex h-14 w-full items-center justify-center rounded-full bg-achat text-[14px] font-semibold text-white shadow-card hover:bg-achat-deep hover:shadow-lift"
+                className="press flex h-14 w-full items-center justify-center rounded-full bg-achat text-[14px] font-semibold text-white survol-achat"
               >
                 {isClickAndCollect && !carteSeule ? 'Valider le retrait' : 'Paiement sécurisé'}
               </a>

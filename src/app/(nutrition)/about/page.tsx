@@ -49,7 +49,7 @@ export default function AboutPage() {
           VRAIE devanture en photo — c'est l'argument n°1 de la page. */}
       <div className="relative overflow-hidden">
         <div
-          className="pointer-events-none absolute -top-40 right-[-12%] h-[520px] w-[520px] rounded-full bg-sage/70 blur-3xl"
+          className="pointer-events-none absolute -top-40 right-[-12%] h-[520px] w-[520px] rounded-rond bg-sage/70 blur-3xl"
           aria-hidden="true"
         />
         <div className="container relative py-14 md:py-20">
@@ -58,7 +58,7 @@ export default function AboutPage() {
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
                 Notre histoire · Coignières (78)
               </p>
-              <h1 className="display-hero font-display text-[38px] font-extrabold leading-[1.0] tracking-tight text-spruce md:text-[56px] [text-wrap:balance]">
+              <h1 className="font-display text-[38px] font-extrabold leading-[1.0] tracking-tight text-spruce md:text-[56px] [text-wrap:balance]">
                 La boutique de nutrition sportive de Coignières
               </h1>
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.6] text-ink-mute md:text-[19px]">
@@ -69,7 +69,7 @@ export default function AboutPage() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-hero">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-hero">
                 <Image
                   src="/assets/devanture.webp"
                   alt="Devanture de la boutique BodyStart Nutrition, 8 rue du Pont des Landes à Coignières"

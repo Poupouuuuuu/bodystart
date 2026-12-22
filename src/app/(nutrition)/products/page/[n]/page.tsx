@@ -59,7 +59,7 @@ export default async function CataloguePage({ params }: Props) {
 
       <section className="pt-2 pb-16 md:pt-0 md:pb-20">
         <div className="container">
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+          <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 md:grid-cols-3 md:gap-y-9 lg:grid-cols-4">
             {items.map((product, i) => (
               <ProductCardShop
                 key={product.id}

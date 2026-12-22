@@ -141,7 +141,7 @@ export default function FeuilleAjoutRapide({
         tabIndex={-1}
         className={cn(
           'relative flex max-h-[85vh] w-full animate-slide-up flex-col rounded-t-[24px] bg-white shadow-hero outline-none motion-reduce:animate-none',
-          'md:max-h-[80vh] md:w-[460px] md:rounded-[20px]'
+          'md:max-h-[80vh] md:w-[460px] md:rounded-2xl'
         )}
       >
         {/* Poignée : repère visuel de la feuille sur téléphone. */}
@@ -247,7 +247,7 @@ export default function FeuilleAjoutRapide({
               onClick={() => variante && onAjouter(variante.id)}
               className={cn(
                 'press inline-flex h-12 w-full items-center justify-center rounded-full text-[15px] font-semibold transition-colors',
-                disponible ? 'bg-achat text-white hover:bg-achat-deep' : 'cursor-not-allowed bg-spruce/10 text-spruce/40'
+                disponible ? 'bg-achat text-white survol-achat' : 'cursor-not-allowed bg-spruce/10 text-spruce/40'
               )}
             >
               {disponible && variante ? `Ajouter · ${formatPrice(variante.price)}` : 'Épuisé'}

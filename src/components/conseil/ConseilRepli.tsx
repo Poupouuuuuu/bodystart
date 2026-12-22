@@ -28,7 +28,7 @@ export default function ConseilRepli() {
         <BoutiqueConseil />
       </div>
 
-      <section className="mt-10 rounded-[20px] bg-white p-5 shadow-card sm:p-6" aria-labelledby="conseil-rappel">
+      <section className="mt-10 rounded-2xl bg-white p-5 shadow-card sm:p-6" aria-labelledby="conseil-rappel">
         <h2 id="conseil-rappel" className="font-display text-[22px] font-extrabold tracking-tight text-spruce">
           Être rappelé
         </h2>

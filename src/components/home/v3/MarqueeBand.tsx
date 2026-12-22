@@ -37,7 +37,7 @@ export default function MarqueeBand() {
                 className="flex items-center gap-8 pr-8 font-display text-[17px] font-semibold text-spruce md:text-[21px]"
               >
                 {t}
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-mustard" />
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-rond bg-mustard" />
               </li>
             ))}
           </ul>

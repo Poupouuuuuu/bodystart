@@ -82,7 +82,7 @@ export default function PaliersCadeaux({
               <div key={`${e.palier.type}-${e.palier.montant}`} className="absolute top-[3px] -translate-x-1/2 -translate-y-1/2" style={{ left: `${gauche}%` }}>
                 <span
                   className={cn(
-                    'flex h-4 w-4 items-center justify-center rounded-full border-2',
+                    'flex h-4 w-4 items-center justify-center rounded-rond border-2',
                     e.atteint ? 'border-fresh bg-fresh text-white' : 'border-spruce/20 bg-white text-transparent'
                   )}
                   aria-hidden="true"

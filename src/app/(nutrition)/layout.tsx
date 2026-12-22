@@ -12,6 +12,7 @@ import VenometteBanner from '@/components/marketing/VenometteBanner'
 import NavigationTracker from '@/components/layout/NavigationTracker'
 import { getCollections } from '@/lib/shopify'
 import { apercuSaison, getSaison } from '@/lib/shopify/saison'
+import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
 import { indexPeriode, periodeServeur } from '@/lib/saison'
 import { decorSaison } from '@/components/saison/decors'
 import AnimationsSaison from '@/components/saison/AnimationsSaison'
@@ -49,7 +50,7 @@ export default async function NutritionLayout({ children }: { children: React.Re
   }
   // Mode saison : toutes les périodes partent au header, qui recalcule la
   // période active à l'heure pile côté navigateur (le HTML est en cache).
-  const saison = await getSaison()
+  const [saison, carteCadeau] = await Promise.all([getSaison(), carteCadeauPubliee()])
   // Hors production, `?saison=black-week` (cookie) force un thème : null en production.
   const apercu = await apercuSaison()
   const periodeRendue = periodeServeur(saison, new Date(), apercu)
@@ -107,12 +108,13 @@ export default async function NutritionLayout({ children }: { children: React.Re
         rangServeur={indexPeriode(saison, periodeRendue)}
         apercu={apercu}
         previsualisation={process.env.VERCEL_ENV !== 'production'}
+        carteCadeau={carteCadeau}
       />
       <Suspense fallback={null}>
         <CartDrawerLazy />
       </Suspense>
       <main id="main" className="flex-1">{children}</main>
-      <Footer theme={themeServeur} />
+      <Footer theme={themeServeur} carteCadeau={carteCadeau} />
       <BackToTop />
     </>
   )

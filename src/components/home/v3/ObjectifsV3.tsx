@@ -54,8 +54,6 @@ const GOALS: { n: string; label: string; desc: Part[]; href: string }[] = [
     label: 'Énergie et endurance',
     desc: [
       { label: 'Pré-workout', href: '/categories/pre-workout' },
-      ', ',
-      { label: 'boosters', href: '/categories/boosters' },
       ', boissons : performer plus longtemps.',
     ],
     href: '/conseil?objectif=endurance',

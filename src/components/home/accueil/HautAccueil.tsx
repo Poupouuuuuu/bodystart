@@ -52,14 +52,13 @@ const PALETTE_SITE: PaletteHero = {
   '--h-souligne': 'rgb(var(--color-mustard))',
 }
 
-// Titre court (« Ta créatine 500 g offerte ») : très grand, .display-hero
-// (WONK) à partir de sm, où il se lit bien.
+// Titre court (« Ta créatine 500 g offerte ») : très grand.
 const CLASSES: ClassesOffre = {
   surTitre:
     'mb-4 inline-flex min-h-[34px] items-center gap-2 self-start rounded-full border border-[color:var(--h-ligne-forte)] bg-[color:var(--h-voile)] px-3.5 py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[color:var(--h-texte)] md:mb-5 md:text-[13px]',
-  point: 'h-2 w-2 shrink-0 rounded-full bg-[color:var(--h-trait)]',
+  point: 'h-2 w-2 shrink-0 rounded-rond bg-[color:var(--h-trait)]',
   titre:
-    'font-display text-[40px] font-extrabold leading-[1] tracking-[-0.025em] text-[color:var(--h-texte)] [text-wrap:balance] sm:display-hero sm:text-[52px] md:text-[60px] lg:text-[56px] xl:text-[66px]',
+    'font-display text-[40px] font-extrabold leading-[1] tracking-[-0.025em] text-[color:var(--h-texte)] [text-wrap:balance] sm:text-[52px] md:text-[60px] lg:text-[56px] xl:text-[66px]',
   accent:
     'text-[color:var(--h-accent)] underline decoration-[color:var(--h-souligne,transparent)] decoration-[0.07em] underline-offset-[0.14em] [text-decoration-skip-ink:none]',
   phrase:

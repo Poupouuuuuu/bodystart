@@ -25,7 +25,7 @@ import type { ShopifyProduct, ShopifyCollection } from '@/lib/shopify/types'
 const GOALS: { key: string; label: string; image: string | null; linkedCategories: string[] }[] = [
   { key: 'all', label: 'Tout voir', image: null, linkedCategories: [] },
   { key: 'muscle', label: 'Muscle', image: '/Logomuscle.png', linkedCategories: ['proteines', 'creatine', 'barres-proteinees', 'acides-amines'] },
-  { key: 'energie', label: 'Énergie', image: '/Logoenergy.png', linkedCategories: ['boosters', 'pre-workout', 'boissons'] },
+  { key: 'energie', label: 'Énergie', image: '/Logoenergy.png', linkedCategories: ['pre-workout', 'boissons'] },
   { key: 'recuperation', label: 'Récupération', image: '/Logo-recuperation.png', linkedCategories: ['acides-amines', 'sante'] },
   { key: 'sante', label: 'Santé', image: '/Logo-sante-vitalite.png', linkedCategories: ['sante', 'bruleurs'] },
 ]
@@ -64,8 +64,7 @@ const CATEGORIES: Category[] = [
   { key: 'pre-workout', label: 'Pré-workout', productTypes: ['Pré-workout'], subcategories: [] },
   { key: 'acides-amines', label: 'Acides aminés', productTypes: ['Acides aminés'], subcategories: SOUS_CATEGORIES['acides-amines'] },
   { key: 'bruleurs', label: 'Brûleurs', productTypes: ['Brûleur'], subcategories: SOUS_CATEGORIES.bruleurs },
-  { key: 'boosters', label: 'Boosters', productTypes: ['Boosters'], subcategories: SOUS_CATEGORIES.boosters },
-  { key: 'sante', label: 'Santé & bien-être', productTypes: ['Santé'], subcategories: SOUS_CATEGORIES.sante },
+  { key: 'sante', label: 'Santé & bien-être', productTypes: ['Santé', 'Boosters'], subcategories: SOUS_CATEGORIES.sante },
   { key: 'barres-proteinees', label: 'Barres protéinées', productTypes: ['Barres protéinées'], subcategories: [] },
   { key: 'snacks', label: 'Snacks', productTypes: ['Snacks'], subcategories: [] },
   { key: 'boissons', label: 'Boissons', productTypes: ['Boissons'], subcategories: [] },
@@ -901,7 +900,7 @@ export function ProductsCatalog({
             {hasProducts && filtered.length > 0 ? (
               <>
                 <div
-                  className="grid grid-cols-2 md:grid-cols-3 gap-5 lg:gap-6"
+                  className="grid grid-cols-2 gap-x-[3px] gap-y-7 md:grid-cols-3 md:gap-y-9"
                   onClickCapture={rememberGridState}
                 >
                   {filtered.slice(0, visibleCount).map((product, i) => (

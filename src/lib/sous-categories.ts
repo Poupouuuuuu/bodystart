@@ -53,10 +53,6 @@ export const SOUS_CATEGORIES = {
     { key: 'cla', label: 'CLA', tags: ['cla'] },
     { key: 'thermo-draineur', label: 'Formules complètes', tags: ['thermo', 'draineur'] },
   ],
-  boosters: [
-    { key: 'pump', label: 'Pump', tags: ['pump'] },
-    { key: 'plantes', label: 'Formules aux plantes', tags: ['testo'] },
-  ],
   sante: [
     { key: 'omega', label: 'Oméga', tags: ['omega'] },
     { key: 'vitamine', label: 'Vitamines', tags: ['vitamine'] },
@@ -66,11 +62,23 @@ export const SOUS_CATEGORIES = {
     { key: 'zinc', label: 'Zinc', tags: ['zinc'] },
     { key: 'mineraux', label: 'Minéraux', tags: ['mineraux'] },
     { key: 'electrolytes', label: 'Électrolytes', tags: ['electrolytes'] },
+    // Ancien rayon Boosters, dans Santé depuis le 22/12/2026.
+    { key: 'plantes', label: 'Formules aux plantes', tags: ['testo'] },
+  ],
+  // Page Barres et boissons (22/12/2026) : barres, boissons et snacks ensemble.
+  'barres-proteinees': [
+    { key: 'barres', label: 'Barres', tags: ['barre'] },
+    { key: 'boissons', label: 'Boissons', tags: ['boisson', 'shot'] },
+    { key: 'snacks', label: 'Snacks', tags: ['snack', 'sirop'] },
   ],
 } satisfies Record<string, SousCategorie[]>
 
 /** Ordre de priorité d'un rayon (pastilles exclusives), s'il en a un. */
-export const PRIORITES: Partial<Record<string, readonly string[]>> = { proteines: PRIORITE_PROTEINES }
+export const PRIORITES: Partial<Record<string, readonly string[]>> = {
+  proteines: PRIORITE_PROTEINES,
+  // Une barre porte aussi l'étiquette « snack » : elle ne compte que comme barre.
+  'barres-proteinees': ['barres', 'boissons', 'snacks'],
+}
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
 

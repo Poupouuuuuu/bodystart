@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { estNouveau, formatCarte, ligneDetailsCarte, nombreDeParfums, offresDePaliers, resumeCarte, stockBasCarte } from './carte-produit'
+import { estNouveau, formatCarte, offresDePaliers, parfumUnique, resumeCarte, stockBasCarte } from './carte-produit'
 
 const opt = (name: string, ...vals: string[]) => ({ name, optionValues: vals.map((v) => ({ name: v })) })
 const MAINTENANT = new Date('2026-11-28T02:00:00Z')
@@ -26,12 +26,12 @@ describe('formatCarte', () => {
   })
 })
 
-describe('nombreDeParfums', () => {
-  it('compte les valeurs de l’option Saveur, Parfum ou Goût', () => {
-    expect(nombreDeParfums([opt('Saveur', 'Chocolat', 'Vanille', 'Fraise')])).toBe(3)
-    expect(nombreDeParfums([opt('Goût', 'Citron')])).toBe(1)
-    expect(nombreDeParfums([opt('Poids', '1 kg', '2 kg')])).toBe(0)
-    expect(nombreDeParfums(undefined)).toBe(0)
+describe('parfumUnique', () => {
+  it('lit l’option Saveur, Parfum ou Goût quand elle n’a qu’une valeur', () => {
+    expect(parfumUnique([opt('Goût', 'Citron')])).toBe('Citron')
+    expect(parfumUnique([opt('Saveur', 'Chocolat', 'Vanille')])).toBeNull()
+    expect(parfumUnique([opt('Poids', '1 kg')])).toBeNull()
+    expect(parfumUnique(undefined)).toBeNull()
   })
 })
 
@@ -45,21 +45,30 @@ describe('estNouveau', () => {
   })
 })
 
-describe('ligneDetailsCarte', () => {
-  it('format puis parfums, à partir de 2 parfums', () => {
-    expect(ligneDetailsCarte({ format: '1 kg', parfums: 6 })).toBe('1 kg · 6 parfums')
-    expect(ligneDetailsCarte({ parfums: 1 })).toBeNull()
-    expect(ligneDetailsCarte({ format: '908 g', nouveau: true })).toBe('908 g')
-    expect(ligneDetailsCarte(undefined)).toBeNull()
-  })
-  it('resumeCarte réunit les trois', () => {
+describe('resumeCarte', () => {
+  it('format, parfum unique et nouveauté', () => {
     expect(
       resumeCarte(
-        { title: 'Whey', createdAt: '2026-11-25T00:00:00Z', optionsCarte: [opt('Saveur', 'A', 'B'), opt('Poids', '1 kg')] },
+        { title: 'Whey', createdAt: '2026-11-25T00:00:00Z', optionsCarte: [opt('Saveur', 'A'), opt('Poids', '1 kg')] },
         MAINTENANT
       )
-    ).toEqual({ format: '1\u00a0kg', parfums: 2, nouveau: true })
+    ).toEqual({ format: '1\u00a0kg', parfum: 'A', nouveau: true })
     expect(resumeCarte({ title: 'Shaker', createdAt: '2024-01-01T00:00:00Z', optionsCarte: [] }, MAINTENANT)).toBeNull()
+  })
+  it('à partir de deux variantes : le choix, format écrit à la française', () => {
+    const v = (n: number, poids: string) => ({
+      id: `gid://shopify/ProductVariant/${n}`,
+      availableForSale: true,
+      price: { amount: '10', currencyCode: 'EUR' },
+      compareAtPrice: null,
+      selectedOptions: [
+        { name: 'Saveur', value: 'Vanille' },
+        { name: 'Poids', value: poids },
+      ],
+    })
+    const r = resumeCarte({ title: 'X', prixVariantes: { nodes: [v(1, '2.27kg'), v(2, '6.8kg')] } }, MAINTENANT)
+    expect(r?.choix?.formats).toEqual(['2,27\u00a0kg', '6,8\u00a0kg'])
+    expect(r?.choix?.parfums).toEqual(['Vanille'])
   })
 })
 

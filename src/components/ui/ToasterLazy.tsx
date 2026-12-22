@@ -29,7 +29,7 @@ export default function ToasterLazy() {
       toastOptions={{
         style: {
           borderRadius: '12px',
-          fontFamily: 'var(--font-inter)',
+          fontFamily: 'var(--font-archivo)',
         },
         success: {
           iconTheme: {

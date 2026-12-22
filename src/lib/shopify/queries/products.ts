@@ -49,7 +49,7 @@ export const PRODUCT_CARD_FRAGMENT = `
       }
     }
     # Toutes les variantes, champs minimaux : prix de carte calculé côté
-    # serveur (lib/product-price, via lib/shopify) puis retiré du produit.
+    # serveur (lib/product-price, via lib/shopify), puis réduites (carte.choix).
     prixVariantes: variants(first: 100) {
       nodes {
         # id et currentlyNotInStock : pastille « Offerte dès … » et produit
@@ -58,6 +58,14 @@ export const PRODUCT_CARD_FRAGMENT = `
         availableForSale
         currentlyNotInStock
         ${CHAMP_MASQUE}
+        # Parfums et formats choisis sur la carte (lib/choix-carte).
+        selectedOptions {
+          name
+          value
+        }
+        image {
+          url
+        }
         price {
           amount
           currencyCode
@@ -69,10 +77,9 @@ export const PRODUCT_CARD_FRAGMENT = `
       }
     }
     variants(first: 2) {
-      # first: 2 (et pas 1) : le quick-add « + » des cartes doit savoir si le
-      # produit a PLUSIEURS variantes (nodes.length > 1) pour renvoyer vers la
-      # fiche (choix de saveur) au lieu d'ajouter la 1re à l'aveugle. Le prix
-      # affiché vient de prixVariantes (cardPrice), jamais de nodes[0].
+      # first: 2 (et pas 1) : le « + » des cartes doit savoir si le produit a
+      # PLUSIEURS variantes (nodes.length > 1) pour ne jamais ajouter la 1re à
+      # l'aveugle. Le prix affiché vient de prixVariantes, jamais de nodes[0].
       nodes {
         id
         title
@@ -178,6 +185,7 @@ export const GET_PRODUCT_BY_HANDLE = `
           id
           title
           availableForSale
+          currentlyNotInStock
           quantityAvailable
           ${CHAMP_MASQUE}
           sku

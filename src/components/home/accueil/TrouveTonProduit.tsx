@@ -19,7 +19,7 @@ export default function TrouveTonProduit() {
   return (
     <section aria-labelledby="titre-trouve" className="bg-canvas">
       <div className="container py-12 md:py-20">
-        <div className="relative overflow-hidden rounded-[28px] bg-white px-5 py-8 shadow-card sm:px-8 md:px-12 md:py-12 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12">
+        <div className="relative overflow-hidden rounded-2xl bg-white px-5 py-8 shadow-card sm:px-8 md:px-12 md:py-12 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-12">
           <div>
             <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
               <MessageCircle className="h-4 w-4 text-fresh" strokeWidth={1.75} aria-hidden="true" />

@@ -42,13 +42,13 @@ export default function BirthdayBanner() {
   if (!show) return null
 
   const chip = (
-    <span className="inline-flex items-center rounded-md bg-[#C9A227] text-[#1B2E1B] font-extrabold tracking-wider px-1.5 py-0.5 mx-0.5">
+    <span className="inline-flex items-center bg-white text-ink font-extrabold tracking-wider px-1.5 py-0.5 mx-0.5">
       SURPRISE15
     </span>
   )
 
   return (
-    <div className="bg-[#2D5A2D] text-white" role="region" aria-label="Offre anniversaire">
+    <div className="bg-ink text-white" role="region" aria-label="Offre anniversaire">
       <div className="container">
         <p className="text-center text-[12px] sm:text-[13px] font-medium leading-snug py-2.5">
           {/* Message complet (desktop/tablette) — texte exact demandé */}

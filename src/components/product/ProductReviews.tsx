@@ -13,7 +13,7 @@ function formatDate(dateStr: string) {
 
 function ReviewCard({ review }: { review: JudgemeReview }) {
   return (
-    <div className="bg-white border border-[#1a2e23]/5 rounded-[20px] p-6 hover:shadow-md transition-shadow duration-200">
+    <div className="bg-white border border-[#1a2e23]/5 rounded-2xl p-6 hover:shadow-md transition-shadow duration-200">
       <div className="flex items-start justify-between gap-4 mb-3">
         <div>
           <div className="flex items-center gap-2 mb-1">

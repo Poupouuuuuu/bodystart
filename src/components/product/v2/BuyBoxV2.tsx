@@ -13,7 +13,7 @@ import BundleGalleryV2 from './BundleGalleryV2'
 import BundleSelectorsV2 from './BundleSelectorsV2'
 import StockAlertForm from './StockAlertForm'
 import { getBundleComponentDetailsFromVariant, getCompleteBundleVariants, pickInitialBundleVariant } from '@/lib/shopify/bundle'
-import { initialImageIndex, libelleVariante, pickDefaultVariant, variantFromSearch } from '@/lib/product-variant'
+import { initialImageIndex, libelleVariante, pickOpeningVariant, variantFromSearch } from '@/lib/product-variant'
 import TrackViewItem from '@/components/analytics/TrackViewItem'
 import { discountPctOf } from '@/lib/product-price'
 import { mentionCadeauFiche, type CadeauFiche } from '@/lib/paliers'
@@ -141,11 +141,11 @@ export default function BuyBoxV2({
   // - bundle : une variante COMPLÈTE (composants tous présents), pour ne pas
   //   afficher un prix / une galerie issus d'une combinaison cassée (ex Sub
   //   Zero chocolate-muffin 810g qui n'existe pas) ;
-  // - sinon la première variante DISPONIBLE (lib/product-variant). La page
-  //   applique la même règle au JSON-LD.
+  // - sinon la variante montrée sur la carte : le plus grand format en stock du
+  //   parfum le mieux fourni (lib/product-variant).
   // ?variant= est appliqué après l'hydratation (effet plus bas).
   const [openingVariant] = useState<ShopifyProductVariant>(() =>
-    isBundle ? pickInitialBundleVariant(variants) : pickDefaultVariant(variants) ?? variants[0]
+    isBundle ? pickInitialBundleVariant(variants) : pickOpeningVariant(variants, images[0]?.url) ?? variants[0]
   )
   const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(openingVariant)
   // Galerie : image de la variante d'ouverture quand ce n'est plus la première
@@ -641,7 +641,7 @@ export default function BuyBoxV2({
                 // physique au clic, comme les CTA du hero.
                 'flex h-[56px] flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-all duration-200 ease-out-expo',
                 selectedVariant?.availableForSale && !adding
-                  ? 'bg-achat shadow-card hover:bg-achat-deep hover:shadow-lift active:scale-[0.985]'
+                  ? 'survol-achat bg-achat active:scale-[0.985]'
                   : 'cursor-not-allowed bg-ink-mute/40'
               )}
             >
@@ -756,22 +756,22 @@ export default function BuyBoxV2({
             <div className="mt-5 pt-4 sm:mt-6 sm:pt-5 border-t border-spruce/10 min-h-[42px]">
               {variantStock === null ? (
                 <div className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-mute/50">
-                  <span className="w-2 h-2 bg-spruce/15 rounded-full" />
+                  <span className="w-2 h-2 bg-spruce/15 rounded-rond" />
                   Disponibilité en boutique…
                 </div>
               ) : storeStock === undefined ? null : storeStock === 0 ? (
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-terracotta">
-                  <span className="w-2 h-2 bg-terracotta rounded-full" />
+                  <span className="w-2 h-2 bg-terracotta rounded-rond" />
                   Indisponible en boutique
                 </div>
               ) : showExactStock ? (
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-terracotta">
-                  <span className="w-2 h-2 bg-terracotta rounded-full" />
+                  <span className="w-2 h-2 bg-terracotta rounded-rond" />
                   Plus que {storeStock} en stock à Coignières
                 </div>
               ) : (
                 <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-spruce">
-                  <span className="w-2 h-2 bg-fresh rounded-full" />
+                  <span className="w-2 h-2 bg-fresh rounded-rond" />
                   En stock à Coignières
                 </div>
               )}
@@ -856,7 +856,7 @@ export default function BuyBoxV2({
             className={cn(
               'shrink-0 h-12 md:h-11 px-6 md:px-7 rounded-full text-white font-semibold text-[15px] md:text-[14px] flex items-center justify-center gap-2 transition-colors',
               selectedVariant?.availableForSale && !adding
-                ? 'bg-achat hover:bg-achat-deep'
+                ? 'survol-achat bg-achat'
                 : 'bg-ink-mute/40 cursor-not-allowed'
             )}
           >

@@ -135,8 +135,8 @@ export function FriseHalloween() {
         <>
           <div className="hw-etoiles absolute inset-0" />
           <div className="absolute right-[9%] top-[28%] h-7 w-7 md:h-10 md:w-10">
-            <div className="hw-halo absolute inset-[-90%] rounded-full" />
-            <div className="hw-lune absolute inset-0 rounded-full" />
+            <div className="hw-halo absolute inset-[-90%] rounded-rond" />
+            <div className="hw-lune absolute inset-0 rounded-rond" />
           </div>
           {VOLS.map((v, i) => (
             <span key={i} className="hw-vol" style={v.style}>

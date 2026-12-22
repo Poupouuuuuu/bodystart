@@ -31,7 +31,7 @@ export default function StatutBoutique({ hours }: { hours: PlageHoraire[] }) {
         >
           <span
             aria-hidden="true"
-            className={cn('h-1.5 w-1.5 rounded-full', statut.ouvert ? 'bg-fresh' : 'bg-terracotta')}
+            className={cn('h-1.5 w-1.5 rounded-rond', statut.ouvert ? 'bg-fresh' : 'bg-terracotta')}
           />
           {statut.libelle}
         </span>

@@ -361,14 +361,14 @@ export default function JeuRoue() {
           <p className="inline-flex items-center gap-1.5 rounded-lg bg-sage px-3 py-1.5 text-[13px] font-semibold text-spruce">
             Jeu en boutique · Coignières
           </p>
-          <h1 id="jeu-titre" ref={headingRef} tabIndex={-1} className="display-hero mt-3 text-[2.15rem] leading-[1.08] text-spruce outline-none sm:text-[2.6rem]">
+          <h1 id="jeu-titre" ref={headingRef} tabIndex={-1} className="mt-3 text-[2.15rem] leading-[1.08] text-spruce outline-none sm:text-[2.6rem]">
             Tourne la roue, gagne ton cadeau
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-mute">
             {frenchSpacing('Tout le monde gagne : un cadeau à retirer en caisse, ici même.')}
           </p>
 
-          <form noValidate onSubmit={onSubmit} className="mt-6 rounded-[20px] bg-white p-5 shadow-card">
+          <form noValidate onSubmit={onSubmit} className="mt-6 rounded-2xl bg-white p-5 shadow-card">
             <div className="grid grid-cols-2 gap-3">
               <Field
                 id="jeu-prenom"
@@ -459,7 +459,7 @@ export default function JeuRoue() {
             </p>
           </form>
 
-          <details className="group mt-4 rounded-[20px] bg-white/70 shadow-soft">
+          <details className="group mt-4 rounded-2xl bg-white/70 shadow-soft">
             <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 px-5 text-[14px] font-semibold text-spruce [&::-webkit-details-marker]:hidden">
               Les cadeaux à gagner
               <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -468,7 +468,7 @@ export default function JeuRoue() {
               {LOTS.map((l) => (
                 <li key={l.id} className="flex items-center justify-between gap-3 border-t border-spruce/10 py-2.5 text-[14px] text-ink">
                   <span className="flex items-center gap-2.5">
-                    <span className="h-3 w-3 flex-shrink-0 rounded-full ring-1 ring-spruce/15" style={{ background: COLORS[l.id].fill }} aria-hidden="true" />
+                    <span className="h-3 w-3 flex-shrink-0 rounded-rond ring-1 ring-spruce/15" style={{ background: COLORS[l.id].fill }} aria-hidden="true" />
                     {frenchSpacing(l.label)}
                   </span>
                   <span className="font-semibold tabular-nums text-ink-mute">
@@ -621,7 +621,7 @@ function ResultScreen({
 
           <div
             className={cn(
-              'relative mt-6 rounded-[20px] border-2 border-dashed bg-white px-4 py-6 shadow-card',
+              'relative mt-6 rounded-2xl border-2 border-dashed bg-white px-4 py-6 shadow-card',
               expired ? 'border-ink-mute/30' : 'border-fresh/40'
             )}
           >

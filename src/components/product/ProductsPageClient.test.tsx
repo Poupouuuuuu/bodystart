@@ -62,6 +62,5 @@ describe('ProductsCatalog : rendu serveur sans paramètres d’URL', () => {
     const handles = new Set([...html.matchAll(/href="\/products\/(produit-\d+)"/g)].map((m) => m[1]))
     expect(handles.size).toBe(12)
     expect(handles.has('produit-1')).toBe(true)
-    expect(html).toContain('/bg-vegetal-800.webp')
   })
 })

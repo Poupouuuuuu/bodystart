@@ -76,7 +76,7 @@ export default function StoreStatusV2({ hours }: StoreStatusV2Props) {
   if (!status) {
     return (
       <span className="inline-flex self-start items-center gap-2 bg-sage text-spruce text-[12px] font-semibold px-3 py-1 rounded-full">
-        <span className="w-1.5 h-1.5 rounded-full bg-spruce/40" />
+        <span className="w-1.5 h-1.5 rounded-rond bg-spruce/40" />
         Lun. au sam. · 11&nbsp;h à 19&nbsp;h
       </span>
     )
@@ -92,7 +92,7 @@ export default function StoreStatusV2({ hours }: StoreStatusV2Props) {
           : 'inline-flex self-start items-center gap-2 bg-terracotta/10 text-terracotta text-[12px] font-semibold px-3 py-1 rounded-full'
       }
     >
-      <span className={`w-1.5 h-1.5 rounded-full ${open ? 'bg-fresh' : 'bg-terracotta'}`} />
+      <span className={`w-1.5 h-1.5 rounded-rond ${open ? 'bg-fresh' : 'bg-terracotta'}`} />
       {label}
     </span>
   )

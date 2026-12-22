@@ -44,11 +44,11 @@ interface BundleGalleryV2Props {
  *
  * Hero, dans l'ordre (19/10/2026, Claude Gestion) :
  * - coffret : sa photo (carrée, fond blanc) ;
- * - pack : son image principale sur bg-vegetal-800.webp, comme les cartes de
+ * - pack : son image principale sur fond gris, comme les cartes de
  *   pack (la pile des pots donnait des proportions fausses : créatine deux
  *   fois plus grosse que la whey) ;
  * - sinon (pack sans image) : pots des composants en ligne, leger overlap,
- *   sur bg-vegetal-800.webp.
+ *   sur fond gris.
  *
  * Rendu :
  * - Sous le hero : strip horizontale avec les noms des composants
@@ -74,8 +74,7 @@ export default function BundleGalleryV2({
     // (la fiche fait deja la detection). Mais on garde un fallback propre.
     return (
       <div
-        className="aspect-square w-full bg-cover bg-bottom rounded-2xl border border-spruce/10"
-        style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+        className="aspect-square w-full bg-sage rounded-2xl border border-spruce/10"
         aria-label={title}
       />
     )
@@ -119,20 +118,10 @@ export default function BundleGalleryV2({
           />
         </div>
       ) : imagePack ? (
-        /* ─── Hero pack : son image sur fond végétal, image LCP de la fiche ───
-            Mise en page de ProductGalleryV2 : fond en <Image priority unoptimized>
-            (préchargé avec le HTML, même URL que le fond des cartes), image
+        /* ─── Hero pack : son image sur fond gris, image LCP de la fiche ───
+            Mise en page de ProductGalleryV2 : image
             centrée à 85 % (les PNG des packs sont carrés, pots centrés). */
         <div className={cn('saison-toile saison-toile-droite relative w-full aspect-square overflow-hidden rounded-2xl border border-spruce/10 bg-sage', HAUTEUR_MOBILE)}>
-          <Image
-            src="/bg-vegetal-800.webp"
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            unoptimized
-            className="object-cover"
-          />
           {discountPct !== null && (
             <div className="saison-badge-citrouille saison-badge-citrouille-droite absolute top-4 left-4 z-30 bg-terracotta text-white text-[12px] font-bold px-3 py-1.5 rounded-full shadow-sm">
               −{discountPct}%
@@ -151,10 +140,9 @@ export default function BundleGalleryV2({
           </div>
         </div>
       ) : (
-      /* ─── Hero : pots empiles sur fond vegetal ─── */
+      /* ─── Hero : pots empiles sur fond gris ─── */
       <div
-        className={cn('saison-toile saison-toile-droite relative w-full aspect-square bg-cover bg-bottom bg-no-repeat overflow-hidden rounded-2xl border border-spruce/10', HAUTEUR_MOBILE)}
-        style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+        className={cn('saison-toile saison-toile-droite relative w-full aspect-square bg-sage overflow-hidden rounded-2xl border border-spruce/10', HAUTEUR_MOBILE)}
       >
         {/* Badge promo eventuel (coherence avec ProductGalleryV2) */}
         {discountPct !== null && (

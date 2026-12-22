@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Fraunces } from 'next/font/google'
+import { Archivo } from 'next/font/google'
 import '@/styles/globals.css'
 import { CartProvider } from '@/context/CartContext'
 import { CustomerProvider } from '@/context/CustomerContext'
@@ -12,24 +12,15 @@ import ReferralCapture from '@/components/marketing/ReferralCapture'
 // dynamic(ssr:false) dans un Server Component → isolés dans ce wrapper client.
 import DeferredWidgets from '@/components/ui/DeferredWidgets'
 
-const inter = Inter({
+// Refonte 2027 (maquette validée le 22/12/2026) : une seule police pour tout le
+// site, Archivo variable (90 Ko, contre 110 Ko pour Inter + Fraunces). L'axe
+// `wdth` donne les titres condensés et le mot BODYSTART élargi : voir
+// `font-stretch` dans styles/globals.css.
+const archivo = Archivo({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-archivo',
   display: 'swap',
-})
-
-// REDESIGN PREMIUM V2 (2026-08) — décision Adam : direction « éditorial
-// chaleureux » (registre Ritual / Huel / Aesop) en remplacement de Montserrat,
-// qui donnait un rendu générique « template ». Fraunces est un serif VARIABLE :
-// - axe wght (variable) → toute la graisse 300-900 sans charger 6 fichiers ;
-// - axe SOFT → arrondit les terminaisons (moins sec, plus chaleureux) ;
-// - axe WONK → active les formes « déviantes » (le caractère artisanal) ;
-// - opsz est un axe optique automatique : Next l'inclut dans la variable font.
-const fraunces = Fraunces({
-  subsets: ['latin'],
-  variable: '--font-fraunces',
-  display: 'swap',
-  axes: ['SOFT', 'WONK'],
+  axes: ['wdth'],
 })
 
 // metadataBase doit etre une URL valide. getSiteUrl() lit NEXT_PUBLIC_SITE_URL
@@ -106,9 +97,9 @@ export const metadata: Metadata = {
 }
 
 // Next 14 : themeColor vit dans l'export viewport (plus dans metadata).
-// Vert BodyStart (--fresh) pour la barre d'adresse mobile / PWA.
+// Noir du bandeau d'annonce (--color-ink) pour la barre d'adresse mobile / PWA.
 export const viewport: Viewport = {
-  themeColor: '#3B7A3F',
+  themeColor: '#0A0A0A',
   // Mobile first : la page occupe tout l'ecran (encoche, barre iOS) ; les
   // elements colles en bas ajoutent env(safe-area-inset-bottom).
   viewportFit: 'cover',
@@ -126,7 +117,7 @@ export default function RootLayout({
     // remontent toujours.
     <html
       lang="fr"
-      className={`${inter.variable} ${fraunces.variable}`}
+      className={archivo.variable}
       suppressHydrationWarning
     >
       <head>
@@ -134,8 +125,6 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://cdn.shopify.com" />
       </head>
       <body className="min-h-screen flex flex-col">
-        {/* Voile de grain (~3 %) sur toute la page — cf. .grain-overlay */}
-        <div className="grain-overlay" aria-hidden="true" />
         <CustomerProvider>
           <CartProvider>
             {children}

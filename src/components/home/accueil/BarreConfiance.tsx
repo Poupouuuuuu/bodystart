@@ -38,7 +38,7 @@ export default function BarreConfiance() {
   return (
     <section aria-label="Nos engagements" className="bg-canvas">
       <div className="container pb-12 md:pb-20">
-        <ul className="grid grid-cols-2 overflow-hidden rounded-[20px] bg-white shadow-card lg:grid-cols-4">
+        <ul className="grid grid-cols-2 overflow-hidden rounded-2xl bg-white shadow-card lg:grid-cols-4">
           {ITEMS.map((it, i) => (
             <li
               key={it.fort}

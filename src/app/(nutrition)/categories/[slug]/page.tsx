@@ -7,7 +7,7 @@ import { offresDesCartes } from '@/lib/offres-cartes'
 import { availableFirst } from '@/lib/product-order'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 import { buildPageMetadata } from '@/lib/seo'
-import { CATEGORY_PAGES, getCategoryPage } from '@/lib/categories'
+import { CATEGORY_PAGES, getCategoryPage, typesDuRayon } from '@/lib/categories'
 import GrilleCategorie from '@/components/product/GrilleCategorie'
 import PastillesFiltres from '@/components/product/PastillesFiltres'
 import ReadMore from '@/components/ui/ReadMore'
@@ -41,12 +41,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
-async function getCategoryProducts(productType: string): Promise<ShopifyProduct[]> {
+async function getCategoryProducts(types: string[]): Promise<ShopifyProduct[]> {
   try {
     // Base BEST_SELLING (défaut de getProducts) + épuisés relégués en fin de
-    // grille — même règle que /products (décision Adam 2026-07).
-    const res = await getProducts({ query: `product_type:'${productType}'`, first: 50, offres: offresDesCartes() })
-    return availableFirst(res.nodes)
+    // grille — même règle que /products (décision Adam 2026-07). Rayon de
+    // plusieurs types : le premier d'abord (les barres avant les boissons).
+    const query = types.map((t) => `product_type:'${t}'`).join(' OR ')
+    const res = await getProducts({ query, first: 100, offres: offresDesCartes() })
+    const rang = (p: ShopifyProduct) => types.indexOf(p.productType ?? '')
+    return availableFirst(types.length > 1 ? [...res.nodes].sort((a, b) => rang(a) - rang(b)) : res.nodes)
   } catch {
     return []
   }
@@ -57,7 +60,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   const cat = getCategoryPage(slug)
   if (!cat) notFound()
 
-  const products = await getCategoryProducts(cat.productType)
+  const products = await getCategoryProducts(typesDuRayon(cat))
   // Liens « Pour composer le tien » : calculés sur le stock, aucun si le catalogue est illisible.
   let composer: LigneComposer[] = []
   if (cat.composer) {

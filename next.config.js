@@ -183,6 +183,10 @@ const nextConfig = {
       // pour ne pas casser les URLs indexées (étaient au sitemap).
       { source: '/objectifs', destination: '/products', permanent: true },
       { source: '/objectifs/:path*', destination: '/products', permanent: true },
+      // Rayon Boosters réuni avec Santé (menu validé le 22/12/2026) : ses
+      // produits et son avertissement caféine sont sur la page Santé.
+      { source: '/categories/boosters', destination: '/categories/sante', permanent: true },
+      { source: '/products', has: [{ type: 'query', key: 'cat', value: 'boosters' }], destination: '/products?cat=sante', permanent: true },
       // Adresses en 404 que des visiteurs essaient (relevé de Digital, 11/2026),
       // souvent héritées des adresses par défaut de Shopify : 301 vers la page
       // du site qui répond à la même question.

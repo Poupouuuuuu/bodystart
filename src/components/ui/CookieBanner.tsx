@@ -221,11 +221,11 @@ function CategoryRow({
         <span
           aria-hidden="true"
           className={cn(
-            'w-9 h-5 rounded-full flex items-center px-0.5 transition-colors',
+            'w-9 h-5 rounded-rond flex items-center px-0.5 transition-colors',
             checked ? 'bg-fresh justify-end' : 'bg-spruce/15 justify-start'
           )}
         >
-          <span className="w-4 h-4 bg-white rounded-full shadow-sm" />
+          <span className="w-4 h-4 bg-white rounded-rond shadow-sm" />
         </span>
       </button>
     </div>
