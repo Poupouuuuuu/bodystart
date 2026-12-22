@@ -5,7 +5,11 @@
 
 export const IMAGES_LOCALES: Readonly<Record<string, readonly number[]>> = {
   '/accueil/devanture-soir.webp': [384, 640, 828, 1080],
-  '/accueil/heros-chocolat-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-boutique-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-collagene-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-creatine-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-masse-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-whey-large.webp': [1440, 1920, 2560, 3840],
   '/accueil/rayon-acides-amines.webp': [384, 640],
   '/accueil/rayon-barres-boissons.webp': [384, 640],
   '/accueil/rayon-prise-de-masse.webp': [384, 640],

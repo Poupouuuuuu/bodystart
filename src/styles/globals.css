@@ -214,6 +214,16 @@
     }
   }
 
+  /* Barre du haut de l'accueil : se remplit pendant l'affichage d'une image (DUREE, HerosCarrousel). */
+  .avance {
+    animation: avance 6.5s linear;
+  }
+  @keyframes avance {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
   /* Onglets et filtres : contour gris, noir plein une fois choisi. */
   .onglet {
     @apply min-h-[44px] flex-none border-[1.5px] border-ligne px-[17px] text-[15px] font-[550] transition-colors duration-200 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white;
