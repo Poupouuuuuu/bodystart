@@ -5,17 +5,17 @@ const m = vi.hoisted(() => ({ ouvrir: vi.fn(), adherer: vi.fn(), crediter: vi.fn
 vi.mock('./moteur', async (vrai) => ({ ...(await vrai<typeof import('./moteur')>()), ouvrir: m.ouvrir, adherer: m.adherer, crediterAchat: m.crediter, utiliserBon: m.bon }))
 vi.mock('./bons', () => ({ synchroniserBons: m.etiquettes }))
 vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer }))
-import { codeParrain, traiterCommandePayee, type CommandePayee } from './commande-payee'
+import { codeParrain, rattrapable, rattraperCommande, traiterCommandePayee, type CommandeModifiee, type CommandePayee } from './commande-payee'
 import { ErreurCagnotte } from './moteur'
 
 type Fiche = { id: string; shopify_customer_id: string | null; shopify_caisse_id?: string | null; phone?: string; email?: string }
 const trace = vi.fn(async (..._: unknown[]) => ({ error: null }))
 const relie = vi.fn()
-const base = (fiches: Fiche[] = []) =>
+const base = (fiches: Fiche[] = [], issue: string | null = null) =>
   ({
     from: (table: string) =>
       table === 'loyalty_order_outcomes'
-        ? { upsert: trace }
+        ? { upsert: trace, select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: issue && { outcome: issue }, error: null }) }) }) }
         : {
             select: () => ({
               in: (col: keyof Fiche, v: string[]) => ({ limit: () => ({ maybeSingle: async () => ({ data: fiches.find((f) => v.includes(String(f[col]))) ?? null, error: null }) }) }),
@@ -105,9 +105,17 @@ describe('à qui est l’achat', () => {
     expect(relie).not.toHaveBeenCalled()
   })
 
-  it('en caisse sans client, ou client sans numéro : rien', async () => {
+  it('en caisse, Shopify ne transmet que l’identifiant (forfait Basic) : la fiche devient membre, sans numéro', async () => {
+    m.creer.mockResolvedValue({ id: 'n2' })
+    const r = await traiterCommandePayee(base([]), commande({ source_name: 'pos', customer: { id: 42 } }))
+    expect(r).toMatchObject({ issue: 'credite', customerId: 'n2' })
+    expect(m.creer).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ phone: 'fiche:42', shopifyCustomerId: 'gid://shopify/Customer/42', firstName: '', email: null }))
+  })
+
+  it('en caisse sans client, ou en ligne sans cagnotte : rien', async () => {
     expect((await traiterCommandePayee(base([]), commande({ source_name: 'pos', customer: null }))).issue).toBe('caisse_sans_client')
-    expect((await traiterCommandePayee(base([]), commande({ source_name: 'pos', customer: { id: 42 } }))).issue).toBe('client_inconnu')
+    expect((await traiterCommandePayee(base([]), commande({ customer: { id: 42 } }))).issue).toBe('client_inconnu')
+    expect(m.creer).not.toHaveBeenCalled()
   })
 })
 
@@ -130,5 +138,35 @@ describe('erreurs et rejeux', () => {
     m.crediter.mockResolvedValue({ credite: false, raison: 'deja_traite' })
     expect((await traiterCommandePayee(base([membre]), commande())).issue).toBe('deja_traite')
     expect(trace).not.toHaveBeenCalled()
+  })
+})
+
+describe('client associé après la vente', () => {
+  const hier = () => new Date(Date.now() - 864e5).toISOString()
+  const vente = (o: Partial<CommandeModifiee> = {}) => ({ ...commande({ source_name: 'pos' }), processed_at: hier(), financial_status: 'paid', ...o }) as CommandeModifiee
+
+  it('vente sans client complétée dans les 30 jours : créditée à la date de la vente, l’issue est remplacée', async () => {
+    const v = vente()
+    expect((await rattraperCommande(base([membre], 'pos_no_customer'), v))?.issue).toBe('credite')
+    expect(m.crediter.mock.calls[0][1].le).toEqual(new Date(v.processed_at!))
+    expect(trace.mock.calls[0][1]).toEqual({ onConflict: 'order_ref', ignoreDuplicates: false })
+  })
+
+  it('jamais deux fois, ni une vente d’avant l’ouverture', async () => {
+    for (const issue of ['credited', 'anonymized', 'card_blocked', null]) expect(await rattraperCommande(base([membre], issue), vente())).toBeNull()
+    expect(m.crediter).not.toHaveBeenCalled()
+  })
+
+  it('essai, cagnotte fermée : la vente partie dans l’ancien moteur est reprise', async () => {
+    expect((await rattraperCommande(base([membre]), vente(), true))?.issue).toBe('credite')
+    expect(m.ouvrir).not.toHaveBeenCalled()
+  })
+
+  it('sans client, non payée, remboursée, annulée ou trop vieille : rien', () => {
+    expect(rattrapable(vente())).toBe(true)
+    expect(rattrapable(vente({ financial_status: 'partially_refunded' }))).toBe(true)
+    const vieille = new Date(Date.now() - 31 * 864e5).toISOString()
+    for (const o of [{ customer: null }, { financial_status: 'pending' }, { financial_status: 'refunded' }, { cancelled_at: hier() }, { processed_at: vieille }, { processed_at: null }])
+      expect(rattrapable(vente(o)), JSON.stringify(o)).toBe(false)
   })
 })

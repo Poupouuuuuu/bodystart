@@ -12,35 +12,28 @@ const DELAI_MS = 4000
 
 const possible = () => !CAGNOTTE_OUVERTE && process.env.VERCEL_ENV === 'production'
 
-type Vente = {
-  customer?: { id?: string | number | null; phone?: string | null; default_address?: { phone?: string | null } | null } | null
-}
-type Fiche = { customer: { tags: string[]; defaultAddress: { phone: string | null } | null } | null }
-
 /**
- * La vente, si elle vient d'une fiche d'essai ; null sinon. Shopify ne met plus
- * les étiquettes dans la commande (2025-01) : on les lit. Le numéro de
- * l'adresse de la fiche complète la vente si la caisse n'en transmet aucun.
+ * Vente d'une fiche d'essai ? Shopify ne met plus les étiquettes dans la
+ * commande (2025-01) : on les lit. Rien d'autre : au forfait Basic, demander
+ * le téléphone ou l'adresse d'un client fait refuser toute la lecture.
  */
-export async function venteDEssai<T extends Vente>(commande: T): Promise<T | null> {
+export async function venteDEssai(commande: { customer?: { id?: string | number | null } | null }): Promise<boolean> {
   const numero = String(commande.customer?.id ?? '').split('/').pop()?.trim()
-  if (!possible() || !numero) return null
+  if (!possible() || !numero) return false
   let minuteur: ReturnType<typeof setTimeout> | undefined
   try {
     const { customer } = await Promise.race([
-      shopifyAdminFetch<Fiche>(`query FicheDEssai($id: ID!) { customer(id: $id) { tags defaultAddress { phone } } }`, {
+      shopifyAdminFetch<{ customer: { tags: string[] } | null }>(`query FicheDEssai($id: ID!) { customer(id: $id) { tags } }`, {
         id: `gid://shopify/Customer/${numero}`,
       }),
       new Promise<never>((_, non) => {
         minuteur = setTimeout(() => non(new Error('Shopify trop lent')), DELAI_MS)
       }),
     ])
-    if (!customer?.tags.includes(ETIQUETTE_ESSAI)) return null
-    const connu = commande.customer?.phone || commande.customer?.default_address?.phone
-    return connu ? commande : { ...commande, customer: { ...commande.customer, default_address: customer.defaultAddress } }
+    return customer?.tags.includes(ETIQUETTE_ESSAI) ?? false
   } catch (err) {
     console.error('[cagnotte] étiquette d’essai illisible, ancien moteur :', err)
-    return null
+    return false
   } finally {
     clearTimeout(minuteur)
   }

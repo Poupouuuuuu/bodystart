@@ -3,8 +3,9 @@
  * seulement si moteurActif() ; sinon l'ancien moteur fait comme avant.
  *
  *   1. Client : son compte Shopify, jamais le téléphone tapé pour la livraison.
- *      En boutique, le numéro du client rattaché à la vente suffit : sa cagnotte
- *      est trouvée ou créée, sans qu'il ouvre jamais le site. En ligne, il faut avoir activé sa cagnotte.
+ *      En boutique, la fiche Shopify rattachée à la vente suffit : sa cagnotte
+ *      est trouvée ou créée, sans qu'il ouvre jamais le site (l'équipe trouve la
+ *      fiche par le numéro ; le site, au forfait Basic, ne reçoit pas ce numéro). En ligne, il faut avoir activé sa cagnotte.
  *   2. Bon BON5, BON10 ou BON20 : Shopify a déjà fait la remise, on débite.
  *   3. Gain, bonus, parrainage, au taux d'avant l'achat.
  *   4. Issue écrite dans loyalty_order_outcomes ; étiquettes de bons à jour.
@@ -14,7 +15,7 @@
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { moneyStringToCents, type ShopifyOrderPayload } from '@/lib/loyalty/parse-shopify-order'
-import { normalizeToE164 } from '@/lib/loyalty/phone'
+import { normalizeToE164, numeroDeFiche } from '@/lib/loyalty/phone'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { baseDeCagnotte, payeeEnCarteCadeau, type CommandeShopify, type TransactionShopify } from './base-commande'
 import { synchroniserBons } from './bons'
@@ -94,8 +95,8 @@ async function trouverClient(client: SupabaseClient, c: CommandePayee, canal: Ca
   const connu = (await lire('shopify_customer_id', [numero, gid])) ?? (await lire('shopify_caisse_id', [gid]))
   if (connu) return connu.id
 
-  // En caisse, le numéro est la carte : il désigne la cagnotte, même si elle est
-  // née d'un compte en ligne que la caisse ne connaît pas.
+  // En caisse, le numéro, quand Shopify le transmet, désigne la cagnotte, même si
+  // elle est née d'un compte en ligne que la caisse ne connaît pas.
   const telephone = canal === 'in_store' ? normalizeToE164(c.customer?.phone ?? c.customer?.default_address?.phone ?? c.phone ?? '') : null
   if (telephone) {
     const fiche = await lire('phone', [telephone])
@@ -106,9 +107,9 @@ async function trouverClient(client: SupabaseClient, c: CommandePayee, canal: Ca
   const libre = email ? await lire('email', [email]) : null
   if (libre) return libre.shopify_customer_id ? null : relier(libre.id, 'shopify_customer_id')
 
-  if (!telephone) return null
+  if (canal !== 'in_store') return null
   const nouveau = await createLoyaltyCustomer(client, {
-    phone: telephone,
+    phone: telephone ?? numeroDeFiche(numero),
     firstName: c.customer?.first_name?.trim() ?? '',
     email: email ?? null,
     shopifyCustomerId: gid,
@@ -117,11 +118,11 @@ async function trouverClient(client: SupabaseClient, c: CommandePayee, canal: Ca
   return nouveau?.id ?? null
 }
 
-async function tracer(client: SupabaseClient, r: ResultatCommande): Promise<void> {
+async function tracer(client: SupabaseClient, r: ResultatCommande, remplacer: boolean): Promise<void> {
   if (r.issue === 'deja_traite') return
   const { error } = await client.from('loyalty_order_outcomes').upsert(
     { order_ref: r.orderRef, channel: r.canal, outcome: ISSUE_EN_BASE[r.issue], customer_id: r.customerId, base_cents: r.baseCents, earned_cents: r.gainCents },
-    { onConflict: 'order_ref', ignoreDuplicates: true }
+    { onConflict: 'order_ref', ignoreDuplicates: !remplacer }
   )
   if (error) throw new Error(`Suivi de la commande ${r.orderRef} : ${error.message}`)
 }
@@ -131,7 +132,9 @@ export async function traiterCommandePayee(
   commande: CommandePayee,
   deps: Dependances = { lireTransactions: lireTransactionsCommande },
   /** Vente d'essai, cagnotte fermée : ne reprend aucun membre (voir essai.ts). */
-  essai = false
+  essai = false,
+  /** Rattrapage : la nouvelle issue remplace « sans client ». */
+  remplacer = false
 ): Promise<ResultatCommande> {
   const orderRef = String(commande.id ?? '').trim()
   if (!orderRef) throw new Error('Commande Shopify sans id')
@@ -178,7 +181,37 @@ export async function traiterCommandePayee(
       r.issue = 'client_anonymise'
     }
   }
-  await tracer(client, r)
+  await tracer(client, r, remplacer)
   await synchroniserBons(client, touches)
   return r
+}
+
+/** Client associé après la vente (CGV 13.2) : crédité jusqu'à 30 jours après elle. */
+export const RATTRAPAGE_JOURS = 30
+const PAYEES = new Set(['paid', 'partially_refunded'])
+
+export type CommandeModifiee = CommandePayee & { financial_status?: string | null; cancelled_at?: string | null }
+
+/** La commande modifiée a un client, est payée et date de moins de 30 jours. */
+export function rattrapable(c: CommandeModifiee, maintenant = new Date()): boolean {
+  const vente = Date.parse(c.processed_at ?? c.created_at ?? '')
+  return (
+    !!c.customer?.id && !c.cancelled_at && PAYEES.has(c.financial_status ?? '') &&
+    maintenant.getTime() - vente <= RATTRAPAGE_JOURS * 864e5
+  )
+}
+
+/**
+ * Vente passée sans client, associée ensuite à une fiche dans Shopify : créditée comme si le client avait été là, au taux du jour de
+ * la vente. Null si rien à rattraper. Jamais deux fois : l'issue d'une vente
+ * créditée n'est pas reprise, et la base refuse une référence déjà vue.
+ * Une vente inconnue ici (avant l'ouverture) n'est pas rattrapée.
+ */
+export async function rattraperCommande(client: SupabaseClient, commande: CommandeModifiee, essai = false): Promise<ResultatCommande | null> {
+  if (!rattrapable(commande)) return null
+  const { data, error } = await client.from('loyalty_order_outcomes').select('outcome').eq('order_ref', String(commande.id)).maybeSingle()
+  if (error) throw new Error(`Suivi de la commande ${commande.id} : ${error.message}`)
+  const issue = (data as { outcome: string } | null)?.outcome
+  if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai) return null
+  return traiterCommandePayee(client, commande, undefined, essai, true)
 }

@@ -20,6 +20,8 @@
  *      dans traiterRetoursCommande (idempotent par id de remboursement),
  *      résultat ajouté sous « moteur ». Coupé : cette étape n'existe pas et
  *      la route fait exactement ce qu'elle faisait.
+ *      Avant eux : une vente passée sans client, associée à un client dans les
+ *      30 jours, est créditée (rattraperCommande).
  *   3. financial_status !== 'refunded' → skip 200.
  *   4. revoke_referral_reward(order_id) : débite le parrain (plancher 0),
  *      passe la referral_rewards en 'revoked'. Idempotent (already_revoked).
@@ -33,7 +35,9 @@ import { verifyShopifyHmac } from '@/lib/loyalty/verify-hmac'
 import { revokeReferralReward, reverseLoyaltySpend } from '@/lib/loyalty/revoke'
 import { revokeAmbassadorCommission } from '@/lib/loyalty/ambassador'
 import { reverseAmbassadorSpend } from '@/lib/loyalty/ambassador-redemption'
-import { commandeDEssai } from '@/lib/fidelite/essai'
+import { rattrapable, rattraperCommande, type CommandeModifiee } from '@/lib/fidelite/commande-payee'
+import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
+import { noterAlerte, noterRefus, presence, texteErreur } from '@/lib/fidelite/journal'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterRetoursCommande, type CommandeAvecRetours, type ResultatRetours } from '@/lib/fidelite/retours-commande'
 
@@ -50,10 +54,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'webhook_not_configured' }, { status: 500 })
   }
   if (!verifyShopifyHmac({ rawBody, hmacHeader, secret })) {
+    noterRefus('maj')
     return NextResponse.json({ error: 'invalid_hmac' }, { status: 401 })
   }
 
-  let payload: CommandeAvecRetours & { financial_status?: string | null }
+  let payload: CommandeAvecRetours & CommandeModifiee
   try {
     payload = JSON.parse(rawBody)
   } catch {
@@ -67,11 +72,16 @@ export async function POST(req: Request) {
 
   // Carte de fidélité (moteur du 31/10) : remboursements partiels compris.
   let moteur: ResultatRetours | null = null
-  // Fermée : seulement pour une commande passée par l'essai en caisse.
-  if (moteurActif() || (await commandeDEssai(getLoyaltyAdminClient, orderId))) {
+  // Fermée : seulement pour la fiche de l'essai en caisse, ou une commande déjà passée par lui.
+  const actif = moteurActif()
+  const essai = !actif && rattrapable(payload) && (await venteDEssai(payload))
+  if (actif || essai || (await commandeDEssai(getLoyaltyAdminClient, orderId))) {
     try {
+      const rattrapage = actif || essai ? await rattraperCommande(getLoyaltyAdminClient(), payload, essai) : null
       moteur = await traiterRetoursCommande(getLoyaltyAdminClient(), payload)
+      noterAlerte('maj', { commande: orderId, ...presence(payload), essai: true, resultat: `rattrapage ${rattrapage?.issue ?? 'aucun'}, retours ${moteur.issue}` })
     } catch (err) {
+      noterAlerte('maj', { commande: orderId, ...presence(payload), essai: true, resultat: texteErreur(err) })
       console.error('[loyalty refund webhook] moteur error:', err)
       return NextResponse.json(
         { error: 'moteur_failed', detail: err instanceof Error ? err.message : 'unknown' },
@@ -79,6 +89,7 @@ export async function POST(req: Request) {
       )
     }
   }
+  if (!moteur) noterAlerte('maj', { commande: orderId, ...presence(payload), essai: false, resultat: 'ancien moteur' })
   const avecMoteur = moteur ? { moteur } : {}
   // Commande du nouveau programme : l'ancien moteur la retrouverait par son id
   // et reprendrait une deuxième fois la commission et le bon.
