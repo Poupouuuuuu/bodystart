@@ -7,11 +7,15 @@ import { buildPageMetadata } from '@/lib/seo'
 
 export const revalidate = 3600
 
-export const metadata: Metadata = buildPageMetadata({
-  path: '/cagnotte',
-  title: 'Ta cagnotte BodyStart : 3 % de chaque achat te reviennent',
-  description: 'En boutique à Coignières comme sur le site, 3 % de tes achats vont dans ta cagnotte, puis 4 % dès 300 € et 5 % dès 600 € dans l’année.',
-})
+// Fermée, la page répond 404 : son titre ne doit rien annoncer non plus.
+export const generateMetadata = (): Metadata =>
+  CAGNOTTE_OUVERTE
+    ? buildPageMetadata({
+        path: '/cagnotte',
+        title: 'Ta cagnotte BodyStart : 3 % de chaque achat te reviennent',
+        description: 'En boutique à Coignières comme sur le site, 3 % de tes achats vont dans ta cagnotte, puis 4 % dès 300 € et 5 % dès 600 € dans l’année.',
+      })
+    : {}
 
 // Textes de Digital, relus par Gestion (22/12/2026), article 13 des CGV.
 export default function PageCagnotte() {
