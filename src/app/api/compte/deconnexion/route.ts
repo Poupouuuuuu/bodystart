@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   const identite = jetonIdentite(c)
   effacerSession(c)
   const cartId = ((await req.json().catch(() => null)) as { cartId?: unknown } | null)?.cartId
-  if (identite && typeof cartId === 'string' && cartId.startsWith('gid://shopify/Cart/')) {
+  if (typeof cartId === 'string' && cartId.startsWith('gid://shopify/Cart/')) {
     await updateCartBuyerIdentity(cartId, { customerAccessToken: null, email: null }).catch((err) =>
       console.warn('[compte/deconnexion] panier non détaché :', err)
     )
