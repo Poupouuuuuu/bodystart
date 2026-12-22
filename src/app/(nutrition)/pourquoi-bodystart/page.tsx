@@ -23,7 +23,7 @@ import { buildPageMetadata } from '@/lib/seo'
 
 export const metadata: Metadata = buildPageMetadata({
   path: '/pourquoi-bodystart',
-  title: 'Pourquoi BodyStart ? 13 ans de conseil nutrition à Coignières',
+  title: 'Pourquoi BodyStart ? 13 ans de conseil à Coignières',
   description:
     "13 ans de conseil en nutrition sportive à Coignières (78). Marques sélectionnées, produits testés en boutique, Click & Collect gratuit, ouvert du lundi au samedi.",
 })

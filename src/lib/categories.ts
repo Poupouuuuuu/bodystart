@@ -282,7 +282,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     slug: 'glucides',
     productType: 'Glucides',
     label: 'Glucides',
-    metaTitle: "Glucides : crème de riz, Cluster Dextrin, boissons d'effort",
+    metaTitle: "Glucides : crème de riz, dextrine, boissons d'effort",
     metaDescription:
       "Crème de riz, Cluster Dextrin et boissons d'effort : des glucides pratiques pour la prise de masse et l'entraînement. Conseil gratuit à Coignières.",
     h1: "Glucides : crème de riz, Cluster Dextrin et boissons d'effort",
@@ -327,6 +327,27 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'collagene-bienfaits-comment-choisir', label: 'Collagène : à quoi ça sert ?' },
       { slug: 'mieux-dormir-recuperation', label: 'Mieux dormir et récupérer' },
     ],
+  },
+  {
+    slug: 'accessoires',
+    productType: 'Accessoires',
+    label: 'Accessoires',
+    metaTitle: 'Shakers et accessoires de sport',
+    metaDescription:
+      'Shakers de 500 et 700 ml, entonnoir à poudre, boîte à repas, sac. Livraison en France ou retrait gratuit en boutique à Coignières (78).',
+    h1: 'Shakers et accessoires',
+    titreConseil: 'Bien choisir ton shaker',
+    intro: [
+      "Un shaker se choisit d'abord à sa taille. 500 ml suffisent pour une dose de whey ou de créatine, et il se glisse facilement dans un sac. Prends plutôt 700 ml pour un gainer, ou si tu mets beaucoup d'eau : la poudre a besoin de place pour bien se mélanger.",
+      "Regarde ensuite ce qui casse les grumeaux : une bille ou une grille, selon le modèle. Dans les deux cas, verse l'eau avant la poudre. Et rince ton shaker juste après, c'est le meilleur moyen d'éviter les odeurs.",
+      "Le reste du rayon t'aide à t'organiser : un entonnoir pour emporter tes doses de poudre déjà prêtes, une boîte hermétique pour tes repas, un sac pour tes affaires. Les quantités sont petites. S'il te manque un modèle, dis-le-nous en boutique.",
+    ],
+    featured: [
+      { handle: 'shaker-fit-eric-favre-500-ml-bleu', label: 'Shaker Fit Eric Favre, 500 ml avec bille' },
+      { handle: 'shaker-skill-nutrition-700-ml', label: 'Shaker Skill Nutrition, 700 ml avec grille' },
+      { handle: 'funnel-entonnoir-doseur', label: 'Funnel Dedicated, pour emporter tes doses' },
+    ],
+    guides: [],
   },
 ]
 
