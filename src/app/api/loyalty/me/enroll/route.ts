@@ -21,6 +21,8 @@ import { ecrireTelephone } from '@/lib/fidelite/bons'
 import { adherer } from '@/lib/fidelite/moteur'
 import { cagnotteDeLaFiche, ficheParTelephone } from '@/lib/fidelite/fiches'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
+import { parrainPermis } from '@/lib/partenaires/programme'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import { updateCustomerPhoneServer } from '@/lib/shopify/customer-server'
@@ -77,12 +79,9 @@ export async function POST(req: NextRequest) {
   try {
     // Code parrain : on ne lie que si le format est valide (anti-injection).
     // L'auto-parrainage est impossible ici (le client n'a pas encore de code).
-    const referredByCode =
-      parsed.referredByCode && isValidReferralCode(parsed.referredByCode)
-        ? parsed.referredByCode
-        : null
-
     const admin = getLoyaltyAdminClient()
+    const valide = parsed.referredByCode && isValidReferralCode(parsed.referredByCode) ? parsed.referredByCode : null
+    const referredByCode = PARTENAIRES_OUVERTS ? await parrainPermis(admin, valide) : valide
     if (CAGNOTTE_OUVERTE && parsed.codeSaisi) {
       const { data: parrain } = referredByCode
         ? await admin.from('loyalty_customers').select('id').eq('referral_code', referredByCode).maybeSingle()

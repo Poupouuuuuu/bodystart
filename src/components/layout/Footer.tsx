@@ -1,4 +1,5 @@
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
@@ -42,6 +43,7 @@ const FOOTER_LINKS = {
     { label: 'Mes Commandes', href: '/account?tab=orders' },
     ...(CAGNOTTE_OUVERTE ? [{ label: 'Ta cagnotte', href: '/cagnotte' }] : []),
     { label: 'Parrainage', href: '/parrainage' },
+    ...(PARTENAIRES_OUVERTS ? [{ label: 'Coachs, clubs et salles', href: '/partenaires' }] : []),
     { label: 'Guides nutrition', href: '/blog' },
     { label: 'Pourquoi BodyStart ?', href: '/pourquoi-bodystart' },
     { label: 'Livraison & Retours', href: '/livraison' },

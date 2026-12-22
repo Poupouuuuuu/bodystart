@@ -188,6 +188,12 @@ export function mouvement(m: MouvementCagnotte): { label: string; cents: number 
       return { label: 'Bonus de premier achat', cents: montant }
     case 'referral_bonus':
       return { label: `Parrainage${qui}`, cents: montant }
+    case 'partner_commission':
+      return { label: 'Vente avec ton code partenaire', cents: montant }
+    case 'partner_revoke':
+      return { label: 'Vente partenaire remboursée', cents: -montant }
+    case 'partner_adjustment':
+      return { label: 'Commission partenaire due', cents: montant }
     case 'expiry':
       return { label: 'Cagnotte expirée', cents: -montant }
     case 'import_credit':

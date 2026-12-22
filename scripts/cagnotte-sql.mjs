@@ -62,7 +62,57 @@ select case when bool_and(ok) then 'OK, ' else 'PROBLÈME, ' end || count(*) fil
 `
 }
 
+/** Programme partenaires (00028) : à coller après installer.sql, avant d'ouvrir le programme. */
+export function assemblerPartenaires() {
+  const corps = readFileSync(`${DOSSIER}00028_partenaires_2026_12_22.sql`, 'utf8').trim()
+  if (corps.includes('$installation$')) throw new Error('balise réservée')
+  return `-- ============================================================
+-- PARTENAIRES BODYSTART : installation dans la base du site.
+--
+-- À coller EN ENTIER dans l'éditeur SQL de Supabase, puis « Run ».
+-- Résultat attendu, en bas : « OK, 5 sur 5 ».
+--
+-- Ce fichier ajoute trois tables, vides. Aucune donnée n'est effacée ni
+-- modifiée. Il ne change rien au site tant que le programme n'est pas ouvert.
+-- On peut le relancer sans risque : la 2e fois, il ne fait rien.
+-- Fabriqué par scripts/cagnotte-sql.mjs : ne pas modifier à la main.
+-- ============================================================
+begin;
+set local lock_timeout = '10s';
+
+do $garde$
+begin
+  if to_regclass('public.fidelite_etat') is null then
+    raise exception 'La cagnotte n''est pas installée ici. Rien n''a été changé.';
+  end if;
+  if to_regclass('public.partenaires') is not null then
+    raise notice 'Déjà installé : rien à refaire.';
+    return;
+  end if;
+  execute $installation$
+${corps}
+$installation$;
+end
+$garde$;
+
+commit;
+
+-- Contrôle : une seule ligne.
+with controles(ok) as (values
+  ((select count(*) = 3 from pg_tables where schemaname = 'public' and rowsecurity and tablename in ('partenaires', 'partenaire_accords', 'partenaire_ventes'))),
+  ((select count(distinct proname) = 8 from pg_proc where pronamespace = 'public'::regnamespace and proname like 'partenaire\\_%')),
+  ((select coalesce(bool_and(has_table_privilege('service_role', 'public.' || t, d)), false)
+    from unnest(array['partenaires', 'partenaire_accords', 'partenaire_ventes']) t, unnest(array['select', 'insert', 'update']) d)),
+  ((select not coalesce(bool_or(has_table_privilege(r, 'public.' || t, 'select')), true)
+    from unnest(array['anon', 'authenticated']) r, unnest(array['partenaires', 'partenaire_accords', 'partenaire_ventes']) t)),
+  ((select pg_get_constraintdef(oid) like '%partner%' from pg_constraint where conname = 'loyalty_lots_source_check'))
+)
+select case when bool_and(ok) then 'OK, ' else 'PROBLÈME, ' end || count(*) filter (where ok) || ' sur ' || count(*) as controle from controles;
+`
+}
+
 if (process.argv[1]?.endsWith('cagnotte-sql.mjs')) {
   writeFileSync('supabase/cagnotte/installer.sql', assembler())
-  console.log('supabase/cagnotte/installer.sql')
+  writeFileSync('supabase/cagnotte/partenaires.sql', assemblerPartenaires())
+  console.log('supabase/cagnotte/installer.sql, partenaires.sql')
 }

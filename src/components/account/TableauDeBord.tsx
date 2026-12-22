@@ -24,12 +24,15 @@ export default function TableauDeBord({
   customer,
   ancre,
   raccourcis,
+  parrainage,
   onDeconnexion,
 }: {
   customer: Customer
   /** Section demandée par un ancien lien (?tab=orders, cagnotte, referral). */
   ancre: string | null
   raccourcis: RaccourciCompte[]
+  /** Faux pour un partenaire : ses recrues passent par son code partenaire. */
+  parrainage: boolean
   onDeconnexion: () => void
 }) {
   const { state, refresh } = useLoyaltyMe()
@@ -76,7 +79,7 @@ export default function TableauDeBord({
         )}
       </div>
 
-      <Parrainage etat={state} />
+      {parrainage && <Parrainage etat={state} />}
 
       <nav aria-label="Mon compte" className="pleine-largeur mt-[clamp(38px,4.4vw,68px)]">
         <ul className="grid gap-3 min-[761px]:grid-cols-2 min-[1061px]:grid-cols-3">

@@ -1,4 +1,5 @@
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Shield, ChevronRight } from 'lucide-react'
@@ -101,6 +102,20 @@ export default function ConfidentialitePage() {
                 seulement à gérer votre cagnotte et votre niveau. Elles sont conservées tant que votre compte est actif, puis 3 ans après votre
                 dernier achat&nbsp;; passé ce délai, votre nom, votre numéro et votre adresse e-mail sont effacés et seuls des montants anonymes
                 restent. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
+              </p>
+            </section>
+          )}
+
+          {PARTENAIRES_OUVERTS && (
+            <section className="bg-white rounded-2xl border border-spruce/10 p-8">
+              <h2 className="text-xl md:text-2xl text-spruce mb-4">Programme partenaires</h2>
+              <p className="text-ink leading-relaxed text-base">
+                Si vous demandez un code partenaire, nous traitons votre prénom, votre activité, votre compte ou site, votre ville, votre adresse e-mail et
+                votre numéro de téléphone. Si vous acceptez l&apos;accord de partenariat, nous y ajoutons votre nom ou raison sociale, votre adresse postale,
+                votre pays de résidence fiscale, votre numéro SIRET si vous en avez un, le texte accepté, ainsi que les ventes de votre code et vos
+                commissions. Ces données servent uniquement à créer et à suivre votre code, et à remplir nos obligations comptables et fiscales. Une demande
+                refusée est effacée. L&apos;accord et les commissions sont conservés pendant la durée exigée par la loi. Vous ne voyez jamais le nom des
+                clients qui utilisent votre code. Ces données sont hébergées par nos prestataires (Shopify, Supabase, Vercel, Resend).
               </p>
             </section>
           )}

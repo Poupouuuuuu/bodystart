@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react'
 import Link from 'next/link'
 
-/** « 60 € », « 3 % » : jamais coupés en fin de ligne. */
-const fixe = (t: string) => t.replace(/ (?=[€%:?!;])/g, '\u00a0')
+/** « 60 € », « 3 % », « 1 500 » et guillemets : jamais coupés en fin de ligne. */
+export const fixe = (t: string) => t.replace(/ (?=[€%:?!;»])|(?<=«) |(?<=\d) (?=\d{3}(?!\d))/g, '\u00a0')
 
 /** Gabarit des pages « Ta cagnotte » et « Parrainage » de la nouvelle cagnotte. */
 export default function PageProgramme({
@@ -12,6 +12,7 @@ export default function PageProgramme({
   carte,
   children,
   action,
+  titreEtapes = 'Comment ça marche',
 }: {
   titre: string
   chapeau: string
@@ -20,6 +21,7 @@ export default function PageProgramme({
   carte: ReactNode
   children: ReactNode
   action: { label: string; href: string }
+  titreEtapes?: string
 }) {
   return (
     <div className="mx-auto max-w-[1440px] pb-[clamp(44px,5vw,76px)]">
@@ -35,7 +37,7 @@ export default function PageProgramme({
       </div>
       <section aria-labelledby="titre-etapes" className="pleine-largeur py-[clamp(30px,4vw,60px)]">
         <h2 id="titre-etapes" className="mb-6 text-[clamp(27px,3vw,42px)]">
-          Comment ça marche
+          {titreEtapes}
         </h2>
         <ol className={`grid gap-x-8 gap-y-6 min-[701px]:grid-cols-2 ${etapes.length === 3 ? 'min-[1061px]:grid-cols-3' : 'min-[1061px]:grid-cols-4'}`}>
           {etapes.map((e) => (

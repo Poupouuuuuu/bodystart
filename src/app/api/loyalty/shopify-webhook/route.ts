@@ -38,6 +38,8 @@ import { spendAmbassadorCagnotte } from '@/lib/loyalty/ambassador-redemption'
 import { finalizeOrderLoyalty } from '@/lib/loyalty/finalize'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterCommandePayee } from '@/lib/fidelite/commande-payee'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
+import { crediterVente } from '@/lib/partenaires/ventes'
 import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
 import { noterAlerte, noterRefus, presence, texteErreur } from '@/lib/fidelite/journal'
 import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
@@ -222,8 +224,9 @@ export async function POST(req: Request) {
   if (moteurActif() || essai) {
     try {
       const moteur = await traiterCommandePayee(supabase, ambPayload, undefined, essai)
+      const partenaire = PARTENAIRES_OUVERTS && moteurActif() ? { partenaire: await crediterVente(supabase, ambPayload) } : {}
       noterAlerte('paiement', { ...alerte, resultat: moteur.issue })
-      return NextResponse.json({ ok: true, moteur, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
+      return NextResponse.json({ ok: true, moteur, ...partenaire, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
     } catch (err) {
       // 500 : Shopify réessaie ; un crédit déjà fait n'est pas refait (order_ref unique).
       console.error('[loyalty webhook] moteur fidélité error:', err)

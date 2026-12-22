@@ -39,6 +39,7 @@ import { rattrapable, rattraperCommande, type CommandeModifiee } from '@/lib/fid
 import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
 import { noterAlerte, noterRefus, presence, texteErreur } from '@/lib/fidelite/journal'
 import { moteurActif } from '@/lib/fidelite/moteur'
+import { reprendreVente } from '@/lib/partenaires/ventes'
 import { traiterRetoursCommande, type CommandeAvecRetours, type ResultatRetours } from '@/lib/fidelite/retours-commande'
 
 export const dynamic = 'force-dynamic'
@@ -79,6 +80,7 @@ export async function POST(req: Request) {
     try {
       const rattrapage = actif || essai ? await rattraperCommande(getLoyaltyAdminClient(), payload, essai) : null
       moteur = await traiterRetoursCommande(getLoyaltyAdminClient(), payload)
+      if (actif) await reprendreVente(getLoyaltyAdminClient(), payload)
       noterAlerte('maj', { commande: orderId, ...presence(payload), essai: true, resultat: `rattrapage ${rattrapage?.issue ?? 'aucun'}, retours ${moteur.issue}` })
     } catch (err) {
       noterAlerte('maj', { commande: orderId, ...presence(payload), essai: true, resultat: texteErreur(err) })

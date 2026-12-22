@@ -31,7 +31,7 @@ export default function DepartCagnotte() {
       toast.success('Client retiré du programme')
       setTelephone('')
       setClient(null)
-    } else setMessage('Rien n’a été effacé. Réessaie dans un instant.')
+    } else setMessage(res?.status === 409 ? 'C’est un partenaire : arrête d’abord son code, dans la rubrique Partenaires.' : 'Rien n’a été effacé. Réessaie dans un instant.')
     setEnvoi(false)
   }
 
