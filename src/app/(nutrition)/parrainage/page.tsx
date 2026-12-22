@@ -11,7 +11,7 @@ export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   path: '/parrainage',
-  title: CAGNOTTE_OUVERTE ? 'Parrainage BodyStart : 5 € pour ton pote, 5 € pour toi' : 'Parrainage BodyStart : 10 € pour ton pote, 5 % à vie pour toi',
+  title: CAGNOTTE_OUVERTE ? 'Parrainage BodyStart : 5 € pour lui, 5 € pour toi' : 'Parrainage : 10 € pour ton pote, 5 % à vie pour toi',
   description: CAGNOTTE_OUVERTE
     ? 'Ton pote active sa cagnotte avec ton code. À son premier achat dès 60 €, en boutique à Coignières ou sur le site, vous recevez chacun 5 €.'
     : 'Partage ton code parrain BodyStart. Ton pote a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de tous ses achats en cagnotte, à vie. Aucune carte, aucune appli.',

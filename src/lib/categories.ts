@@ -282,7 +282,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     slug: 'glucides',
     productType: 'Glucides',
     label: 'Glucides',
-    metaTitle: "Glucides : crème de riz, Cluster Dextrin, boissons d'effort",
+    metaTitle: "Glucides : crème de riz, dextrine, boissons d'effort",
     metaDescription:
       "Crème de riz, Cluster Dextrin et boissons d'effort : des glucides pratiques pour la prise de masse et l'entraînement. Conseil gratuit à Coignières.",
     h1: "Glucides : crème de riz, Cluster Dextrin et boissons d'effort",
