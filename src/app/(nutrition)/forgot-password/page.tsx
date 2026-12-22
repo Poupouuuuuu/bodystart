@@ -7,12 +7,16 @@
 
 import { useState, Suspense } from 'react'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
 import { ArrowLeft, CheckCircle2 } from 'lucide-react'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { recoverCustomerPassword } from '@/lib/shopify/customer'
 import { MESSAGES_COMPTE, issueRecuperation } from '@/lib/erreurs-compte'
 import Image from '@/components/ui/Image'
 
 function ForgotPasswordContent() {
+  // Plus de mot de passe à retrouver avec la connexion par code.
+  if (CONNEXION_PAR_CODE) redirect('/login')
   const [email, setEmail] = useState('')
   const [loading, setLoading] = useState(false)
   const [sent, setSent] = useState(false)

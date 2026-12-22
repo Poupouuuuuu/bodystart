@@ -7,6 +7,8 @@ import { Loader2, Save } from 'lucide-react'
 import { useCustomer } from '@/context/CustomerContext'
 import { getStoredToken, updateCustomer, type Customer } from '@/lib/shopify/customer'
 import { toast } from '@/lib/toast'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
+import { modifierNom } from '@/lib/connexion-code/navigateur'
 
 // PhoneField embarque libphonenumber-js (~116 Ko) : chargé seulement ici.
 const PhoneField = dynamic(() => import('@/components/ui/PhoneField'), {
@@ -14,7 +16,74 @@ const PhoneField = dynamic(() => import('@/components/ui/PhoneField'), {
   loading: () => <div className="h-[50px] animate-pulse rounded-bouton bg-sage" aria-hidden="true" />,
 })
 
+const CHAMP = 'w-full px-4 py-3 rounded-bouton border border-contour text-[16px] text-ink bg-white focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink'
+
+/** Connexion par code : Shopify ne laisse changer que le prénom et le nom. */
+function CoordonneesParCode({ customer }: { customer: Customer }) {
+  const { refreshCustomer } = useCustomer()
+  const [nom, setNom] = useState({ firstName: customer.firstName, lastName: customer.lastName })
+  const [envoi, setEnvoi] = useState(false)
+
+  async function enregistrer(e: React.FormEvent) {
+    e.preventDefault()
+    setEnvoi(true)
+    const { errors } = await modifierNom(nom)
+    if (errors.length) toast.error(errors[0].message)
+    else {
+      await refreshCustomer()
+      toast.success('Profil mis à jour !')
+    }
+    setEnvoi(false)
+  }
+
+  return (
+    <div className="space-y-5">
+      <h1 className="text-[clamp(34px,4.4vw,56px)]">Mes coordonnées</h1>
+      <form onSubmit={enregistrer} className="space-y-5 rounded-carte border border-contour bg-white p-5 md:p-8">
+        <div className="grid gap-4 min-[521px]:grid-cols-2">
+          <div>
+            <label htmlFor="prenom" className="mb-2 block text-[15px] font-semibold">
+              Prénom
+            </label>
+            <input id="prenom" autoComplete="given-name" maxLength={80} className={CHAMP} value={nom.firstName} onChange={(e) => setNom({ ...nom, firstName: e.target.value })} />
+          </div>
+          <div>
+            <label htmlFor="nom" className="mb-2 block text-[15px] font-semibold">
+              Nom
+            </label>
+            <input id="nom" autoComplete="family-name" maxLength={80} className={CHAMP} value={nom.lastName} onChange={(e) => setNom({ ...nom, lastName: e.target.value })} />
+          </div>
+        </div>
+        <button type="submit" disabled={envoi} className="bouton">
+          {envoi ? 'Un instant…' : 'Enregistrer'}
+        </button>
+      </form>
+      <div className="rounded-carte border border-contour bg-white p-5 md:p-8">
+        <dl className="space-y-3">
+          <div>
+            <dt className="text-[15px] font-semibold">E-mail</dt>
+            <dd className="break-words">{customer.email}</dd>
+          </div>
+          {customer.phone && (
+            <div>
+              <dt className="text-[15px] font-semibold">Téléphone</dt>
+              <dd>{customer.phone}</dd>
+            </div>
+          )}
+        </dl>
+        <p className="mt-4 text-[15px] text-ink-mute">
+          Ton code de connexion arrive à cette adresse. Pour changer d&apos;e-mail ou de téléphone, appelle-nous au 07&nbsp;61&nbsp;84&nbsp;75&nbsp;80.
+        </p>
+      </div>
+    </div>
+  )
+}
+
 export default function CoordonneesCompte({ customer }: { customer: Customer }) {
+  return CONNEXION_PAR_CODE ? <CoordonneesParCode customer={customer} /> : <CoordonneesParMotDePasse customer={customer} />
+}
+
+function CoordonneesParMotDePasse({ customer }: { customer: Customer }) {
   const { refreshCustomer } = useCustomer()
   const [form, setForm] = useState({ firstName: customer.firstName ?? '', lastName: customer.lastName ?? '', email: customer.email ?? '', phone: customer.phone ?? '' })
   const [phoneValid, setPhoneValid] = useState(true)

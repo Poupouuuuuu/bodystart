@@ -1,3 +1,4 @@
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Cookie, Lock, BarChart3, Megaphone } from 'lucide-react'
@@ -19,7 +20,7 @@ const cookieTypes = [
     icon: Lock,
     description:
       'Indispensables au fonctionnement du site (panier, session, préférences de base). Ils ne peuvent pas être désactivés.',
-    examples: 'body-start-cart-id, body-start-customer-token, body-start-cookie-consent (votre choix)',
+    examples: `body-start-cart-id, ${CONNEXION_PAR_CODE ? 'bs-compte et bs-connecte (connexion)' : 'body-start-customer-token'}, body-start-cookie-consent (votre choix)`,
   },
   {
     name: "Mesure d'audience",
