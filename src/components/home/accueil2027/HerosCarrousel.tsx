@@ -155,8 +155,11 @@ export default function HerosCarrousel({ diapos }: { diapos: DiapoRendue[] }) {
                 {/* Trois lignes : sur téléphone, seule la dernière va à la ligne, sinon la première passe devant le produit. */}
                 <Titre
                   className={cn(
-                    'leading-[0.9] min-[761px]:text-[clamp(54px,8vw,120px)] min-[761px]:leading-[0.97]',
-                    d.titre.length > 2 ? 'text-[clamp(40px,13.4vw,72px)]' : 'text-[clamp(46px,14.5vw,72px)]'
+                    // La taille avant l'interligne : cn retire un interligne placé avant une taille.
+                    d.titre.length > 2 ? 'text-[clamp(40px,13.4vw,72px)]' : 'text-[clamp(46px,14.5vw,72px)]',
+                    // Même dessin pour les cinq images (h1 puis h2). Plus étroit sur
+                    // téléphone : deux lignes, le nom du produit reste visible.
+                    'font-[760] uppercase leading-[0.96] tracking-[-0.005em] [font-stretch:68%] min-[761px]:text-[clamp(54px,8vw,120px)] min-[761px]:leading-[0.97] min-[761px]:[font-stretch:74%]'
                   )}
                 >
                   {d.titre.map((ligne, l) => (
