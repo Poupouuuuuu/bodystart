@@ -1,9 +1,9 @@
 // « Les plus vendus » et ses onglets sur l'accueil (refonte 2027, maquette
 // validée par l'utilisateur le 22/12/2026).
 //
-// - Premier onglet : les produits réellement les plus vendus (unités, 60 jours,
-//   caisse comprise). Le titre l'annonce, donc pas la liste choisie à la main
-//   des vedettes (lib/vedettes).
+// - Premier onglet : les produits réellement les plus vendus (classement de
+//   Shopify, caisse comprise). Le titre l'annonce, donc pas la liste choisie à
+//   la main des vedettes (lib/vedettes).
 // - Onglets par famille : vedettes de Gestion d'abord, puis catalogue trié par
 //   ventes, même ordre que /products.
 //
