@@ -3,6 +3,7 @@
 // confirmer. POST { telephone } : efface tout de suite.
 import { NextRequest, NextResponse } from 'next/server'
 import { retirerBons } from '@/lib/fidelite/bons'
+import { cagnotteParTelephone } from '@/lib/fidelite/fiches'
 import { quitter } from '@/lib/fidelite/moteur'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { estApercu, refusApercu } from '@/lib/apercu'
@@ -18,13 +19,11 @@ const refus = (error: string, status: number) => NextResponse.json({ error }, { 
 async function trouver(brut: unknown) {
   const telephone = typeof brut === 'string' ? normalizeToE164(brut) : null
   if (!telephone) return null
-  const { data, error } = await getLoyaltyAdminClient()
-    .from('loyalty_customers')
-    .select('id, first_name, loyalty_balance_cents, shopify_customer_id, shopify_caisse_id')
-    .eq('phone', telephone)
-    .maybeSingle()
-  if (error) throw new Error(error.message)
-  return data as { id: string; first_name: string; loyalty_balance_cents: number; shopify_customer_id: string | null; shopify_caisse_id: string | null } | null
+  return cagnotteParTelephone<{ id: string; first_name: string; loyalty_balance_cents: number; shopify_customer_id: string | null; shopify_caisse_id: string | null }>(
+    getLoyaltyAdminClient(),
+    telephone,
+    'id, first_name, loyalty_balance_cents, shopify_customer_id, shopify_caisse_id'
+  )
 }
 
 async function garde(): Promise<NextResponse | null> {

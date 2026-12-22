@@ -19,6 +19,7 @@ import { isValidReferralCode } from '@/lib/loyalty/calculate'
 import { numeroAutorise } from '@/lib/loyalty/limite-numero'
 import { ecrireTelephone } from '@/lib/fidelite/bons'
 import { adherer } from '@/lib/fidelite/moteur'
+import { cagnotteDeLaFiche, ficheParTelephone } from '@/lib/fidelite/fiches'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
@@ -87,6 +88,13 @@ export async function POST(req: NextRequest) {
         ? await admin.from('loyalty_customers').select('id').eq('referral_code', referredByCode).maybeSingle()
         : { data: null }
       if (!parrain) return NextResponse.json({ error: 'code_parrain' }, { status: 400 })
+    }
+    // Numéro d'une cagnotte née en caisse : le client la retrouve avec son ticket (me/ticket).
+    if (CAGNOTTE_OUVERTE) {
+      const fiche = await ficheParTelephone(e164)
+      if (fiche && fiche !== session.shopify.id && (await cagnotteDeLaFiche<{ id: string }>(admin, fiche, 'id'))) {
+        return NextResponse.json({ error: 'phone_refused' }, { status: 409 })
+      }
     }
     const result = await createLoyaltyCustomer(admin, {
       phone: e164,

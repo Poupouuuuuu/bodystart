@@ -77,6 +77,9 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // Cagnotte née en caisse : l'ancienne utilisation se fait par numéro, elle n'en a pas.
+  if (!session.customer.phone) return NextResponse.json({ error: 'no_phone' }, { status: 409 })
+
   const supabase = getLoyaltyAdminClient()
   const result = await executeRedeem({
     supabase,

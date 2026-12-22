@@ -14,7 +14,7 @@ export type LoyaltyMeState =
         id: string
         firstName: string
         /** Numéro de la cagnotte : peut différer de celui du compte. */
-        phone?: string
+        phone?: string | null
         referralCode: string
         loyaltyBalanceCents: number
         hasFirstPurchase: boolean

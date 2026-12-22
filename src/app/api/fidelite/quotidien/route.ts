@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { acheteursRecents, synchroniserBons, synchroniserDiamant } from '@/lib/fidelite/bons'
 import { jourDeParis } from '@/lib/fidelite/dates'
+import { relierAnciens } from '@/lib/fidelite/fiches'
+import { noterAlerte } from '@/lib/fidelite/journal'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { isAuthorizedCron } from '@/lib/stock-alerts/core'
@@ -17,7 +19,8 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 // 3. Relevé gardé chaque lundi et au 31/12 (écrit dans la nuit, juste avant
 //    l'expiration). 4. Étiquettes de bons et du cadeau Diamant en retard.
 //
-// Ne fait rien tant que la cagnotte n'est pas ouverte, ni hors production.
+// Cagnotte fermée : seulement le lien entre les anciens membres et leur fiche
+// Shopify (lib/fidelite/fiches). Hors production : rien.
 //
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 
@@ -29,9 +32,14 @@ export async function GET(req: Request) {
   if (!isAuthorizedCron(req.headers.get('authorization'), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
-  if (!moteurActif()) return NextResponse.json({ ok: true, actif: false })
-
+  // Même fermée, en production : les anciens membres sont reliés à leur fiche
+  // Shopify, pour que la caisse les reconnaisse dès l'ouverture.
+  if (process.env.VERCEL_ENV !== 'production') return NextResponse.json({ ok: true, actif: false })
   const supabase = getLoyaltyAdminClient()
+  const anciens = await relierAnciens(supabase).catch((err) => (console.error('[fidelite/quotidien] anciens membres :', err), null))
+  if (anciens) noterAlerte('anciens', { resultat: `${anciens.vus} vus, ${anciens.relies} reliés, ${anciens.fini ? 'fini' : 'à suivre'}` })
+  if (!moteurActif()) return NextResponse.json({ ok: true, actif: false, anciens })
+
   try {
     await ouvrir(supabase)
     // Avant l'expiration : dans la nuit du 31/12 au 1er janvier, le relevé montre
@@ -43,7 +51,7 @@ export async function GET(req: Request) {
     const anonymisation = await anonymiserInactifs(supabase)
     const etiquettes = await synchroniserBons(supabase, await bonsEnRetard(supabase))
     const diamant = await synchroniserDiamant(supabase, await acheteursRecents(supabase))
-    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes, diamant })
+    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes, diamant, anciens })
   } catch (err) {
     console.error('[fidelite/quotidien]', err)
     return NextResponse.json({ error: 'db' }, { status: 500 })

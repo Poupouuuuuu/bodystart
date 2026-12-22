@@ -15,11 +15,21 @@ import { z } from 'zod'
 import { getStaffFromRequest } from '@/lib/loyalty/staff-session'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { normalizeToE164 } from '@/lib/loyalty/phone'
+import { cagnotteParTelephone } from '@/lib/fidelite/fiches'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
 const BodySchema = z.object({ phone: z.string().min(5).max(32) })
+
+type Membre = {
+  id: string
+  first_name: string
+  last_name: string | null
+  loyalty_balance_cents: number
+  referral_code: string
+  has_first_purchase: boolean
+}
 
 export async function POST(req: Request) {
   // 1. Auth staff (session Supabase obligatoire)
@@ -47,14 +57,11 @@ export async function POST(req: Request) {
 
   // 3. Lookup
   const supabase = getLoyaltyAdminClient()
-  const { data: customer, error } = await supabase
-    .from('loyalty_customers')
-    .select('id, first_name, last_name, phone, loyalty_balance_cents, referral_code, has_first_purchase')
-    .eq('phone', e164)
-    .maybeSingle()
-
-  if (error) {
-    console.error('[customer-lookup] error:', error)
+  let customer: Membre | null
+  try {
+    customer = await cagnotteParTelephone<Membre>(supabase, e164, 'id, first_name, last_name, loyalty_balance_cents, referral_code, has_first_purchase')
+  } catch (err) {
+    console.error('[customer-lookup] error:', err)
     return NextResponse.json({ error: 'lookup_failed' }, { status: 500 })
   }
 
@@ -67,7 +74,7 @@ export async function POST(req: Request) {
       id: customer.id,
       firstName: customer.first_name,
       lastName: customer.last_name,
-      phoneE164: customer.phone,
+      phoneE164: e164,
       loyaltyBalanceCents: customer.loyalty_balance_cents,
       referralCode: customer.referral_code,
       hasFirstPurchase: customer.has_first_purchase,

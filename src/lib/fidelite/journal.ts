@@ -12,7 +12,7 @@ import { nettoyer } from '@/lib/jeu-roue/journal'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
 import { CAGNOTTE_OUVERTE } from './ouverture'
 
-export type SujetAlerte = 'paiement' | 'maj'
+export type SujetAlerte = 'paiement' | 'maj' | 'anciens'
 
 export interface Alerte {
   /** Id Shopify de la commande ; absent si la signature est refusée. */
