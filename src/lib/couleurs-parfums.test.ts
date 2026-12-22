@@ -16,7 +16,7 @@ describe('couleurs des parfums', () => {
 
   it('parfums des fiches du 28/12 (Pump 3G, Moonstruck II ZERO)', () => {
     expect(['Fruit Burst', 'Icy Blue Raz', 'Candy Coke', 'Devil Cherry', 'Fruit Fight'].map(fondParfum)).toEqual([
-      '#2D8CFF',
+      '#E23A3A',
       '#2F7FE0',
       '#5A2A1C',
       '#8E1B2F',

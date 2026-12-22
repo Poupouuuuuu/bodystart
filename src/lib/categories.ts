@@ -199,9 +199,11 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     ],
     enBoutique: {
       // L'adresse, les horaires et le téléphone sont dans la carte à côté.
+      // « en poudre » : le Rage Energy Shot, avec caféine, est vendu en ligne et
+      // proposé plus bas. À revoir si une poudre avec caféine passe en ligne.
       titre: "D'autres pré-workouts en boutique",
       texte:
-        'En ligne, une sélection sans stimulant. Le reste de nos pré-workouts se choisit au comptoir, avec nos conseils.',
+        'En ligne, nos pré-workouts en poudre sont sans stimulant. Les autres se choisissent au comptoir, avec nos conseils.',
     },
     // Liens calculés sur le stock (demande de l'Agent Digital du 21/11/2026) :
     // L-citrulline pure, bêta-alanine, shot avec caféine (lib/composer-pre-workout).

@@ -85,6 +85,7 @@ const NUANCES: Record<string, Teintes> = {
   'Blood Orange': ['#E2502A'],
   Cola: ['#5A2A1C'],
   // Pump 3G et Moonstruck II ZERO, en ligne le 28/12 (Agent Digital, 22/12/2026)
+  'Fruit Burst': ['#E23A3A'],
   'Icy Blue Raz': ['#2F7FE0'],
   'Candy Coke': ['#5A2A1C'],
   'Fruit Fight': ['#E4572E'],
@@ -121,7 +122,7 @@ const FAMILLES: [couleur: string, parfums: string[]][] = [
   ['#F6A87A', ['Pêche']],
   ['#7CC242', ['Pomme', 'Sour Apple', 'Millions Apple', 'Poire', 'Kiwi Poire']],
   ['#F26B7A', ['Pastèque', 'Ice Melon']],
-  ['#2D8CFF', ['Fruit Burst', 'Rainbow Candy', 'Sour Bombs', 'Sour Candy Chews', 'Cosmic Rainbow']],
+  ['#2D8CFF', ['Rainbow Candy', 'Sour Bombs', 'Sour Candy Chews', 'Cosmic Rainbow']],
 ]
 
 const cle = (s: string) =>
