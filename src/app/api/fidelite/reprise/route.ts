@@ -8,7 +8,7 @@ import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 
 // ============================================================
 // POST /api/fidelite/reprise, le jour de l'ouverture de la cagnotte.
-//   {}                          ouvre les bons des anciens membres
+//   {}                          ouvre les bons des anciens membres (cagnotte ouverte)
 //   { codesBs: true, apres }    une page de codes BS- (comptage, puis date de
 //                               fin une fois DATER_CODES_BS à true)
 // Rappelée jusqu'à « fini », ou jusqu'à « suite » null.
@@ -16,7 +16,7 @@ import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 // Sans authentification, volontairement, comme /api/indexnow/sync : rien ne se
 // choisit dans l'appel, il ne fait que ce que la cagnotte ouverte ferait la nuit
 // suivante, et le refaire est sans effet. Ne répond que des comptes et des
-// identifiants de remise. Fermée ou hors production : rien.
+// identifiants de remise. Hors production : rien.
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -28,11 +28,12 @@ const limite = configure ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Rate
 const Corps = z.object({ codesBs: z.literal(true).optional(), apres: z.string().max(500).nullish() })
 
 export async function POST(req: Request) {
-  if (!moteurActif()) return NextResponse.json({ ok: true, actif: false })
+  if (process.env.VERCEL_ENV !== 'production') return NextResponse.json({ ok: true, actif: false })
   // Une seule limite pour tous : le travail est le même, qui que ce soit qui appelle.
   if (limite && !(await limite.limit('tous')).success) return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   const corps = Corps.safeParse(await req.json().catch(() => ({})))
   if (!corps.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 })
+  if (!corps.data.codesBs && !moteurActif()) return NextResponse.json({ ok: true, actif: false })
   try {
     return NextResponse.json(
       corps.data.codesBs ? await pageCodesBs(corps.data.apres ?? null) : await reprendreBons(getLoyaltyAdminClient(), Date.now() + 45_000)
