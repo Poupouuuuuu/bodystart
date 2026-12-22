@@ -9,7 +9,7 @@
  * - logged_out (401)
  * - not_enrolled : 200 { ok: true, synced: false } (rien à synchroniser)
  * - enrolled : update loyalty_customers.phone = E.164 (par id, on garde le
- *   même solde / referral_code). Collision UNIQUE (numéro déjà pris) → 409.
+ *   même solde / referral_code). Numéro refusé → 409.
  *
  * Body : { phone: string }  (E.164 ou format FR normalisable ; vide = no-op)
  * Auth via cookie body-start-customer-token (Shopify).
@@ -18,6 +18,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
+import { numeroAutorise } from '@/lib/loyalty/limite-numero'
 import { normalizeToE164 } from '@/lib/loyalty/phone'
 
 export const dynamic = 'force-dynamic'
@@ -57,6 +58,10 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, synced: false })
   }
 
+  if (!(await numeroAutorise(req, session.shopify.id))) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
+  }
+
   const admin = getLoyaltyAdminClient()
   const { error } = await admin
     .from('loyalty_customers')
@@ -64,11 +69,12 @@ export async function POST(req: NextRequest) {
     .eq('id', session.customer.id)
 
   if (error) {
-    // 23505 = unique_violation : le numéro appartient déjà à un autre client fidélité.
+    // 23505 = unique_violation. Même réponse qu'à l'activation, sans dire pourquoi.
     if (error.code === '23505') {
-      return NextResponse.json({ error: 'phone_conflict' }, { status: 409 })
+      return NextResponse.json({ error: 'phone_refused' }, { status: 409 })
     }
-    return NextResponse.json({ error: 'update_failed', detail: error.message }, { status: 500 })
+    console.error('[me/phone] error:', error.message)
+    return NextResponse.json({ error: 'update_failed' }, { status: 500 })
   }
 
   return NextResponse.json({ ok: true, synced: true })

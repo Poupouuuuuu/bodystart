@@ -50,8 +50,10 @@ export function EnrollmentBlock({ onEnrolled }: EnrollmentBlockProps) {
           setError('Trop d\'essais. Réessaye dans quelques minutes.')
         } else if (json.error === 'invalid_phone') {
           setError('Numéro invalide. Vérifie le format.')
+        } else if (json.error === 'phone_refused') {
+          setError("On ne peut pas activer ta cagnotte avec ce numéro en ligne. Passe nous voir en boutique, on s'en occupe.")
         } else {
-          setError(json.detail ?? 'Erreur. Réessaye dans un instant.')
+          setError('Erreur. Réessaye dans un instant.')
         }
         return
       }

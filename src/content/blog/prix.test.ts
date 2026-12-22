@@ -55,8 +55,8 @@ describe('prix des articles du blog', () => {
     }
   })
 
-  it('les 20 articles citent des prix par jeton (la migration du 30/09/2026 a bien tenu)', () => {
+  it('18 articles au moins citent des prix par jeton (deux n\'en citent plus depuis le 22/12/2026 : produits retirés)', () => {
     const withTokens = BLOG_ARTICLES.filter((a) => renderedStrings(a).some((s) => PRICE_TOKEN.test(s)))
-    expect(withTokens.length).toBeGreaterThanOrEqual(20)
+    expect(withTokens.length).toBeGreaterThanOrEqual(18)
   })
 })

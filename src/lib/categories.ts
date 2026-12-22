@@ -252,7 +252,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     featured: [
       { handle: 'hit-eaa', label: 'HIT EAA DY Nutrition, les essentiels à 26,90 €' },
       { handle: 'yeaah-eaa', label: 'YEAAH EAA Dedicated' },
-      { handle: 'citrulline-malate-2-1-applied-nutrition-poudre-300-g', label: 'Citrulline Malate 2:1 Applied Nutrition, la citrulline à l’unité' },
     ],
     guides: [{ slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' }],
   },
@@ -318,7 +317,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     ],
     featured: [
       { handle: 'vitamine-d3-k2-osavi-60-softgels', label: 'Vitamine D3 + K2 Osavi, 1 softgel par jour' },
-      { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY Nutrition' },
       { handle: 'collagene-hydrolyse-osavi-type-i-iii-poudre-660-g', label: 'Collagène Hydrolysé Osavi Type I & III' },
     ],
     guides: [

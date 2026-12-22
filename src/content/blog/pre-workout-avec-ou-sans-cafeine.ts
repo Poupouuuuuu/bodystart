@@ -10,7 +10,7 @@ export const preWorkoutAvecOuSansCafeine: BlogArticle = {
   "metaDescription": "Caféine ou pas dans ton pré-workout ? Dosages réels du marché, demi-vie, sommeil et formules sans stimulant (citrulline, bêta-alanine) pour trancher.",
   "excerpt": "Choisis un pré-workout avec caféine si tu t'entraînes le matin ou en début d'après-midi et que tu la tolères bien ; passe à une formule sans caféine (pump) pour les séances du soir ou si tu es sensible à la caféine ; en cas d'hypertension, demande d'abord l'avis de ton médecin. Attention à l'heure : la caféine a une demi-vie de 5 à 6 heures et peut gêner ton sommeil.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-10-15",
+  "dateModified": "2026-12-22",
   "sections": [
     {
       "h2": "La caféine dans un pré-workout : ce qu'on peut en dire",
@@ -72,7 +72,7 @@ export const preWorkoutAvecOuSansCafeine: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Deux approches : une formule complète prête à l'emploi, ou les ingrédients à l'unité pour composer ton propre mix, comme la [Citrulline Malate 2:1 d'Applied Nutrition](/products/citrulline-malate-2-1-applied-nutrition-poudre-300-g) ({{prix:citrulline-malate-2-1-applied-nutrition-poudre-300-g|24,90 €}}), à doser selon son étiquette (une mesure rase de 3 g par jour)."
+          "text": "Deux approches : une formule complète prête à l'emploi, ou les ingrédients à l'unité pour composer ton propre mix, comme la citrulline, à doser selon son étiquette ; on en parle au comptoir. Les formules en ligne sont au [rayon pré-workout](/categories/pre-workout)."
         },
         {
           "type": "h3",
@@ -178,12 +178,7 @@ export const preWorkoutAvecOuSansCafeine: BlogArticle = {
       "a": "Elle peut clairement dégrader ton sommeil. La demi-vie de la caféine est d'environ 5 à 6 heures : sur une dose de 200 mg prise à 18 h, il en reste encore à peu près la moitié en circulation vers 23 h-minuit. Endormissement retardé et sommeil plus léger pénalisent directement ta récupération. Pour les séances du soir, une formule sans caféine est le choix logique."
     }
   ],
-  "products": [
-    {
-      "handle": "citrulline-malate-2-1-applied-nutrition-poudre-300-g",
-      "label": "Citrulline Malate 2:1 (Applied Nutrition)"
-    }
-  ],
+  "products": [],
   "categories": [
     {
       "slug": "pre-workout",

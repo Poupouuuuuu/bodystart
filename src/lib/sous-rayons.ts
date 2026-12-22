@@ -33,6 +33,8 @@ export interface SousRayon {
   definition: string
   /** Base du tableau : la dose de chaque fiche, ou 30 g de poudre pour toutes. */
   base: 'dose' | '30g'
+  /** Colonne « Prix pour 1 000 kcal », sur laquelle le tableau est trié. */
+  energie?: boolean
   /** « comparés dose par dose », après « Voici nos … en stock à Coignières, ». */
   comparaison: string
   /** Fiches laissées hors du tableau (elles restent dans la grille). */
@@ -66,6 +68,7 @@ export const SOUS_RAYONS: SousRayon[] = [
     definition:
       "Un gainer est une poudre qui apporte des protéines et beaucoup de glucides, pour ajouter facilement environ 600 à 1\u00a0100\u00a0kcal à ta journée quand tu n'arrives pas à manger assez.",
     base: 'dose',
+    energie: true,
     comparaison: 'comparés dose par dose',
     // Décision de Gestion du 22/12/2026.
     horsTableau: ['critical-mass-gainer-6-kg'],

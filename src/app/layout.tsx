@@ -36,7 +36,7 @@ const FB_DOMAIN_VERIFICATION = process.env.NEXT_PUBLIC_FB_DOMAIN_VERIFICATION?.t
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    template: '%s | BodyStart Nutrition',
+    template: '%s | BodyStart',
     default: 'BodyStart, compléments sport et santé à Coignières (78)',
   },
   description:
