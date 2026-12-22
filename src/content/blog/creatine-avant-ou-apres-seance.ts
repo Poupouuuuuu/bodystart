@@ -5,19 +5,19 @@ import type { BlogArticle } from '@/lib/blog'
 // l'article publié ; penser à mettre à jour dateModified.
 export const creatineAvantOuApresSeance: BlogArticle = {
   "slug": "creatine-avant-ou-apres-seance",
-  "title": "Créatine avant ou après la séance : ce que dit vraiment la science",
-  "metaTitle": "Créatine avant ou après la séance ? Ce que dit la science",
-  "metaDescription": "Avant ou après l'entraînement ? La science est claire : 3-5 g de créatine par jour, tous les jours. Timing, durée, mythes : on t'explique tout.",
+  "title": "Créatine avant ou après : quand la prendre, quels effets",
+  "metaTitle": "Créatine avant ou après : quand la prendre, quels effets",
+  "metaDescription": "Avant ou après la séance ? Ça compte peu : 3 à 5 g par jour, tous les jours. Ce qui change en 1 mois, phase de charge, mythes : on t'explique.",
   "excerpt": "Le timing de la créatine importe peu : ce qui compte, c'est d'en prendre 3 à 5 g chaque jour, y compris les jours de repos. La créatine agit par saturation progressive des stocks musculaires, pas par effet immédiat avant ou après la séance.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-10-10",
+  "dateModified": "2026-12-22",
   "sections": [
     {
       "h2": "Faut-il prendre la créatine avant ou après l'entraînement ?",
       "blocks": [
         {
           "type": "p",
-          "text": "Réponse courte : ça n'a quasiment pas d'importance. La créatine ne fonctionne pas comme une caféine qu'on prend 30 minutes avant pour sentir un effet. Elle agit par **saturation progressive** : tes muscles stockent la créatine jour après jour, et c'est ce niveau de stock qui fait la différence, pas l'heure de la prise."
+          "text": "Réponse courte : ça n'a quasiment pas d'importance. La créatine ne fonctionne pas comme une caféine qu'on prend 30 minutes avant pour sentir un effet. Elle agit par **saturation progressive** : tes muscles stockent la créatine jour après jour, et c'est ce niveau de stock qui fait la différence, pas l'heure de la prise. Tu peux voir [nos créatines en stock](/categories/creatine)."
         },
         {
           "type": "p",
@@ -26,6 +26,19 @@ export const creatineAvantOuApresSeance: BlogArticle = {
         {
           "type": "p",
           "text": "C'est la question qu'on entend le plus au comptoir à Coignières, et notre réponse est toujours la même : choisis le moment que tu n'oublieras jamais. Avec ton shaker post-training, au petit-déjeuner, peu importe. Le meilleur timing, c'est celui que tu tiens sur la durée."
+        }
+      ]
+    },
+    {
+      "h2": "Créatine avant/après 1 mois : à quoi s'attendre",
+      "blocks": [
+        {
+          "type": "p",
+          "text": "Avec 3 à 5 g par jour, tes réserves de créatine dans le muscle sont pleines en 3 à 4 semaines, ou en une semaine environ avec une phase de charge. Les premières semaines, la balance prend souvent 1 à 2 kg : c'est surtout de l'eau stockée dans le muscle, pas de la graisse."
+        },
+        {
+          "type": "p",
+          "text": "Ce qu'on peut attendre : la créatine augmente la performance physique lors d'exercices brefs et intenses répétés, à partir de 3 g par jour. Pas de transformation en un mois : c'est la régularité de l'entraînement qui fait le reste."
         }
       ]
     },

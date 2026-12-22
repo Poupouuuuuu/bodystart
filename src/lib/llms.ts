@@ -10,6 +10,7 @@
 
 import { BLOG_ARTICLES } from '@/content/blog'
 import { CATEGORY_PAGES } from '@/lib/categories'
+import { descriptionSousRayon, SOUS_RAYONS } from '@/lib/sous-rayons'
 import { familyOf, isAutoPromotable } from '@/lib/merchandising'
 import type { CardPrice } from '@/lib/product-price'
 import {
@@ -136,6 +137,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
 
   out.push('## Catégories', '')
   for (const c of categories) out.push(`- [${c.label}](${site}/categories/${c.slug}): ${c.metaDescription}`)
+  for (const s of SOUS_RAYONS) out.push(`- [${s.label}](${site}/categories/${s.slug}): ${descriptionSousRayon(s, [])}`)
   out.push('')
 
   out.push('## Guides', '')

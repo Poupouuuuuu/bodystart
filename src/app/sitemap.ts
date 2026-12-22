@@ -3,6 +3,7 @@ import { getSitemapProducts } from '@/lib/shopify'
 import { isPackProduct } from '@/lib/shopify/bundle'
 import { COFFRETS_CHEMIN, coffretsVisibles, estCoffret } from '@/lib/coffrets'
 import { CATEGORY_PAGES } from '@/lib/categories'
+import { SOUS_RAYONS } from '@/lib/sous-rayons'
 import { BLOG_ARTICLES } from '@/content/blog'
 
 // Fallback : domaine reel actuel (Vercel), pas un domaine devine.
@@ -38,7 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]
 
   // Pages catégories SEO (registre src/lib/categories.ts)
-  const categoryRoutes: MetadataRoute.Sitemap = CATEGORY_PAGES.map((c) => ({
+  const categoryRoutes: MetadataRoute.Sitemap = [...CATEGORY_PAGES, ...SOUS_RAYONS].map((c) => ({
     url: `${BASE_URL}/categories/${c.slug}`,
     priority: 0.85,
     changeFrequency: 'weekly' as const,

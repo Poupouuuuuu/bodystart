@@ -70,7 +70,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     titreConseil: 'Bien choisir ta protéine',
     intro: [
       "Une protéine en poudre sert à une chose simple : atteindre ton quota de protéines du jour quand l'assiette ne suffit pas. Les protéines contribuent au maintien et au développement de la masse musculaire. C'est le complément le plus utile en musculation, et le premier qu'on conseille au comptoir.",
-      "Comment choisir ? Si tu débutes ou que tu cherches le meilleur rapport qualité-prix, une whey concentrée (~70-80 % de protéines) fait parfaitement le travail. Si tu digères mal le lactose ou que tu veux le produit le plus pur en sèche, passe sur une isolate (≥ 90 % de protéines, quasi sans lactose). Et si ton problème est de manger assez en prise de masse, un gainer ajoute des calories pratiques à ta journée.",
+      "Comment choisir ? Si tu débutes ou que tu cherches le meilleur rapport qualité-prix, une whey concentrée (~70-80 % de protéines) fait parfaitement le travail. Si tu digères mal le lactose ou que tu veux le produit le plus pur en sèche, passe sur une isolate (environ 80 à 90 % de protéines, très peu de lactose). Et si ton problème est de manger assez en prise de masse, un gainer ajoute des calories pratiques à ta journée.",
     ],
     featured: [
       { handle: 'whey-native-protimuscle', label: 'Whey Native Protimuscle, la valeur sûre' },
@@ -252,7 +252,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     featured: [
       { handle: 'hit-eaa', label: 'HIT EAA DY Nutrition, les essentiels à 26,90 €' },
       { handle: 'yeaah-eaa', label: 'YEAAH EAA Dedicated' },
-      { handle: 'citrulline-malate-2-1-applied-nutrition-poudre-300-g', label: 'Citrulline Malate 2:1 Applied Nutrition, la citrulline à l’unité' },
     ],
     guides: [{ slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' }],
   },
@@ -318,7 +317,6 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     ],
     featured: [
       { handle: 'vitamine-d3-k2-osavi-60-softgels', label: 'Vitamine D3 + K2 Osavi, 1 softgel par jour' },
-      { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY Nutrition' },
       { handle: 'collagene-hydrolyse-osavi-type-i-iii-poudre-660-g', label: 'Collagène Hydrolysé Osavi Type I & III' },
     ],
     guides: [

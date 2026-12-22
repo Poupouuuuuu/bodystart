@@ -2,6 +2,7 @@ import { diaposEnStock, diaposVisibles, H1_ACCUEIL } from '@/content/heros-accue
 import { resumeFetesActif } from '@/lib/fermetures'
 import { varianteLocale } from '@/lib/images'
 import type { ShopifyProduct } from '@/lib/shopify/types'
+import { GOOGLE_LISTING_URL, type GoogleRating } from '@/lib/store-info'
 import { frenchSpacing } from '@/lib/typo'
 import HerosCarrousel, { type DiapoRendue } from './HerosCarrousel'
 
@@ -20,7 +21,7 @@ import HerosCarrousel, { type DiapoRendue } from './HerosCarrousel'
 // un `sizes` au contenu inconnu d'un navigateur est ignoré en entier.
 const SIZES = 'max(100vw, min(256vh, 2496px))'
 
-export default function Heros({ catalogue }: { catalogue: ShopifyProduct[] }) {
+export default function Heros({ catalogue, note }: { catalogue: ShopifyProduct[]; note: GoogleRating | null }) {
   const maintenant = new Date()
   const fetes = resumeFetesActif(maintenant)
   const diapos: DiapoRendue[] = diaposEnStock(diaposVisibles(maintenant), catalogue).map((d, i) => ({
@@ -31,6 +32,11 @@ export default function Heros({ catalogue }: { catalogue: ShopifyProduct[] }) {
     texte: frenchSpacing(d.texte),
     fetes: d.fetes ? fetes : null,
     boutons: d.boutons,
+    // Note des métachamps de la boutique, jamais écrite ici : sans elle, pas de ligne.
+    avis:
+      i === 0 && note
+        ? { texte: `${note.value.toLocaleString('fr-FR')}/5 sur Google · ${note.count} avis`, href: GOOGLE_LISTING_URL }
+        : null,
     image: {
       large: d.large,
       srcSet: [1440, 1920, 2560, 3840].map((l) => `${varianteLocale(d.large, l) ?? d.large} ${l}w`).join(', '),

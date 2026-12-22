@@ -13,6 +13,8 @@ export interface DiapoRendue {
   texte: string
   fetes: string | null
   boutons: { label: string; href: string }[]
+  /** Note Google, première image seulement. */
+  avis?: { texte: string; href: string } | null
   image: { large: string; srcSet: string; sizes: string; telephone: string }
 }
 
@@ -200,6 +202,21 @@ export default function HerosCarrousel({ diapos }: { diapos: DiapoRendue[] }) {
                     </Link>
                   ))}
                 </div>
+                {d.avis && (
+                  <a
+                    href={d.avis.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    // Petit téléphone : la ligne ferait monter le titre sur le produit.
+                    className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 [@media(max-width:760px)_and_(max-height:700px)]:hidden text-[14px] font-medium underline-offset-[3px] hover:underline min-[761px]:mt-2 min-[761px]:text-[15px]"
+                  >
+                    <span aria-hidden="true">★</span>
+                    <span>
+                      {d.avis.texte}
+                      <span className="max-[379px]:hidden"> · Boutique à Coignières</span>
+                    </span>
+                  </a>
+                )}
               </div>
             </div>
           )

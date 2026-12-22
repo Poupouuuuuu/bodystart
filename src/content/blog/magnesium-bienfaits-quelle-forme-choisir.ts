@@ -21,7 +21,7 @@ export const magnesiumBienfaitsQuelleFormeChoisir: BlogArticle = {
   excerpt:
     "Le magnésium contribue à réduire la fatigue, au fonctionnement normal du système nerveux et à une fonction musculaire normale, trois rôles clés quand on s'entraîne. La forme la mieux tolérée est le bisglycinate ; le ZMA y associe du zinc et de la vitamine B6.",
   datePublished: '2026-07-17',
-  dateModified: '2026-07-17',
+  dateModified: '2026-12-22',
   sections: [
     {
       h2: 'À quoi sert le magnésium ?',
@@ -76,7 +76,7 @@ export const magnesiumBienfaitsQuelleFormeChoisir: BlogArticle = {
         },
         {
           type: 'p',
-          text: "En clair : pour la plupart des gens, le **bisglycinate** est le meilleur compromis absorption / tolérance. Notre [Magnésium Bisglycinate DY](/products/magnesium-bisglycinate-dy-90-capsules) est sur cette forme (90 capsules, {{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}}). Regarde toujours le magnésium **élément** (la quantité réellement utile), pas le poids brut du sel de magnésium.",
+          text: "En clair : pour la plupart des gens, le **bisglycinate** est le meilleur compromis absorption / tolérance. C'est cette forme qu'on propose au [rayon santé](/categories/sante). Regarde toujours le magnésium **élément** (la quantité réellement utile), pas le poids brut du sel de magnésium.",
         },
       ],
     },
@@ -113,7 +113,6 @@ export const magnesiumBienfaitsQuelleFormeChoisir: BlogArticle = {
           type: 'table',
           headers: ['Produit', 'Forme', 'Prix'],
           rows: [
-            ['[Magnésium Bisglycinate DY](/products/magnesium-bisglycinate-dy-90-capsules)', 'Bisglycinate, 90 capsules', '{{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}}'],
             ['[Zn Mg B6 Complex](/products/zn-mg-b6-complex-60-capsules)', 'Magnésium + zinc + B6 (type ZMA)', '{{prix:zn-mg-b6-complex-60-capsules|19,90 €}}'],
           ],
         },
@@ -147,7 +146,6 @@ export const magnesiumBienfaitsQuelleFormeChoisir: BlogArticle = {
     },
   ],
   products: [
-    { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY' },
     { handle: 'zn-mg-b6-complex-60-capsules', label: 'Zn Mg B6 Complex (type ZMA)' },
   ],
   categories: [{ slug: 'sante', label: 'Santé & bien-être' }],

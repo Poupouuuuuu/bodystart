@@ -8,6 +8,8 @@ import type { ShopifyProduct } from '@/lib/shopify/types'
 import { buildPageMetadata } from '@/lib/seo'
 import { CATEGORY_PAGES, getCategoryPage, typesDuRayon } from '@/lib/categories'
 import ListeProduits from '@/components/liste/ListeProduits'
+import ListeLiens from '@/components/liste/ListeLiens'
+import PageSousRayon from '@/components/liste/PageSousRayon'
 import TeteListe from '@/components/liste/TeteListe'
 import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
 import BoutiqueConseil from '@/components/conseil/BoutiqueConseil'
@@ -16,6 +18,9 @@ import { catalogueDuSite } from '@/lib/shopify/recherche'
 import { RAYONS_AVEC_BLOC } from '@/lib/en-boutique'
 import { liensComposerPreWorkout, type LigneComposer } from '@/lib/composer-pre-workout'
 import { PICKUP_PROMISE } from '@/lib/shipping'
+import { nomsEnStock } from '@/lib/comparatif'
+import { contenuSousRayon } from '@/lib/shopify/sous-rayon'
+import { descriptionSousRayon, getSousRayon, SOUS_RAYONS, titreSousRayon } from '@/lib/sous-rayons'
 import { frenchSpacing } from '@/lib/typo'
 import { VILLES_DESSERVIES } from '@/lib/zone-locale'
 
@@ -28,11 +33,25 @@ export const revalidate = 3600
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bodystart.vercel.app').replace(/\/$/, '')
 
 export function generateStaticParams() {
-  return CATEGORY_PAGES.map((c) => ({ slug: c.slug }))
+  return [...CATEGORY_PAGES, ...SOUS_RAYONS].map((c) => ({ slug: c.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
+  // Famille de protéines (gainers, clear whey, whey isolate) : « en stock » et les noms viennent du stock.
+  const sousRayon = getSousRayon(slug)
+  if (sousRayon) {
+    const { produits, enStock, lignes } = await contenuSousRayon(sousRayon)
+    const title = titreSousRayon(sousRayon, enStock)
+    return {
+      ...buildPageMetadata({
+        path: `/categories/${slug}`,
+        title,
+        description: descriptionSousRayon(sousRayon, enStock ? nomsEnStock(produits, sousRayon) : [], lignes.length > 1),
+      }),
+      title: { absolute: title },
+    }
+  }
   const cat = getCategoryPage(slug)
   if (!cat) return {}
   return buildPageMetadata({
@@ -57,6 +76,8 @@ async function getCategoryProducts(types: string[]): Promise<ShopifyProduct[]> {
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  const sousRayon = getSousRayon(slug)
+  if (sousRayon) return <PageSousRayon sousRayon={sousRayon} siteUrl={SITE_URL} />
   const cat = getCategoryPage(slug)
   if (!cat) notFound()
 
@@ -206,6 +227,12 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
             </p>
           )}
 
+          {cat.slug === 'proteines' && (
+            <ListeLiens
+              titre="Comparer une famille"
+              liens={SOUS_RAYONS.map((r) => ({ href: `/categories/${r.slug}`, label: r.label, suite: r.comparaison }))}
+            />
+          )}
           <ListeLiens
             titre="Nos choix dans ce rayon"
             liens={cat.featured.map((f) => ({ href: `/products/${f.handle}`, label: f.label }))}
@@ -272,40 +299,3 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
 }
 
 const TITRE_SECTION = 'text-[clamp(30px,3.6vw,46px)]'
-
-/** Liens d'un rayon (produits, guides) : une ligne par lien, flèche à droite. Rien si la liste est vide. */
-function ListeLiens({
-  titre,
-  texte,
-  liens,
-}: {
-  titre: string
-  texte?: string
-  liens: { href: string; label: string; suite?: string }[]
-}) {
-  if (liens.length === 0) return null
-  return (
-    <div className="mt-8">
-      <h3 className="font-sans text-[17px] font-[650]">{titre}</h3>
-      {texte && <p className="mt-1 max-w-[66ch] text-ink-mute">{frenchSpacing(texte)}</p>}
-      <ul className="mt-3 border-t border-ligne">
-        {liens.map((l) => (
-          <li key={l.href}>
-            <Link
-              href={l.href}
-              className="flex justify-between gap-4 border-b border-ligne py-[15px] font-semibold underline-offset-[3px] hover:underline"
-            >
-              <span>
-                {frenchSpacing(l.label)}
-                {l.suite && <span className="font-normal text-ink-mute">{frenchSpacing(` : ${l.suite}`)}</span>}
-              </span>
-              <span aria-hidden="true" className="font-normal">
-                →
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}

@@ -11,7 +11,7 @@ const RAYONS = [
   { label: 'Protéines', href: '/categories/proteines', photo: '/accueil/rayon-proteines.webp' },
   { label: 'Créatine', href: '/categories/creatine', photo: '/boutique/pyramide-creatine.webp' },
   { label: 'Acides aminés', href: '/categories/acides-amines', photo: '/accueil/rayon-acides-amines.webp' },
-  { label: 'Prise de masse', href: '/products?cat=proteines&tag=gainer', photo: '/accueil/rayon-prise-de-masse.webp' },
+  { label: 'Prise de masse', href: '/categories/gainers', photo: '/accueil/rayon-prise-de-masse.webp' },
   { label: 'Barres et boissons', href: '/categories/barres-proteinees', photo: '/accueil/rayon-barres-boissons.webp' },
   { label: 'Santé et bien-être', href: '/categories/sante', photo: '/accueil/rayon-sante.webp' },
 ]

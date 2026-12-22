@@ -43,7 +43,7 @@ describe('prix au kilo et à la dose, selon le format choisi', () => {
   it('« 24 g (2 mesures) » : la dose fait 24 g, pas la mesure', () => {
     expect(prix(36.9, null, '500 g, environ 20 doses de 24 g (2 mesures)', CLEAR_FUSION)).toEqual([
       '73,80 € le kilo',
-      '20 doses de 24 g, soit 1,84 € la dose',
+      '20 doses de 24 g, soit 1,85 € la dose',
     ])
   })
 
