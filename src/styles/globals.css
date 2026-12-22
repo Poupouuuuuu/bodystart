@@ -379,6 +379,38 @@
       @apply bg-sage;
     }
   }
+  /* Format épuisé dans tous les parfums, sur la fiche : barré en diagonale. */
+  .fiche-epuise {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.75px),
+      rgb(var(--color-ligne)) calc(50% - 0.75px),
+      rgb(var(--color-ligne)) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+    @apply cursor-not-allowed;
+  }
+  /* La barre d'achat du téléphone ne recouvre pas la fin du pied de page. */
+  @media (max-width: 900px) {
+    body:has(.barre-achat) footer {
+      padding-bottom: 90px;
+    }
+  }
+  /* Volets de la fiche (<details>) */
+  .volet-fiche > summary {
+    @apply flex min-h-[62px] cursor-pointer list-none items-center justify-between gap-4 py-4;
+  }
+  .volet-fiche > summary::-webkit-details-marker {
+    display: none;
+  }
+  .volet-fiche > summary::after {
+    content: '+';
+    font-size: 26px;
+    line-height: 1;
+  }
+  .volet-fiche[open] > summary::after {
+    content: '\2212';
+  }
   .pastille-parfum {
     @apply grid h-9 w-[31px] place-items-center md:w-[34px];
   }

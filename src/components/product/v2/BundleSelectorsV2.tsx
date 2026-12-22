@@ -45,7 +45,6 @@ function parseOptionName(name: string): { productTitle: string; optionType: stri
  *   saveurs existant en 810g sont proposées).
  * - Le changement remonte une variante complète au parent → le prix
  *   affiché (lié à selectedVariant dans BuyBoxV2) se met à jour.
- * - Tous les sélecteurs sont des <select> DA V2 (cohérence visuelle).
  */
 export default function BundleSelectorsV2({
   variants,
@@ -98,31 +97,30 @@ export default function BundleSelectorsV2({
   if (realAxes.length === 0) return null
 
   return (
-    <div className="space-y-5 mb-2">
+    <div className="mt-6 space-y-5">
       {realAxes.map((axis) => {
         const parsed = parseOptionName(axis.name)
         const productTitle = parsed?.productTitle
         const format = productTitle ? formatByProduct.get(productTitle) : undefined
         const showFormat = !!format && !!productTitle && !productsWithWeightAxis.has(productTitle)
-        const label = showFormat ? `${axis.name} · ${format}` : axis.name
+        const label = showFormat ? `${axis.name}, ${format}` : axis.name
         const isLocked = axis.values.length === 1
 
         return (
           <div key={axis.name}>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-2.5">
-              {label}
-            </p>
+            <p className="mb-2 text-[15px] leading-tight">{label}</p>
 
             {isLocked ? (
-              <p className="text-[13px] text-ink-mute">{axis.values[0]} · Inclus dans le pack</p>
+              <p className="text-[15px] text-ink-mute">{axis.values[0]}, inclus dans le pack</p>
             ) : (
-              <div className="relative inline-block w-full sm:max-w-[360px]">
+              <div className="relative">
                 {/* 16 px sous md : iOS zoome au focus d'un select plus petit
                     (règle mobile first), ce sélecteur est au premier écran. */}
                 <select
                   value={currentSelection[axis.name] ?? ''}
                   onChange={(e) => handleChange(axis.name, e.target.value)}
-                  className="appearance-none w-full bg-white border border-spruce/15 rounded-full pl-4 pr-11 py-2.5 text-[16px] md:text-[13px] font-semibold text-spruce hover:border-spruce/30 transition-colors cursor-pointer focus:outline-none focus:border-fresh focus:ring-1 focus:ring-fresh/30"
+                  aria-label={label}
+                  className="min-h-[48px] w-full cursor-pointer appearance-none border-[1.5px] border-ligne bg-white py-2.5 pl-3.5 pr-11 text-[16px] font-[650] transition-colors hover:border-ink"
                 >
                   {axis.values.map((val) => {
                     const avail = isBundleOptionAvailable(
@@ -144,7 +142,7 @@ export default function BundleSelectorsV2({
                     )
                   })}
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none text-spruce/60" />
+                <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2" />
               </div>
             )}
           </div>

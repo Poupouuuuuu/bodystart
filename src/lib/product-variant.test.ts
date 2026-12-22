@@ -72,7 +72,7 @@ describe('libelleVariante : choix rappelé dans la barre d’achat fixe', () => 
     opt('Vanilla Ice Cream / 2.27kg', ['Saveur', 'Vanilla Ice Cream'], ['Poids', '2.27kg']),
   ]
   it('saveur et format, poids à la française', () => {
-    expect(libelleVariante(MASS[1], MASS)).toBe('Triple Chocolate · 6,8\u00a0kg')
+    expect(libelleVariante(MASS[1], MASS)).toBe('Triple Chocolate, 6,8\u00a0kg')
   })
   it('format identique partout : seule la saveur (YEAAH EAA 400 g)', () => {
     const eaa = [opt('Tropical / 400g', ['Saveur', 'Tropical'], ['Format', '400g']), opt('Watermelon / 400g', ['Saveur', 'Watermelon'], ['Format', '400g'])]
@@ -90,11 +90,11 @@ describe('libelleVariante : choix rappelé dans la barre d’achat fixe', () => 
   })
   it('sans selectedOptions : le titre Shopify « Saveur / Format » en repli', () => {
     const a = { title: 'Chocolat / 1kg' }
-    expect(libelleVariante(a, [a, { title: 'Vanille / 1kg' }])).toBe('Chocolat · 1\u00a0kg')
+    expect(libelleVariante(a, [a, { title: 'Vanille / 1kg' }])).toBe('Chocolat, 1\u00a0kg')
   })
   it('options identiques partout (doublon Shopify) : toutes les valeurs plutôt que rien', () => {
     const a = opt('Chocolat / 1kg', ['Saveur', 'Chocolat'], ['Poids', '1kg'])
-    expect(libelleVariante(a, [a, { ...a }])).toBe('Chocolat · 1\u00a0kg')
+    expect(libelleVariante(a, [a, { ...a }])).toBe('Chocolat, 1\u00a0kg')
   })
 })
 

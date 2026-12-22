@@ -82,8 +82,8 @@ const DEFAULT_TITLE = 'Default Title'
 /**
  * Choix affiché dans la barre d'achat fixe de la fiche (28/11/2026) : les
  * valeurs des options qui changent d'une variante à l'autre (saveur, format,
- * formule d'un pack comme « Jour »), dans l'ordre Shopify, séparées par « · »
- * et poids à la française (« Chocolat · 2,27 kg »). Une option qui a la même
+ * formule d'un pack comme « Jour »), dans l'ordre Shopify, séparées par une
+ * virgule et poids à la française (« Chocolat, 2,27 kg »). Une option qui a la même
  * valeur partout (format unique) n'apprend rien au client : elle est omise.
  * null pour un produit à variante unique. Sans selectedOptions, le titre
  * Shopify « Saveur / Format » sert de repli.
@@ -99,6 +99,6 @@ export function libelleVariante(variante: VariantOptions, variantes: VariantOpti
   } else {
     valeurs = variante.title.split(' / ').filter((t) => t && t !== DEFAULT_TITLE)
   }
-  const libelle = formatPoids(valeurs.map((v) => v.trim()).filter(Boolean).join(' · '))
+  const libelle = formatPoids(valeurs.map((v) => v.trim()).filter(Boolean).join(', '))
   return libelle || null
 }
