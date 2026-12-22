@@ -67,7 +67,7 @@ export default function ReceptionPanier({
           <RelaisPanier />
           {/* Un code promo saisi au paiement fait baisser le total : sous le seuil, le port redevient payant (28/11/2026). */}
           {portOffert && (
-            <p className="-mt-1.5 pb-1">
+            <p className="pb-2">
               Avec un code promo, il faut {formatPrice({ amount: seuil.toFixed(2), currencyCode: 'EUR' }).replace(',00', '')} après la remise.
             </p>
           )}
