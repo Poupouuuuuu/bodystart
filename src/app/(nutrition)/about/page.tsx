@@ -60,7 +60,7 @@ export default function AboutPage() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-carte">
                 <Image
                   src="/assets/devanture.webp"
                   alt="Devanture de la boutique BodyStart Nutrition, 8 rue du Pont des Landes à Coignières"
