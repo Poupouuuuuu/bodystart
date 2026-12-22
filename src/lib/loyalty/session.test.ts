@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { afterEach, describe, it, expect, vi, beforeEach } from 'vitest'
 
 // Mocks
 vi.mock('next/headers', () => ({
@@ -11,7 +11,17 @@ vi.mock('./supabase-admin', () => ({
   getLoyaltyAdminClient: vi.fn(),
 }))
 
+// Les deux connexions existent : chaque test dit laquelle est allumée.
+const mode = vi.hoisted(() => ({ parCode: false }))
+vi.mock('@/lib/connexion-code/config', () => ({
+  get CONNEXION_PAR_CODE() {
+    return mode.parCode
+  },
+}))
+vi.mock('@/lib/connexion-code/session', () => ({ clientParCode: vi.fn() }))
+
 import { cookies } from 'next/headers'
+import { clientParCode } from '@/lib/connexion-code/session'
 import { getCustomer } from '@/lib/shopify/customer-server'
 import { getLoyaltyAdminClient } from './supabase-admin'
 import { resolveLoyaltyForSession } from './session'
@@ -187,5 +197,51 @@ describe('resolveLoyaltyForSession', () => {
       connecter('888', '2026-05-01T10:00:00Z', [], autre)
       expect((await resolveLoyaltyForSession()).state).toBe('enrolled')
     })
+  })
+})
+
+describe('connexion par code', () => {
+  const compte = { id: 'gid://shopify/Customer/42', email: 'a@exemple.fr', firstName: 'Ana', lastName: '', phone: null, createdAt: '2026-01-01T00:00:00Z' }
+  const fiche = {
+    id: 'uuid', phone: '+33600000042', email: 'a@exemple.fr', first_name: 'Ana', referral_code: 'BS-AAAAA', loyalty_balance_cents: 500,
+    has_first_purchase: true, referral_commission_until: null, shopify_customer_id: null, created_at: '2026-06-01T00:00:00Z',
+  }
+  const base = () => {
+    const update = vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) }))
+    const select = vi.fn(() => ({
+      in: vi.fn().mockResolvedValue({ data: [], error: null }),
+      eq: vi.fn(() => ({ maybeSingle: vi.fn().mockResolvedValue({ data: fiche, error: null }) })),
+    }))
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    vi.mocked(getLoyaltyAdminClient).mockReturnValue({ from: () => ({ select, update }) } as any)
+    return update
+  }
+  beforeEach(() => {
+    mode.parCode = true
+    vi.mocked(getCustomer).mockReset()
+    vi.mocked(clientParCode).mockReset().mockResolvedValue(compte)
+  })
+  afterEach(() => {
+    mode.parCode = false
+    vi.unstubAllEnvs()
+  })
+
+  it('le client vient de la session par code, jamais de l’ancien cookie', async () => {
+    mockCookies('ancien-jeton')
+    base()
+    expect(await resolveLoyaltyForSession()).toMatchObject({ state: 'enrolled', customer: { loyaltyBalanceCents: 500 } })
+    expect(getCustomer).not.toHaveBeenCalled()
+    vi.mocked(clientParCode).mockResolvedValue(null)
+    expect(await resolveLoyaltyForSession()).toEqual({ state: 'logged_out' })
+  })
+
+  it('un aperçu lit la fiche sans jamais l’écrire', async () => {
+    const update = base()
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    expect((await resolveLoyaltyForSession()).state).toBe('enrolled')
+    expect(update).not.toHaveBeenCalled()
+    vi.stubEnv('VERCEL_ENV', 'production')
+    await resolveLoyaltyForSession()
+    expect(update).toHaveBeenCalledWith({ shopify_customer_id: compte.id })
   })
 })
