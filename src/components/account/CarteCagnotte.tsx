@@ -26,7 +26,7 @@ function Niveau({ programme }: { programme?: Programme }) {
   return (
     <>
       <div>
-        <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">Ton niveau{'\u00a0'}: niveau {nom}</p>
+        <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">Niveau {nom}</p>
         <p className="mt-1 text-[#dedcd7]">Tu gagnes {pourcent(programme?.tauxBp ?? NIVEAUX[0].tauxBp)} sur chaque achat.</p>
       </div>
       <div>

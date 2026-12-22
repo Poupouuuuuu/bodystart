@@ -105,13 +105,13 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
             <label htmlFor="cagnotte-ticket" className="mb-2 block text-[15px] font-semibold">
               Numéro du ticket
             </label>
-            <input id="cagnotte-ticket" value={ticket} onChange={(e) => setTicket(e.target.value)} maxLength={10} inputMode="numeric" autoComplete="off" placeholder="#2396" className={CHAMP} />
+            <input id="cagnotte-ticket" value={ticket} onChange={(e) => setTicket(e.target.value)} maxLength={10} inputMode="numeric" autoComplete="off" placeholder="#1234" className={CHAMP} />
           </div>
           <div>
             <label htmlFor="cagnotte-montant" className="mb-2 block text-[15px] font-semibold">
               Montant payé
             </label>
-            <input id="cagnotte-montant" value={montant} onChange={(e) => setMontant(e.target.value)} maxLength={9} inputMode="decimal" autoComplete="off" placeholder="69,90" className={CHAMP} />
+            <input id="cagnotte-montant" value={montant} onChange={(e) => setMontant(e.target.value)} maxLength={9} inputMode="decimal" autoComplete="off" placeholder="45,00" className={CHAMP} />
           </div>
           <p className="text-[15px] text-[#dedcd7] min-[481px]:col-span-2">Ticket perdu{'\u00a0'}? Passe nous voir en boutique, on s&apos;en occupe.</p>
         </div>
