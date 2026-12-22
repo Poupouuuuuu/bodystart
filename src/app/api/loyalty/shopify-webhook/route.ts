@@ -38,6 +38,7 @@ import { spendAmbassadorCagnotte } from '@/lib/loyalty/ambassador-redemption'
 import { finalizeOrderLoyalty } from '@/lib/loyalty/finalize'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterCommandePayee } from '@/lib/fidelite/commande-payee'
+import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
 import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import {
@@ -212,9 +213,13 @@ export async function POST(req: Request) {
   }
 
   // ─── Carte de fidélité : nouvelle cagnotte, seulement si elle est ouverte ───
-  if (moteurActif()) {
+  // Fermée : seulement pour la fiche d'essai (étiquette cagnotte-essai).
+  // Vente renvoyée par Shopify : si l'essai l'a déjà traitée, elle y reste, même sans étiquette lisible.
+  const venteEssai = await venteDEssai(ambPayload)
+  const essai = !!venteEssai || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
+  if (moteurActif() || essai) {
     try {
-      const moteur = await traiterCommandePayee(supabase, ambPayload)
+      const moteur = await traiterCommandePayee(supabase, venteEssai ?? ambPayload, undefined, essai)
       return NextResponse.json({ ok: true, moteur, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
     } catch (err) {
       // 500 : Shopify réessaie ; un crédit déjà fait n'est pas refait (order_ref unique).

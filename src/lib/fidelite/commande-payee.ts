@@ -129,11 +129,13 @@ async function tracer(client: SupabaseClient, r: ResultatCommande): Promise<void
 export async function traiterCommandePayee(
   client: SupabaseClient,
   commande: CommandePayee,
-  deps: Dependances = { lireTransactions: lireTransactionsCommande }
+  deps: Dependances = { lireTransactions: lireTransactionsCommande },
+  /** Vente d'essai, cagnotte fermée : ne reprend aucun membre (voir essai.ts). */
+  essai = false
 ): Promise<ResultatCommande> {
   const orderRef = String(commande.id ?? '').trim()
   if (!orderRef) throw new Error('Commande Shopify sans id')
-  await ouvrir(client)
+  if (!essai) await ouvrir(client)
 
   const canal: Canal = commande.source_name === 'pos' ? 'in_store' : 'online'
   const codes = (commande.discount_codes ?? []).map((d) => d?.code?.trim() ?? '').filter(Boolean)
