@@ -31,13 +31,13 @@ export default function PageCagnotte() {
             ['3 %', 'niveau Argent, dès le 1er achat'],
             ['4 %', "niveau Or, dès 300 € d'achats dans l'année"],
             ['5 %', "niveau Platine, dès 600 € d'achats dans l'année"],
-            ['5 % + 1', 'niveau Diamant, dès 1 200 € : une créatine 500 g offerte chaque année'],
+            ['5 %', "niveau Diamant, dès 1\u202f200 € d'achats dans l'année, avec une créatine 500\u00a0g offerte"],
           ]}
         />
       }
       etapes={[
         { titre: 'Tu achètes, tu cumules', texte: '3 % de chaque achat vont dans ta cagnotte, en boutique comme sur le site. Tous les produits comptent, packs compris.' },
-        { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre au niveau Argent. Tu montes dès ton achat suivant : niveau Or dès 300 € d'achats dans l'année, niveau Platine dès 600 €, niveau Diamant dès 1 200 €." },
+        { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre au niveau Argent. Tu montes dès ton achat suivant : niveau Or dès 300 € d'achats dans l'année, niveau Platine dès 600 €, niveau Diamant dès 1\u202f200 €, avec une créatine 500\u00a0g offerte." },
         { titre: 'Tu l’utilises par bons', texte: "5, 10 ou 20 €, jusqu'à la moitié de ton panier. Bon de 5 € dès 10 € d'achat, de 10 € dès 20 €, de 20 € dès 40 €. Un bon par achat." },
         { titre: '3 € offerts pour commencer', texte: 'Ton premier achat avec ton numéro te rapporte 3 € en plus.' },
       ]}

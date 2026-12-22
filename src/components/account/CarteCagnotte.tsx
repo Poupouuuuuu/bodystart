@@ -12,7 +12,7 @@ import { formatPrice } from '@/lib/utils'
 const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), currencyCode: 'EUR' })
 
 const pourcent = (bp: number) => `${bp / 100}\u00a0%`
-const court = (cents: number) => (cents % 100 === 0 ? `${cents / 100}\u00a0€` : eur(cents))
+const court = (cents: number) => (cents % 100 === 0 ? `${(cents / 100).toLocaleString('fr-FR')}\u00a0€` : eur(cents))
 
 const jourMois = (jour: string) =>
   new Date(`${jour}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
