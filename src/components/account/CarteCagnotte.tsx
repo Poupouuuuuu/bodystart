@@ -12,25 +12,23 @@ import { formatPrice } from '@/lib/utils'
 const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), currencyCode: 'EUR' })
 
 const pourcent = (bp: number) => `${bp / 100}\u00a0%`
-const court = (cents: number) => (cents % 100 === 0 ? `${cents / 100}\u00a0€` : eur(cents))
+const court = (cents: number) => (cents % 100 === 0 ? `${(cents / 100).toLocaleString('fr-FR')}\u00a0€` : eur(cents))
 
-/** Colonne de droite de la nouvelle cagnotte : le niveau, puis les bons. */
+const jourMois = (jour: string) =>
+  new Date(`${jour}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
+
+/** Colonne de droite de la nouvelle cagnotte : le niveau, le cadeau Diamant, puis les bons. */
 function Niveau({ programme }: { programme?: Programme }) {
   const max = NIVEAUX[NIVEAUX.length - 1].seuilCents
   const annee = programme?.anneeCents ?? 0
-  const suivant = programme ? programme.prochain : { tauxBp: NIVEAUX[1].tauxBp, manqueCents: NIVEAUX[1].seuilCents }
+  const nom = programme?.nom ?? NIVEAUX[0].nom
+  const suivant = programme ? programme.prochain : { ...NIVEAUX[1], manqueCents: NIVEAUX[1].seuilCents }
   return (
     <>
-      <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">
-        {pourcent(programme?.tauxBp ?? NIVEAUX[0].tauxBp)} de chaque achat te reviennent.{' '}
-        {suivant ? (
-          <>
-            Encore {court(suivant.manqueCents)} cette année et tu passes à {pourcent(suivant.tauxBp)}.
-          </>
-        ) : (
-          'C’est le meilleur taux.'
-        )}
-      </p>
+      <div>
+        <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">Niveau {nom}</p>
+        <p className="mt-1 text-[#dedcd7]">Tu gagnes {pourcent(programme?.tauxBp ?? NIVEAUX[0].tauxBp)} sur chaque achat.</p>
+      </div>
       <div>
         <div
           role="img"
@@ -38,17 +36,42 @@ function Niveau({ programme }: { programme?: Programme }) {
           className="relative h-2.5 overflow-hidden rounded-rond bg-white/20"
         >
           <div className="h-full rounded-rond bg-white" style={{ width: `${Math.min(100, (annee / max) * 100)}%` }} />
-          <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-0.5 bg-ink" />
+          {NIVEAUX.slice(1, -1).map((n) => (
+            <span key={n.nom} aria-hidden="true" className="absolute inset-y-0 w-0.5 bg-ink" style={{ left: `${(n.seuilCents / max) * 100}%` }} />
+          ))}
         </div>
-        <ol className="mt-2.5 grid grid-cols-3 text-[14.5px] text-[#c9c7c2]">
+        {/* Un quart chacun : 300 et 600 € tombent sous leur repère, 1 200 € au bout. */}
+        <ol className="mt-2.5 grid grid-cols-4 text-[13px] leading-[1.35] text-[#c9c7c2]">
           {NIVEAUX.map((n, i) => (
-            <li key={n.tauxBp} className={i === 1 ? 'text-center' : i === 2 ? 'text-right' : ''}>
-              <b className={`block text-[19px] ${programme && programme.tauxBp >= n.tauxBp ? 'text-white' : ''}`}>{pourcent(n.tauxBp)}</b>
-              {i === 0 ? 'au départ' : `dès ${court(n.seuilCents)}`}
+            <li key={n.nom} className={i === NIVEAUX.length - 1 ? 'text-right' : 'pr-1'}>
+              Niveau
+              <b className={`block text-[16px] ${nom === n.nom ? 'text-white' : ''}`}>{n.nom}</b>
+              {i === 0 ? pourcent(n.tauxBp) : `dès ${court(n.seuilCents)}`}
             </li>
           ))}
         </ol>
+        <p className="mt-3 text-[15px]">
+          {!suivant
+            ? annee >= max
+              ? 'C’est le niveau le plus haut.'
+              : `Atteins ${court(max)} d'achats cette année pour recevoir ta créatine offerte.`
+            : suivant.nom === 'Diamant'
+              ? `Encore ${court(suivant.manqueCents)} d'achats cette année pour le niveau Diamant et ta créatine offerte.`
+              : `Encore ${court(suivant.manqueCents)} d'achats cette année pour passer au niveau ${suivant.nom}.`}
+        </p>
+        <p className="mt-1.5 text-[14px] text-[#c9c7c2]">
+          Achats comptés cette année{'\u00a0'}: {eur(annee)}. Ton niveau est recalculé le 1er{'\u00a0'}janvier sur l&apos;année écoulée.
+        </p>
       </div>
+      {programme?.cadeaux.map((c) => (
+        <div key={c.code} className="rounded-bouton bg-white px-4 py-4 text-ink">
+          <p className="font-[650]">Ta créatine 500{'\u00a0'}g offerte</p>
+          <p className="mt-1 text-[15px]">
+            Ton code cadeau{'\u00a0'}: <b className="select-all whitespace-nowrap">{c.code}</b>. À utiliser une seule fois, en boutique ou sur le site, avant
+            le {jourMois(c.jusquAu)}. En boutique, donne simplement ton numéro. Si elle est en rupture, elle t&apos;attend jusqu&apos;au réassort.
+          </p>
+        </div>
+      ))}
       <ul aria-label="Bons" className="grid grid-cols-3 gap-2">
         {BONS.map((b) => {
           const mien = programme?.bons.includes(b.code)

@@ -36,6 +36,8 @@ export function normalizeToE164(input: string, defaultCountry: 'FR' = 'FR'): str
  */
 export const PREFIXE_FICHE = 'fiche:'
 export const numeroDeFiche = (idShopify: string) => `${PREFIXE_FICHE}${idShopify}`
+/** Le numéro d'une cagnotte, ou null s'il n'est pas connu. */
+export const numeroConnu = (phone: string): string | null => (phone.startsWith('+') ? phone : null)
 
 /**
  * Indique si une chaine est deja en E.164 valide (sans tentative de parsing

@@ -9,6 +9,7 @@
  * Si rien trouve : { state: 'not_enrolled' } => le front affiche le bloc
  * d'enrolment (demander le telephone E.164).
  */
+import { numeroConnu } from '@/lib/loyalty/phone'
 import { cookies } from 'next/headers'
 import { estApercu } from '@/lib/apercu'
 import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
@@ -27,7 +28,8 @@ export interface ShopifyContext {
 
 export interface LoyaltyCustomerRow {
   id: string
-  phone: string
+  /** Null : cagnotte née en caisse, le site ne connaît pas le numéro. */
+  phone: string | null
   email: string | null
   firstName: string
   referralCode: string
@@ -55,7 +57,7 @@ function rowToCustomer(row: {
 }): LoyaltyCustomerRow {
   return {
     id: row.id,
-    phone: row.phone,
+    phone: numeroConnu(row.phone),
     email: row.email,
     firstName: row.first_name,
     referralCode: row.referral_code,

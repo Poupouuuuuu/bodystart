@@ -1,9 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ ouvrir: vi.fn(), adherer: vi.fn(), crediter: vi.fn(), bon: vi.fn(), etiquettes: vi.fn(), creer: vi.fn() }))
+const m = vi.hoisted(() => ({ ouvrir: vi.fn(), adherer: vi.fn(), crediter: vi.fn(), bon: vi.fn(), etiquettes: vi.fn(), diamant: vi.fn(), creer: vi.fn() }))
 vi.mock('./moteur', async (vrai) => ({ ...(await vrai<typeof import('./moteur')>()), ouvrir: m.ouvrir, adherer: m.adherer, crediterAchat: m.crediter, utiliserBon: m.bon }))
-vi.mock('./bons', () => ({ synchroniserBons: m.etiquettes }))
+vi.mock('./bons', () => ({ synchroniserBons: m.etiquettes, synchroniserDiamant: m.diamant }))
 vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer }))
 import { codeParrain, rattrapable, rattraperCommande, traiterCommandePayee, type CommandeModifiee, type CommandePayee } from './commande-payee'
 import { ErreurCagnotte } from './moteur'
@@ -47,6 +47,7 @@ describe('commande payée', () => {
     const r = await traiterCommandePayee(base([membre]), commande())
     expect(r).toMatchObject({ issue: 'credite', customerId: 'c1', baseCents: 5500, gainCents: 165, bonCents: 0 })
     expect(m.etiquettes).toHaveBeenCalledWith(expect.anything(), ['c1', 'p1'])
+    expect(m.diamant).toHaveBeenCalledWith(expect.anything(), ['c1'])
     expect(m.ouvrir).toHaveBeenCalled()
     expect(m.adherer).not.toHaveBeenCalled()
   })

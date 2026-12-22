@@ -1,11 +1,12 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn() }))
+const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn() }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/fidelite/ouverture', () => ({ CAGNOTTE_OUVERTE: true }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: m.adherer }))
 vi.mock('@/lib/fidelite/bons', () => ({ ecrireTelephone: m.telephone }))
+vi.mock('@/lib/fidelite/fiches', () => ({ ficheParTelephone: m.fiche, cagnotteDeLaFiche: m.dejaLa }))
 vi.mock('@/lib/loyalty/session', () => ({
   resolveLoyaltyForSession: async () => ({ state: 'not_enrolled', shopify: { id: 'gid://shopify/Customer/9', email: 'a@exemple.fr', firstName: 'Ana' } }),
 }))
@@ -38,6 +39,19 @@ describe('activation, cagnotte ouverte', () => {
     expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'c', 'site')
     expect(m.telephone).toHaveBeenCalledWith('gid://shopify/Customer/9', '+33612345678')
     expect(m.codeBs).not.toHaveBeenCalled()
+  })
+
+  it('numéro d’une cagnotte née en caisse : refusé, rien n’est créé ; sa propre fiche ou une fiche sans cagnotte : accepté', async () => {
+    m.fiche.mockResolvedValue('gid://shopify/Customer/42')
+    m.dejaLa.mockResolvedValue({ id: 'autre' })
+    const res = await envoyer()
+    expect([res.status, await res.json()]).toEqual([409, { error: 'phone_refused' }])
+    expect(m.creer).not.toHaveBeenCalled()
+    m.dejaLa.mockResolvedValue(null)
+    expect((await envoyer()).status).toBe(200)
+    m.fiche.mockResolvedValue('gid://shopify/Customer/9')
+    m.dejaLa.mockResolvedValue({ id: 'autre' })
+    expect((await envoyer()).status).toBe(200)
   })
 
   it('code tapé inconnu : on le dit ; code d’un vieux lien : ignoré sans bloquer', async () => {

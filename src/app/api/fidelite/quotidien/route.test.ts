@@ -8,7 +8,10 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
   },
 }))
 const etiquettes = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes }))
+vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes, acheteursRecents: async () => ['c1'], synchroniserDiamant: async (_: unknown, ids: string[]) => ids.length }))
+const anciens = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/fidelite/fiches', () => ({ relierAnciens: anciens }))
+vi.mock('@/lib/fidelite/journal', () => ({ noterAlerte: vi.fn() }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ rpc }) }))
 
 import { GET } from './route'
@@ -28,6 +31,7 @@ beforeEach(() => {
     return { data: {}, error: null }
   })
   etiquettes.mockReset().mockResolvedValue(1)
+  anciens.mockReset().mockResolvedValue({ vus: 3, relies: 1, fini: true })
   vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-02T23:15:00Z') })
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
@@ -43,12 +47,14 @@ describe('GET /api/fidelite/quotidien', () => {
     expect(rpc).not.toHaveBeenCalled()
   })
 
-  it('moteur pas encore activé, ou aperçu : ne fait rien', async () => {
+  it('cagnotte fermée : relie seulement les anciens membres à leur fiche ; aperçu : rien', async () => {
     vi.stubEnv('FIDELITE_MOTEUR', '')
-    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ ok: true, actif: false })
+    expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ ok: true, actif: false, anciens: { vus: 3, relies: 1, fini: true } })
+    anciens.mockClear()
     vi.stubEnv('FIDELITE_MOTEUR', 'actif')
     vi.stubEnv('VERCEL_ENV', 'preview')
     expect(await (await call(`Bearer ${SECRET}`)).json()).toEqual({ ok: true, actif: false })
+    expect(anciens).not.toHaveBeenCalled()
     expect(rpc).not.toHaveBeenCalled()
   })
 
@@ -62,6 +68,8 @@ describe('GET /api/fidelite/quotidien', () => {
       expiration: { clients: 2, expireCents: 750 },
       anonymisation: { clients: 1 },
       etiquettes: 1,
+      diamant: 1,
+      anciens: { vus: 3, relies: 1, fini: true },
     })
     expect(etiquettes).toHaveBeenCalledWith(expect.anything(), ['c1'])
     expect(rpc.mock.calls.map((c) => c[0])).toEqual(['fidelite_ouvrir', 'fidelite_expirer', 'fidelite_anonymiser', 'fidelite_bons_en_retard'])

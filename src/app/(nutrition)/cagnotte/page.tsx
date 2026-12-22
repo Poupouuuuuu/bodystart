@@ -28,15 +28,16 @@ export default function PageCagnotte() {
       carte={
         <Chiffres
           lignes={[
-            ['3 %', 'de chaque achat, dès le premier'],
-            ['4 %', "dès 300 € d'achats dans l'année"],
-            ['5 %', "dès 600 € d'achats dans l'année"],
+            ['3 %', 'niveau Argent, dès le 1er achat'],
+            ['4 %', "niveau Or, dès 300 € d'achats dans l'année"],
+            ['5 %', "niveau Platine, dès 600 € d'achats dans l'année"],
+            ['5 %', "niveau Diamant, dès 1\u202f200 € d'achats dans l'année, avec une créatine 500\u00a0g offerte"],
           ]}
         />
       }
       etapes={[
         { titre: 'Tu achètes, tu cumules', texte: '3 % de chaque achat vont dans ta cagnotte, en boutique comme sur le site. Tous les produits comptent, packs compris.' },
-        { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre à 3 %. Tu passes à 4 % dès 300 € d'achats dans l'année, puis à 5 % dès 600 €, à partir de ton achat suivant." },
+        { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre au niveau Argent. Tu montes dès ton achat suivant : niveau Or dès 300 € d'achats dans l'année, niveau Platine dès 600 €, niveau Diamant dès 1\u202f200 €, avec une créatine 500\u00a0g offerte." },
         { titre: 'Tu l’utilises par bons', texte: "5, 10 ou 20 €, jusqu'à la moitié de ton panier. Bon de 5 € dès 10 € d'achat, de 10 € dès 20 €, de 20 € dès 40 €. Un bon par achat." },
         { titre: '3 € offerts pour commencer', texte: 'Ton premier achat avec ton numéro te rapporte 3 € en plus.' },
       ]}
@@ -55,6 +56,8 @@ export default function PageCagnotte() {
             "Ta cagnotte gagnée jusqu'au 30 novembre est à utiliser avant le 31 décembre. Celle de décembre passe à l'année suivante.",
             'Pas de bon en même temps qu’un code de réduction en pourcentage. Les cadeaux offerts selon le montant de ton panier, eux, restent valables avec un bon.',
             'Les frais de livraison et les cartes cadeaux ne rapportent pas de cagnotte.',
+            'Tu as oublié de donner ton numéro\u00a0? Reviens en boutique avec ton ticket dans les 30 jours\u00a0: on rattache ton achat.',
+            "Niveau Diamant\u00a0: ton code cadeau s'affiche dans ton espace client, à utiliser une seule fois, en boutique ou en ligne avant le 31 mars de l'année suivante. Pas d'espace client\u00a0? Demande ton cadeau en caisse avec ton numéro. Si la créatine est en rupture, elle t'attend jusqu'au réassort.",
             "Un achat remboursé reprend la cagnotte qu'il t'avait rapportée. Si tu avais payé une partie avec un bon, on te rend ce bon.",
           ].map((t) => (
             <li key={t} className="py-4">

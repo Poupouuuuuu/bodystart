@@ -122,7 +122,8 @@ describe('planRetours', () => {
 type Rpc = { data?: unknown; error?: { message: string } | null }
 
 const etiquettes = vi.hoisted(() => vi.fn())
-vi.mock('./bons', () => ({ synchroniserBons: etiquettes }))
+const diamant = vi.hoisted(() => vi.fn())
+vi.mock('./bons', () => ({ synchroniserBons: etiquettes, synchroniserDiamant: diamant }))
 
 function fauxClient(dejaVus: string[], reponses: Rpc[] = [], erreurLecture: string | null = null) {
   const lecture = { table: '', colonne: '', valeurs: [] as string[] }

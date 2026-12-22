@@ -6,6 +6,7 @@ vi.mock('@/lib/fidelite/ouverture', () => ({ CAGNOTTE_OUVERTE: true }))
 vi.mock('@/lib/loyalty/admin', () => ({ requireAdmin: m.admin }))
 vi.mock('@/lib/fidelite/bons', () => ({ retirerBons: m.retirer }))
 vi.mock('@/lib/fidelite/moteur', () => ({ quitter: m.quitter }))
+vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: async () => ({ customerByIdentifier: null }) }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: () => ({ select: () => ({ eq: (_: string, v: string) => ({ maybeSingle: () => m.lire(v) }) }) }) }) }))
 import { GET, POST } from './route'
 
