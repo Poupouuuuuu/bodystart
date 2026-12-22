@@ -340,7 +340,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     intro: [
       "Un shaker se choisit d'abord à sa taille. 500 ml suffisent pour une dose de whey ou de créatine, et il se glisse facilement dans un sac. Prends plutôt 700 ml pour un gainer, ou si tu mets beaucoup d'eau : la poudre a besoin de place pour bien se mélanger.",
       "Regarde ensuite ce qui casse les grumeaux : une bille ou une grille, selon le modèle. Dans les deux cas, verse l'eau avant la poudre. Et rince ton shaker juste après, c'est le meilleur moyen d'éviter les odeurs.",
-      "Le reste du rayon t'aide à t'organiser : un entonnoir pour emporter tes doses de poudre déjà prêtes, une boîte hermétique pour tes repas, un sac pour tes affaires. Les quantités sont petites. S'il te manque un modèle, demande-nous en boutique.",
+      "Le reste du rayon t'aide à t'organiser : un entonnoir pour emporter tes doses de poudre déjà prêtes, une boîte hermétique pour tes repas, un sac pour tes affaires. Les quantités sont petites. S'il te manque un modèle, dis-le-nous en boutique.",
     ],
     featured: [
       { handle: 'shaker-fit-eric-favre-500-ml-bleu', label: 'Shaker Fit Eric Favre, 500 ml avec bille' },
