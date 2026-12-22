@@ -36,13 +36,13 @@ export default function StoreStatus({ hours }: StoreStatusProps) {
   if (isOpen === null) return null
 
   return isOpen ? (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-green-50 border border-green-200 rounded-full text-[10px] font-bold uppercase tracking-widest text-green-700 mb-3">
-      <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
+    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-pastille bg-sage text-[13px] font-semibold text-ink mb-3">
+      <span className="w-1.5 h-1.5 bg-ink rounded-rond" />
       Ouverte
     </div>
   ) : (
-    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 border border-red-200 rounded-full text-[10px] font-bold uppercase tracking-widest text-red-600 mb-3">
-      <span className="w-1.5 h-1.5 bg-red-500 rounded-full" />
+    <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-red-50 text-[13px] font-semibold text-red-700 mb-3">
+      <span className="w-1.5 h-1.5 bg-red-500 rounded-rond" />
       Fermée
     </div>
   )

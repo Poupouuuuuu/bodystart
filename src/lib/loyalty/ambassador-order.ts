@@ -9,34 +9,25 @@
  *     (appelé uniquement si EXCLUDED_AMBASSADOR_PRODUCT_TAGS est non vide).
  */
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { moneyStringToCents } from './parse-shopify-order'
+import { montantNetLigneCents, type LigneCommande } from './parse-shopify-order'
 import type { OrderLine } from './ambassador'
 
-interface RawLineItem {
+interface RawLineItem extends LigneCommande {
   product_id?: number | string | null
-  quantity?: number | null
-  price?: string | number | null
-  discount_allocations?: Array<{ amount?: string | number | null }> | null
 }
 
 /**
  * Lignes produit avec montant net de remise (cents).
  * line net = price * quantity − Σ discount_allocations.
+ * Cartes cadeaux ecartees : pas de commission dessus (cf. parseShopifyOrder).
  */
 export function parseAmbassadorOrderLines(payload: { line_items?: RawLineItem[] | null }): OrderLine[] {
-  return (payload.line_items ?? []).map((li) => {
-    const unit = moneyStringToCents(li.price ?? 0)
-    const qty = typeof li.quantity === 'number' && li.quantity > 0 ? li.quantity : 1
-    const gross = unit * qty
-    const discount = (li.discount_allocations ?? []).reduce(
-      (s, d) => s + moneyStringToCents(d?.amount ?? 0),
-      0
-    )
-    return {
+  return (payload.line_items ?? [])
+    .filter((li) => li.gift_card !== true)
+    .map((li) => ({
       productId: li.product_id != null ? String(li.product_id) : null,
-      linePostDiscountCents: Math.max(0, gross - discount),
-    }
-  })
+      linePostDiscountCents: montantNetLigneCents(li),
+    }))
 }
 
 /**

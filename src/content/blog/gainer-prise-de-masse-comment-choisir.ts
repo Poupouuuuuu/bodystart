@@ -96,7 +96,7 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
         },
         {
           type: 'p',
-          text: 'Le [Mutant Mass](/products/mutant-mass) est un classique très calorique pour les gros besoins ; le [Metabolic Mass](/products/metabolic-mass-gainer-6-kg) de DY Nutrition mise sur le grand format (6 kg). Tu retrouves les gainers et les whey dans le rayon [protéines](/categories/proteines). Pense à ajuster la portion à ton objectif plutôt que de viser le maximum.',
+          text: 'Le [Mutant Mass](/products/mutant-mass) est un classique très calorique pour les gros besoins ; le [Metabolic Mass](/products/metabolic-mass-gainer-6-kg) de DY Nutrition mise sur le grand format (6 kg). Compare [nos gainers dose par dose](/categories/gainers), ou parcours tout le rayon [protéines](/categories/proteines). Pense à ajuster la portion à ton objectif plutôt que de viser le maximum.',
         },
       ],
     },

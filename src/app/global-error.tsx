@@ -28,7 +28,7 @@ export default function GlobalError({
     justifyContent: 'center',
     minHeight: 44,
     padding: '0 22px',
-    borderRadius: 999,
+    borderRadius: 0,
     fontSize: 15,
     fontWeight: 600,
     textDecoration: 'none',
@@ -42,14 +42,14 @@ export default function GlobalError({
         style={{
           margin: 0,
           minHeight: '100vh',
-          background: '#FAF8F3',
-          color: '#2A2A2A',
-          fontFamily: 'Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+          background: '#FFFFFF',
+          color: '#171614',
+          fontFamily: 'Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         }}
       >
         <main style={{ maxWidth: 560, margin: '0 auto', padding: '64px 16px' }}>
           {reloading ? (
-            <p style={{ fontSize: 17, color: '#6B6B66' }}>Mise à jour du site, un instant…</p>
+            <p style={{ fontSize: 17, color: '#66635d' }}>Mise à jour du site, un instant…</p>
           ) : (
             <>
               <p
@@ -59,18 +59,18 @@ export default function GlobalError({
                   fontWeight: 600,
                   letterSpacing: '0.2em',
                   textTransform: 'uppercase',
-                  color: '#6B6B66',
+                  color: '#66635d',
                 }}
               >
                 Erreur
               </p>
-              <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.05, fontWeight: 800, color: '#2D5A2D' }}>
+              <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.05, fontWeight: 800, color: '#171614' }}>
                 Une erreur est survenue.
               </h1>
-              <p style={{ margin: '20px 0 0', fontSize: 17, lineHeight: 1.65, color: '#6B6B66' }}>
+              <p style={{ margin: '20px 0 0', fontSize: 17, lineHeight: 1.65, color: '#66635d' }}>
                 Quelque chose s&apos;est mal passé de notre côté. Tu peux réessayer, ou revenir à l&apos;accueil.
                 Besoin d&apos;aide&nbsp;? Appelle-nous au{' '}
-                <a href="tel:+33761847580" style={{ color: '#2D5A2D', fontWeight: 600 }}>
+                <a href="tel:+33761847580" style={{ color: '#171614', fontWeight: 600 }}>
                   07&nbsp;61&nbsp;84&nbsp;75&nbsp;80
                 </a>
                 .
@@ -79,19 +79,19 @@ export default function GlobalError({
                 <button
                   type="button"
                   onClick={reset}
-                  style={{ ...bouton, border: 'none', background: '#3B7A3F', color: '#FFFFFF' }}
+                  style={{ ...bouton, border: 'none', background: '#171614', color: '#FFFFFF' }}
                 >
                   Réessayer
                 </button>
                 {/* Lien HTML simple : le routeur peut être hors service ici. */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" style={{ ...bouton, border: '1px solid rgba(45,90,45,0.25)', color: '#2D5A2D' }}>
+                <a href="/" style={{ ...bouton, border: '1px solid #171614', color: '#171614' }}>
                   Retour à l&apos;accueil
                 </a>
               </div>
               {error.digest && (
-                <p style={{ marginTop: 32, fontSize: 12, color: '#6B6B66' }}>
-                  Référence&nbsp;: <span style={{ color: '#2A2A2A', fontWeight: 500 }}>{error.digest}</span>
+                <p style={{ marginTop: 32, fontSize: 12, color: '#66635d' }}>
+                  Référence&nbsp;: <span style={{ color: '#171614', fontWeight: 500 }}>{error.digest}</span>
                 </p>
               )}
             </>

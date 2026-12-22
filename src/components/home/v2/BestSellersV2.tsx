@@ -43,7 +43,7 @@ export default function BestSellersV2({ products }: BestSellersV2Props) {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 lg:gap-6">
+        <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 lg:grid-cols-4">
           {items.map((product) => (
             <ProductCardShop key={product.id} product={product} />
           ))}

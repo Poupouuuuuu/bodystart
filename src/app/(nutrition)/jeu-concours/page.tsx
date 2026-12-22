@@ -95,7 +95,7 @@ export default function JeuConcoursPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-1">
                 Jeu-concours Instagram
               </p>
-              <h1 className="font-display text-[28px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+              <h1 className="text-[28px] md:text-[40px] text-spruce">
                 Pack Venomette : 150 € à gagner
               </h1>
             </div>
@@ -129,7 +129,7 @@ export default function JeuConcoursPage() {
         <div className="space-y-4 md:space-y-6">
           {sections.map(({ title, content }) => (
             <section key={title} className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-8">
-              <h2 className="font-display text-lg md:text-2xl font-extrabold tracking-tight text-spruce mb-3 md:mb-4">
+              <h2 className="text-lg md:text-2xl text-spruce mb-3 md:mb-4">
                 {title}
               </h2>
               <p className="text-ink leading-relaxed text-[15px] md:text-base">{content}</p>

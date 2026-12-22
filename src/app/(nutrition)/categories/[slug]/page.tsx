@@ -1,20 +1,26 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowRight, BookOpen, MapPin, Store } from 'lucide-react'
 import { getProducts } from '@/lib/shopify'
 import { offresDesCartes } from '@/lib/offres-cartes'
 import { availableFirst } from '@/lib/product-order'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 import { buildPageMetadata } from '@/lib/seo'
-import { CATEGORY_PAGES, getCategoryPage } from '@/lib/categories'
-import GrilleCategorie from '@/components/product/GrilleCategorie'
-import PastillesFiltres from '@/components/product/PastillesFiltres'
-import ReadMore from '@/components/ui/ReadMore'
+import { CATEGORY_PAGES, getCategoryPage, typesDuRayon } from '@/lib/categories'
+import ListeProduits from '@/components/liste/ListeProduits'
+import ListeLiens from '@/components/liste/ListeLiens'
+import PageSousRayon from '@/components/liste/PageSousRayon'
+import TeteListe from '@/components/liste/TeteListe'
+import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
 import BoutiqueConseil from '@/components/conseil/BoutiqueConseil'
+import SansCoupure from '@/components/ui/SansCoupure'
 import { catalogueDuSite } from '@/lib/shopify/recherche'
+import { RAYONS_AVEC_BLOC } from '@/lib/en-boutique'
 import { liensComposerPreWorkout, type LigneComposer } from '@/lib/composer-pre-workout'
 import { PICKUP_PROMISE } from '@/lib/shipping'
+import { nomsEnStock } from '@/lib/comparatif'
+import { contenuSousRayon } from '@/lib/shopify/sous-rayon'
+import { descriptionSousRayon, getSousRayon, SOUS_RAYONS, titreSousRayon } from '@/lib/sous-rayons'
 import { frenchSpacing } from '@/lib/typo'
 import { VILLES_DESSERVIES } from '@/lib/zone-locale'
 
@@ -27,11 +33,25 @@ export const revalidate = 3600
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bodystart.vercel.app').replace(/\/$/, '')
 
 export function generateStaticParams() {
-  return CATEGORY_PAGES.map((c) => ({ slug: c.slug }))
+  return [...CATEGORY_PAGES, ...SOUS_RAYONS].map((c) => ({ slug: c.slug }))
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params
+  // Famille de protéines (gainers, clear whey, whey isolate) : « en stock » et les noms viennent du stock.
+  const sousRayon = getSousRayon(slug)
+  if (sousRayon) {
+    const { produits, enStock, lignes } = await contenuSousRayon(sousRayon)
+    const title = titreSousRayon(sousRayon, enStock)
+    return {
+      ...buildPageMetadata({
+        path: `/categories/${slug}`,
+        title,
+        description: descriptionSousRayon(sousRayon, enStock ? nomsEnStock(produits, sousRayon) : [], lignes.length > 1),
+      }),
+      title: { absolute: title },
+    }
+  }
   const cat = getCategoryPage(slug)
   if (!cat) return {}
   return buildPageMetadata({
@@ -41,11 +61,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
-async function getCategoryProducts(productType: string): Promise<ShopifyProduct[]> {
+async function getCategoryProducts(types: string[]): Promise<ShopifyProduct[]> {
   try {
-    // Base BEST_SELLING (défaut de getProducts) + épuisés relégués en fin de
-    // grille — même règle que /products (décision Adam 2026-07).
-    const res = await getProducts({ query: `product_type:'${productType}'`, first: 50, offres: offresDesCartes() })
+    // Ventes Shopify (BEST_SELLING, défaut de getProducts), annoncées « Les plus
+    // vendus » : tous les types du rayon ensemble, sans ordre à la main. Épuisés
+    // en fin de grille, même règle que /products (décision Adam 2026-07).
+    const query = types.map((t) => `product_type:'${t}'`).join(' OR ')
+    const res = await getProducts({ query, first: 100, offres: offresDesCartes() })
     return availableFirst(res.nodes)
   } catch {
     return []
@@ -54,10 +76,12 @@ async function getCategoryProducts(productType: string): Promise<ShopifyProduct[
 
 export default async function CategoryPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
+  const sousRayon = getSousRayon(slug)
+  if (sousRayon) return <PageSousRayon sousRayon={sousRayon} siteUrl={SITE_URL} />
   const cat = getCategoryPage(slug)
   if (!cat) notFound()
 
-  const products = await getCategoryProducts(cat.productType)
+  const products = await getCategoryProducts(typesDuRayon(cat))
   // Liens « Pour composer le tien » : calculés sur le stock, aucun si le catalogue est illisible.
   let composer: LigneComposer[] = []
   if (cat.composer) {
@@ -109,229 +133,169 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
       }
     : null
 
+  const autresRayons = CATEGORY_PAGES.filter((c) => c.slug !== cat.slug)
+  const lien = 'underline underline-offset-[3px]'
+
   return (
-    <div className="bg-canvas min-h-screen">
+    <div className="pb-[clamp(44px,5vw,76px)]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }} />
       {faqJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
 
-      {/* Fil d'Ariane et titre : section à part, fond du thème pendant une
-          période décorée (saison-bandeau), rien hors période. */}
-      <section className="saison-bandeau">
-        <div className="container pt-12 md:pt-16">
-          <nav aria-label="Fil d'ariane" className="mb-8 text-[12px] font-semibold text-ink-mute">
-            <ol className="flex flex-wrap items-center gap-2">
-              <li><Link href="/" className="-mx-2.5 -my-3.5 inline-flex min-h-[44px] items-center px-2.5 hover:text-spruce transition-colors">Accueil</Link></li>
-              <li aria-hidden="true">/</li>
-              <li><Link href="/products" className="-mx-2.5 -my-3.5 inline-flex min-h-[44px] items-center px-2.5 hover:text-spruce transition-colors">Produits</Link></li>
-              <li aria-hidden="true">/</li>
-              <li className="text-spruce" aria-current="page">{cat.label}</li>
-            </ol>
-          </nav>
-          <h1 className="max-w-[760px] font-display text-[32px] md:text-[44px] font-extrabold text-spruce leading-[1.05] tracking-tight mb-5">
-            {frenchSpacing(cat.h1)}
-          </h1>
-        </div>
-      </section>
+      <TeteListe
+        fil={[{ label: 'Accueil', href: '/' }, { label: 'Produits', href: '/products' }, { label: cat.label }]}
+        titre={cat.h1}
+      />
 
-      <div className="container pb-12 md:pb-16">
-        {/* Mobile : les autres rayons en pastilles qui défilent (liens vers
-            leur page), le rayon courant en premier, marqué. Hors du bandeau :
-            le thème de saison y recolore les liens. */}
-        <PastillesFiltres
-          className="mb-6 pt-5 lg:hidden"
-          libelle="Rayons"
-          pastilles={[cat, ...CATEGORY_PAGES.filter((c) => c.slug !== cat.slug)].map((c) => ({
-            cle: c.slug,
-            libelle: c.label,
-            actif: c.slug === cat.slug,
-            href: `/categories/${c.slug}`,
-          }))}
-        />
-        {/* Intro answer-first */}
-        <div className="max-w-[760px] mb-10">
-          {/* MOBILE FIRST : l'intro (2-3 paragraphes) repoussait les produits a
-              plus d'un ecran sur telephone -> repliee a ~7 lignes sous md, avec
-              « Lire la suite ». Le texte reste entier dans le DOM (SEO, a11y). */}
-          <ReadMore>
-            {cat.intro.map((paragraph) => (
-              <p key={paragraph.slice(0, 24)} className="text-ink-mute text-[16px] leading-[1.7] mb-4">
-                {frenchSpacing(paragraph)}
-              </p>
-            ))}
-          </ReadMore>
-        </div>
-
-        {/* Rayon vendu au comptoir (pré-workouts, décision de Gestion du
-            18/11/2026) : texte de la page puis carte boutique (adresse,
-            horaires, statut en direct, itinéraire, appel). */}
-        {cat.enBoutique && (
-          <section aria-labelledby="en-boutique" className="mb-10 max-w-[760px]">
-            <h2 id="en-boutique" className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-3">
-              {cat.enBoutique.titre}
+      {/* Rayon vendu au comptoir (pré-workouts, décision de Gestion du
+          18/11/2026) : texte de la page puis carte boutique (adresse, horaires,
+          statut en direct, itinéraire, appel), avant la liste. */}
+      {cat.enBoutique && (
+        <section
+          aria-labelledby="en-boutique"
+          className="pleine-largeur mt-8 grid items-start gap-x-[60px] gap-y-6 min-[761px]:grid-cols-[5fr_7fr]"
+        >
+          <div>
+            <h2 id="en-boutique" className={TITRE_SECTION}>
+              <SansCoupure texte={cat.enBoutique.titre} />
             </h2>
-            <p className="text-[15px] leading-[1.7] text-ink/90 mb-5">{frenchSpacing(cat.enBoutique.texte)}</p>
+            <p className="mt-3.5 max-w-[46ch]">{frenchSpacing(cat.enBoutique.texte)}</p>
+          </div>
+          <div className="max-w-[620px]">
             <BoutiqueConseil />
-          </section>
-        )}
+          </div>
+        </section>
+      )}
 
-        {/* Rayons cherchés en local : stock à Coignières et trajet réel depuis
-            Saint-Quentin-en-Yvelines (lib/zone-locale), lien vers la page zone. */}
-        {cat.blocLocal && (
-          <div className="flex items-start gap-3 bg-sage/60 rounded-2xl p-5 mb-10 max-w-[760px]">
-            <MapPin className="w-5 h-5 flex-shrink-0 mt-0.5 text-spruce" aria-hidden="true" />
-            <p className="text-[14.5px] leading-[1.65] text-ink/90">
-              <strong className="font-semibold text-spruce">En rayon à Coignières</strong>
+      {/* Rayon vendu au comptoir et rien en ligne : ni grille vide ni « (0) »,
+          l'encadré boutique plus haut suffit. */}
+      {(products.length > 0 || !cat.enBoutique) && (
+        <h2 className="sr-only">
+          Tous nos produits {cat.label.toLowerCase()} ({products.length})
+        </h2>
+      )}
+      {products.length > 0 ? (
+        <ListeProduits produits={products} rayon={cat.slug} />
+      ) : cat.enBoutique ? null : (
+        <p className="pleine-largeur py-11 text-[18px]">
+          Le rayon se remplit. Passe nous voir en boutique ou{' '}
+          <Link href="/products" className={lien}>
+            parcours tout le catalogue
+          </Link>
+          .
+        </p>
+      )}
+
+      {RAYONS_AVEC_BLOC.includes(cat.slug) && <AutresEnBoutique className="mt-[clamp(44px,5vw,76px)]" />}
+
+      {/* Texte du rayon, en entier, sous la grille (maquette du 22/12/2026). */}
+      <section
+        aria-labelledby="bien-choisir"
+        className="pleine-largeur grid gap-x-[clamp(24px,6vw,96px)] gap-y-6 pt-[clamp(52px,6vw,90px)] min-[761px]:grid-cols-[5fr_7fr]"
+      >
+        <h2 id="bien-choisir" className={TITRE_SECTION}>
+          {cat.titreConseil}
+        </h2>
+        <div>
+          {cat.intro.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)} className="mb-3.5 max-w-[66ch]">
+              {frenchSpacing(paragraph)}
+            </p>
+          ))}
+          {/* Rayons cherchés en local : stock à Coignières et trajet réel depuis
+              Saint-Quentin-en-Yvelines (lib/zone-locale), lien vers la page zone. */}
+          {cat.blocLocal && (
+            <p className="mb-3.5 max-w-[66ch]">
+              <strong className="font-[650]">En rayon à Coignières</strong>
               {frenchSpacing(
                 `, dans l'agglomération de Saint-Quentin-en-Yvelines (environ ${minutesDepuis('Trappes')} min depuis Trappes, ${minutesDepuis('Montigny-le-Bretonneux')} min depuis Montigny-le-Bretonneux, hors heures de pointe). ${PICKUP_PROMISE.long}. `
               )}
-              <Link
-                href="/complements-alimentaires-yvelines#villes"
-                className="py-3 font-semibold text-spruce underline underline-offset-4 hover:text-fresh-deep"
-              >
+              <Link href="/complements-alimentaires-yvelines#villes" className={`${lien} py-3`}>
                 Trajet depuis ta ville
               </Link>
             </p>
-          </div>
-        )}
-
-        {/* Nos choix (maillage produits phares) ; rien si la sélection est vide */}
-        {cat.featured.length > 0 && (
-          <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-7 mb-12 max-w-[760px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
-              Nos choix dans ce rayon
+          )}
+          {/* Absente d'un rayon vendu au comptoir : l'encadré boutique le dit déjà. */}
+          {!cat.enBoutique && (
+            <p className="max-w-[66ch]">
+              Tout le rayon est aussi en boutique à Coignières (78), avec du conseil gratuit{'\u00a0'}:{' '}
+              <Link href="/stores" className={`${lien} py-3`}>
+                infos et horaires
+              </Link>
             </p>
-            <ul className="space-y-2.5">
-              {cat.featured.map((f) => (
-                <li key={f.handle}>
-                  <Link
-                    href={`/products/${f.handle}`}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-spruce hover:text-fresh transition-colors"
-                  >
-                    <ArrowRight className="w-4 h-4 flex-shrink-0" />
-                    {f.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          )}
 
-        {/* Pour composer le tien (rayon vendu au comptoir) : une ligne par
-            ingrédient en stock, bloc absent si tout est épuisé. */}
-        {cat.composer && composer.length > 0 && (
-          <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-7 mb-12 max-w-[760px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-2">
-              {cat.composer.titre}
-            </p>
-            <p className="text-[14px] leading-[1.6] text-ink/90 mb-3">{frenchSpacing(cat.composer.texte)}</p>
-            <ul className="space-y-1">
-              {composer.map((l) => (
-                <li key={l.cle}>
-                  <Link
-                    href={`/products/${l.handle}`}
-                    className="inline-flex min-h-[44px] items-center gap-2 text-[15px] text-spruce hover:text-fresh transition-colors"
-                  >
-                    <ArrowRight className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-                    <span>
-                      <span className="font-semibold">{l.libelle}</span>
-                      <span className="text-ink-mute">{frenchSpacing(` : ${l.titre}`)}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Grille produits. Rayon vendu au comptoir et rien en ligne : ni
-            grille vide ni « (0) », l'encadré boutique plus haut suffit. */}
-        {(products.length > 0 || !cat.enBoutique) && (
-          <h2 className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-6">
-            Tous nos produits {cat.label.toLowerCase()} ({products.length})
-          </h2>
-        )}
-        {products.length > 0 ? (
-          // Sous-catégories en pastilles au-dessus de la grille (lib/sous-categories).
-          <GrilleCategorie products={products} rayon={cat.slug} libelle={cat.label} />
-        ) : cat.enBoutique ? null : (
-          <p className="text-ink-mute mb-14">
-            Le rayon se remplit. Passe nous voir en boutique ou{' '}
-            <Link href="/products" className="font-semibold text-spruce hover:underline underline-offset-4">
-              parcours tout le catalogue
-            </Link>
-            .
-          </p>
-        )}
-
-        {/* FAQ visible (= schema FAQPage) */}
-        {cat.faq && cat.faq.length > 0 && (
-          <section className="mb-12 max-w-[760px]">
-            <h2 className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-5">
-              {cat.label} : questions fréquentes
-            </h2>
-            <div className="space-y-4">
-              {cat.faq.map(({ q, a }) => (
-                <div key={q} className="bg-white rounded-xl border border-spruce/10 p-5">
-                  <h3 className="font-display font-bold text-[15px] text-spruce mb-2">{frenchSpacing(q)}</h3>
-                  <p className="text-[14px] leading-[1.7] text-ink/90">{frenchSpacing(a)}</p>
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Guides liés (maillage blog) */}
-        {cat.guides.length > 0 && (
-          <div className="bg-sage/60 rounded-2xl p-6 md:p-7 mb-10 max-w-[760px]">
-            <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-spruce mb-3">
-              <BookOpen className="w-4 h-4" /> Nos guides pour bien choisir
-            </p>
-            <ul className="space-y-2.5">
-              {cat.guides.map((g) => (
-                <li key={g.slug}>
-                  <Link
-                    href={`/blog/${g.slug}`}
-                    className="inline-flex min-h-[44px] items-center text-[15px] font-semibold text-spruce hover:text-fresh transition-colors"
-                  >
-                    {g.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {/* Catégories liées + rappel boutique */}
-        <div className="flex flex-wrap items-center gap-3 mb-6">
-          <span className="text-[12px] font-semibold uppercase tracking-widest text-ink-mute">
-            À voir aussi :
-          </span>
-          {cat.related.map((r) => (
-            <Link
-              key={r.slug}
-              href={`/categories/${r.slug}`}
-              className="inline-flex min-h-[44px] items-center bg-white border border-spruce/15 text-spruce text-[13px] font-semibold px-4 rounded-full hover:bg-sage transition-colors"
-            >
-              {r.label}
-            </Link>
-          ))}
+          {cat.slug === 'proteines' && (
+            <ListeLiens
+              titre="Comparer une famille"
+              liens={SOUS_RAYONS.map((r) => ({ href: `/categories/${r.slug}`, label: r.label, suite: r.comparaison }))}
+            />
+          )}
+          <ListeLiens
+            titre="Nos choix dans ce rayon"
+            liens={cat.featured.map((f) => ({ href: `/products/${f.handle}`, label: f.label }))}
+          />
+          {/* Pour composer le tien (rayon vendu au comptoir) : une ligne par
+              ingrédient en stock, bloc absent si tout est épuisé. */}
+          {cat.composer && (
+            <ListeLiens
+              titre={cat.composer.titre}
+              texte={cat.composer.texte}
+              liens={composer.map((l) => ({ href: `/products/${l.handle}`, label: l.libelle, suite: l.titre }))}
+            />
+          )}
+          <ListeLiens
+            titre="Nos guides pour bien choisir"
+            liens={cat.guides.map((g) => ({ href: `/blog/${g.slug}`, label: g.label }))}
+          />
         </div>
-        {/* Texte courant, pas flex : en flex, la phrase se découpait en colonnes sur mobile.
-            py-3.5 porte la zone tactile du lien à 44 px sans changer la hauteur de ligne.
-            Absente d'un rayon vendu au comptoir : l'encadré boutique le dit déjà. */}
-        {!cat.enBoutique && (
-          <p className="text-[14px] leading-relaxed text-ink-mute">
-            <Store className="mr-2 inline-block h-4 w-4 -translate-y-px align-middle text-spruce" aria-hidden="true" />
-            Tout le rayon est aussi en boutique à Coignières (78), avec du conseil gratuit :{' '}
-            <Link href="/stores" className="py-3.5 font-semibold text-spruce hover:underline underline-offset-4">
-              infos et horaires
+      </section>
+
+      {/* FAQ visible (= schema FAQPage) : <details>, tout est dans le HTML. */}
+      {cat.faq && cat.faq.length > 0 && (
+        <section
+          aria-labelledby="questions"
+          className="pleine-largeur grid gap-x-[clamp(24px,6vw,96px)] gap-y-4 pt-[clamp(44px,5vw,76px)] min-[761px]:grid-cols-[5fr_7fr]"
+        >
+          <h2 id="questions" className={TITRE_SECTION}>
+            {frenchSpacing(`${cat.label} : questions fréquentes`)}
+          </h2>
+          <div className="self-start border-t border-ligne">
+            {cat.faq.map(({ q, a }, i) => (
+              <details key={q} open={i === 0} className="volet-fiche border-b border-ligne">
+                <summary>
+                  <h3 className="font-sans text-[17px] font-[650] leading-snug">{frenchSpacing(q)}</h3>
+                </summary>
+                <p className="max-w-[66ch] pb-6">{frenchSpacing(a)}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <nav aria-labelledby="autres-rayons" className="pleine-largeur pt-[clamp(44px,5vw,76px)]">
+        <h2 id="autres-rayons" className={TITRE_SECTION}>
+          Les autres rayons
+        </h2>
+        <ul className="mt-5 flex flex-wrap gap-2">
+          {autresRayons.map((r) => (
+            <li key={r.slug}>
+              <Link href={`/categories/${r.slug}`} className="onglet inline-flex items-center">
+                {r.label}
+              </Link>
+            </li>
+          ))}
+          <li>
+            <Link href="/products" className="onglet inline-flex items-center">
+              Tous les produits
             </Link>
-          </p>
-        )}
-      </div>
+          </li>
+        </ul>
+      </nav>
     </div>
   )
 }
+
+const TITRE_SECTION = 'text-section'

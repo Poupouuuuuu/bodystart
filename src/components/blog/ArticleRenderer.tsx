@@ -48,7 +48,7 @@ function Block({ block }: { block: ArticleBlock }) {
       return <p className="text-ink/90 text-[16px] leading-[1.75] mb-5">{renderInline(block.text)}</p>
     case 'h3':
       return (
-        <h3 className="font-display text-[19px] font-extrabold text-spruce tracking-tight mt-7 mb-3">
+        <h3 className="text-[19px] text-spruce mt-7 mb-3">
           {renderInline(block.text)}
         </h3>
       )
@@ -57,7 +57,7 @@ function Block({ block }: { block: ArticleBlock }) {
         <ul className="space-y-2.5 mb-5 pl-1">
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3 text-[16px] leading-[1.7] text-ink/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-fresh flex-shrink-0 mt-[11px]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-rond bg-fresh flex-shrink-0 mt-[11px]" aria-hidden="true" />
               <span>{renderInline(item)}</span>
             </li>
           ))}
@@ -111,7 +111,7 @@ export default function ArticleRenderer({ sections }: { sections: ArticleSection
     <>
       {sections.map((section) => (
         <section key={section.h2} className="mb-10">
-          <h2 className="font-display text-[24px] md:text-[27px] font-extrabold text-spruce tracking-tight leading-tight mb-4">
+          <h2 className="text-[24px] md:text-[27px] text-spruce mb-4">
             {frenchSpacing(section.h2)}
           </h2>
           {section.blocks.map((block, i) => (

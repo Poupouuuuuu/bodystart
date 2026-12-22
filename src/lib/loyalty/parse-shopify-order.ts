@@ -7,7 +7,8 @@
  *   - shopify_order_id (id Shopify numerique)
  *   - phone (depuis customer.phone, sinon shipping_address.phone, sinon order.phone)
  *   - email (fallback si phone absent)
- *   - paidItemsCents (subtotal_price en cents — deja post-remise, hors port/taxe)
+ *   - paidItemsCents (subtotal_price en cents, deja post-remise, hors port/taxe,
+ *     hors cartes cadeaux)
  *   - discountCodes utilises (pour detecter le code parrain et le code cagnotte)
  *
  * Le wiring metier "code cagnotte → spent_loyalty_cents" est fait dans la
@@ -39,6 +40,15 @@ export interface ShopifyOrderPayload {
     phone?: string | null
   } | null
   discount_codes?: Array<{ code?: string | null; amount?: string | number | null; type?: string | null }> | null
+  line_items?: LigneCommande[] | null
+}
+
+/** Ligne d'une commande Shopify (REST), champs utiles au montant net. */
+export interface LigneCommande {
+  gift_card?: boolean | null
+  quantity?: number | null
+  price?: string | number | null
+  discount_allocations?: Array<{ amount?: string | number | null }> | null
 }
 
 export interface ParsedShopifyOrder {
@@ -60,6 +70,13 @@ export function moneyStringToCents(value: string | number | null | undefined): n
   const num = typeof value === 'number' ? value : Number.parseFloat(value)
   if (!Number.isFinite(num) || num < 0) return 0
   return Math.round(num * 100)
+}
+
+/** Montant net d'une ligne : prix x quantite, moins les remises qui lui sont allouees. */
+export function montantNetLigneCents(li: LigneCommande): number {
+  const qty = typeof li.quantity === 'number' && li.quantity > 0 ? li.quantity : 1
+  const remises = (li.discount_allocations ?? []).reduce((s, d) => s + moneyStringToCents(d?.amount ?? 0), 0)
+  return Math.max(0, moneyStringToCents(li.price ?? 0) * qty - remises)
 }
 
 /**
@@ -110,7 +127,13 @@ export function parseShopifyOrder(payload: ShopifyOrderPayload): ParsedShopifyOr
   // current_subtotal_price (>= API 2022-01) reflete l'etat apres refunds
   // partiels — non pertinent ici car orders/paid se declenche avant tout refund.
   const subtotal = payload.subtotal_price ?? payload.current_subtotal_price ?? null
-  const paidItemsCents = moneyStringToCents(subtotal)
+  // Cartes cadeaux retirees de la base (22/12/2026) : Shopify les compte dans
+  // subtotal_price. Sinon double commission, a l'achat de la carte puis quand
+  // elle paie des produits, et 5 % ou 10 % verses sur de l'argent stocke.
+  const cartesCadeauxCents = (payload.line_items ?? [])
+    .filter((li) => li?.gift_card === true)
+    .reduce((s, li) => s + montantNetLigneCents(li), 0)
+  const paidItemsCents = Math.max(0, moneyStringToCents(subtotal) - cartesCadeauxCents)
 
   const discountCodes = (payload.discount_codes ?? [])
     .map((d) => d?.code?.trim())

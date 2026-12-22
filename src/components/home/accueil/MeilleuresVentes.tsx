@@ -54,7 +54,7 @@ export default function MeilleuresVentes({
           role="region"
           aria-label="Meilleures ventes"
           tabIndex={0}
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:gap-4 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-grille overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {products.map((p) => (
             <div
@@ -67,9 +67,9 @@ export default function MeilleuresVentes({
           {/* Fin de piste (téléphone, tablette) : tout le catalogue. */}
           <Link
             href="/products"
-            className="flex w-[40%] flex-shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-[20px] bg-sage px-4 text-center font-display text-[17px] font-bold leading-tight text-spruce sm:w-[28%] md:w-[21%] lg:hidden"
+            className="flex w-[40%] flex-shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl bg-sage px-4 text-center font-display text-[17px] font-bold leading-tight text-spruce sm:w-[28%] md:w-[21%] lg:hidden"
           >
-            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-spruce shadow-soft">
+            <span className="flex h-12 w-12 items-center justify-center bg-white text-ink">
               <ArrowRight className="h-5 w-5" aria-hidden="true" />
             </span>
             Tout le catalogue

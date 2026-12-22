@@ -35,7 +35,7 @@ export default function ProductDescriptionV2({
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               Description
             </p>
-            <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+            <h2 className="text-[28px] md:text-[36px] text-spruce">
               Pourquoi on l&apos;a sélectionné
             </h2>
           </div>

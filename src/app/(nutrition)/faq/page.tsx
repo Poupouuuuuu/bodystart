@@ -10,6 +10,7 @@ import {
 import { CONTACT_EMAIL } from '@/lib/store-info'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
+import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
 
 const FRANCO = formatShippingPrice(FREE_SHIPPING_THRESHOLD_CENTS)
 
@@ -40,6 +41,7 @@ function faqItems(paiement: MoyensPaiement) {
       questions: [
         { q: 'Comment créer un compte ?', a: 'Touche l\'icône compte en haut à droite puis "Créer un compte". Renseigne ton email et un mot de passe. C\'est gratuit et rapide.' },
         { q: 'Quels modes de paiement acceptez-vous ?', a: `Sur le site, tu paies ${paiement.phrase}. Le paiement se fait sur la page sécurisée de Shopify, en connexion chiffrée. En boutique\u00a0: carte bancaire et espèces.` },
+        { q: 'Comment utiliser une carte cadeau\u00a0?', a: `Sur le site, tu taperas son code à l\u2019étape du paiement. En boutique à Coignières, présente le code en caisse. Si ton achat coûte moins que la carte, le reste te sert une prochaine fois. Ta carte est valable ${VALIDITE_CARTE}.` },
         { q: 'J\'ai oublié mon mot de passe, que faire ?', a: 'Clique sur "Mot de passe oublié ?" sur la page de connexion. Tu recevras un email de réinitialisation dans quelques minutes.' },
         { q: 'Comment modifier mon adresse de livraison ?', a: 'Connecte-toi à ton espace client, va dans "Mon profil" ou "Mes adresses" pour modifier tes informations.' },
       ],
@@ -55,7 +57,7 @@ function faqItems(paiement: MoyensPaiement) {
   ]
 }
 
-// JSON-LD FAQPage — 8 questions principales, reprises MOT POUR MOT des Q/R
+// JSON-LD FAQPage : 9 questions principales, reprises MOT POUR MOT des Q/R
 // affichées (cf. skill bodystart-seo-geo / references/schema-markup.md : tout ce
 // qui est dans le schema doit être visible sur la page). On les référence
 // directement depuis FAQ_ITEMS → identité garantie avec l'affichage.
@@ -65,6 +67,7 @@ function faqJsonLd(FAQ_ITEMS: ReturnType<typeof faqItems>) {
     FAQ_ITEMS[0].questions[1], // Livraison gratuite
     FAQ_ITEMS[0].questions[3], // Click & Collect
     FAQ_ITEMS[2].questions[1], // Modes de paiement
+    FAQ_ITEMS[2].questions[2], // Carte cadeau
     FAQ_ITEMS[3].questions[0], // Délai de retour
     FAQ_ITEMS[3].questions[1], // Comment initier un retour
     FAQ_ITEMS[3].questions[2], // Quand serai-je remboursé(e)
@@ -96,7 +99,7 @@ export default async function FAQPage() {
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" /> Retour à l&apos;accueil
         </Link>
-        <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-4">
+        <h1 className="text-[32px] md:text-[40px] text-spruce mb-4">
           Questions fréquentes
         </h1>
         <p className="text-ink-mute text-[16px] leading-[1.6] mb-12">

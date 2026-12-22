@@ -7,21 +7,21 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
   "slug": "whey-ou-isolate-quelle-difference",
   "title": "Whey ou isolate : quelle différence et laquelle choisir ?",
   "metaTitle": "Whey ou isolate : quelle différence, laquelle choisir ?",
-  "metaDescription": "Whey concentrée ~70-80 % de protéines, isolate ≥ 90 % et quasi sans lactose. Prix, digestion, profils : on t'aide à choisir la bonne poudre.",
-  "excerpt": "L'isolate est une whey filtrée plus finement : au moins 90 % de protéines et quasi pas de lactose, contre 70-80 % pour la whey concentrée. Budget serré ou débutant : la whey concentrée suffit ; digestion sensible ou sèche : l'isolate est le bon choix.",
+  "metaDescription": "Whey : 70 à 80 % de protéines. Isolate : 80 à 90 % et très peu de lactose. Comment choisir selon ton budget, ta digestion et ton objectif.",
+  "excerpt": "L'isolate est une whey filtrée plus finement : environ 80 à 90 % de protéines et quasi pas de lactose, contre 70-80 % pour la whey concentrée. Budget serré ou débutant : la whey concentrée suffit ; digestion sensible ou sèche : l'isolate est le bon choix.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-06-12",
+  "dateModified": "2026-12-22",
   "sections": [
     {
       "h2": "C'est quoi la différence entre la whey et l'isolate ?",
       "blocks": [
         {
           "type": "p",
-          "text": "L'isolate **est** une whey. La seule vraie différence se joue à la fabrication : l'isolate subit une filtration plus poussée, qui élimine la majorité des glucides (dont le lactose) et des lipides pour concentrer les protéines à 90 % ou plus. C'est la question qu'on entend le plus au comptoir à Coignières, et la réponse tient en une phrase : même matière première, niveau de pureté différent."
+          "text": "L'[isolate](/categories/whey-isolate) **est** une whey. La seule vraie différence se joue à la fabrication : l'isolate subit une filtration plus poussée, qui élimine la majorité des glucides (dont le lactose) et des lipides pour concentrer les protéines : environ 80 à 90 % de la poudre. C'est la question qu'on entend le plus au comptoir à Coignières, et la réponse tient en une phrase : même matière première, niveau de pureté différent."
         },
         {
           "type": "p",
-          "text": "Les deux partent du lactosérum, la fraction liquide du lait récupérée lors de la fabrication du fromage (ou extraite directement du lait pour les whey dites « natives »). Une première filtration donne la whey concentrée, autour de 70 à 80 % de protéines. Une microfiltration supplémentaire donne l'isolate, à 90 % de protéines minimum. Aucune des deux n'est « meilleure » dans l'absolu : ce sont deux niveaux de raffinage du même ingrédient."
+          "text": "Les deux partent du lactosérum, la fraction liquide du lait récupérée lors de la fabrication du fromage (ou extraite directement du lait pour les whey dites « natives »). Une première filtration donne la whey concentrée, autour de 70 à 80 % de protéines. Une microfiltration supplémentaire donne l'isolate, à environ 80 à 90 % de protéines. Aucune des deux n'est « meilleure » dans l'absolu : ce sont deux niveaux de raffinage du même ingrédient."
         }
       ]
     },
@@ -30,7 +30,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
       "blocks": [
         {
           "type": "p",
-          "text": "Une whey concentrée apporte environ **70 à 80 % de protéines**, une isolate **au moins 90 %**. Concrètement, sur une dose de 30 g de poudre, ça représente environ 21 à 24 g de protéines pour une concentrée, contre 27 g ou plus pour une isolate. Le reste de la dose, ce sont des glucides et des lipides résiduels."
+          "text": "Une whey concentrée apporte environ **70 à 80 % de protéines**, une isolate **environ 80 à 90 %**. L'isolat de lactosérum pur contient au moins 90 % de protéines ; une fois aromatisée, une isolate en apporte environ 80 à 90 % (de 79,7 à 89 % sur les nôtres). Concrètement, sur une dose de 30 g de poudre, ça représente environ 21 à 24 g de protéines pour une concentrée, contre 24 à 27 g pour une isolate. Le reste de la dose, ce sont des glucides et des lipides résiduels."
         },
         {
           "type": "p",
@@ -51,7 +51,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Côté sélection, deux isolates qui répondent à ce besoin : l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey) à {{prix:iso-zero-100-whey|78,90 €}} les 1,5 kg et la [Shadowhey Isolate de DY Nutrition](/products/shadowhey-isolate-whey-isolate-2-kg) à {{prix:shadowhey-isolate-whey-isolate-2-kg|84,90 €}} les 2 kg."
+          "text": "Côté sélection : l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey) à {{prix:iso-zero-100-whey|78,90 €}} les 1,5 kg, et toutes [nos whey isolate en stock](/categories/whey-isolate)."
         }
       ]
     },
@@ -64,7 +64,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Pour te donner des repères dans notre sélection : la [Whey Native Protimuscle de Nutrimuscle](/products/whey-native-protimuscle) démarre à {{prix:whey-native-protimuscle|21,90 €}}, tandis que les isolates vont de 34,90 € (500 g) à 84,90 € (2 kg), avec l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey) à {{prix:iso-zero-100-whey|78,90 €}} les 1,5 kg. Les formats varient d'une référence à l'autre : compare toujours le prix ramené à la dose de protéines, pas seulement le prix du pot."
+          "text": "Pour te donner des repères dans notre sélection : la [Whey Native Protimuscle de Nutrimuscle](/products/whey-native-protimuscle) démarre à {{prix:whey-native-protimuscle|21,90 €}}, tandis que les isolates se situent au-dessus, avec l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey) à {{prix:iso-zero-100-whey|78,90 €}} les 1,5 kg. Les formats varient d'une référence à l'autre : compare toujours le prix ramené à la dose de protéines, pas seulement le prix du pot."
         },
         {
           "type": "p",
@@ -90,7 +90,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
             [
               "Protéines",
               "~70-80 %",
-              "≥ 90 %"
+              "80 à 90 %"
             ],
             [
               "Lactose",
@@ -128,7 +128,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Tu débutes et tu hésites encore ? On a écrit un guide dédié : [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant). Et pour comparer toutes les références, direction notre rayon [protéines en poudre](/categories/proteines)."
+          "text": "Tu débutes et tu hésites encore ? On a écrit un guide dédié : [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant). Et pour comparer les produits en stock : [nos isolates](/categories/whey-isolate), [nos clear whey](/categories/clear-whey), ou tout notre rayon [protéines en poudre](/categories/proteines)."
         }
       ]
     },
@@ -149,7 +149,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
   "faq": [
     {
       "q": "C'est quoi la différence entre la whey et l'isolate ?",
-      "a": "L'isolate est une whey filtrée de façon plus poussée. Elle contient au moins 90 % de protéines, contre 70 à 80 % pour une whey concentrée classique, et quasiment plus de lactose ni de lipides. La matière première est la même : seul le niveau de filtration change."
+      "a": "L'isolate est une whey filtrée de façon plus poussée. L'isolat de lactosérum pur contient au moins 90 % de protéines ; une fois aromatisée, une isolate en apporte environ 80 à 90 % (de 79,7 à 89 % sur les nôtres), contre 70 à 80 % pour une whey concentrée classique. Elle ne contient quasiment plus de lactose ni de lipides. La matière première est la même : seul le niveau de filtration change."
     },
     {
       "q": "Est-ce que la whey isolate est sans lactose ?",
@@ -165,7 +165,11 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     },
     {
       "q": "Peut-on prendre de l'isolate pendant une sèche ?",
-      "a": "Oui, c'est même l'usage où elle se démarque : avec au moins 90 % de protéines et très peu de glucides et de lipides, elle apporte un maximum de protéines pour un minimum de calories. C'est pratique quand chaque calorie compte. Les protéines contribuent au maintien de la masse musculaire, ce qui est l'enjeu principal d'une sèche."
+      "a": "Oui, c'est même l'usage où elle se démarque : avec environ 80 à 90 % de protéines et très peu de glucides et de lipides, elle apporte un maximum de protéines pour un minimum de calories. C'est pratique quand chaque calorie compte. Les protéines contribuent au maintien de la masse musculaire, ce qui est l'enjeu principal d'une sèche."
+    },
+    {
+      "q": "Whey native ou isolate ?",
+      "a": "Ce ne sont pas deux catégories opposées. « Native » parle de l'origine : la protéine est filtrée directement à partir du lait, et non du petit-lait issu de la fabrication du fromage. « Isolate » parle du degré de filtration : plus de protéines, presque plus de lactose ni de lipides. Une whey peut donc être à la fois native et isolate. Pour choisir, regarde le taux de protéines et la liste d'ingrédients sur l'étiquette, puis viens nous en parler au comptoir."
     }
   ],
   "products": [
@@ -176,10 +180,6 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     {
       "handle": "iso-zero-100-whey",
       "label": "Iso Zero 100 % Whey (Eric Favre)"
-    },
-    {
-      "handle": "shadowhey-isolate-whey-isolate-2-kg",
-      "label": "Shadowhey Isolate (DY Nutrition)"
     }
   ],
   "categories": [

@@ -7,6 +7,10 @@ describe('formatCourt', () => {
     expect(formatCourt('Pot de 400 g (25 doses de 16 g)')).toBe('400 g')
     expect(formatCourt('120 gélules, 20 jours')).toBe('120 gélules')
   })
+  it('la virgule d’un nombre ne coupe pas (Mutant Whey affichait « Sac de 2 »)', () => {
+    expect(formatCourt('Sac de 2,27 kg (63 doses de 36 g)')).toBe('2,27 kg')
+    expect(formatCourt('2,27 kg, 63 doses')).toBe('2,27 kg')
+  })
   it('plusieurs formats, description ou vide : rien', () => {
     expect(formatCourt('500 g / 1 kg / 2,25 kg')).toBeNull()
     expect(formatCourt('3 produits : French Pump 300 g, L-Citrulline 300 g')).toBeNull()

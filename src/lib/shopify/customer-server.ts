@@ -1,15 +1,17 @@
 import { shopifyFetch } from './client'
-import { GET_CUSTOMER, CUSTOMER_UPDATE } from './queries/customer'
+import { CUSTOMER_UPDATE, GET_CUSTOMER_SESSION } from './queries/customer'
 import type { Customer } from './customer'
+
+export type ClientSession = Pick<Customer, 'id' | 'email' | 'firstName' | 'lastName' | 'phone' | 'createdAt'>
 
 /**
  * Récupère un client Shopify côté serveur via son access token.
  * Utilisable dans les API routes et Server Components (pas de localStorage/document).
  */
-export async function getCustomer(accessToken: string): Promise<Customer | null> {
+export async function getCustomer(accessToken: string): Promise<ClientSession | null> {
   try {
-    const data = await shopifyFetch<{ customer: Customer | null }>(
-      GET_CUSTOMER,
+    const data = await shopifyFetch<{ customer: ClientSession | null }>(
+      GET_CUSTOMER_SESSION,
       { customerAccessToken: accessToken }
     )
     return data.customer

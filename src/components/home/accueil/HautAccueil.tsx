@@ -31,35 +31,34 @@ import MiniCartes from './MiniCartes'
 
 /** Hors saison : couleurs du site (contrastes AA sur la crème #FAF8F3). */
 const PALETTE_SITE: PaletteHero = {
-  '--h-fond': '#FAF8F3',
-  '--h-texte': '#2D5A2D',
-  '--h-texte-doux': '#6B6B66',
-  '--h-sur-titre': '#2A2A2A',
-  '--h-accent': '#3B7A3F',
-  '--h-trait': '#C9A227',
-  '--h-ligne': 'rgba(45,90,45,0.14)',
-  '--h-ligne-forte': 'rgba(45,90,45,0.24)',
+  '--h-fond': 'rgb(var(--color-canvas))',
+  '--h-texte': 'rgb(var(--color-spruce))',
+  '--h-texte-doux': 'rgb(var(--color-ink-mute))',
+  '--h-sur-titre': 'rgb(var(--color-ink))',
+  '--h-accent': 'rgb(var(--color-fresh))',
+  '--h-trait': 'rgb(var(--color-mustard))',
+  '--h-ligne': 'rgb(var(--color-spruce) / 0.14)',
+  '--h-ligne-forte': 'rgb(var(--color-spruce) / 0.24)',
   '--h-voile': '#FFFFFF',
-  '--h-voile-fort': '#EEF4EC',
-  '--h-bouton': '#3B7A3F',
+  '--h-voile-fort': 'rgb(var(--color-sage))',
+  '--h-bouton': 'rgb(var(--color-fresh))',
   '--h-bouton-texte': '#FFFFFF',
   '--h-rond': 'rgba(255,255,255,0.16)',
   '--h-rond-texte': '#FFFFFF',
-  '--h-lien': '#2D5A2D',
-  '--h-liseret': '#C9A227',
+  '--h-lien': 'rgb(var(--color-spruce))',
+  '--h-liseret': 'rgb(var(--color-mustard))',
   // Soulignement des mots en couleur (hors saison seulement : en saison, la
   // couleur d'accent du thème suffit).
-  '--h-souligne': '#C9A227',
+  '--h-souligne': 'rgb(var(--color-mustard))',
 }
 
-// Titre court (« Ta créatine 500 g offerte ») : très grand, .display-hero
-// (WONK) à partir de sm, où il se lit bien.
+// Titre court (« Ta créatine 500 g offerte ») : très grand.
 const CLASSES: ClassesOffre = {
   surTitre:
     'mb-4 inline-flex min-h-[34px] items-center gap-2 self-start rounded-full border border-[color:var(--h-ligne-forte)] bg-[color:var(--h-voile)] px-3.5 py-1 text-[12px] font-bold uppercase tracking-[0.14em] text-[color:var(--h-texte)] md:mb-5 md:text-[13px]',
-  point: 'h-2 w-2 shrink-0 rounded-full bg-[color:var(--h-trait)]',
+  point: 'h-2 w-2 shrink-0 rounded-rond bg-[color:var(--h-trait)]',
   titre:
-    'font-display text-[40px] font-extrabold leading-[1] tracking-[-0.025em] text-[color:var(--h-texte)] [text-wrap:balance] sm:display-hero sm:text-[52px] md:text-[60px] lg:text-[56px] xl:text-[66px]',
+    'font-display text-[40px] font-extrabold leading-[1] tracking-[-0.025em] text-[color:var(--h-texte)] [text-wrap:balance] sm:text-[52px] md:text-[60px] lg:text-[56px] xl:text-[66px]',
   accent:
     'text-[color:var(--h-accent)] underline decoration-[color:var(--h-souligne,transparent)] decoration-[0.07em] underline-offset-[0.14em] [text-decoration-skip-ink:none]',
   phrase:

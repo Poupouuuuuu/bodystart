@@ -23,6 +23,12 @@ const CART_FRAGMENT = `
               amount
               currencyCode
             }
+            image {
+              url
+              altText
+              width
+              height
+            }
             selectedOptions {
               name
               value
@@ -32,6 +38,7 @@ const CART_FRAGMENT = `
               handle
               title
               productType
+              isGiftCard
               tags
               featuredImage {
                 url

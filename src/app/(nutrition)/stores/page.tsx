@@ -109,11 +109,11 @@ export default async function StoresPage() {
       />
 
       {/* ─── 1. Hero court (sans photo) ─── */}
-      <section className="saison-bandeau pt-12 md:pt-16 pb-8">
+      <section className="pt-12 md:pt-16 pb-8">
         <div className="container">
           <div className="max-w-2xl">
             <p className={EYEBROW}>Coignières · 78</p>
-            <h1 className="font-display text-[34px] sm:text-[42px] lg:text-[52px] font-extrabold text-spruce leading-[1.05] tracking-tight mb-5 [text-wrap:balance]">
+            <h1 className="text-[34px] sm:text-[42px] lg:text-[52px] text-spruce mb-5">
               Notre boutique à Coignières&nbsp;: adresse, horaires et accès
             </h1>
             <p className="text-ink-mute text-[16px] md:text-[18px] leading-[1.6]">
@@ -134,7 +134,7 @@ export default async function StoresPage() {
             <div className="max-w-3xl bg-white rounded-2xl border border-spruce/10 p-6 md:p-8 flex flex-col">
               <StoreStatusV2 hours={store.hours} />
 
-              <h2 className="font-display text-[22px] md:text-[26px] font-extrabold text-spruce leading-[1.15] tracking-tight mt-4">
+              <h2 className="text-[22px] md:text-[26px] text-spruce mt-4">
                 BodyStart Nutrition · Coignières
               </h2>
 
@@ -245,7 +245,7 @@ export default async function StoresPage() {
       <section className="pb-16 md:pb-20">
         <div className="container">
           <div className="mb-7 max-w-2xl">
-            <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+            <h2 className="text-[28px] md:text-[36px] text-spruce">
               Nous trouver
             </h2>
           </div>
@@ -277,7 +277,7 @@ export default async function StoresPage() {
           <div className="max-w-3xl mx-auto">
             <div className="mb-8">
               <p className={EYEBROW}>Questions fréquentes</p>
-              <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+              <h2 className="text-[28px] md:text-[36px] text-spruce">
                 Bon à savoir
               </h2>
             </div>

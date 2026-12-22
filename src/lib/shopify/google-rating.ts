@@ -24,24 +24,26 @@ export function parseGoogleRating(note?: string | null, nombre?: string | null):
 }
 
 /**
- * Note et nombre d'avis Google. Repli sur GOOGLE_RATING (store-info) si la
- * lecture échoue ou si un métachamp est vide ou incohérent : la page ne
- * casse jamais pour ça. `cache` : un seul appel par rendu, même si plusieurs
- * sections l'affichent.
+ * Note et nombre d'avis des métachamps, null si la lecture échoue ou si un
+ * métachamp est vide ou incohérent. `cache` : un seul appel par rendu, même si
+ * plusieurs sections l'affichent.
  */
-export const getGoogleRating = cache(async (): Promise<GoogleRating> => {
+export const lireNoteGoogle = cache(async (): Promise<GoogleRating | null> => {
   try {
     const data = await shopifyFetch<{
       shop: { note: { value: string } | null; nombre: { value: string } | null }
     }>(GET_GOOGLE_RATING)
     const rating = parseGoogleRating(data.shop.note?.value, data.shop.nombre?.value)
-    if (!rating) console.error('[google-rating] métachamps absents ou invalides, valeur de repli')
-    return rating ?? GOOGLE_RATING
+    if (!rating) console.error('[google-rating] métachamps absents ou invalides')
+    return rating
   } catch (err) {
-    console.error('[google-rating] lecture Shopify en échec, valeur de repli :', err)
-    return GOOGLE_RATING
+    console.error('[google-rating] lecture Shopify en échec :', err)
+    return null
   }
 })
+
+/** La même, avec le repli GOOGLE_RATING (store-info) : la page ne casse jamais pour ça. */
+export const getGoogleRating = async (): Promise<GoogleRating> => (await lireNoteGoogle()) ?? GOOGLE_RATING
 
 /** « 4,7 » : format français de la note. */
 export const formatRating = (r: GoogleRating) => r.value.toLocaleString('fr-FR')

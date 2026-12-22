@@ -14,13 +14,13 @@ const donnees: DonneesPaliers = {
   stock: { [DCPB]: true, [SHAKER]: true, 'gid://shopify/ProductVariant/54401705804118': true },
 }
 const money = (n: number) => ({ amount: n.toFixed(2), currencyCode: 'EUR' })
-type L = { id: string; variant?: string; product?: string; qty?: number; prix: number; total?: number; cadeau?: number; remises?: { titre: string; montant: number }[] }
+type L = { id: string; variant?: string; product?: string; qty?: number; prix: number; total?: number; cadeau?: number; carte?: boolean; remises?: { titre: string; montant: number }[] }
 function panier(lignes: L[], extra: Partial<ShopifyCart> = {}): ShopifyCart {
   const nodes = lignes.map((l) => ({
     id: l.id,
     quantity: l.qty ?? 1,
     attributes: l.cadeau ? [{ key: '_cadeau', value: String(l.cadeau) }] : [],
-    merchandise: { id: l.variant ?? 'gid://shopify/ProductVariant/1', title: 'x', price: money(l.prix), selectedOptions: [], product: { id: `gid://shopify/Product/${l.product ?? '100'}`, handle: 'x', title: 'x', featuredImage: null } },
+    merchandise: { id: l.variant ?? 'gid://shopify/ProductVariant/1', title: 'x', price: money(l.prix), selectedOptions: [], product: { id: `gid://shopify/Product/${l.product ?? '100'}`, handle: 'x', title: 'x', featuredImage: null, isGiftCard: l.carte ?? false } },
     cost: { subtotalAmount: money(l.prix * (l.qty ?? 1)), totalAmount: money(l.total ?? l.prix * (l.qty ?? 1)) },
     discountAllocations: (l.remises ?? []).map((r) => ({ discountedAmount: money(r.montant), title: r.titre })),
   }))
@@ -233,6 +233,11 @@ describe('calculerCadeaux', () => {
       const une = calculerCadeaux(panier([{ id: 'a', prix: 101 }, { id: 'achat', variant: DCPB, prix: 2.9 }]), avecTitres, memo)
       expect(une.actions).toEqual([{ type: 'ajouter', variantId: SHAKER, montant: 100 }])
     })
+  })
+  it('carte cadeau : ne compte ni pour la livraison offerte, ni pour un cadeau', () => {
+    const r = calculerCadeaux(panier([{ id: 'a', prix: 20 }, { id: 'c', prix: 100, product: '11385779749206', carte: true }]), donnees, opts)
+    expect(r.etats.find((e) => e.palier.type === 'livraison')!.atteint).toBe(false)
+    expect(r.actions).toEqual([])
   })
   it('base livraison après remises de commande', () => {
     const cart = panier([{ id: 'a', prix: 88 }], { discountAllocations: [{ discountedAmount: money(4.4), code: 'LY-X' }] })

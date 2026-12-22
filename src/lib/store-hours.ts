@@ -4,7 +4,7 @@
 // exceptionnelles (lib/fermetures) comptent comme des jours fermés, et les
 // horaires réduits (24/12) remplacent la plage habituelle.
 
-import { dateDeParis, decalerDate, plageEffective } from './fermetures'
+import { dateDeParis, decalerDate, horairesDuJour, plageEffective } from './fermetures'
 
 export interface PlageHoraire {
   /** Nom FR du jour (« Lundi »…), comme dans BODY_START_STORES. */
@@ -62,11 +62,15 @@ export function statutOuverture(hours: PlageHoraire[], now: Date): { ouvert: boo
       return { ouvert: false, libelle: `Fermé, ouvre à ${formatHeure(aujourdhui.open)}` }
     }
   }
+  let exceptionnelle = horairesDuJour(date) === null
   for (let d = 1; d <= 7; d++) {
     const idx = (jour + d) % 7
     const p = ouvre(d)
-    if (p) {
-      const quand = d === 1 ? 'demain' : JOURS[idx].toLowerCase()
+    if (!p) exceptionnelle ||= horairesDuJour(decalerDate(date, d)) === null
+    else {
+      // Fermeture exceptionnelle d'ici là (fêtes) : la date avec le jour, « lundi 28/12 ».
+      const [, mois, quantieme] = decalerDate(date, d).split('-')
+      const quand = d === 1 ? 'demain' : JOURS[idx].toLowerCase() + (exceptionnelle ? ` ${quantieme}/${mois}` : '')
       return { ouvert: false, libelle: `Fermé, ouvre ${quand} à ${formatHeure(p.open)}` }
     }
   }

@@ -260,7 +260,7 @@ export function AdminAmbassadorsPanel() {
       <div>
         <div className="flex items-center gap-2 mb-2">
           <ShieldCheck className="w-6 h-6 text-fresh" />
-          <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1]">Gérer les ambassadeurs</h2>
+          <h2 className="text-[28px] text-spruce">Gérer les ambassadeurs</h2>
         </div>
         <p className="text-ink-mute font-medium text-sm">
           Crée un ambassadeur (code −10 % généré, cagnotte 10 %), ou ajoute un code de suivi à 0 %.
@@ -339,7 +339,7 @@ export function AdminAmbassadorsPanel() {
 
       {/* Liste */}
       <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-8">
-        <h3 className="font-display font-bold text-spruce mb-5 text-lg">Ambassadeurs &amp; codes suivis</h3>
+        <h3 className="text-spruce mb-5 text-lg">Ambassadeurs &amp; codes suivis</h3>
         {list === null ? (
           <div className="py-10 text-center"><Loader2 className="w-6 h-6 text-fresh animate-spin mx-auto" /></div>
         ) : loadError ? (

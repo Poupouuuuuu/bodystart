@@ -2,7 +2,6 @@
 
 import { useState, useMemo } from 'react'
 import Link from 'next/link'
-import { Wallet, Check, X, Loader2 } from 'lucide-react'
 import { toast } from '@/lib/toast'
 import { useLoyaltyMe } from '@/hooks/useLoyaltyMe'
 import { useCustomer } from '@/context/CustomerContext'
@@ -16,6 +15,7 @@ import {
   messageRefusCagnotte,
 } from '@/lib/cagnotte-panier'
 import { REDEEM_CART_CAP_RATIO, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
+import { contientCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 
 // Prefix des codes generes par createRedemptionDiscountCode (cf. src/lib/shopify/loyalty-discounts.ts)
 const LOYALTY_CODE_PREFIX = 'LY-'
@@ -25,6 +25,10 @@ const MIN_BALANCE_CENTS = REDEEM_MIN_BALANCE_CENTS
 const CAP_RATIO = REDEEM_CART_CAP_RATIO
 
 const formatEuros = formatEurosCentimes
+
+const CADRE = 'mt-4 border-t border-ligne pt-4 text-[14.5px] text-ink-mute'
+const LIEN = 'font-semibold text-ink underline underline-offset-[3px]'
+const RETIRER = 'min-h-[44px] text-ink-mute underline underline-offset-[3px] hover:text-ink disabled:opacity-50'
 
 function eurosToCents(amount: string | number): number {
   const n = typeof amount === 'string' ? parseFloat(amount) : amount
@@ -40,10 +44,10 @@ export function CagnotteCartWidget() {
   const [redeemAmount, setRedeemAmount] = useState(0)
   const [busy, setBusy] = useState(false)
 
-  const subtotalCents = useMemo(
-    () => eurosToCents(cart?.cost?.subtotalAmount?.amount ?? '0'),
-    [cart]
-  )
+  // Hors carte cadeau : une remise ne s'y applique pas, alors que la cagnotte
+  // est débitée du montant réservé. Sinon, avec 100 € de carte et 20 € de
+  // produits, le client réserverait 60 € et n'en verrait déduits que 20.
+  const subtotalCents = useMemo(() => eurosToCents(sousTotalHorsCarte(cart)), [cart])
 
   // Detection cagnotte appliquee : si un discountCode du cart commence par LY-
   const appliedLoyaltyCode = useMemo(() => {
@@ -61,36 +65,24 @@ export function CagnotteCartWidget() {
   // connexion (closeCart : sinon la navigation se fait DERRIÈRE le drawer).
   if (state.kind === 'logged_out') {
     return (
-      <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4">
-        <p className="text-[12px] text-ink-mute font-medium">
-          Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.{' '}
-          <Link
-            href="/login?redirect=/account%3Ftab%3Dreferral"
-            onClick={closeCart}
-            className="font-semibold text-spruce underline underline-offset-2 hover:text-fresh-deep"
-          >
-            Connecte-toi
-          </Link>
-        </p>
-      </div>
+      <p className={CADRE}>
+        Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.{' '}
+        <Link href="/login?redirect=/account%3Ftab%3Dreferral" onClick={closeCart} className={`${LIEN} py-3`}>
+          Connecte-toi
+        </Link>
+      </p>
     )
   }
 
   // Cas B : not_enrolled -> CTA activer
   if (state.kind === 'not_enrolled') {
     return (
-      <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4">
-        <p className="text-[12px] text-ink-mute font-medium mb-3">
-          Active ton programme fidélité pour gagner sur tes prochaines commandes.
-        </p>
-        <Link
-          href="/account?tab=cagnotte"
-          onClick={closeCart}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-fresh text-white text-[12px] font-semibold rounded-full hover:bg-fresh-deep transition-colors"
-        >
+      <p className={CADRE}>
+        Active ton programme fidélité pour gagner sur tes prochaines commandes.{' '}
+        <Link href="/account?tab=cagnotte" onClick={closeCart} className={`${LIEN} py-3`}>
           Activer
         </Link>
-      </div>
+      </p>
     )
   }
 
@@ -120,36 +112,23 @@ export function CagnotteCartWidget() {
     // remise) : rien n'est déduit, on le dit au lieu de « Cagnotte appliquée ».
     if (!appliedLoyaltyCode.applicable) {
       return (
-        <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4">
-          <p role="status" className="text-[12px] font-medium text-ink mb-2">
+        <div className={CADRE}>
+          <p role="status" className="text-ink">
             {MESSAGES_CAGNOTTE.nonApplicable}
           </p>
-          <button
-            onClick={handleRemove}
-            disabled={busy}
-            className="inline-flex min-h-[44px] items-center gap-1 text-[12px] font-semibold text-ink-mute hover:text-terracotta disabled:opacity-50 transition-colors"
-          >
-            {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />}
-            Retirer la cagnotte
+          <button onClick={handleRemove} disabled={busy} className={RETIRER}>
+            {busy ? 'Retrait…' : 'Retirer la cagnotte'}
           </button>
         </div>
       )
     }
     return (
-      <div className="bg-sage border border-spruce/10 rounded-xl p-4 mx-8 mb-4 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2 min-w-0">
-          <Check className="w-4 h-4 text-fresh flex-shrink-0" />
-          <p className="text-[13px] font-semibold text-spruce truncate">
-            Cagnotte appliquée{appliedCents > 0 ? ` : −${formatEuros(appliedCents)}` : ''}
-          </p>
-        </div>
-        <button
-          onClick={handleRemove}
-          disabled={busy}
-          className="inline-flex items-center gap-1 text-[12px] font-semibold text-ink-mute hover:text-terracotta disabled:opacity-50 transition-colors"
-        >
-          {busy ? <Loader2 className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />}
-          Retirer
+      <div className={`${CADRE} flex items-center justify-between gap-3`}>
+        <p className="font-semibold text-ink">
+          Cagnotte appliquée{appliedCents > 0 ? ` : −${formatEuros(appliedCents)}` : ''}
+        </p>
+        <button onClick={handleRemove} disabled={busy} className={RETIRER} aria-label="Retirer la cagnotte">
+          {busy ? 'Retrait…' : 'Retirer'}
         </button>
       </div>
     )
@@ -158,13 +137,15 @@ export function CagnotteCartWidget() {
   // Cas C : enrolled, balance < 20 €
   if (balanceCents < MIN_BALANCE_CENTS) {
     return (
-      <div className="bg-sage border border-spruce/10 rounded-xl px-4 py-3 mx-8 mb-4 flex items-center gap-2">
-        <Wallet className="w-4 h-4 text-spruce flex-shrink-0" />
-        <p className="text-[12px] font-medium text-ink-mute">
-          Cagnotte : <span className="font-semibold text-spruce">{formatEuros(balanceCents)}</span> · Utilisable dès {SEUIL_CAGNOTTE}
-        </p>
-      </div>
+      <p className={CADRE}>
+        Cagnotte : <b className="font-semibold text-ink">{formatEuros(balanceCents)}</b>, utilisable dès {SEUIL_CAGNOTTE}.
+      </p>
     )
+  }
+
+  // Carte cadeau seule au panier : rien sur quoi utiliser la cagnotte.
+  if (panierCarteSeule(cart)) {
+    return <p className={CADRE}>Ta cagnotte ne s&apos;utilise pas sur une carte cadeau.</p>
   }
 
   // Cas D : enrolled, balance >= 20 €, slider
@@ -216,15 +197,11 @@ export function CagnotteCartWidget() {
   }
 
   return (
-    <div className="bg-white border border-spruce/10 rounded-xl p-5 mx-8 mb-4">
-      <div className="flex items-center gap-2 mb-3">
-        <Wallet className="w-4 h-4 text-spruce" />
-        <p className="text-[12px] font-semibold text-spruce">Ta cagnotte</p>
-      </div>
-
-      <p className="text-[13px] font-medium text-ink-mute mb-4">
-        Tu as <span className="font-semibold text-spruce">{formatEuros(balanceCents)}</span> disponibles
-      </p>
+    <section aria-labelledby="panier-cagnotte" className={CADRE}>
+      <h3 id="panier-cagnotte" className="flex justify-between gap-3 font-sans text-[15px] font-[650] text-ink">
+        Ta cagnotte
+        <span>{formatEuros(balanceCents)}</span>
+      </h3>
 
       <input
         type="range"
@@ -237,27 +214,16 @@ export function CagnotteCartWidget() {
         // sans valuetext il lisait la valeur en CENTIMES (« 2000 » pour 20 €).
         aria-label="Montant de cagnotte à utiliser"
         aria-valuetext={`${(redeemAmount / 100).toLocaleString('fr-FR')} euros`}
-        className="w-full mb-3 accent-fresh"
+        className="h-11 w-full accent-ink"
       />
 
-      <p className="text-[12px] text-ink-mute font-medium mb-4">
-        {redeemAmount === 0
-          ? 'Choisis le montant à utiliser'
-          : <>Tu utilises <span className="font-semibold text-spruce">{formatEuros(redeemAmount)}</span> sur cette commande</>}
-      </p>
-
-      <button
-        onClick={handleApply}
-        disabled={busy || redeemAmount === 0}
-        className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 bg-fresh text-white text-[14px] font-semibold rounded-full hover:bg-fresh-deep transition-colors disabled:opacity-40"
-      >
-        {busy && <Loader2 className="w-4 h-4 animate-spin" />}
-        Appliquer {redeemAmount > 0 ? formatEuros(redeemAmount) : ''}
+      <button onClick={handleApply} disabled={busy || redeemAmount === 0} className="bouton w-full">
+        {busy ? 'Un instant…' : redeemAmount > 0 ? `Utiliser ${formatEuros(redeemAmount)}` : 'Choisis le montant à utiliser'}
       </button>
 
-      <p className="text-[11px] text-ink-mute font-medium mt-3 text-center">
-        Plafond {PLAFOND_CAGNOTTE} du panier. Ne s&apos;utilise pas sur les frais de port.
+      <p className="mt-2 text-[13px] leading-snug">
+        Jusqu&apos;à {PLAFOND_CAGNOTTE} du panier{contientCarte(cart) ? ', hors carte cadeau' : ''}, hors frais de port.
       </p>
-    </div>
+    </section>
   )
 }

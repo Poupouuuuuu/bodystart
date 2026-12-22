@@ -22,7 +22,7 @@ export default function NotFound() {
           <Search className="w-7 h-7 text-spruce" />
         </div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink mb-3">Erreur 404</p>
-        <h1 className="font-display text-[34px] md:text-[44px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-4">
+        <h1 className="text-[34px] md:text-[44px] text-spruce mb-4">
           Page introuvable
         </h1>
         <p className="text-ink-mute text-[15px] leading-relaxed mb-8">

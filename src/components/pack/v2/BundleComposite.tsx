@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 
 /**
  * Visuel composite d'un bundle : les pots des composants empilés sur le
- * fond végétal de marque (bg-vegetal-800.webp). Source unique partagée entre :
+ * fond gris clair. Source unique partagée entre :
  *   - les cartes /packs (PackCardV2)          → variant="card"
  *   - la vignette panier (CartDrawer)         → variant="thumb"
  *
@@ -87,8 +87,7 @@ export default function BundleComposite({
       // `inset-0` est ignoré → la racine s'effondre à height:0 (carte blanche).
       // On remplit donc le parent dimensionné (aspect-square pour card,
       // w-20/h-24 pour thumb) via `w-full h-full` dans les DEUX variantes.
-      className={`relative w-full h-full bg-cover bg-bottom bg-no-repeat overflow-hidden ${className}`}
-      style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+      className={`relative w-full h-full bg-sage overflow-hidden ${className}`}
     >
       {imagePack ? (
         <div className={`absolute inset-0 flex items-end justify-center ${padClass}`}>

@@ -1,5 +1,38 @@
 import { CHAMP_MASQUE } from '@/lib/variantes-masquees'
 
+// Toutes les variantes, champs minimaux : prix, parfums et formats de la carte,
+// calculés côté serveur (withCardPrice) puis réduits. Un seul texte pour toutes
+// les requêtes de cartes : sans selectedOptions ni image, la carte perd ses
+// parfums sans la moindre erreur (vu sur l'aperçu de l'accueil le 22/12/2026).
+export const VARIANTES_CARTE = `
+    prixVariantes: variants(first: 100) {
+      nodes {
+        # id et currentlyNotInStock : pastille « Offerte dès … » et produit
+        # tout à 0 (lib/carte-produit), calculés côté serveur puis retirés.
+        id
+        availableForSale
+        currentlyNotInStock
+        ${CHAMP_MASQUE}
+        # Parfums et formats choisis sur la carte (lib/choix-carte).
+        selectedOptions {
+          name
+          value
+        }
+        image {
+          url
+        }
+        price {
+          amount
+          currencyCode
+        }
+        compareAtPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
+`
+
 export const PRODUCT_CARD_FRAGMENT = `
   fragment ProductCard on Product {
     id
@@ -8,6 +41,8 @@ export const PRODUCT_CARD_FRAGMENT = `
     tags
     vendor
     productType
+    # Carte cadeau : hors blocs automatiques, choix du montant sur la fiche (lib/carte-cadeau).
+    isGiftCard
     availableForSale
     # createdAt : sert au tri client « Nouveautés » de /products (le fetch
     # serveur est en BEST_SELLING, l'ordre de création n'y est plus implicite)
@@ -46,31 +81,11 @@ export const PRODUCT_CARD_FRAGMENT = `
         title
       }
     }
-    # Toutes les variantes, champs minimaux : prix de carte calculé côté
-    # serveur (lib/product-price, via lib/shopify) puis retiré du produit.
-    prixVariantes: variants(first: 100) {
-      nodes {
-        # id et currentlyNotInStock : pastille « Offerte dès … » et produit
-        # tout à 0 (lib/carte-produit), calculés côté serveur puis retirés.
-        id
-        availableForSale
-        currentlyNotInStock
-        ${CHAMP_MASQUE}
-        price {
-          amount
-          currencyCode
-        }
-        compareAtPrice {
-          amount
-          currencyCode
-        }
-      }
-    }
+    ${VARIANTES_CARTE}
     variants(first: 2) {
-      # first: 2 (et pas 1) : le quick-add « + » des cartes doit savoir si le
-      # produit a PLUSIEURS variantes (nodes.length > 1) pour renvoyer vers la
-      # fiche (choix de saveur) au lieu d'ajouter la 1re à l'aveugle. Le prix
-      # affiché vient de prixVariantes (cardPrice), jamais de nodes[0].
+      # first: 2 (et pas 1) : le « + » des cartes doit savoir si le produit a
+      # PLUSIEURS variantes (nodes.length > 1) pour ne jamais ajouter la 1re à
+      # l'aveugle. Le prix affiché vient de prixVariantes, jamais de nodes[0].
       nodes {
         id
         title
@@ -140,6 +155,38 @@ export const INDEX_RECHERCHE = `
   }
 `
 
+// Tableau comparatif d'une famille (lib/comparatif) : seulement ce qu'il lit.
+export const FICHES_COMPARABLES = `
+  query FichesComparables($query: String!) {
+    products(first: 50, sortKey: BEST_SELLING, query: $query) {
+      nodes {
+        handle
+        title
+        format: metafield(namespace: "custom", key: "format") {
+          value
+        }
+        valeurs: metafield(namespace: "custom", key: "valeurs_nutritionnelles") {
+          value
+        }
+        variants(first: 100) {
+          nodes {
+            id
+            availableForSale
+            ${CHAMP_MASQUE}
+            price {
+              amount
+            }
+            selectedOptions {
+              name
+              value
+            }
+          }
+        }
+      }
+    }
+  }
+`
+
 export const GET_PRODUCT_BY_HANDLE = `
   query GetProductByHandle($handle: String!) {
     product(handle: $handle) {
@@ -152,6 +199,7 @@ export const GET_PRODUCT_BY_HANDLE = `
       tags
       vendor
       productType
+      isGiftCard
       seo {
         title
         description
@@ -175,6 +223,7 @@ export const GET_PRODUCT_BY_HANDLE = `
           id
           title
           availableForSale
+          currentlyNotInStock
           quantityAvailable
           ${CHAMP_MASQUE}
           sku
@@ -282,6 +331,7 @@ const CHAMPS_CARTE_ACCUEIL = `
         tags
         vendor
         productType
+        isGiftCard
         availableForSale
         # Pastille « Nouveau », format et parfums des cartes (cf. PRODUCT_CARD_FRAGMENT).
         createdAt
@@ -316,23 +366,7 @@ const CHAMPS_CARTE_ACCUEIL = `
             title
           }
         }
-        # Toutes les variantes, champs minimaux : prix de carte (cf. PRODUCT_CARD_FRAGMENT).
-        prixVariantes: variants(first: 100) {
-          nodes {
-            id
-            availableForSale
-            currentlyNotInStock
-            ${CHAMP_MASQUE}
-            price {
-              amount
-              currencyCode
-            }
-            compareAtPrice {
-              amount
-              currencyCode
-            }
-          }
-        }
+        ${VARIANTES_CARTE}
         variants(first: 2) {
           # first: 2 (et pas 1), comme PRODUCT_CARD_FRAGMENT : le quick-add
           # « + » de ProductCardShop (home best-sellers) doit savoir si le
@@ -422,7 +456,7 @@ export const GET_SITEMAP_PRODUCTS = `
   query SitemapProducts($first: Int!, $after: String) {
     products(first: $first, after: $after, sortKey: BEST_SELLING) {
       pageInfo { hasNextPage endCursor }
-      nodes { handle updatedAt productType tags }
+      nodes { handle updatedAt productType tags variants(first: 1) { nodes { id } } }
     }
   }
 `

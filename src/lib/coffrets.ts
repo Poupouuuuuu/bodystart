@@ -2,10 +2,12 @@
 // Coffrets de Noël (périmètre validé par Claude Gestion le 15/10/2026)
 // ============================================================
 // Produits Shopify tagués `coffret-noel` : coffrets fixes (variantes à
-// composants, requiresComponents = true). Page /coffrets-noel et bloc de
-// l'accueil affichés du 2 novembre au 24 décembre inclus, heure de Paris,
-// chaque année. Hors période, la page répond 404 et le bloc disparaît ; les
-// fiches restent en vente tant que Shopify les publie.
+// composants, requiresComponents = true). Page /coffrets-noel, bloc de
+// l'accueil et lien des fiches affichés du 2 novembre au 24 décembre 16 h
+// (fermeture de la boutique), heure de Paris, chaque année. Hors période, la
+// page renvoie vers /packs (renvoi temporaire : elle revient en novembre) et le
+// bloc comme le lien disparaissent ; les fiches restent en vente tant que
+// Shopify les publie.
 //
 // Pur, sans réseau. Testé dans coffrets.test.ts.
 
@@ -18,18 +20,23 @@ export function estCoffret(product: { tags?: string[] | null }): boolean {
   return (product.tags ?? []).some((t) => t.trim().toLowerCase() === COFFRETS_TAG)
 }
 
-const jourDeParis = new Intl.DateTimeFormat('en-US', {
+const HEURE_DE_FIN = 16
+
+const heureDeParis = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Europe/Paris',
   month: 'numeric',
   day: 'numeric',
+  hour: 'numeric',
+  hourCycle: 'h23',
 })
 
-/** Période d'affichage : du 2 novembre 00:00 au 24 décembre 23:59, heure de Paris. */
+/** Période d'affichage : du 2 novembre 0 h au 24 décembre 16 h, heure de Paris. */
 export function coffretsVisibles(now: Date): boolean {
-  const parts = jourDeParis.formatToParts(now)
-  const mois = Number(parts.find((p) => p.type === 'month')?.value)
-  const jour = Number(parts.find((p) => p.type === 'day')?.value)
-  return (mois === 11 && jour >= 2) || (mois === 12 && jour <= 24)
+  const parts = heureDeParis.formatToParts(now)
+  const lire = (type: string) => Number(parts.find((p) => p.type === type)?.value)
+  const mois = lire('month')
+  const jour = lire('day')
+  return (mois === 11 && jour >= 2) || (mois === 12 && (jour < 24 || (jour === 24 && lire('hour') < HEURE_DE_FIN)))
 }
 
 /**

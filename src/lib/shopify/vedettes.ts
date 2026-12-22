@@ -3,11 +3,13 @@
 // 15 minutes au plus), complété si besoin par les meilleures ventes en chiffre
 // d'affaires sur 60 jours (ShopifyQL, Admin API, relues toutes les 6 heures).
 
+import { aDesVariantes } from '@/lib/variantes-masquees'
 import { unstable_cache } from 'next/cache'
+import { plusVendus } from '@/lib/accueil-rayons'
 import { composerVedettes, lireVedettes } from '@/lib/vedettes'
 import type { ShopifyProduct } from './types'
 import { shopifyAdminFetch, shopifyFetch } from './client'
-import { getFeaturedProducts, withCardPrice } from './index'
+import { getFeaturedProducts, getProducts, withCardPrice } from './index'
 import { GET_PRODUITS_PAR_IDS, requeteProduitsParHandles } from './queries/products'
 
 const GET_VEDETTES = `query Vedettes { shop { metafield(namespace: "bodystart", key: "accueil_vedettes") { value } } }`
@@ -60,7 +62,7 @@ async function produitsParHandles(handles: string[]): Promise<(ShopifyProduct | 
   const data = await shopifyFetch<Record<string, ShopifyProduct | null>>(requeteProduitsParHandles(handles.length), variables)
   return handles.map((_, i) => {
     const p = data[`p${i}`]
-    return p ? withCardPrice(p) : null
+    return p && aDesVariantes(p) ? withCardPrice(p) : null
   })
 }
 
@@ -70,7 +72,7 @@ async function complement(): Promise<ShopifyProduct[]> {
     const ids = await ventesEnCache()
     if (ids.length === 0) throw new Error('aucune vente')
     const data = await shopifyFetch<{ nodes: (ShopifyProduct | null)[] }>(GET_PRODUITS_PAR_IDS, { ids })
-    return data.nodes.filter((p): p is ShopifyProduct => !!p?.handle).map((p) => withCardPrice(p))
+    return data.nodes.filter((p): p is ShopifyProduct => !!p?.handle && aDesVariantes(p)).map((p) => withCardPrice(p))
   } catch (e) {
     console.warn('[vedettes] complément par chiffre d’affaires indisponible, meilleures ventes Shopify à la place :', e)
     return getFeaturedProducts()
@@ -92,6 +94,24 @@ export async function getVedettesAccueil(places: number): Promise<ShopifyProduct
     const vedettes = await produitsParHandles(handles)
     const enStock = vedettes.filter((p) => p && p.availableForSale !== false).length
     return composerVedettes(vedettes, enStock >= places ? [] : await complement(), places)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * « Les plus vendus » de l'accueil (règle dans lib/accueil-rayons), d'après le
+ * classement des ventes de Shopify, caisse comprise : le même que /products.
+ * Pas ShopifyQL : le 22/12/2026, la requête ne répondait pas avec le jeton du
+ * site. Liste vide si Shopify ne répond pas.
+ */
+export async function getPlusVendus(places: number): Promise<ShopifyProduct[]> {
+  try {
+    const [catalogue, vedettes] = await Promise.all([
+      getProducts({ first: 250, sortKey: 'BEST_SELLING' }),
+      handlesVedettes(),
+    ])
+    return plusVendus(catalogue.nodes, vedettes, places)
   } catch {
     return []
   }

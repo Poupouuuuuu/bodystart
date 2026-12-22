@@ -34,11 +34,10 @@ function FeaturedTile({ product }: { product: ShopifyProduct }) {
       aria-label={`Voir ${product.title}`}
     >
       {/* Double enceinte : plateau crème-vert + cœur blanc, rayons concentriques. */}
-      <div className="carte-produit h-full rounded-[2rem] bg-spruce/[0.06] p-1.5 ring-1 ring-spruce/10 transition-all duration-700 ease-out-expo group-hover:-translate-y-1.5 group-hover:shadow-lift">
-        <div className="flex h-full flex-col overflow-hidden rounded-[calc(2rem-0.375rem)] bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)]">
+      <div className="carte-produit h-full rounded-2xl bg-spruce/[0.06] p-1.5 ring-1 ring-spruce/10 transition-all duration-700 ease-out-expo group-hover:-translate-y-1.5 group-hover:shadow-lift">
+        <div className="flex h-full flex-col overflow-hidden rounded-2xl bg-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)]">
           <div
-            className="relative flex min-h-[300px] flex-1 items-center justify-center bg-cover bg-center sm:min-h-[380px] lg:min-h-0"
-            style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+            className="relative flex min-h-[300px] flex-1 items-center justify-center bg-sage sm:min-h-[380px] lg:min-h-0"
           >
             {/* Même badge « Épuisé » que la carte catalogue (ProductCardShop). */}
             {soldOut ? (
@@ -46,7 +45,7 @@ function FeaturedTile({ product }: { product: ShopifyProduct }) {
                 Épuisé
               </span>
             ) : (
-              <span className="absolute left-5 top-5 z-10 badge-saison inline-flex items-center rounded-lg bg-mustard px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-mustard-ink shadow-soft">
+              <span className="absolute left-5 top-5 z-10 badge-saison inline-flex items-center bg-ink px-2 py-1 text-[13px] font-semibold text-white">
                 Best-seller
               </span>
             )}
@@ -139,7 +138,7 @@ export default function BestSellersV3({ products }: BestSellersV3Props) {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-4 lg:grid-rows-2 lg:gap-6">
+        <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 lg:grid-cols-4 lg:grid-rows-2">
           <FeaturedTile product={featured} />
           {rest.map((product) => (
             <ProductCardShop key={product.id} product={product} />

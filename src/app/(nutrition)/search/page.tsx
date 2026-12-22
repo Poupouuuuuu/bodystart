@@ -2,8 +2,10 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { rechercherProduits, type ResultatRecherche } from '@/lib/shopify/recherche'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
+import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
+import { rechercheEnBoutique } from '@/lib/en-boutique'
 import SearchBar from '@/components/ui/SearchBar'
-import { Search, PackageSearch } from 'lucide-react'
+import { PackageSearch } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
 
 // Page noindex : pas d'interet SEO (resultats varient par query, page mince).
@@ -46,17 +48,10 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
   return (
     <div className="min-h-screen bg-canvas">
       {/* Hero */}
-      <div className="bg-white border-b border-spruce/10">
-        <div className="container py-12 md:py-16">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-full bg-sage flex items-center justify-center">
-              <Search className="w-5 h-5 text-spruce" />
-            </div>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
-              Recherche
-            </span>
-          </div>
-          <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+      <div>
+        <div className="pleine-largeur pt-6 md:pt-10">
+          {q && <p className="mb-2 text-[14px] text-ink-mute">Recherche</p>}
+          <h1 className="text-[32px] md:text-[40px] text-spruce">
             {q ? (
               <>&laquo; {q} &raquo;</>
             ) : (
@@ -74,12 +69,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       </div>
 
       {/* Barre de recherche */}
-      <div className="container py-8">
+      <div className="pleine-largeur py-6">
         <SearchBar initialQuery={q} className="max-w-2xl" />
       </div>
 
       {/* Résultats */}
-      <div className="container pb-16">
+      <div className="pleine-largeur pb-16">
         {!q ? (
           <div className="flex flex-col items-center justify-center py-20 text-center">
             <div className="w-16 h-16 rounded-full bg-sage flex items-center justify-center mb-6">
@@ -113,7 +108,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         ) : (
           // 2 colonnes dès le mobile — même densité que /products et la home
           // (1 colonne = 1 produit géant par écran, comparaison impossible)
-          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
+          <div className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
             {results.map(({ produit, varianteId, varianteTitre }, i) => (
               <ProductCardShop
                 key={produit.id}
@@ -126,6 +121,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </div>
         )}
       </div>
+
+      {rechercheEnBoutique(q) && <AutresEnBoutique />}
     </div>
   )
 }

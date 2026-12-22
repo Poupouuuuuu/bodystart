@@ -28,7 +28,7 @@ export default function CarteProduitConseil({ ligne, variantes, choisie, onChois
   const href = `/products/${ligne.handle}`
 
   return (
-    <li className={cn('rounded-[20px] bg-white p-4 shadow-card sm:p-5', indisponible && 'opacity-70')}>
+    <li className={cn('rounded-2xl bg-white p-4 shadow-card sm:p-5', indisponible && 'opacity-70')}>
       <div className="flex gap-4">
         <Link
           href={href}
@@ -99,7 +99,7 @@ export default function CarteProduitConseil({ ligne, variantes, choisie, onChois
           indisponible ? 'text-terracotta' : 'text-spruce'
         )}
       >
-        <span aria-hidden="true" className={cn('h-2 w-2 rounded-full', indisponible ? 'bg-terracotta' : 'bg-fresh')} />
+        <span aria-hidden="true" className={cn('h-2 w-2 rounded-rond', indisponible ? 'bg-terracotta' : 'bg-fresh')} />
         {indisponible ? 'Plus en stock à Coignières' : 'En stock à Coignières'}
       </p>
       <p className="mt-2 text-[14px] leading-[1.6] text-ink-mute">{frenchSpacing(ligne.pourquoi)}</p>

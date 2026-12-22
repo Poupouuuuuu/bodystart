@@ -16,8 +16,8 @@ export default function ConseilV3() {
         <div className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-20">
           {/* ─── Photo ─── */}
           <div className="relative order-2 lg:order-1">
-            <div className="rounded-[2rem] bg-white/60 p-1.5 ring-1 ring-spruce/10">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-[calc(2rem-0.375rem)]">
+            <div className="rounded-2xl bg-white/60 p-1.5 ring-1 ring-spruce/10">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
                 <Image
                   src="/boutique/allee-acides-amines.webp"
                   alt="Allée de la boutique BodyStart Nutrition à Coignières : rayons acides aminés, créatine et gainers"
@@ -79,7 +79,7 @@ export default function ConseilV3() {
             </div>
 
             <p className="mt-10 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-[13px] font-semibold text-spruce shadow-soft">
-              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-fresh" />
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-rond bg-fresh" />
               Click &amp; Collect gratuit, retrait immédiat si en stock
             </p>
           </div>

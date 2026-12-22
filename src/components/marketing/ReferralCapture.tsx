@@ -3,7 +3,7 @@
 // Capture du parrainage : si l'URL contient ?parrain=CODE (lien partagé par un
 // parrain, ex. https://bodystart-nutrition.fr/?parrain=BS-XXXXX), on stocke le
 // code en cookie ~60 jours puis on nettoie l'URL. Le code est ensuite réutilisé
-// à l'inscription loyalty (EnrollmentBlock) et au checkout.
+// à l'inscription loyalty (ActiverCagnotte) et au checkout.
 
 import { useEffect } from 'react'
 

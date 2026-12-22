@@ -28,7 +28,7 @@ function mockCookies(value: string | undefined) {
 function mockSupabaseChain(returns: { data: unknown; error: unknown }) {
   const maybeSingle = vi.fn().mockResolvedValue(returns)
   const eq = vi.fn().mockReturnValue({ maybeSingle })
-  const select = vi.fn().mockReturnValue({ eq })
+  const select = vi.fn().mockReturnValue({ eq, in: vi.fn().mockResolvedValue({ data: returns.data ? [returns.data] : [], error: null }) })
   const update = vi.fn().mockReturnValue({ eq: vi.fn().mockResolvedValue({ error: null }) })
   const from = vi.fn().mockReturnValue({ select, update })
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -63,9 +63,6 @@ describe('resolveLoyaltyForSession', () => {
       lastName: 'L',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
     mockSupabaseChain({
       data: {
@@ -99,16 +96,12 @@ describe('resolveLoyaltyForSession', () => {
       lastName: '',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
-    // 2 lookups successifs renvoient null
+    // Ni par compte, ni par e-mail
     const maybeSingle = vi.fn()
-      .mockResolvedValueOnce({ data: null, error: null }) // shopify_id
       .mockResolvedValueOnce({ data: null, error: null }) // email
     const eq = vi.fn().mockReturnValue({ maybeSingle })
-    const select = vi.fn().mockReturnValue({ eq })
+    const select = vi.fn().mockReturnValue({ eq, in: vi.fn().mockResolvedValue({ data: [], error: null }) })
     const from = vi.fn().mockReturnValue({ select })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     vi.mocked(getLoyaltyAdminClient).mockReturnValue({ from } as any)
@@ -129,14 +122,10 @@ describe('resolveLoyaltyForSession', () => {
       lastName: '',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
     const updateEq = vi.fn().mockResolvedValue({ error: null })
     const update = vi.fn().mockReturnValue({ eq: updateEq })
     const maybeSingle = vi.fn()
-      .mockResolvedValueOnce({ data: null, error: null }) // shopify_id null
       .mockResolvedValueOnce({
         data: {
           id: 'loy-2',
@@ -152,7 +141,7 @@ describe('resolveLoyaltyForSession', () => {
         error: null,
       })
     const eq = vi.fn().mockReturnValue({ maybeSingle })
-    const select = vi.fn().mockReturnValue({ eq })
+    const select = vi.fn().mockReturnValue({ eq, in: vi.fn().mockResolvedValue({ data: [], error: null }) })
     const from = vi.fn().mockReturnValue({ select, update })
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     vi.mocked(getLoyaltyAdminClient).mockReturnValue({ from } as any)
@@ -163,5 +152,40 @@ describe('resolveLoyaltyForSession', () => {
       expect(result.customer.id).toBe('loy-2')
     }
     expect(update).toHaveBeenCalledWith({ shopify_customer_id: 'gid://shopify/Customer/555' })
+  })
+
+  describe('compte relié à la fiche', () => {
+    const fiche = {
+      id: 'loy-3', phone: '+33600000003', email: 'c@exemple.invalid', first_name: 'C', referral_code: 'BS-CCCCC',
+      loyalty_balance_cents: 0, has_first_purchase: true, referral_commission_until: null, created_at: '2026-08-01T10:00:00Z',
+    }
+    const connecter = (id: string, createdAt: string, parCompte: unknown[], parEmail: unknown) => {
+      mockCookies('valid-token')
+      vi.mocked(getCustomer).mockResolvedValue({
+        id: `gid://shopify/Customer/${id}`, email: 'c@exemple.invalid', firstName: 'C', lastName: '', phone: null, createdAt,
+        
+      })
+      const parIds = vi.fn().mockResolvedValue({ data: parCompte, error: null })
+      const maybeSingle = vi.fn().mockResolvedValue({ data: parEmail, error: null })
+      const select = vi.fn().mockReturnValue({ in: parIds, eq: vi.fn().mockReturnValue({ maybeSingle }) })
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      vi.mocked(getLoyaltyAdminClient).mockReturnValue({ from: vi.fn().mockReturnValue({ select }) } as any)
+      return parIds
+    }
+
+    it('fiche créée par une commande (identifiant sans gid) : retrouvée', async () => {
+      const parIds = connecter('777', '2026-05-01T10:00:00Z', [{ ...fiche, shopify_customer_id: '777' }], null)
+      const r = await resolveLoyaltyForSession()
+      expect(r.state).toBe('enrolled')
+      expect(parIds).toHaveBeenCalledWith('shopify_customer_id', ['gid://shopify/Customer/777', '777'])
+    })
+
+    it('fiche reliée à un autre compte : e-mail accepté seulement si le compte connecté est plus ancien', async () => {
+      const autre = { ...fiche, shopify_customer_id: '111' }
+      connecter('888', '2026-12-01T10:00:00Z', [], autre)
+      expect((await resolveLoyaltyForSession()).state).toBe('not_enrolled')
+      connecter('888', '2026-05-01T10:00:00Z', [], autre)
+      expect((await resolveLoyaltyForSession()).state).toBe('enrolled')
+    })
   })
 })

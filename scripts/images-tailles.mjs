@@ -23,7 +23,7 @@
  * Une photo absente du manifeste reste servie telle quelle (aucune casse).
  */
 import sharp from 'sharp'
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, extname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -38,6 +38,12 @@ const LARGEURS = [384, 640, 828, 1080, 1440, 1920]
 /** Qualité WebP : celle de l'optimiseur Next (75), mêmes poids qu'avant l'incident. */
 const QUALITE = 75
 
+/**
+ * Grande image de l'accueil : recadrée, donc rendue jusqu'à 2 496 px de large
+ * (deux fois plus sur un écran 2x). La plus grande taille est l'original tel quel.
+ */
+const SUR_MESURE = [{ motif: /^\/accueil\/heros-[\w-]+-large\./, largeurs: [1440, 1920, 2560, 3840], qualite: 82 }]
+
 /** Photos référencées mais volontairement laissées telles quelles. */
 const EXCLUSIONS = [
   // Fond végétal : même URL pour le CSS des cartes et la galerie (un seul
@@ -47,6 +53,8 @@ const EXCLUSIONS = [
   /^\/assets\/images\//,
   // Logos : fichiers inchangés (image Open Graph, JSON-LD, en-tête).
   /^\/assets\/logos\//,
+  // Haut de l'accueil sur téléphone : 810 px, toujours servie entière.
+  /^\/accueil\/[\w-]+-tel\./,
   // Les variantes elles-mêmes.
   /^\/tailles\//,
 ]
@@ -94,17 +102,24 @@ async function main() {
   for (const src of photos) {
     const original = join(PUBLIC, src)
     const { width } = await sharp(original).metadata()
-    let largeurs = LARGEURS.filter((l) => l <= width)
+    const mesure = SUR_MESURE.find((m) => m.motif.test(src))
+    let largeurs = (mesure?.largeurs ?? LARGEURS).filter((l) => l <= width)
     // Original plus étroit que la plus petite largeur : une seule variante, à sa taille.
     if (largeurs.length === 0) largeurs = [width]
     const poids = []
     for (const l of largeurs) {
       const cible = join(PUBLIC, cheminVariante(src, l))
       mkdirSync(dirname(cible), { recursive: true })
+      if (mesure && l === width && extname(src) === '.webp') {
+        copyFileSync(original, cible)
+        totalVariantes += statSync(original).size
+        poids.push(`${l}:original`)
+        continue
+      }
       const info = await sharp(original)
         .rotate()
         .resize({ width: l, withoutEnlargement: true })
-        .webp({ quality: QUALITE, effort: 6 })
+        .webp({ quality: mesure?.qualite ?? QUALITE, effort: 6 })
         .toFile(cible)
       totalVariantes += info.size
       poids.push(`${l}:${(info.size / 1024).toFixed(0)}`)

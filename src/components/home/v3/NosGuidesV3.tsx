@@ -46,7 +46,7 @@ export default function NosGuidesV3() {
             <Link
               key={a.slug}
               href={`/blog/${a.slug}`}
-              className="press group flex flex-col rounded-[20px] bg-white p-6 shadow-card transition-shadow hover:shadow-lift"
+              className="press group flex flex-col rounded-2xl bg-white p-6 shadow-card transition-shadow hover:shadow-lift"
             >
               <h3 className="mb-3 font-display text-[19px] font-bold leading-snug text-spruce transition-colors group-hover:text-fresh-deep">
                 {a.title}

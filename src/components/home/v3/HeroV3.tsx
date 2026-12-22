@@ -179,7 +179,7 @@ const CLASSES_PHOTO: ClassesHero = {
   puce: 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[12px] font-semibold text-white backdrop-blur-md transition-colors duration-500 ease-out-expo group-hover:bg-white/20',
   etoiles: 'h-3.5 w-3.5 fill-mustard text-mustard',
   titre:
-    'display-hero font-display text-[46px] font-extrabold leading-[0.94] tracking-[-0.025em] text-canvas sm:text-[60px] md:text-[76px] lg:text-[92px] xl:text-[104px]',
+    'font-display text-[46px] font-extrabold leading-[0.94] tracking-[-0.025em] text-canvas sm:text-[60px] md:text-[76px] lg:text-[92px] xl:text-[104px]',
   accent: 'text-sage',
   paragraphe: 'hero-rise hero-rise-1 mt-7 max-w-[560px] text-[17px] leading-[1.6] text-white/80 md:text-[19px]',
   boutonPrincipal:
@@ -188,9 +188,9 @@ const CLASSES_PHOTO: ClassesHero = {
   boutonSecondaire:
     'press group inline-flex min-h-[52px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 text-[15px] font-semibold text-white backdrop-blur-md transition-colors duration-500 ease-out-expo hover:bg-white/20',
   carteBloc: 'hero-rise hero-rise-3 lg:justify-self-end',
-  carteExterieur: 'rounded-[1.6rem] border border-white/10 bg-white/[0.06] p-1.5 backdrop-blur-xl',
+  carteExterieur: 'rounded-2xl border border-white/10 bg-white/[0.06] p-1.5 backdrop-blur-xl',
   carteInterieur:
-    'rounded-[calc(1.6rem-0.375rem)] bg-white/[0.08] px-5 py-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]',
+    'rounded-2xl bg-white/[0.08] px-5 py-4 shadow-[inset_0_1px_1px_rgba(255,255,255,0.12)]',
   // Blanc 75 % : 10 px, il faut 4,5:1 sur le verre (60 % donnait 3,6:1).
   carteLibelle: 'text-[10px] font-medium uppercase tracking-[0.2em] text-white/75',
   carteTitre: 'mt-1.5 font-display text-[21px] font-bold leading-tight text-canvas',
@@ -213,7 +213,7 @@ const CLASSES_SCINDE: ClassesHero = {
   puce: 'inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[color:var(--h-ligne)] bg-[color:var(--h-voile)] px-3.5 py-1.5 text-[12px] font-semibold text-[color:var(--h-texte)] transition-colors duration-500 ease-out-expo group-hover:bg-[color:var(--h-voile-fort)]',
   etoiles: 'h-3.5 w-3.5 fill-[color:var(--h-trait)] text-[color:var(--h-trait)]',
   titre:
-    'display-hero font-display text-[46px] font-extrabold leading-[0.94] tracking-[-0.025em] text-[color:var(--h-texte)] sm:text-[60px] md:text-[72px] lg:text-[58px] xl:text-[68px]',
+    'font-display text-[46px] font-extrabold leading-[0.94] tracking-[-0.025em] text-[color:var(--h-texte)] sm:text-[60px] md:text-[72px] lg:text-[58px] xl:text-[68px]',
   accent: 'text-[color:var(--h-accent)]',
   paragraphe:
     'hero-rise hero-rise-1 mt-7 max-w-[560px] text-[17px] leading-[1.6] text-[color:var(--h-texte-doux)] md:text-[18px]',
@@ -225,8 +225,8 @@ const CLASSES_SCINDE: ClassesHero = {
   carteBloc:
     'hero-rise hero-rise-3 max-w-[440px] lg:absolute lg:bottom-10 lg:left-[calc(50%_+_2.5rem)] lg:z-10 lg:w-[360px]',
   carteExterieur:
-    'rounded-[1.6rem] border border-[color:var(--h-ligne)] p-1.5 lg:bg-[color:var(--h-fond)] lg:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]',
-  carteInterieur: 'rounded-[calc(1.6rem-0.375rem)] bg-[color:var(--h-voile)] px-5 py-4',
+    'rounded-2xl border border-[color:var(--h-ligne)] p-1.5 lg:bg-[color:var(--h-fond)] lg:shadow-[0_18px_40px_-12px_rgba(0,0,0,0.5)]',
+  carteInterieur: 'rounded-2xl bg-[color:var(--h-voile)] px-5 py-4',
   carteLibelle: 'text-[10px] font-medium uppercase tracking-[0.2em] text-[color:var(--h-texte-doux)]',
   carteTitre: 'mt-1.5 font-display text-[21px] font-bold leading-tight text-[color:var(--h-texte)]',
   carteTexte: 'mt-1.5 flex items-center gap-1.5 text-[13px] text-[color:var(--h-texte-doux)]',

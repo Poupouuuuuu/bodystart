@@ -5,11 +5,12 @@
 //
 // Produits listés : ceux que renvoie l'API Storefront du site (donc publiés
 // sur le canal BodyStart Site), disponibles à la vente, hors marques jamais
-// mises en avant (lib/merchandising), hors pré-workout, brûleurs, boosters
+// mises en avant (lib/merchandising), hors pré-workout, brûleurs
 // (la réserve) et hors packs. Pur : testé sans réseau.
 
 import { BLOG_ARTICLES } from '@/content/blog'
 import { CATEGORY_PAGES } from '@/lib/categories'
+import { descriptionSousRayon, SOUS_RAYONS } from '@/lib/sous-rayons'
 import { familyOf, isAutoPromotable } from '@/lib/merchandising'
 import type { CardPrice } from '@/lib/product-price'
 import {
@@ -36,7 +37,7 @@ export interface LlmsProduct {
 
 /** Types de la réserve : pas de mise en avant automatique. */
 const RESERVE_FAMILIES = new Set(['pre-workout', 'bruleur', 'pack'])
-const RESERVE_CATEGORY_SLUGS = new Set(['pre-workout', 'bruleurs', 'boosters'])
+const RESERVE_CATEGORY_SLUGS = new Set(['pre-workout', 'bruleurs'])
 /** Marques maison ou génériques : pas citées comme « marques ». */
 const NOT_A_BRAND = new Set(['bodystart', 'bodystart nutrition', ''])
 
@@ -136,6 +137,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
 
   out.push('## Catégories', '')
   for (const c of categories) out.push(`- [${c.label}](${site}/categories/${c.slug}): ${c.metaDescription}`)
+  for (const s of SOUS_RAYONS) out.push(`- [${s.label}](${site}/categories/${s.slug}): ${descriptionSousRayon(s, [])}`)
   out.push('')
 
   out.push('## Guides', '')

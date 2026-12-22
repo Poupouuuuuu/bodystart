@@ -5,7 +5,7 @@ import { COFFRETS_CHEMIN } from '@/lib/coffrets'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 
 /**
- * Bloc « Coffrets de Noël » de l'accueil, du 2/11 au 24/12 (heure de Paris).
+ * Bloc « Coffrets de Noël » de l'accueil, du 2/11 au 24/12 16 h (heure de Paris).
  * La page décide de l'afficher (lib/coffrets) ; sans coffret publié, rien.
  *
  * Mobile : piste horizontale (scroll-snap, sans JS), une carte et un bout de

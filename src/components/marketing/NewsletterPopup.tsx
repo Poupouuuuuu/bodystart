@@ -3,12 +3,11 @@
 // Popup de capture d'email : -5 % sur la 1re commande (code BIENVENUE5 envoyé
 // par l'automatisation Shopify Email ; passé de 10 à 5 % le 2026-09-05 pour
 // laisser les codes influenceurs/ambassadeurs à -10 %).
-// - Déclenchement (08/10/2026, règles dans lib/newsletter-popup) : à partir de
-//   la 2ᵉ page vue de la visite, après 8 s ; sur ordinateur, aussi à
-//   l'intention de sortie dès la 1re page. Plus de déclenchement au premier
-//   écran sur mobile (le bandeau couvrait les deux tiers de l'écran).
+// - Déclenchement (22/12/2026, règles dans lib/newsletter-popup) : à partir de
+//   la 2ᵉ page vue de la visite, après 8 s ; sur la 1re, après 45 s.
 // - Jamais sur /conseil, /jeu, les fiches produit, /staff (caisse), un checkout,
-//   ni pour un client connecté, ni avant la réponse au bandeau cookies.
+//   ni panier ouvert, ni pour un client connecté, ni avant la réponse au bandeau
+//   cookies.
 // - Une fois par visiteur tous les 30 jours (date posée dès l'affichage).
 // - Soumission → /api/subscribe (abonne le contact dans Shopify). Le code part
 //   par email via l'automatisation Shopify Email : on ne l'affiche jamais ici.
@@ -22,15 +21,15 @@ import { usePathname } from 'next/navigation'
 import Link from 'next/link'
 import { X, Mail, Check, Loader2 } from 'lucide-react'
 import { useCustomer } from '@/context/CustomerContext'
+import { useCart } from '@/hooks/useCart'
 import { CONSENT_EVENT, readConsent } from '@/lib/consent'
 import { MESSAGES_NEWSLETTER, messageErreurInscription, messageSucces } from '@/lib/newsletter-inscription'
 import {
-  NEWSLETTER_DELAY_MS,
   NEWSLETTER_FLAG,
   PAGE_VIEWS_KEY,
+  delaiOuverture,
   isExcludedPath,
   seenRecently,
-  timerAllowed,
 } from '@/lib/newsletter-popup'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -40,6 +39,7 @@ const PROMESSE_KEY = 'bs_newsletter_promesse'
 export default function NewsletterPopup() {
   const pathname = usePathname()
   const { isLoggedIn, isLoading } = useCustomer()
+  const { isOpen: panierOuvert } = useCart()
   const [open, setOpen] = useState(false)
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
@@ -70,7 +70,7 @@ export default function NewsletterPopup() {
       n = Number(sessionStorage.getItem(PAGE_VIEWS_KEY) ?? '0') + 1
       sessionStorage.setItem(PAGE_VIEWS_KEY, String(n))
     } catch {
-      /* sessionStorage indispo : on reste à la 1re page, pas de délai armé */
+      /* sessionStorage indispo : chaque page compte comme la 1re */
     }
     setPageViews(n)
   }, [pathname])
@@ -130,10 +130,11 @@ export default function NewsletterPopup() {
   }, [promesse, isLoading, consentAnswered, excluded, isLoggedIn])
 
   // Armement des déclencheurs, page par page (désarmés au changement de page :
-  // un délai lancé sur l'accueil ne s'ouvre jamais sur une fiche produit).
+  // un délai lancé sur l'accueil ne s'ouvre jamais sur une fiche produit) et
+  // tant que le panier est ouvert.
   useEffect(() => {
     if (isLoading || pageViews === 0) return // connecté ? page comptée ?
-    if (!consentAnswered || excluded || isLoggedIn || shownRef.current) return
+    if (!consentAnswered || excluded || isLoggedIn || panierOuvert || shownRef.current) return
     if (promesse !== true) return // offre non tenue : pas de popup « -5 % »
     let seen = false
     try {
@@ -146,19 +147,9 @@ export default function NewsletterPopup() {
     }
     if (seen) return
 
-    const timer = timerAllowed(pageViews) ? setTimeout(show, NEWSLETTER_DELAY_MS) : undefined
-
-    // Intention de sortie, ordinateur seulement (souris qui sort par le haut)
-    const desktop = window.matchMedia?.('(hover: hover) and (pointer: fine)').matches ?? false
-    const onMouseOut = (e: MouseEvent) => {
-      if (e.clientY <= 0 && !e.relatedTarget) show()
-    }
-    if (desktop) document.addEventListener('mouseout', onMouseOut)
-    return () => {
-      if (timer) clearTimeout(timer)
-      document.removeEventListener('mouseout', onMouseOut)
-    }
-  }, [isLoading, consentAnswered, excluded, isLoggedIn, show, pageViews, promesse])
+    const timer = setTimeout(show, delaiOuverture(pageViews))
+    return () => clearTimeout(timer)
+  }, [isLoading, consentAnswered, excluded, isLoggedIn, panierOuvert, show, pageViews, promesse])
 
   // Fermeture à la touche Échap
   useEffect(() => {
@@ -242,7 +233,7 @@ export default function NewsletterPopup() {
               <span className="inline-flex w-14 h-14 rounded-full bg-fresh/15 items-center justify-center mb-5">
                 <Check className="w-7 h-7 text-fresh-deep" />
               </span>
-              <h2 className="font-display text-[24px] font-extrabold text-spruce leading-tight mb-3">
+              <h2 className="text-[24px] text-spruce mb-3">
                 C&apos;est bon !
               </h2>
               <p className="text-[15px] text-ink leading-relaxed mb-7">
@@ -264,7 +255,7 @@ export default function NewsletterPopup() {
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-fresh-deep mb-1.5 sm:mb-2 pr-12 sm:pr-0">
                 Offre de bienvenue
               </p>
-              <h2 className="font-display text-[22px] sm:text-[28px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-2 sm:mb-3 pr-10 sm:pr-0">
+              <h2 className="text-[22px] sm:text-[28px] text-spruce mb-2 sm:mb-3 pr-10 sm:pr-0">
                 -5 % sur ta première commande ?
               </h2>
               <p className="text-[14px] sm:text-[15px] text-ink-mute leading-relaxed mb-4 sm:mb-6">

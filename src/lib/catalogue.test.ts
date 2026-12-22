@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { estPackCatalogue, lienPage, nombreDePages, numeroDePage, ordreCatalogue, pageCatalogue, PAR_PAGE, vedettesDabord } from './catalogue'
+import { estPackCatalogue, lienPage, nombreDePages, numeroDePage, ordreRecommande, pageCatalogue, PAR_PAGE, vedettesDabord } from './catalogue'
 
 const produits = Array.from({ length: 30 }, (_, i) => ({ handle: `p${i}`, availableForSale: i !== 1 }))
 
@@ -14,9 +14,35 @@ describe('pagination du catalogue', () => {
     expect(pageCatalogue(produits, 0)).toBeNull()
   })
   it('même ordre que la vue par défaut : épuisés en fin de liste', () => {
-    const ordre = ordreCatalogue(produits)
+    const ordre = ordreRecommande(produits)
     expect(ordre.at(-1)?.handle).toBe('p1')
     expect(ordre[1].handle).toBe('p2')
+  })
+  it('« Recommandés » : une barre et une boisson au plus, en 11e et 12e, ni accessoire ni carte cadeau dans les 12 premiers', () => {
+    const p = (handle: string, productType: string, plus: object = {}) => ({ handle, productType, availableForSale: true, ...plus })
+    const pots = Array.from({ length: 14 }, (_, i) => p(`pot-${i}`, 'Protéines'))
+    const ventes = [
+      p('shaker-offert', 'Accessoires', { tags: ['shaker'] }),
+      p('barre-1', 'Barres protéinées'),
+      p('canette-1', 'Boissons'),
+      p('carte', 'Carte cadeau', { isGiftCard: true }),
+      ...pots.slice(0, 5),
+      p('cookie', 'Snacks'),
+      p('canette-2', 'Boissons'),
+      p('fini', 'Protéines', { availableForSale: false }),
+      p('precommande', 'Protéines', { carte: { epuise: true as const } }),
+      ...pots.slice(5),
+    ]
+    const ordre = ordreRecommande(ventes).map((x) => x.handle)
+    expect(ordre.slice(0, 12)).toEqual([...pots.slice(0, 10).map((x) => x.handle), 'barre-1', 'canette-1'])
+    // Les autres suivent dans l'ordre des ventes, rien n'est caché ; épuisés en dernier.
+    expect(ordre.slice(12)).toEqual(['shaker-offert', 'carte', 'cookie', 'canette-2', ...pots.slice(10).map((x) => x.handle), 'fini', 'precommande'])
+  })
+  it('« Recommandés » : sans boisson, un pot de plus ; peu de produits, aucun perdu', () => {
+    const p = (handle: string, productType: string) => ({ handle, productType })
+    const pots = Array.from({ length: 13 }, (_, i) => p(`pot-${i}`, 'Protéines'))
+    expect(ordreRecommande([p('barre', 'Snacks'), ...pots])[11].handle).toBe('barre')
+    expect(ordreRecommande([p('canette', 'Boissons'), p('pot', 'Protéines')]).map((x) => x.handle)).toEqual(['pot', 'canette'])
   })
   it('liens : la page 1 est /products', () => {
     expect(lienPage(1)).toBe('/products')
@@ -57,7 +83,7 @@ describe('vedettesDabord (vue par défaut, 28/11/2026)', () => {
   })
   it('pages de 12 : aucun produit en double ni perdu', () => {
     const catalogue = Array.from({ length: 113 }, (_, i) => p(`produit-${i}`, i % 9 !== 0))
-    const ordre = ordreCatalogue(vedettesDabord(catalogue, ['produit-50', 'produit-9', 'produit-3', 'produit-112']))
+    const ordre = ordreRecommande(vedettesDabord(catalogue, ['produit-50', 'produit-9', 'produit-3', 'produit-112']))
     const pages = Array.from({ length: nombreDePages(ordre.length) }, (_, i) => pageCatalogue(ordre, i + 1) ?? [])
     const vus = pages.flat().map((x) => x.handle)
     expect(vus).toHaveLength(113)

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { isExcludedPath, seenRecently, timerAllowed, NEWSLETTER_COOLDOWN_MS } from './newsletter-popup'
+import { isExcludedPath, seenRecently, delaiOuverture, NEWSLETTER_COOLDOWN_MS } from './newsletter-popup'
 
 describe('isExcludedPath', () => {
   it('jamais sur /conseil, /jeu, les fiches produit, la caisse, le checkout', () => {
@@ -27,9 +27,10 @@ describe('seenRecently', () => {
   })
 })
 
-describe('timerAllowed', () => {
-  it('à partir de la 2ᵉ page vue', () => {
-    expect(timerAllowed(1)).toBe(false)
-    expect(timerAllowed(2)).toBe(true)
+describe('delaiOuverture', () => {
+  it('45 s sur la 1re page, 8 s à partir de la 2ᵉ', () => {
+    expect(delaiOuverture(1)).toBe(45_000)
+    expect(delaiOuverture(2)).toBe(8_000)
+    expect(delaiOuverture(7)).toBe(8_000)
   })
 })

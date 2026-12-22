@@ -16,7 +16,7 @@ export const mieuxDormirRecuperation: BlogArticle = {
   excerpt:
     "Le sommeil est ton premier levier de récupération : aucun complément ne le remplace. À côté, le magnésium contribue à réduire la fatigue et au fonctionnement normal du système nerveux, et un bon apport en protéines soutient le muscle. Le reste, c'est surtout de l'hygiène de vie.",
   datePublished: '2026-07-17',
-  dateModified: '2026-10-10',
+  dateModified: '2026-12-22',
   sections: [
     {
       h2: 'Le sommeil : ta meilleure récupération, et elle est gratuite',
@@ -40,7 +40,7 @@ export const mieuxDormirRecuperation: BlogArticle = {
         },
         {
           type: 'p',
-          text: 'Attention à la nuance réglementaire : on ne dit pas que le magnésium « fait dormir ». On dit qu\'il contribue à réduire la fatigue et au fonctionnement normal du système nerveux. Pour le confort digestif, choisis une forme bien tolérée comme le **bisglycinate** plutôt que l\'oxyde bon marché : notre [Magnésium Bisglycinate DY](/products/magnesium-bisglycinate-dy-90-capsules) est sur cette forme ({{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}}).',
+          text: 'Attention à la nuance réglementaire : on ne dit pas que le magnésium « fait dormir ». On dit qu\'il contribue à réduire la fatigue et au fonctionnement normal du système nerveux. Pour le confort digestif, choisis une forme bien tolérée comme le **bisglycinate** plutôt que l\'oxyde bon marché : c\'est cette forme qu\'on propose au [rayon santé](/categories/sante).',
         },
       ],
     },
@@ -145,7 +145,6 @@ export const mieuxDormirRecuperation: BlogArticle = {
     },
   ],
   products: [
-    { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY' },
     { handle: 'zn-mg-b6-complex-60-capsules', label: 'Zn Mg B6 Complex (type ZMA)' },
     { handle: 'glutamine-kyowa-2000', label: 'Glutamine Kyowa 2000' },
   ],

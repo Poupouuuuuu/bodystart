@@ -70,7 +70,7 @@ export default function CoignieresLandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="container py-14 md:py-20 max-w-4xl">
-        <h1 className="font-display text-[32px] md:text-[46px] font-extrabold text-spruce leading-[1.07] tracking-tight mb-6 max-w-[760px]">
+        <h1 className="text-[32px] md:text-[46px] text-spruce mb-6 max-w-[760px]">
           Ta boutique de compléments alimentaires à Coignières (78)
         </h1>
 
@@ -108,7 +108,7 @@ export default function CoignieresLandingPage() {
           ].map(({ Icon, title, desc }) => (
             <div key={title} className="bg-white rounded-2xl border border-spruce/10 p-6">
               <Icon className="w-5 h-5 text-fresh mb-3" />
-              <h2 className="font-display font-extrabold text-[16px] text-spruce tracking-tight mb-1.5">{title}</h2>
+              <h2 className="text-[16px] text-spruce mb-1.5">{title}</h2>
               <p className="text-[13.5px] text-ink-mute leading-[1.6]">{desc}</p>
             </div>
           ))}
@@ -116,7 +116,7 @@ export default function CoignieresLandingPage() {
 
         {/* Ce qu'on trouve en rayon (maillage catégories) */}
         <section className="mb-14">
-          <h2 className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-3">
+          <h2 className="text-[24px] text-spruce mb-3">
             Ce que tu trouves en boutique et en ligne
           </h2>
           <p className="text-ink-mute text-[15px] leading-[1.65] mb-6 max-w-[680px]">
@@ -138,7 +138,7 @@ export default function CoignieresLandingPage() {
 
         {/* NAP + accès */}
         <section className="bg-spruce text-white rounded-2xl p-8 md:p-10 mb-14">
-          <h2 className="font-display text-[22px] font-extrabold tracking-tight mb-6">
+          <h2 className="text-[22px] mb-6">
             BodyStart Nutrition, Coignières
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -177,13 +177,13 @@ export default function CoignieresLandingPage() {
 
         {/* FAQ locale (= schema FAQPage) */}
         <section className="mb-10">
-          <h2 className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-5">
+          <h2 className="text-[24px] text-spruce mb-5">
             Questions fréquentes
           </h2>
           <div className="space-y-4">
             {LOCAL_FAQ.map(({ q, a }) => (
               <div key={q} className="bg-white rounded-xl border border-spruce/10 p-5">
-                <h3 className="font-display font-bold text-[15px] text-spruce mb-2">{q}</h3>
+                <h3 className="text-[15px] text-spruce mb-2">{q}</h3>
                 <p className="text-[14px] leading-[1.7] text-ink/90">{a}</p>
               </div>
             ))}

@@ -14,6 +14,9 @@ export interface ErreurClientShopify {
 
 const TELEPHONE = '07 61 84 75 80'
 
+/** Longueur d'un nouveau mot de passe (Gestion, 22/12/2026). Shopify en accepte 5 : les anciens restent valables. */
+export const MOT_DE_PASSE_MIN = 8
+
 export const MESSAGES_COMPTE = {
   connexionImpossible: 'Connexion impossible pour le moment. Vérifie ta connexion et réessaie.',
   identifiantsIncorrects: 'E-mail ou mot de passe incorrect.',
@@ -23,7 +26,7 @@ export const MESSAGES_COMPTE = {
   emailInvalide: "Cette adresse e-mail n'est pas valide.",
   emailDomaine: "Cette adresse e-mail n'est pas valide. Vérifie ce qui suit le @.",
   emailVide: 'Entre ton adresse e-mail.',
-  motDePasseCourt: 'Le mot de passe doit contenir au moins 5 caractères.',
+  motDePasseCourt: `Le mot de passe doit contenir au moins ${MOT_DE_PASSE_MIN} caractères.`,
   motDePasseLong: 'Le mot de passe est trop long : 40 caractères au plus.',
   motDePasseEspace: 'Le mot de passe ne doit pas commencer ni finir par une espace.',
   motDePasseVide: 'Choisis un mot de passe.',

@@ -199,3 +199,49 @@ export async function upsertLoyaltyCustomer(
     `[upsertLoyaltyCustomer] referral_code collision after ${MAX_REFERRAL_CODE_RETRIES} retries (last: ${lastError?.message})`
   )
 }
+
+/**
+ * Création seule, pour l'activation en ligne : jamais de mise à jour d'une fiche
+ * existante. Une seule écriture, sans lecture avant : l'unicité du numéro, de
+ * l'e-mail et du compte est tenue par la base, même pour deux demandes au même
+ * instant.
+ *
+ * `null` : le numéro (ou l'e-mail) est déjà celui d'une fiche. Le rattachement
+ * se fait alors en boutique (décision de Gestion du 22/12/2026).
+ */
+export async function createLoyaltyCustomer(
+  supabase: SupabaseClient,
+  input: UpsertLoyaltyCustomerInput & { shopifyCustomerId: string }
+): Promise<{ id: string; email: string | null; referralCode: string; loyaltyBalanceCents: number } | null> {
+  const COLONNES = 'id, email, referral_code, loyalty_balance_cents'
+  type Ligne = { id: string; email: string | null; referral_code: string; loyalty_balance_cents: number }
+  const lire = (l: Ligne) => ({
+    id: l.id,
+    email: l.email,
+    referralCode: l.referral_code,
+    loyaltyBalanceCents: l.loyalty_balance_cents,
+  })
+
+  for (let essai = 0; essai < MAX_REFERRAL_CODE_RETRIES; essai++) {
+    const { data, error } = await supabase
+      .from('loyalty_customers')
+      .insert(buildInsertPayload(input, generateReferralCode()))
+      .select(COLONNES)
+      .single()
+    if (!error && data) return lire(data as Ligne)
+    if (error?.code !== '23505') {
+      throw new Error(`[createLoyaltyCustomer] insert error: ${error?.message ?? 'aucune ligne'}`)
+    }
+    // Code parrain déjà pris (rarissime) : on en tire un autre.
+    if (error.message?.includes('referral_code')) continue
+
+    // Double envoi du même compte : sa fiche vient d'être créée, c'est la sienne.
+    const { data: sienne } = await supabase
+      .from('loyalty_customers')
+      .select(COLONNES)
+      .eq('shopify_customer_id', input.shopifyCustomerId)
+      .maybeSingle()
+    return sienne ? lire(sienne as Ligne) : null
+  }
+  throw new Error(`[createLoyaltyCustomer] code parrain : ${MAX_REFERRAL_CODE_RETRIES} essais`)
+}

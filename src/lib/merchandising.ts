@@ -3,9 +3,11 @@
 // ============================================================
 // Règles du 08/10/2026 :
 // - les blocs AUTOMATIQUES (complément des vedettes de l'accueil, suggestions
-//   sous une fiche, « Complète ta commande ») ne mettent jamais en avant les
+//   sous une fiche, « Tu peux ajouter » du panier) ne mettent jamais en avant les
 //   marques exclues ci-dessous. Elles restent au catalogue. Les vedettes de
-//   l'accueil choisies dans le metafield (lib/vedettes) font exception.
+//   l'accueil choisies dans le metafield (lib/vedettes) font exception ;
+// - la carte cadeau n'y entre jamais non plus (22/12/2026) : ses ventes en
+//   caisse la mettraient dans « Ce qui part vite » ;
 // - une suggestion n'est jamais un produit CONCURRENT du produit affiché (pas
 //   de whey sous une whey) : on propose ce qui va avec (créatine, shaker,
 //   crème de riz, collation…).
@@ -19,8 +21,8 @@ const norm = (s?: string | null) =>
 
 const EXCLUDED = new Set(EXCLUDED_AUTO_VENDORS.map(norm))
 
-export function isAutoPromotable(p: { vendor?: string | null }): boolean {
-  return !EXCLUDED.has(norm(p.vendor))
+export function isAutoPromotable(p: { vendor?: string | null; isGiftCard?: boolean | null }): boolean {
+  return !EXCLUDED.has(norm(p.vendor)) && p.isGiftCard !== true
 }
 
 export type Family =
@@ -100,6 +102,7 @@ interface Candidate {
   productType?: string | null
   tags?: string[] | null
   availableForSale?: boolean
+  isGiftCard?: boolean | null
 }
 
 /** Empreinte stable d'une chaîne (FNV-1a 32 bits) : même fiche, même choix. */
@@ -111,6 +114,9 @@ function empreinte(s: string): number {
   }
   return h >>> 0
 }
+
+/** Pour arriver à 4 suggestions, dans cet ordre. */
+const EN_COMPLEMENT: Family[] = ['shaker', 'collation']
 
 /**
  * Suggestions pour un produit affiché : produits des familles complémentaires,
@@ -124,9 +130,14 @@ function empreinte(s: string): number {
  * rendu à l'autre, mais varié d'une fiche à l'autre (SEO 2 : avec 1, toutes
  * les wheys proposaient les 4 mêmes produits). Par défaut 1 : la meilleure
  * vente de chaque famille.
+ *
+ * Il manque un produit ? Un shaker, sinon une barre (Gestion, 22/12/2026), si
+ * la famille n'est ni celle de la fiche ni déjà proposée.
  */
 export function pickComplements<T extends Candidate>(current: Candidate, pool: T[], n = 4, parmi = 1): T[] {
-  const wanted = COMPLEMENTS[familyOf(current)]
+  const famille = familyOf(current)
+  const preferees = COMPLEMENTS[famille]
+  const wanted = [...preferees, ...EN_COMPLEMENT.filter((f) => f !== famille && !preferees.includes(f))]
   const byFamily = new Map<Family, T[]>(wanted.map((f) => [f, []]))
   const seen = new Set<string>([current.handle])
   for (const p of pool) {

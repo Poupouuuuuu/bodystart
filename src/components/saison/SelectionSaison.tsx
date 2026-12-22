@@ -33,7 +33,7 @@ interface SelectionSaisonProps {
 }
 
 const RANGEE =
-  '-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:px-0 lg:pb-0'
+  '-mx-4 flex snap-x snap-mandatory gap-grille overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0'
 
 export default function SelectionSaison({
   packs,
@@ -73,7 +73,7 @@ export default function SelectionSaison({
           </div>
           <Link
             href="/packs"
-            className="press group inline-flex min-h-[44px] items-center gap-2 self-start rounded-full border border-[color:var(--sel-lien-bord,rgba(255,255,255,0.25))] bg-[color:var(--sel-lien-fond,rgba(255,255,255,0.1))] px-5 text-[14px] font-semibold text-[color:var(--sel-lien,#FFFFFF)] backdrop-blur-md transition-colors duration-500 ease-out-expo hover:bg-[color:var(--sel-lien-survol,rgba(255,255,255,0.2))] md:self-auto"
+            className="press group inline-flex min-h-[44px] items-center gap-2 self-start rounded-rond border border-[color:var(--sel-lien-bord,rgba(255,255,255,0.25))] bg-[color:var(--sel-lien-fond,rgba(255,255,255,0.1))] px-5 text-[14px] font-semibold text-[color:var(--sel-lien,#FFFFFF)] backdrop-blur-md transition-colors duration-500 ease-out-expo hover:bg-[color:var(--sel-lien-survol,rgba(255,255,255,0.2))] md:self-auto"
           >
             Tous nos packs
             <ArrowRight

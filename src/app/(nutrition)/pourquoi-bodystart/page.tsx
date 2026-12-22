@@ -107,7 +107,7 @@ export default function PourquoiBodystartPage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
             Pourquoi nous
           </p>
-          <h1 className="font-display text-[34px] md:text-[52px] font-extrabold text-spruce tracking-tight leading-[1.05] mb-6">
+          <h1 className="text-[34px] md:text-[52px] text-spruce mb-6">
             Pourquoi choisir BodyStart&nbsp;?
           </h1>
           {/* Réponse directe (answer-first) : le paragraphe qui suffit à lui seul */}
@@ -134,7 +134,7 @@ export default function PourquoiBodystartPage() {
                 <div className="w-11 h-11 rounded-full bg-sage flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5 text-spruce" />
                 </div>
-                <h2 className="font-display text-[19px] font-extrabold text-spruce tracking-tight mb-2.5">
+                <h2 className="text-[19px] text-spruce mb-2.5">
                   {title}
                 </h2>
                 <p className="text-[14px] text-ink-mute leading-[1.65] font-medium">{desc}</p>
@@ -186,7 +186,7 @@ export default function PourquoiBodystartPage() {
       <section className="pb-12 md:pb-16">
         <div className="container max-w-[860px]">
           <div className="bg-white rounded-2xl border border-spruce/10 p-8 md:p-10">
-            <h2 className="font-display text-[24px] md:text-[28px] font-extrabold text-spruce tracking-tight mb-4">
+            <h2 className="text-[24px] md:text-[28px] text-spruce mb-4">
               Par où commencer&nbsp;?
             </h2>
             <p className="text-[15px] text-ink-mute leading-[1.65] font-medium mb-6">
@@ -235,7 +235,7 @@ export default function PourquoiBodystartPage() {
       {/* ─── FAQ ─── */}
       <section className="pb-14 md:pb-20">
         <div className="container max-w-[860px]">
-          <h2 className="font-display text-[26px] md:text-[32px] font-extrabold text-spruce tracking-tight mb-7">
+          <h2 className="text-[26px] md:text-[32px] text-spruce mb-7">
             Questions fréquentes
           </h2>
           <div className="space-y-4">

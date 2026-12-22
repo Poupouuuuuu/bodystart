@@ -18,7 +18,8 @@ const compact = (s: string) =>
 export function formatCourt(brut: string | null | undefined): string | null {
   if (!brut) return null
   if (/[/:]|\bou\b/i.test(brut)) return null
-  const tete = brut.split(/[(,;]/)[0].replace(/^(pot|sachet|boîte|boite|flacon|bouteille|tube)\s+de\s+/i, '').trim()
+  // Une virgule entre deux chiffres est décimale : « Sac de 2,27 kg (…) » → « 2,27 kg ».
+  const tete = brut.split(/[(;]|,(?!\d)/)[0].replace(/^(pot|sac|sachet|boîte|boite|flacon|bouteille|tube)\s+de\s+/i, '').trim()
   return tete && tete.length <= MAX_FORMAT ? tete : null
 }
 

@@ -10,14 +10,14 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
   "metaDescription": "Une whey concentrée à 20-25 g de protéines par dose suffit pour débuter. Critères de choix, erreurs à éviter, dosage : on te guide simplement.",
   "excerpt": "Pour débuter, une whey concentrée simple avec 20 à 25 g de protéines par dose suffit largement. Choisis-la sur le pourcentage de protéines, la digestion, le goût et le prix par portion, pas sur le marketing.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-09-30",
+  "dateModified": "2026-12-22",
   "sections": [
     {
       "h2": "Quelle whey choisir quand on débute ?",
       "blocks": [
         {
           "type": "p",
-          "text": "Pour débuter, une whey concentrée classique avec 20 à 25 g de protéines par dose suffit largement. Pas besoin d'isolate, de formule « premium » ou de blend à rallonge : une concentrée bien choisie couvre les besoins d'un débutant, pour un prix raisonnable."
+          "text": "Pour débuter, une whey concentrée classique avec 20 à 25 g de protéines par dose suffit largement. Pas besoin d'[isolate](/categories/whey-isolate), de formule « premium » ou de blend à rallonge : une concentrée bien choisie couvre les besoins d'un débutant, pour un prix raisonnable."
         },
         {
           "type": "p",
@@ -43,7 +43,7 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
             [
               "% de protéines",
               "Grammes de protéines pour 100 g de poudre, sur l'étiquette",
-              "Environ 80 % pour une concentrée, 90 % et plus pour une isolate"
+              "Environ 70 à 80 % pour une concentrée, 80 à 90 % pour une isolate"
             ],
             [
               "Digestion",
@@ -118,7 +118,7 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Une isolate est filtrée plus finement : elle titre en général 90 % de protéines ou plus et contient très peu de lactose. C'est sa vraie valeur ajoutée, pas un effet supérieur sur le muscle. Sur le site, l'[Iso Zero 100 % Whey](/products/iso-zero-100-whey) d'Eric Favre à {{prix:iso-zero-100-whey|78,90 €}} et la [Shadowhey Isolate](/products/shadowhey-isolate-whey-isolate-2-kg) de DY Nutrition à {{prix:shadowhey-isolate-whey-isolate-2-kg|84,90 €}} couvrent ce besoin. On a comparé les deux familles en détail dans [whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference)."
+          "text": "Une isolate est filtrée plus finement : elle apporte environ 80 à 90 % de protéines et contient très peu de lactose. C'est sa vraie valeur ajoutée, pas un effet supérieur sur le muscle. Sur le site, l'[Iso Zero 100 % Whey](/products/iso-zero-100-whey) d'Eric Favre à {{prix:iso-zero-100-whey|78,90 €}} et [nos whey isolate en stock](/categories/whey-isolate) couvrent ce besoin. On a comparé les deux familles en détail dans [whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference)."
         }
       ]
     },
@@ -139,7 +139,7 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
   "faq": [
     {
       "q": "Quelle est la différence entre la whey et l'isolate ?",
-      "a": "La whey concentrée contient environ 80 % de protéines, avec un peu de lactose et de lipides. L'isolate est filtrée davantage : elle atteint 90 % de protéines ou plus et contient très peu de lactose. Pour débuter, la concentrée suffit largement ; l'isolate se justifie surtout quand le lactose est mal toléré."
+      "a": "La whey concentrée contient environ 70 à 80 % de protéines, avec un peu de lactose et de lipides. L'isolate est filtrée davantage : environ 80 à 90 % de protéines une fois aromatisée, et très peu de lactose. Pour débuter, la concentrée suffit largement ; l'isolate se justifie surtout quand le lactose est mal toléré."
     },
     {
       "q": "Combien de doses de whey par jour quand on débute ?",
@@ -166,10 +166,6 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
     {
       "handle": "iso-zero-100-whey",
       "label": "Iso Zero 100 % Whey (Eric Favre)"
-    },
-    {
-      "handle": "shadowhey-isolate-whey-isolate-2-kg",
-      "label": "Shadowhey Isolate (DY Nutrition)"
     }
   ],
   "categories": [

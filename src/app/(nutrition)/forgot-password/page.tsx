@@ -50,7 +50,7 @@ function ForgotPasswordContent() {
               className="h-10 w-auto"
             />
           </Link>
-          <h1 className="font-display text-[34px] md:text-[42px] font-extrabold tracking-tight mb-3 leading-[1.05] text-spruce">
+          <h1 className="text-[34px] md:text-[42px] mb-3 text-spruce">
             Mot de passe oublié
           </h1>
           <p className="font-medium text-[15px] text-ink-mute">
@@ -65,7 +65,7 @@ function ForgotPasswordContent() {
               <div className="w-20 h-20 rounded-full bg-sage flex items-center justify-center mx-auto mb-6">
                 <CheckCircle2 className="w-10 h-10 text-spruce" />
               </div>
-              <h2 className="font-display font-extrabold text-2xl tracking-tight mb-3 text-spruce">E-mail envoyé</h2>
+              <h2 className="text-2xl mb-3 text-spruce">E-mail envoyé</h2>
               <p className="font-medium text-[14px] mb-8 text-ink-mute">
                 Si un compte existe pour <strong className="text-spruce">{email}</strong>, tu recevras un e-mail dans quelques minutes. Pense à regarder dans les indésirables.
               </p>

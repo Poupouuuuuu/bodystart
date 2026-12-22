@@ -61,6 +61,20 @@ describe('pickComplements', () => {
     const out = pickComplements(p('whey', 'Protéines'), POOL, 10).map((x) => x.handle)
     expect(out).toEqual(['creatine-dedicated', 'shaker-skill', 'cream-of-rice', 'crunch-bar'])
   })
+  it('trois familles seulement : un shaker, sinon une barre, si pas déjà là et en stock', () => {
+    const sante = p('magnesium', 'Santé')
+    expect(pickComplements(sante, POOL).map((x) => x.handle)).toEqual(['crunch-bar', 'creatine-dedicated', 'whey-native-protimuscle', 'shaker-skill'])
+    // Pré-workout : créatine, acides aminés, shaker ; une barre complète.
+    const pool = [...POOL, p('eaa', 'Acides aminés')]
+    expect(pickComplements(p('pump', 'Pré-workout'), pool).map((x) => x.handle)).toEqual(['creatine-dedicated', 'eaa', 'shaker-skill', 'crunch-bar'])
+    // Aucun shaker en stock : la barre prend sa place, sans doublon.
+    const sansShaker = pool.map((x) => (x.tags.includes('shaker') ? { ...x, availableForSale: false } : x))
+    expect(pickComplements(p('riz', 'Glucides'), sansShaker).map((x) => x.handle)).toEqual(['whey-native-protimuscle', 'creatine-dedicated', 'crunch-bar'])
+  })
+  it('jamais la famille de la fiche en complément (shaker sous un shaker)', () => {
+    const out = pickComplements(POOL[8], POOL).map((x) => x.handle)
+    expect(out).toEqual(['whey-native-protimuscle', 'creatine-dedicated', 'crunch-bar'])
+  })
   it('sous une créatine : protéine, shaker, collation seulement (ni 2ᵉ protéine ni autre créatine)', () => {
     const out = pickComplements(POOL[5], POOL).map((x) => x.handle)
     expect(out).toEqual(['whey-native-protimuscle', 'shaker-skill', 'crunch-bar'])
@@ -89,5 +103,15 @@ describe('pickComplements, choix varié par fiche', () => {
   it('famille plus courte que parmi : pas de trou', () => {
     const out = pickComplements(wheys[0], [p('creatine-seule', 'Créatine')], 4, 3)
     expect(out.map((x) => x.handle)).toEqual(['creatine-seule'])
+  })
+})
+
+describe('carte cadeau', () => {
+  it('jamais dans un bloc automatique, même en stock et bien vendue', () => {
+    expect(isAutoPromotable({ vendor: 'BodyStart Nutrition', isGiftCard: true })).toBe(false)
+    expect(isAutoPromotable({ vendor: 'BodyStart Nutrition', isGiftCard: false })).toBe(true)
+    const carte = { ...p('carte-cadeau', 'Créatine'), isGiftCard: true }
+    const out = pickComplements(p('whey', 'Protéines'), [carte, p('creatine', 'Créatine')], 4, 1).map((x) => x.handle)
+    expect(out).toEqual(['creatine'])
   })
 })

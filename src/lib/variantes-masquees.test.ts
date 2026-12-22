@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { CHAMP_MASQUE, estMasquee, variantesVisibles } from './variantes-masquees'
+import { aDesVariantes, CHAMP_MASQUE, estMasquee, variantesVisibles } from './variantes-masquees'
 import { computeCardPrice, type PrixVariante } from './product-price'
 
 const v = (prix: string, dispo: boolean, masque?: boolean): PrixVariante & { id: string } => ({
@@ -33,6 +33,15 @@ describe('variantes masquées (bodystart.masquer_site)', () => {
     const epuise = [v('39.9', false), v('23.9', false, true)]
     expect(computeCardPrice(epuise)).toMatchObject({ price: { amount: '23.9' }, from: true })
     expect(computeCardPrice(variantesVisibles(epuise))).toMatchObject({ price: { amount: '39.9' }, from: false })
+  })
+
+  it('produit publié sans aucune variante (Black Burn, 22/12/2026) : absent du site', () => {
+    expect(aDesVariantes({ variants: { nodes: [] } })).toBe(false)
+    expect(aDesVariantes({ prixVariantes: { nodes: [] }, variants: { nodes: [] } })).toBe(false)
+    expect(aDesVariantes({ variantes: { nodes: [] } })).toBe(false)
+    expect(aDesVariantes({ variants: { nodes: [{}] } })).toBe(true)
+    // Variantes non demandées par la requête : on ne conclut rien.
+    expect(aDesVariantes({})).toBe(true)
   })
 
   it('champ GraphQL commun (Storefront et Admin)', () => {

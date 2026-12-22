@@ -27,7 +27,7 @@ export default function AccountError({
           <AlertTriangle className="w-9 h-9 text-terracotta" />
         </div>
 
-        <h1 className="font-display text-[28px] md:text-[34px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-4">
+        <h1 className="text-[28px] md:text-[34px] text-spruce mb-4">
           Erreur espace client
         </h1>
         <p className="text-[15px] text-ink-mute leading-relaxed mb-8">

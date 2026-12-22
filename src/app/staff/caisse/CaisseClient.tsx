@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowLeft, Check, Delete, LogOut, Loader2, Tag } from 'lucide-react'
 import { getLoyaltyBrowserClient } from '@/lib/loyalty/supabase-browser'
 import { maxRedeemableCents, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
+import RelierCompte from './RelierCompte'
 
 interface StaffProp {
   id: string
@@ -357,6 +358,7 @@ export function CaisseClient({ staff }: { staff: StaffProp }) {
             setStep={setStep}
           />
         )}
+        {step === 'customer' && customer && <RelierCompte key={customer.id} customerId={customer.id} />}
 
         {/* ETAPE SUCCESS */}
         {step === 'success' && successData && customer && (

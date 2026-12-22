@@ -41,24 +41,15 @@ const commitments = [
 export default function AboutPage() {
   return (
     <div className="bg-canvas min-h-screen">
-      {/* Hero — PREMIUM V2. L'ancien bandeau était un aplat vert sapin plein
-          écran (texte blanc centré) : le dernier grand bloc sombre du site, en
-          contradiction avec la règle de la palette V2 (« vert JAMAIS en grande
-          surface ») et avec le registre éditorial clair des autres pages.
-          Ici : fond crème, halo sage, titre Fraunces aligné à gauche et la
-          VRAIE devanture en photo — c'est l'argument n°1 de la page. */}
+      {/* Haut de page : titre à gauche, la vraie devanture en photo à droite. */}
       <div className="relative overflow-hidden">
-        <div
-          className="pointer-events-none absolute -top-40 right-[-12%] h-[520px] w-[520px] rounded-full bg-sage/70 blur-3xl"
-          aria-hidden="true"
-        />
         <div className="container relative py-14 md:py-20">
           <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
             <div>
               <p className="mb-4 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
                 Notre histoire · Coignières (78)
               </p>
-              <h1 className="display-hero font-display text-[38px] font-extrabold leading-[1.0] tracking-tight text-spruce md:text-[56px] [text-wrap:balance]">
+              <h1 className="text-[38px] text-spruce md:text-[56px]">
                 La boutique de nutrition sportive de Coignières
               </h1>
               <p className="mt-6 max-w-[560px] text-[17px] leading-[1.6] text-ink-mute md:text-[19px]">
@@ -69,7 +60,7 @@ export default function AboutPage() {
             </div>
 
             <div className="relative">
-              <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] shadow-hero">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-carte">
                 <Image
                   src="/assets/devanture.webp"
                   alt="Devanture de la boutique BodyStart Nutrition, 8 rue du Pont des Landes à Coignières"
@@ -81,8 +72,7 @@ export default function AboutPage() {
                   className="object-cover"
                 />
               </div>
-              {/* Carte qui déborde sur la photo (même geste que le hero de la home). */}
-              <div className="absolute -bottom-5 left-4 rounded-2xl bg-white/90 px-4 py-3 shadow-card backdrop-blur-md md:-left-6">
+              <div className="mt-3">
                 <p className="text-[13px] font-semibold text-ink">Ex-BodyFit, reprise à 100 %</p>
                 <p className="text-[12px] text-ink-mute">Même adresse, même équipe de conseil</p>
               </div>
@@ -94,7 +84,7 @@ export default function AboutPage() {
       <div className="container py-16 md:py-20 max-w-4xl">
         {/* Qui on est — answer-first */}
         <section className="mb-16 max-w-[720px]">
-          <h2 className="font-display text-[26px] md:text-[32px] font-extrabold text-spruce tracking-tight mb-5">
+          <h2 className="text-[26px] md:text-[32px] text-spruce mb-5">
             Qui est BodyStart ?
           </h2>
           <p className="text-ink/90 text-[16px] leading-[1.75] mb-4">
@@ -124,7 +114,7 @@ export default function AboutPage() {
 
         {/* Engagements */}
         <section className="mb-16">
-          <h2 className="font-display text-[26px] md:text-[32px] font-extrabold text-spruce tracking-tight mb-8">
+          <h2 className="text-[26px] md:text-[32px] text-spruce mb-8">
             Pourquoi nous faire confiance
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -133,7 +123,7 @@ export default function AboutPage() {
                 <span className="inline-flex w-11 h-11 rounded-full bg-sage items-center justify-center mb-4">
                   <Icon className="w-5 h-5 text-spruce" />
                 </span>
-                <h3 className="font-display font-extrabold text-[17px] text-spruce tracking-tight mb-2">{title}</h3>
+                <h3 className="text-[17px] text-spruce mb-2">{title}</h3>
                 <p className="text-[14px] text-ink-mute leading-[1.65]">{desc}</p>
               </div>
             ))}
@@ -142,7 +132,7 @@ export default function AboutPage() {
 
         {/* Infos pratiques (NAP strictement identique au reste du site) */}
         <section className="bg-white rounded-2xl border border-spruce/10 p-8 md:p-10 mb-16">
-          <h2 className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-6">
+          <h2 className="text-[22px] text-spruce mb-6">
             BodyStart Nutrition, Coignières
           </h2>
           <ul className="space-y-3.5 mb-7">

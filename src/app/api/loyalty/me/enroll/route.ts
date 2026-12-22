@@ -6,6 +6,7 @@
  *
  * Body : { phone: string (E.164 ou format francais normalisable) }
  * Reponse 200 : { ok, customer: { id, referralCode, loyaltyBalanceCents } }
+ * Reponse 409 : { error: 'phone_refused' }, numero a verifier en boutique.
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
@@ -14,7 +15,8 @@ import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
 import { normalizeToE164 } from '@/lib/loyalty/phone'
 import { isValidReferralCode } from '@/lib/loyalty/calculate'
-import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
+import { numeroAutorise } from '@/lib/loyalty/limite-numero'
+import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import { updateCustomerPhoneServer } from '@/lib/shopify/customer-server'
 
@@ -22,24 +24,6 @@ const SHOPIFY_TOKEN_COOKIE = 'body-start-customer-token'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
-
-// --- Rate limiter Upstash : reutilise le prefix d'upsert ---
-let rateLimiter: { limit: (key: string) => Promise<{ success: boolean; remaining: number }> } | null = null
-if (
-  process.env.UPSTASH_REDIS_REST_URL &&
-  !process.env.UPSTASH_REDIS_REST_URL.includes('xxx')
-) {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Ratelimit } = require('@upstash/ratelimit')
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const { Redis } = require('@upstash/redis')
-  rateLimiter = new Ratelimit({
-    redis: Redis.fromEnv(),
-    limiter: Ratelimit.slidingWindow(5, '10 m'),
-    analytics: true,
-    prefix: 'ratelimit:loyalty:me:enroll',
-  })
-}
 
 const BodySchema = z.object({
   phone: z.string().min(5).max(32),
@@ -56,18 +40,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'already_enrolled' }, { status: 409 })
   }
 
-  if (rateLimiter) {
-    const ip =
-      req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
-      req.headers.get('x-real-ip') ??
-      '127.0.0.1'
-    const { success, remaining } = await rateLimiter.limit(ip)
-    if (!success) {
-      return NextResponse.json(
-        { error: 'rate_limited' },
-        { status: 429, headers: { 'X-RateLimit-Remaining': String(remaining) } }
-      )
-    }
+  if (!(await numeroAutorise(req, session.shopify.id))) {
+    return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   }
 
   let parsed: z.infer<typeof BodySchema>
@@ -95,7 +69,7 @@ export async function POST(req: NextRequest) {
         : null
 
     const admin = getLoyaltyAdminClient()
-    const result = await upsertLoyaltyCustomer(admin, {
+    const result = await createLoyaltyCustomer(admin, {
       phone: e164,
       firstName: session.shopify.firstName,
       email: session.shopify.email,
@@ -103,10 +77,11 @@ export async function POST(req: NextRequest) {
       referredByCode,
       source: 'online',
     })
+    // Réponse unique, sans dire pourquoi (texte affiché : ActiverCagnotte).
+    if (!result) return NextResponse.json({ error: 'phone_refused' }, { status: 409 })
 
     // Le code BS-XXXXX retourné doit être UTILISABLE au checkout : on crée le
-    // code de réduction Shopify correspondant (best-effort, idempotent — un
-    // client déjà inscrit en boutique garde son code existant). Sans cet appel,
+    // code de réduction Shopify correspondant (best-effort, idempotent). Sans cet appel,
     // le filleul qui tape le code d'un parrain inscrit en ligne aurait un
     // « code invalide » au checkout.
     await ensureReferralCodeShopify(admin, result.id, result.referralCode, result.email)
@@ -126,9 +101,6 @@ export async function POST(req: NextRequest) {
     })
   } catch (err) {
     console.error('[me/enroll] error:', err)
-    return NextResponse.json(
-      { error: 'enroll_failed', detail: err instanceof Error ? err.message : 'unknown' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'enroll_failed' }, { status: 500 })
   }
 }

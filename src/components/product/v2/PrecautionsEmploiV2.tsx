@@ -1,5 +1,3 @@
-import { Info } from 'lucide-react'
-
 /**
  * Precautions d'emploi V2 - statique, identique sur toutes les fiches.
  * Texte legal de base, place en bas de fiche, discret.
@@ -10,24 +8,16 @@ import { Info } from 'lucide-react'
  */
 export default function PrecautionsEmploiV2() {
   return (
-    <section className="bg-white border-t border-spruce/10">
-      <div className="container py-10 md:py-12">
-        <div className="max-w-3xl mx-auto">
-          <div className="flex items-start gap-3 text-ink-mute">
-            <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-spruce mb-2">
-                Précautions d&apos;emploi
-              </p>
-              <p className="text-[13px] leading-[1.6]">
-                Ne pas dépasser la dose journalière recommandée. Un complément alimentaire ne se
-                substitue pas à une alimentation variée et équilibrée ni à un mode de vie sain.
-                Tenir hors de portée des enfants. Déconseillé aux femmes enceintes et allaitantes
-                sans avis médical.
-              </p>
-            </div>
-          </div>
-        </div>
+    <section aria-labelledby="titre-precautions" className="pleine-largeur pt-[clamp(36px,4vw,60px)]">
+      <div className="max-w-[80ch] border-t border-ligne pt-4 text-[14px] leading-[1.55] text-ink-mute">
+        <h2 id="titre-precautions" className="mb-1 font-sans text-[14px] font-[650] tracking-normal text-ink [font-stretch:100%]">
+          Précautions d&apos;emploi
+        </h2>
+        <p>
+          Ne pas dépasser la dose journalière recommandée. Un complément alimentaire ne se substitue pas à une
+          alimentation variée et équilibrée ni à un mode de vie sain. Tenir hors de portée des enfants. Déconseillé aux
+          femmes enceintes et allaitantes sans avis médical.
+        </p>
       </div>
     </section>
   )

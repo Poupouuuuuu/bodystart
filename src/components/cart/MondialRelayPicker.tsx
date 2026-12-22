@@ -8,7 +8,8 @@
 // on remonte l'échec au parent qui masque proprement le bloc, sans erreur.
 
 import { useEffect, useRef, useState } from 'react'
-import { X, MapPin, Loader2 } from 'lucide-react'
+import { createPortal } from 'react-dom'
+import { X, Loader2 } from 'lucide-react'
 import { MR_BRAND, type ParcelShop } from '@/lib/mondialRelay'
 
 // ─── Ressources externes (officielles Mondial Relay) ───────────
@@ -171,41 +172,42 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
   // n'est monté QUE quand la modale est ouverte).
   const closeBtnRef = useRef<HTMLButtonElement>(null)
   useEffect(() => {
+    const avant = document.activeElement as HTMLElement | null
     closeBtnRef.current?.focus()
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') onCloseRef.current()
     }
     document.addEventListener('keydown', onKeyDown)
-    return () => document.removeEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      if (avant?.isConnected) avant.focus()
+    }
   }, [])
 
-  return (
+  // Rendu hors du tiroir : il est transformé et défile sur un écran bas, un
+  // élément `fixed` y resterait accroché au haut du contenu, hors de vue.
+  return createPortal(
     <div
-      className="fixed inset-0 z-[60] flex sm:items-center sm:justify-center bg-ink/50 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-[60] flex sm:items-center sm:justify-center bg-ink/50 text-ink animate-fade-in"
       role="dialog"
       aria-modal="true"
       aria-label="Choisir un point relais"
       onClick={onClose}
     >
       <div
-        className="bg-canvas w-full h-full sm:h-auto sm:max-h-[88vh] sm:max-w-2xl sm:rounded-2xl overflow-hidden flex flex-col shadow-2xl"
+        className="bg-white w-full h-full sm:rounded-bloc sm:h-auto sm:max-h-[88vh] sm:max-w-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-5 border-b border-spruce/10 flex-shrink-0">
-          <div className="flex items-center gap-2.5">
-            <MapPin className="w-5 h-5 text-fresh" />
-            <h2 className="font-display text-[18px] font-extrabold tracking-tight text-spruce">
-              Choisis ton point relais
-            </h2>
-          </div>
+        <div className="flex items-center justify-between px-5 py-3 border-b border-ligne flex-shrink-0">
+          <h2 className="text-[24px]">Choisis ton point relais</h2>
           <button
             ref={closeBtnRef}
             onClick={onClose}
-            className="p-2 -mr-2 rounded-full text-ink-mute hover:text-spruce hover:bg-spruce/5 transition-colors"
+            className="-mr-2.5 grid h-11 w-11 place-items-center"
             aria-label="Fermer"
           >
-            <X className="w-5 h-5" />
+            <X className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
           </button>
         </div>
 
@@ -215,8 +217,8 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
         <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 sm:px-6 py-5 min-h-[55vh]">
           {status === 'loading' && (
             <div className="h-full min-h-[40vh] flex flex-col items-center justify-center text-ink-mute gap-3">
-              <Loader2 className="w-6 h-6 animate-spin text-fresh" />
-              <p className="text-[13px] font-medium">On charge la carte des relais…</p>
+              <Loader2 className="w-6 h-6 animate-spin text-ink" />
+              <p className="text-[14.5px]">On charge la carte des relais…</p>
             </div>
           )}
           <div ref={containerRef} className="mr-widget" />
@@ -224,6 +226,7 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
           <input type="hidden" id="mr-selected-id" />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

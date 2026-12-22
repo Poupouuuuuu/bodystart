@@ -113,7 +113,7 @@ export default function YvelinesLandingPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
       <div className="container py-14 md:py-20 max-w-4xl">
-        <h1 className="font-display text-[32px] md:text-[46px] font-extrabold text-spruce leading-[1.07] tracking-tight mb-6 max-w-[780px]">
+        <h1 className="text-[32px] md:text-[46px] text-spruce mb-6 max-w-[780px]">
           Compléments alimentaires dans les Yvelines (78)
         </h1>
 
@@ -147,7 +147,7 @@ export default function YvelinesLandingPage() {
           ].map(({ Icon, title, desc }) => (
             <div key={title} className="bg-white rounded-2xl border border-spruce/10 p-6">
               <Icon className="w-5 h-5 text-fresh mb-3" />
-              <h2 className="font-display font-extrabold text-[16px] text-spruce tracking-tight mb-1.5">{title}</h2>
+              <h2 className="text-[16px] text-spruce mb-1.5">{title}</h2>
               <p className="text-[13.5px] text-ink-mute leading-[1.6]">{desc}</p>
             </div>
           ))}
@@ -155,7 +155,7 @@ export default function YvelinesLandingPage() {
 
         {/* Un bloc par ville : trajet réel, axes, livraison vérifiée dans Shopify */}
         <section className="mb-14" aria-labelledby="villes">
-          <h2 id="villes" className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-3">
+          <h2 id="villes" className="text-[24px] text-spruce mb-3">
             Venir de ta ville : trajet et livraison
           </h2>
           <p className="text-ink-mute text-[15px] leading-[1.65] mb-6 max-w-[680px]">
@@ -166,7 +166,7 @@ export default function YvelinesLandingPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {VILLES_DESSERVIES.map((v) => (
               <article key={v.nom} className="bg-white rounded-2xl border border-spruce/10 p-6 flex flex-col">
-                <h3 className="font-display font-extrabold text-[17px] text-spruce tracking-tight mb-3">
+                <h3 className="text-[17px] text-spruce mb-3">
                   Depuis {v.nom} <span className="font-sans font-normal text-[13px] text-ink-mute">({v.codePostal})</span>
                 </h3>
                 <ul className="space-y-1.5 mb-3 text-[14px] text-ink/90">
@@ -213,7 +213,7 @@ export default function YvelinesLandingPage() {
 
         {/* Ce qu'on trouve en rayon (maillage catégories) */}
         <section className="mb-14">
-          <h2 className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-3">
+          <h2 className="text-[24px] text-spruce mb-3">
             Tous les rayons, en boutique et en ligne
           </h2>
           <p className="text-ink-mute text-[15px] leading-[1.65] mb-6 max-w-[680px]">
@@ -234,8 +234,8 @@ export default function YvelinesLandingPage() {
         </section>
 
         {/* NAP + accès : carte blanche (jamais de vert en grande surface) */}
-        <section className="bg-white rounded-[20px] shadow-card p-8 md:p-10 mb-14">
-          <h2 className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-6">
+        <section className="bg-white rounded-2xl shadow-card p-8 md:p-10 mb-14">
+          <h2 className="text-[22px] text-spruce mb-6">
             Venir à la boutique depuis le 78
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -274,13 +274,13 @@ export default function YvelinesLandingPage() {
 
         {/* FAQ locale (= schema FAQPage) */}
         <section className="mb-10">
-          <h2 className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-5">
+          <h2 className="text-[24px] text-spruce mb-5">
             Questions fréquentes
           </h2>
           <div className="space-y-4">
             {LOCAL_FAQ.map(({ q, a }) => (
               <div key={q} className="bg-white rounded-xl border border-spruce/10 p-5">
-                <h3 className="font-display font-bold text-[15px] text-spruce mb-2">{q}</h3>
+                <h3 className="text-[15px] text-spruce mb-2">{q}</h3>
                 <p className="text-[14px] leading-[1.7] text-ink/90">{a}</p>
               </div>
             ))}
