@@ -272,6 +272,12 @@ export async function POST(req: Request) {
   // parrain BS- présent sur la commande était perdu définitivement.
   // RGPD : donner son téléphone en caisse pour le programme = l'adhésion ;
   // AUCUN consentement marketing implicite (emailOptIn: false).
+  // Depuis le 22/12/2026 : seulement si la commande utilise un code BS-, pour
+  // payer son parrain. Sans lui, personne n'est inscrit sans l'avoir demandé.
+  if (!customer && !parsed.discountCodes.some((c) => /^BS-/i.test(c.trim()))) {
+    noterAlerte('paiement', { ...alerte, resultat: 'ancien moteur : pas membre, rien' })
+    return NextResponse.json({ ok: true, skip_reason: 'not_a_member', ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
+  }
   if (!customer) {
     try {
       const created = await upsertLoyaltyCustomer(supabase, {
