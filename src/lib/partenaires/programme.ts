@@ -28,6 +28,7 @@ interface Fiche {
   id: string
   statut: Statut
   prenom: string
+  /** Vide 5 ans après la fin du partenariat. */
   email: string
   code: string
   taux_min_bp: number
@@ -75,6 +76,7 @@ async function passer(client: SupabaseClient, f: Fiche, valeurs: Record<string, 
 /** Validation : e-mail « code prêt ». Rejouée sur une fiche validée, elle renvoie l'e-mail. Vrai s'il est parti. */
 export async function valider(client: SupabaseClient, id: string, code?: string): Promise<boolean> {
   const f = await fiche(client, id, ['demande', 'valide', 'arrete'])
+  if (!f.email) throw new RefusPartenaire('introuvable')
   const choisi = f.shopify_discount_id ? f.code : code || f.code
   if (refusCode(choisi)) throw new RefusPartenaire('code_refuse')
   if (!f.shopify_discount_id && !(await codeLibre(choisi))) throw new RefusPartenaire('code_pris')
@@ -93,6 +95,8 @@ export async function refuser(client: SupabaseClient, id: string): Promise<boole
 export async function suspendre(client: SupabaseClient, id: string, statut: 'pause' | 'arrete'): Promise<void> {
   const f = await fiche(client, id, statut === 'pause' ? ['actif'] : ['valide', 'actif', 'pause'])
   if (f.shopify_discount_id) await basculerCode(f.shopify_discount_id, false)
+  // Jamais activé : il n'y a pas eu de partenariat, on ne garde rien.
+  if (statut === 'arrete' && !f.customer_id) return exiger('effacement', (await client.from('partenaires').delete().eq('id', f.id).eq('statut', f.statut)).error)
   await passer(client, f, { statut, ...(statut === 'pause' ? { pause_le: new Date().toISOString() } : {}) })
 }
 
@@ -233,6 +237,13 @@ export async function mettreEnPause(client: SupabaseClient, maintenant = new Dat
   return faits
 }
 
+/** Coordonnées effacées 5 ans après la fin d'un partenariat ; l'accord et les ventes restent (Finances, 22/12/2026). */
+export async function purger(client: SupabaseClient): Promise<number> {
+  const { data, error } = await client.rpc('partenaire_purger')
+  exiger('effacement', error)
+  return Number(data ?? 0)
+}
+
 /** Code parrain à utiliser, ou null : un partenaire passe par son code partenaire, pas par un code parrain. */
 export async function parrainPermis(client: SupabaseClient, code: string | null): Promise<string | null> {
   if (!code) return null
@@ -254,9 +265,9 @@ export async function exportAnnuel(client: SupabaseClient, annee: number): Promi
   const euros = (c: number) => (c / 100).toFixed(2).replace('.', ',')
   // Texte saisi par le partenaire : jamais lu comme une formule.
   const texte = (v: string | null) => `"${(v ?? '').replace(/^[=+\-@\t\r]/, "'$&").replace(/"/g, '""')}"`
-  const lignes = (data ?? []) as { code: string; nom: string; adresse: string | null; pays: string | null; siret: string | null; email: string; ventes: number; credite_cents: number; utilise_cents: number }[]
+  const lignes = (data ?? []) as { code: string; nom: string; adresse: string | null; pays: string | null; siret: string | null; ventes: number; credite_cents: number; utilise_cents: number }[]
   return `\ufeff${[
-    `Année;Code;Nom;Adresse;Pays;SIRET;E-mail;Ventes;Commission créditée (€);Commission utilisée (€)`,
-    ...lignes.map((l) => [annee, l.code, texte(l.nom), texte(l.adresse), texte(l.pays), texte(l.siret), texte(l.email), l.ventes, euros(l.credite_cents), euros(l.utilise_cents)].join(';')),
+    `Année;Code;Nom;Adresse;Pays;SIRET;Ventes;Commission créditée (€);Commission utilisée (€)`,
+    ...lignes.map((l) => [annee, l.code, texte(l.nom), texte(l.adresse), texte(l.pays), texte(l.siret), l.ventes, euros(l.credite_cents), euros(l.utilise_cents)].join(';')),
   ].join('\r\n')}\r\n`
 }

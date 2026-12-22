@@ -43,7 +43,7 @@ const FOOTER_LINKS = {
     { label: 'Mes Commandes', href: '/account?tab=orders' },
     ...(CAGNOTTE_OUVERTE ? [{ label: 'Ta cagnotte', href: '/cagnotte' }] : []),
     { label: 'Parrainage', href: '/parrainage' },
-    ...(PARTENAIRES_OUVERTS ? [{ label: 'Coachs, clubs et salles', href: '/partenaires' }] : []),
+    ...(PARTENAIRES_OUVERTS ? [{ label: 'Coachs, clubs, salles et créateurs', href: '/partenaires' }] : []),
     { label: 'Guides nutrition', href: '/blog' },
     { label: 'Pourquoi BodyStart ?', href: '/pourquoi-bodystart' },
     { label: 'Livraison & Retours', href: '/livraison' },

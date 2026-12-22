@@ -113,8 +113,12 @@ export default function ConfidentialitePage() {
                 Si vous demandez à devenir partenaire, nous traitons votre prénom, votre activité, votre adresse e-mail, votre téléphone, votre compte
                 Instagram ou votre site et votre ville. Une fois votre code activé, nous traitons aussi votre adresse postale, votre pays de résidence
                 fiscale, votre numéro SIRET s&apos;il y en a un, l&apos;accord que vous avez accepté et le relevé de vos commissions. Ces données servent à
-                gérer votre code, à calculer et verser vos commissions, et à faire les déclarations fiscales prévues par la loi. L&apos;accord et le relevé
-                des commissions sont conservés 10 ans après la fin du partenariat, comme les pièces comptables. Une demande refusée est effacée dans le mois
+                gérer votre code, à calculer et verser vos commissions, et à faire les déclarations fiscales prévues par la loi. Vos
+                coordonnées (nom, e-mail, téléphone, réseaux sociaux) sont conservées tant que vous êtes partenaire, puis archivées pendant 5 ans après la fin
+                du partenariat (délai de prescription, article L110-4 du Code de commerce) avant d&apos;être supprimées. L&apos;accord que vous avez accepté,
+                les ventes réalisées avec votre code et le relevé des commissions versées en bons d&apos;achat sont des pièces comptables&nbsp;: ils sont
+                conservés 10 ans à compter de la clôture de l&apos;exercice de la dernière commission versée (article L123-22 du Code de commerce), avec votre
+                nom ou votre raison sociale et les informations que l&apos;accord contient (adresse postale, adresse e-mail, pays, SIRET). Une demande refusée est effacée dans le mois
                 qui suit le refus. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
               </p>
             </section>

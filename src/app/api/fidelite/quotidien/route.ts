@@ -7,7 +7,7 @@ import { noterAlerte } from '@/lib/fidelite/journal'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
-import { mettreEnPause } from '@/lib/partenaires/programme'
+import { mettreEnPause, purger } from '@/lib/partenaires/programme'
 import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 
 // ============================================================
@@ -21,7 +21,8 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 //
 // 3. Relevé gardé chaque lundi et au 31/12 (écrit dans la nuit, juste avant
 //    l'expiration). 4. Étiquettes de bons et du cadeau Diamant en retard.
-// 5. Partenaires, une fois ouverts : pause d'un code sans vente depuis 6 mois.
+// 5. Partenaires, une fois ouverts : pause d'un code sans vente depuis 6 mois,
+//    coordonnées effacées 5 ans après la fin d'un partenariat.
 //
 // Cagnotte fermée : seulement le lien entre les anciens membres et leur fiche
 // Shopify (lib/fidelite/fiches), et le retrait des alertes de commande créées par
@@ -57,7 +58,7 @@ export async function GET(req: Request) {
     const anonymisation = await anonymiserInactifs(supabase)
     const etiquettes = await synchroniserBons(supabase, await bonsEnRetard(supabase))
     const diamant = await synchroniserDiamant(supabase, await acheteursRecents(supabase))
-    const pauses = PARTENAIRES_OUVERTS ? { pauses: await mettreEnPause(supabase) } : {}
+    const pauses = PARTENAIRES_OUVERTS ? { pauses: await mettreEnPause(supabase), effaces: await purger(supabase) } : {}
     return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes, diamant, ...pauses, anciens })
   } catch (err) {
     console.error('[fidelite/quotidien]', err)

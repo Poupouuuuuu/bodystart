@@ -68,7 +68,8 @@ function AccountContent() {
             <DepartCagnotte />
           </>
         )}
-        <AdminAmbassadorsPanel />
+        {/* Programme ouvert : plus de code à −10 % créé par erreur. Les anciennes données restent en base. */}
+        {!PARTENAIRES_OUVERTS && <AdminAmbassadorsPanel />}
       </>
     ) : null
 
@@ -90,7 +91,7 @@ function AccountContent() {
     { label: 'Mes coordonnées', detail: customer.email, href: '/account?tab=profile' },
     { label: 'Mes adresses', detail: 'Livraison et facturation', href: '/account?tab=addresses' },
     ...(estAmbassadeur ? [{ label: 'Espace ambassadeur', detail: 'Ton code et tes gains', href: '/account?tab=ambassador' }] : []),
-    ...(isAdmin ? [{ label: 'Gérer les ambassadeurs', detail: "Réservé à l'équipe", href: '/account?tab=admin' }] : []),
+    ...(isAdmin ? [{ label: PARTENAIRES_OUVERTS ? 'Partenaires et cagnotte' : 'Gérer les ambassadeurs', detail: "Réservé à l'équipe", href: '/account?tab=admin' }] : []),
   ]
   return (
     <TableauDeBord

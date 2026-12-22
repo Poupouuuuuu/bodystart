@@ -98,6 +98,6 @@ describe('vente avec un code partenaire', () => {
 })
 
 it('export : une formule saisie par un partenaire reste du texte', async () => {
-  const ligne = { code: 'CLUB', nom: '=1+1', adresse: 'rue "A"', pays: 'France', siret: null, email: 'a@b.c', ventes: 2, credite_cents: 1095, utilise_cents: 500 }
-  expect(await exportAnnuel(base({}, { partenaire_export: [ligne] }).client, 2027)).toContain(`2027;CLUB;"'=1+1";"rue ""A""";"France";"";"a@b.c";2;10,95;5,00`)
+  const ligne = { code: 'CLUB', nom: '=1+1', adresse: 'rue "A"', pays: 'France', siret: null, ventes: 2, credite_cents: 1095, utilise_cents: 500 }
+  expect(await exportAnnuel(base({}, { partenaire_export: [ligne] }).client, 2027)).toContain(`2027;CLUB;"'=1+1";"rue ""A""";"France";"";2;10,95;5,00`)
 })

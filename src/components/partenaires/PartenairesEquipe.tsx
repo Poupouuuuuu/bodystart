@@ -23,7 +23,7 @@ interface Ligne {
   genre: Genre
   compte: string | null
   ville: string | null
-  email: string
+  email: string | null
   telephone: string | null
   code: string
   taux_min_bp: number

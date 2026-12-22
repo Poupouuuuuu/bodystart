@@ -7,6 +7,7 @@ export const fixe = (t: string) => t.replace(/ (?=[€%:?!;»])|(?<=«) |(?<=\d)
 /** Gabarit des pages « Ta cagnotte » et « Parrainage » de la nouvelle cagnotte. */
 export default function PageProgramme({
   titre,
+  surtitre,
   chapeau,
   etapes,
   carte,
@@ -15,6 +16,8 @@ export default function PageProgramme({
   titreEtapes = 'Comment ça marche',
 }: {
   titre: string
+  /** À qui la page s'adresse, en petit au-dessus du titre. */
+  surtitre?: string
   chapeau: string
   etapes: { titre: string; texte: string }[]
   /** Bloc noir à côté du titre. */
@@ -27,6 +30,7 @@ export default function PageProgramme({
     <div className="mx-auto max-w-[1440px] pb-[clamp(44px,5vw,76px)]">
       <div className="grid gap-4 p-4 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,6fr)]">
         <div className="flex flex-col justify-center py-[clamp(18px,3vw,48px)] min-[901px]:px-[clamp(12px,3vw,48px)]">
+          {surtitre && <p className="mb-3 font-[650]">{surtitre}</p>}
           <h1 className="text-balance text-[clamp(38px,5.4vw,76px)]">{fixe(titre)}</h1>
           <p className="mt-5 max-w-[50ch] text-[18px]">{fixe(chapeau)}</p>
           <Link href={action.href} className="bouton mt-7 self-start max-[480px]:w-full">

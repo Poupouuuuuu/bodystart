@@ -62,9 +62,10 @@ select case when bool_and(ok) then 'OK, ' else 'PROBLÈME, ' end || count(*) fil
 `
 }
 
-/** Programme partenaires (00028) : à coller après installer.sql, avant d'ouvrir le programme. */
+/** Programme partenaires (00028 et 00029) : à coller après installer.sql, avant d'ouvrir le programme. */
 export function assemblerPartenaires() {
-  const corps = readFileSync(`${DOSSIER}00028_partenaires_2026_12_22.sql`, 'utf8').trim()
+  const fichiers = ['00028_partenaires_2026_12_22.sql', '00029_partenaires_conservation_2026_12_22.sql']
+  const corps = fichiers.map((f) => `-- >>> ${f}\n${readFileSync(DOSSIER + f, 'utf8').trim()}\n`).join('\n')
   if (corps.includes('$installation$')) throw new Error('balise réservée')
   return `-- ============================================================
 -- PARTENAIRES BODYSTART : installation dans la base du site.
@@ -100,7 +101,7 @@ commit;
 -- Contrôle : une seule ligne.
 with controles(ok) as (values
   ((select count(*) = 3 from pg_tables where schemaname = 'public' and rowsecurity and tablename in ('partenaires', 'partenaire_accords', 'partenaire_ventes'))),
-  ((select count(distinct proname) = 8 from pg_proc where pronamespace = 'public'::regnamespace and proname like 'partenaire\\_%')),
+  ((select count(distinct proname) = 10 from pg_proc where pronamespace = 'public'::regnamespace and proname like 'partenaire\\_%')),
   ((select coalesce(bool_and(has_table_privilege('service_role', 'public.' || t, d)), false)
     from unnest(array['partenaires', 'partenaire_accords', 'partenaire_ventes']) t, unnest(array['select', 'insert', 'update']) d)),
   ((select not coalesce(bool_or(has_table_privilege(r, 'public.' || t, 'select')), true)

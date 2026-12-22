@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useState } from 'react'
+import { fixe } from '@/components/marketing/PageProgramme'
 import { GENRES, normaliserCode } from '@/lib/partenaires/regles'
 import { Case, Champ, CHAMP } from './champs'
 
@@ -68,7 +69,7 @@ export default function DemandeCode() {
           value={code}
           onChange={(e) => setCode(e.target.value.toUpperCase())}
           onBlur={() => setCode(normaliserCode(code))}
-          aide="Des lettres et des chiffres, sans espace. Exemple : ton prénom ou le nom de ton club."
+          aide={fixe('Des lettres et des chiffres, sans espace. Exemple : ton prénom ou le nom de ton club.')}
         />
       </div>
       <div className="mt-5 grid gap-2">

@@ -12,7 +12,7 @@ export const generateMetadata = (): Metadata =>
   PARTENAIRES_OUVERTS
     ? buildPageMetadata({
         path: '/partenaires',
-        title: 'Coachs, clubs et salles : ton code partenaire BodyStart',
+        title: 'Coachs, clubs, salles, créateurs : ton code partenaire',
         description: 'Ta communauté a 5 % de remise à chaque achat avec ton code, en boutique à Coignières et sur le site. Toi, tu gagnes 5 à 10 % dans ta cagnotte.',
       })
     : {}
@@ -33,7 +33,8 @@ export default function PagePartenaires() {
   if (!PARTENAIRES_OUVERTS) notFound()
   return (
     <PageProgramme
-      titre="Coach, club ou salle : fais gagner ta communauté, et gagne avec elle"
+      titre="Fais gagner ta communauté, et gagne avec elle"
+      surtitre="Coachs, clubs, salles et créateurs"
       chapeau="Ta communauté a −5 % à chaque achat avec ton code, en boutique à Coignières et sur le site. Toi, tu gagnes 5 à 10 % de ce qu'elle achète, directement dans ta cagnotte BodyStart."
       action={{ label: 'Demander mon code', href: '#demande' }}
       titreEtapes="Comment ça se passe"
@@ -47,6 +48,7 @@ export default function PagePartenaires() {
               ['10 %', 'dès 1\u202f500 €'],
             ]}
           />
+          <p className="mt-4 text-[#dedcd7]">{fixe('Exemple : ta communauté achète pour 1 000 € en 3 mois, tu reçois environ 58 € dans ta cagnotte.')}</p>
         </>
       }
       etapes={[
