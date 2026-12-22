@@ -33,6 +33,7 @@ import { verifyShopifyHmac } from '@/lib/loyalty/verify-hmac'
 import { revokeReferralReward, reverseLoyaltySpend } from '@/lib/loyalty/revoke'
 import { revokeAmbassadorCommission } from '@/lib/loyalty/ambassador'
 import { reverseAmbassadorSpend } from '@/lib/loyalty/ambassador-redemption'
+import { commandeDEssai } from '@/lib/fidelite/essai'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterRetoursCommande, type CommandeAvecRetours, type ResultatRetours } from '@/lib/fidelite/retours-commande'
 
@@ -66,7 +67,8 @@ export async function POST(req: Request) {
 
   // Carte de fidélité (moteur du 31/10) : remboursements partiels compris.
   let moteur: ResultatRetours | null = null
-  if (moteurActif()) {
+  // Fermée : seulement pour une commande passée par l'essai en caisse.
+  if (moteurActif() || (await commandeDEssai(getLoyaltyAdminClient, orderId))) {
     try {
       moteur = await traiterRetoursCommande(getLoyaltyAdminClient(), payload)
     } catch (err) {

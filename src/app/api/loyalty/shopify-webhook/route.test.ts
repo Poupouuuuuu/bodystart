@@ -21,6 +21,8 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
     return process.env.FIDELITE_MOTEUR === 'actif'
   },
 }))
+const essai = vi.hoisted(() => vi.fn(async () => false))
+vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: m.from }) }))
 vi.mock('@/lib/loyalty/finalize', () => ({ finalizeOrderLoyalty: m.finalize }))
@@ -168,7 +170,7 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte actif (productio
       ambassador: { ambassador: 'no_match' },
       ambassador_spend: { spend: 'no_match' },
     })
-    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, false)
     expect(m.finalize).not.toHaveBeenCalled()
     expect(m.upsertCustomer).not.toHaveBeenCalled()
   })
@@ -178,5 +180,20 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte actif (productio
     const res = await appeler(COMMANDE)
     expect(res.status).toBe(500)
     expect(await res.json()).toEqual({ error: 'moteur_failed', detail: 'connexion perdue' })
+  })
+})
+
+describe('essai en caisse, cagnotte fermée', () => {
+  it('vente de la fiche d’essai : nouveau moteur sans reprise des membres, l’ancien n’est pas appelé', async () => {
+    essai.mockResolvedValueOnce(true)
+    expect((await appeler(COMMANDE)).status).toBe(200)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
+    expect(m.finalize).not.toHaveBeenCalled()
+  })
+
+  it('toute autre vente : ancien moteur', async () => {
+    await appeler(COMMANDE)
+    expect(m.traiter).not.toHaveBeenCalled()
+    expect(m.finalize).toHaveBeenCalled()
   })
 })
