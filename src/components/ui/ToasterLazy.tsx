@@ -28,7 +28,7 @@ export default function ToasterLazy() {
       position="top-right"
       toastOptions={{
         style: {
-          borderRadius: 0,
+          borderRadius: 'var(--arrondi-bouton)',
           fontFamily: 'var(--font-archivo)',
         },
         success: {
