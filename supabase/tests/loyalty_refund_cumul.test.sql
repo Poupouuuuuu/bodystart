@@ -54,8 +54,8 @@ select public.fidelite_crediter_achat('c0110000-0000-0000-0000-0000000000a1', 'O
 
 -- Le 3e remboursement arrive avant le 2e : part cumulée 3/4, cible 45 €.
 insert into res values ('C8', public.fidelite_retour_cumul('RF-R1c', 'ORD-R1', 7500, 10000));
-select is((select (j->>'debt_added_cents')::int from res where k = 'C8'), 250,
-  'C8 : 3 € à retirer, 0,50 € disponibles : 2,50 € de dette');
+select is((select (j->>'debt_added_cents')::int from res where k = 'C8'), 0,
+  'C8 : bon rendu d''abord : il couvre la reprise, pas de dette (22/12)');
 select is((select refunded_cents from public.loyalty_purchases where order_ref = 'ORD-R1'), 4500,
   'C9 : base remboursée = 3/4 de 60 €');
 

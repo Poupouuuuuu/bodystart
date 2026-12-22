@@ -21,13 +21,13 @@ select is(
 );
 select is(
   has_function_privilege('service_role',
-    'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[])', 'execute'),
+    'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[], integer, integer, integer)', 'execute'),
   true,
   'B2 : service_role peut l''appeler'
 );
 select is(
   (select bool_or(has_function_privilege(r,
-     'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[])', 'execute'))
+     'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[], integer, integer, integer)', 'execute'))
    from unnest(array['anon', 'authenticated']) r),
   false,
   'B3 : ni anon ni authenticated'

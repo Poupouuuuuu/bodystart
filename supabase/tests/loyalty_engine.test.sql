@@ -53,7 +53,7 @@ select is(
      'public.fidelite_fin_de_validite(timestamptz)',
      'public.fidelite_solde_disponible(uuid)',
      'public.fidelite_creer_carte(uuid, integer, timestamptz)',
-     'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[])',
+     'public.fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[], integer, integer, integer)',
      'public.fidelite_utiliser(uuid, text, integer, text, integer, uuid, integer, numeric)',
      'public.fidelite_retour(text, text, integer, integer)',
      'public.fidelite_expirer()',
@@ -112,23 +112,23 @@ values
 create temp table res (k text primary key, j jsonb);
 
 -- ─── Carte et bonus de bienvenue ───
-insert into res values ('K1', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000a1'));
+insert into res values ('K1', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000a1', 0));
 select is((select (j->>'created')::boolean from res where k = 'K1'), true, 'K1 : carte créée');
 select matches((select j->>'card_number' from res where k = 'K1'), '^BSC[0-9A-F]{16}$', 'K2 : numéro de carte au bon format');
 select is(
   (select count(*)::int from public.loyalty_lots
-   where customer_id = 'f1de0000-0000-0000-0000-0000000000a1' and source = 'welcome_bonus' and unlocked_at is null and amount_cents = 300),
-  1,
-  'K3 : bonus de 3 € créé, bloqué'
+   where customer_id = 'f1de0000-0000-0000-0000-0000000000a1'),
+  0,
+  'K3 : aucun bonus à la création (règle du 22/12 : au 1er achat)'
 );
 select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000a1'), 0,
-  'K4 : bonus bloqué, solde disponible à 0');
-insert into res values ('K5', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000a1'));
+  'K4 : solde à 0');
+insert into res values ('K5', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000a1', 0));
 select is((select (j->>'created')::boolean from res where k = 'K5'), false, 'K5 : 2e appel, pas de 2e carte');
 select is(
   (select count(*)::int from public.loyalty_lots where customer_id = 'f1de0000-0000-0000-0000-0000000000a1' and source = 'welcome_bonus'),
-  1,
-  'K6 : toujours un seul bonus'
+  0,
+  'K6 : toujours aucun bonus'
 );
 
 -- ─── Achats ───
@@ -188,18 +188,18 @@ select is(
 );
 select is(
   (select expires_at from public.loyalty_lots where customer_id = 'f1de0000-0000-0000-0000-0000000000b1' and source = 'carryover'),
-  public.fidelite_fin_de_validite(now()),
-  'R2 : lot repris valable jusqu''à la fin de validité du moment (31/12/2027 au lancement)'
+  'infinity'::timestamptz,
+  'R2 : ancien solde repris sans fin de validité (22/12)'
 );
-select is((select (j->>'balance_cents')::int from res where k = 'R1'), 1200, 'R3 : 10 € repris + 2 € gagnés');
-select is((select (j->>'is_first_purchase')::boolean from res where k = 'R1'), false, 'R4 : membre qui avait déjà acheté : pas un 1er achat');
+select is((select (j->>'balance_cents')::int from res where k = 'R1'), 1500, 'R3 : 10 € repris + 2 € gagnés + 3 € de 1er achat');
+select is((select (j->>'is_first_purchase')::boolean from res where k = 'R1'), true, 'R4 : ancien membre : son 1er achat compté par ce programme');
 
-insert into res values ('P1', public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000c1', 'ORD-C1', 'online', 4000, 300, now(), 'BS-PARR1'));
+insert into res values ('P1', public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000c1', 'ORD-C1', 'online', 6000, 300, now(), 'BS-PARR1'));
 select is((select (j->>'referral_bonus_cents')::int from res where k = 'P1'), 500, 'P1 : parrainage de 5 €');
 select is((select (j->>'referrer_id')::uuid from res where k = 'P1'), 'f1de0000-0000-0000-0000-0000000000b1'::uuid, 'P2 : bon parrain');
-select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000c1'), 620,
-  'P3 : filleul : 1,20 € gagnés + 5 €');
-select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000b1'), 1700,
+select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000c1'), 680,
+  'P3 : filleul : 1,80 € gagnés + 5 €, sans les 3 €');
+select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000b1'), 2000,
   'P4 : parrain : + 5 €');
 insert into res values ('P5', public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000c1', 'ORD-C2', 'online', 4000, 300, now(), 'BS-PARR1'));
 select is((select (j->>'referral_bonus_cents')::int from res where k = 'P5'), 0, 'P5 : une seule fois');
@@ -217,15 +217,15 @@ select is((select referred_by_code from public.loyalty_customers where id = 'f1d
 -- Mouvement de l'ancien moteur pendant la bascule : -3 € sur le cache.
 update public.loyalty_customers set loyalty_balance_cents = loyalty_balance_cents - 300 where id = 'f1de0000-0000-0000-0000-0000000000b1';
 insert into res values ('R5', public.fidelite_utiliser('f1de0000-0000-0000-0000-0000000000b1', 'ORD-B2', 100, 'in_store', 1000));
-select is((select (j->>'balance_cents')::int from res where k = 'R5'), 1300, 'R5 : débit de l''ancien moteur répercuté sur les lots, puis 1 € utilisé');
-insert into res values ('K7', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000b1', 300, '2026-05-01 00:00:00+02'));
+select is((select (j->>'balance_cents')::int from res where k = 'R5'), 1600, 'R5 : débit de l''ancien moteur répercuté sur les lots, puis 1 € utilisé');
+insert into res values ('K7', public.fidelite_creer_carte('f1de0000-0000-0000-0000-0000000000b1', 0, '2026-05-01 00:00:00+02'));
 select is((select loyalty_balance_cents from public.loyalty_customers where id = 'f1de0000-0000-0000-0000-0000000000b1'), 1600,
-  'K7 : membre qui a déjà acheté : bonus débloqué tout de suite');
+  'K7 : créer la carte ne change pas le solde');
 select is((select started_at from public.loyalty_cards where customer_id = 'f1de0000-0000-0000-0000-0000000000b1'), '2026-05-01 00:00:00+02'::timestamptz,
   'K8 : début d''ancienneté au choix (date d''inscription ici)');
 
 -- ─── Retours et dette ───
-select lives_ok($$select public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000d1', 'ORD-D1', 'online', 10000, 500)$$, 'X0 : achat de 100 € à 5 %');
+select lives_ok($$select public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000d1', 'ORD-D1', 'online', 10000, 500, p_welcome_cents => 0)$$, 'X0 : achat de 100 € à 5 %');
 select lives_ok($$select public.fidelite_utiliser('f1de0000-0000-0000-0000-0000000000d1', 'ORD-D2', 400, 'online', 1000)$$, 'X1 : 4 € utilisés');
 insert into res values ('X2', public.fidelite_retour('RF-D1a', 'ORD-D1', 5000));
 select is((select (j->>'earn_reversed_cents')::int from res where k = 'X2'), 250, 'X2 : retour de la moitié : 2,50 € retirés');
@@ -255,9 +255,9 @@ select is(
 insert into res values ('X9', public.fidelite_retour('RF-D2', 'ORD-D2', 0, 400));
 select is((select (j->>'spend_recredited_cents')::int from res where k = 'X9'), 400, 'X9 : cagnotte utilisée recréditée');
 select is(
-  (select expires_at from public.loyalty_lots where order_ref = 'ORD-D2' and source = 'spend_reversal'),
-  (select expires_at from public.loyalty_lots where order_ref = 'ORD-D1' and source = 'purchase'),
-  'X10 : la cagnotte recréditée garde sa fin de validité'
+  (select count(*)::int from public.loyalty_lots where source = 'spend_reversal'),
+  0,
+  'X10 : la cagnotte rendue revient dans son lot, avec sa fin de validité (22/12)'
 );
 select lives_ok($$select public.fidelite_utiliser('f1de0000-0000-0000-0000-0000000000d1', 'ORD-D4', 200, 'online', 1000)$$, 'X11 : 2 € utilisés sur une commande');
 select lives_ok($$select public.fidelite_crediter_achat('f1de0000-0000-0000-0000-0000000000d1', 'ORD-D4', 'online', 800, 500)$$, 'X12 : même commande : 8 € de base, 0,40 € gagnés');

@@ -76,4 +76,5 @@ jobs:
             supabase/tests/loyalty_referral_bs.test.sql \
             supabase/tests/loyalty_order_outcomes.test.sql \
             supabase/tests/loyalty_refund_cumul.test.sql \
-            supabase/tests/loyalty_reprise_cartes.test.sql
+            supabase/tests/loyalty_reprise_cartes.test.sql \
+            supabase/tests/cagnotte_2026_12_22.test.sql

@@ -38,8 +38,8 @@ select throws_ok(
 select col_is_unique('public', 'loyalty_purchases', 'order_ref', 'O8 : loyalty_purchases.order_ref unique');
 insert into public.loyalty_customers (id, phone, first_name, referral_code, source, has_first_purchase, loyalty_balance_cents)
 values ('0d000000-0000-0000-0000-0000000000a1', '+33613000001', 'Nina', 'BS-ORDO1', 'online', true, 0);
-select public.fidelite_crediter_achat('0d000000-0000-0000-0000-0000000000a1', 'ORD-O3', 'online', 10000, 300);
-select public.fidelite_crediter_achat('0d000000-0000-0000-0000-0000000000a1', 'ORD-O3', 'online', 10000, 300);
+select public.fidelite_crediter_achat('0d000000-0000-0000-0000-0000000000a1', 'ORD-O3', 'online', 10000, 300, p_welcome_cents => 0);
+select public.fidelite_crediter_achat('0d000000-0000-0000-0000-0000000000a1', 'ORD-O3', 'online', 10000, 300, p_welcome_cents => 0);
 select is((select loyalty_balance_cents from public.loyalty_customers where id = '0d000000-0000-0000-0000-0000000000a1'), 300,
   'O9 : même order id envoyé deux fois : crédité une fois');
 select throws_ok(
