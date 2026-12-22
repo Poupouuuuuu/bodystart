@@ -4,6 +4,7 @@ import { useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useCustomer } from '@/context/CustomerContext'
 import { readReferralCookie } from '@/components/marketing/ReferralCapture'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { toast } from '@/lib/toast'
 
 // PhoneField embarque libphonenumber-js (~116 Ko) : chargé seulement ici.
@@ -24,6 +25,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
   const [phone, setPhone] = useState(numeroProfil)
   const [valide, setValide] = useState(true)
   const [accord, setAccord] = useState(false)
+  const [parrain, setParrain] = useState('')
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -40,7 +42,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         // Code parrain gardé 60 jours (?parrain=) : crée le lien avec le parrain.
-        body: JSON.stringify({ phone, referredByCode: readReferralCookie() }),
+        body: JSON.stringify({ phone, accord, referredByCode: parrain.trim().toUpperCase() || readReferralCookie() }),
       })
       const json = (await res.json().catch(() => ({}))) as { error?: string }
       if (!res.ok) {
@@ -61,7 +63,11 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
       <h2 id="titre-cagnotte" className="text-[clamp(32px,3.8vw,50px)]">
         Active ta cagnotte
       </h2>
-      <p>Ton numéro de téléphone sert à retrouver ta cagnotte.</p>
+      <p>
+        {CAGNOTTE_OUVERTE
+          ? 'Ton numéro de téléphone devient ta carte, sur le site et au comptoir. Ton premier achat te rapporte 3\u00a0€ en plus.'
+          : 'Ton numéro de téléphone sert à retrouver ta cagnotte.'}
+      </p>
       <div>
         <label htmlFor="cagnotte-tel" className="mb-2 block text-[15px] font-semibold">
           Ton numéro de mobile
@@ -76,6 +82,23 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
           inputClassName="h-[54px] w-full rounded-bouton border border-white bg-white px-4 text-[17px] text-ink placeholder:text-ink-mute"
         />
       </div>
+      {CAGNOTTE_OUVERTE && (
+        <div>
+          <label htmlFor="cagnotte-parrain" className="mb-2 block text-[15px] font-semibold">
+            Code d&apos;un pote <span className="font-normal text-[#c9c7c2]">(facultatif)</span>
+          </label>
+          <input
+            id="cagnotte-parrain"
+            value={parrain}
+            onChange={(e) => setParrain(e.target.value)}
+            maxLength={12}
+            autoCapitalize="characters"
+            autoComplete="off"
+            placeholder="BS-XXXXX"
+            className="h-[54px] w-full rounded-bouton border border-white bg-white px-4 text-[17px] text-ink placeholder:text-ink-mute"
+          />
+        </div>
+      )}
       <label className="flex min-h-[44px] cursor-pointer items-start gap-3 text-[15px] leading-[1.45] text-[#dedcd7]">
         <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} className="mt-0.5 h-6 w-6 flex-none accent-white" />
         J&apos;accepte que mes achats soient enregistrés pour calculer ma cagnotte.

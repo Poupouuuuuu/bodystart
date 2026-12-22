@@ -8,9 +8,11 @@ import { AdminAmbassadorsPanel } from '@/components/account/AdminAmbassadorsPane
 import AdressesCompte from '@/components/account/AdressesCompte'
 import { AmbassadorPanel } from '@/components/account/AmbassadorPanel'
 import CoordonneesCompte from '@/components/account/CoordonneesCompte'
+import ReleveCagnotte from '@/components/account/ReleveCagnotte'
 import SqueletteCompte from '@/components/account/SqueletteCompte'
 import TableauDeBord, { type RaccourciCompte } from '@/components/account/TableauDeBord'
 import { useCustomer } from '@/context/CustomerContext'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { useAmbassador } from '@/hooks/useAmbassador'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
 
@@ -50,7 +52,10 @@ function AccountContent() {
     ) : tab === 'ambassador' && estAmbassadeur ? (
       <AmbassadorPanel />
     ) : tab === 'admin' && isAdmin ? (
-      <AdminAmbassadorsPanel />
+      <>
+        {CAGNOTTE_OUVERTE && <ReleveCagnotte />}
+        <AdminAmbassadorsPanel />
+      </>
     ) : null
 
   if (sousPage) {

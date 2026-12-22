@@ -1,3 +1,4 @@
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import type { MetadataRoute } from 'next'
 import { getSitemapProducts } from '@/lib/shopify'
 import { isPackProduct } from '@/lib/shopify/bundle'
@@ -26,6 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE_URL}/complements-alimentaires-coignieres`, priority: 0.8, changeFrequency: 'monthly' },
     { url: `${BASE_URL}/complements-alimentaires-yvelines`, priority: 0.8, changeFrequency: 'monthly' },
     { url: `${BASE_URL}/conseil`, priority: 0.8, changeFrequency: 'monthly' },
+    ...(CAGNOTTE_OUVERTE ? [{ url: `${BASE_URL}/cagnotte`, priority: 0.75, changeFrequency: 'monthly' as const }] : []),
     { url: `${BASE_URL}/parrainage`, priority: 0.75, changeFrequency: 'monthly' },
     { url: `${BASE_URL}/about`, priority: 0.7, changeFrequency: 'monthly' },
     { url: `${BASE_URL}/pourquoi-bodystart`, priority: 0.7, changeFrequency: 'monthly' },

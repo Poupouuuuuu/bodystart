@@ -1,3 +1,4 @@
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
@@ -39,6 +40,7 @@ const FOOTER_LINKS = {
   compte: [
     { label: 'Mon Compte', href: '/account' },
     { label: 'Mes Commandes', href: '/account?tab=orders' },
+    ...(CAGNOTTE_OUVERTE ? [{ label: 'Ta cagnotte', href: '/cagnotte' }] : []),
     { label: 'Parrainage', href: '/parrainage' },
     { label: 'Guides nutrition', href: '/blog' },
     { label: 'Pourquoi BodyStart ?', href: '/pourquoi-bodystart' },
