@@ -62,7 +62,9 @@ export function productMinPrice(product: PricedProduct): string | null {
   if (amounts.length > 0) {
     return formatPrice({ amount: String(Math.min(...amounts)), currencyCode: variants[0].price.currencyCode })
   }
-  if (product.priceRange?.minVariantPrice) return formatPrice(product.priceRange.minVariantPrice)
+  // 0 € : produit publié sans aucune variante (lib/variantes-masquees).
+  const mini = product.priceRange?.minVariantPrice
+  if (mini && Number(mini.amount) > 0) return formatPrice(mini)
   return null
 }
 

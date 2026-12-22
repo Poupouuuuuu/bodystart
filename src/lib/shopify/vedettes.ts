@@ -3,6 +3,7 @@
 // 15 minutes au plus), complété si besoin par les meilleures ventes en chiffre
 // d'affaires sur 60 jours (ShopifyQL, Admin API, relues toutes les 6 heures).
 
+import { aDesVariantes } from '@/lib/variantes-masquees'
 import { unstable_cache } from 'next/cache'
 import { plusVendus } from '@/lib/accueil-rayons'
 import { composerVedettes, lireVedettes } from '@/lib/vedettes'
@@ -61,7 +62,7 @@ async function produitsParHandles(handles: string[]): Promise<(ShopifyProduct | 
   const data = await shopifyFetch<Record<string, ShopifyProduct | null>>(requeteProduitsParHandles(handles.length), variables)
   return handles.map((_, i) => {
     const p = data[`p${i}`]
-    return p ? withCardPrice(p) : null
+    return p && aDesVariantes(p) ? withCardPrice(p) : null
   })
 }
 
@@ -71,7 +72,7 @@ async function complement(): Promise<ShopifyProduct[]> {
     const ids = await ventesEnCache()
     if (ids.length === 0) throw new Error('aucune vente')
     const data = await shopifyFetch<{ nodes: (ShopifyProduct | null)[] }>(GET_PRODUITS_PAR_IDS, { ids })
-    return data.nodes.filter((p): p is ShopifyProduct => !!p?.handle).map((p) => withCardPrice(p))
+    return data.nodes.filter((p): p is ShopifyProduct => !!p?.handle && aDesVariantes(p)).map((p) => withCardPrice(p))
   } catch (e) {
     console.warn('[vedettes] complément par chiffre d’affaires indisponible, meilleures ventes Shopify à la place :', e)
     return getFeaturedProducts()

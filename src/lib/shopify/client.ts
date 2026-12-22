@@ -37,30 +37,7 @@ interface GraphQLResponse<T> {
   errors?: Array<{ message: string; extensions?: Record<string, unknown> }>
 }
 
-// Pendant la construction du site (next build), une seule réponse en échec
-// annule la mise en ligne (22/12/2026) : on redemande après 1 s, puis 3 s.
-// Jamais en ligne : un visiteur n'attend pas, et une écriture n'est pas répétée.
-const ATTENTES_BUILD = [1000, 3000]
-
 async function graphqlRequest<T>(
-  url: string,
-  headers: Record<string, string>,
-  query: string,
-  variables?: Record<string, unknown>
-): Promise<T> {
-  const attentes = process.env.NEXT_PHASE === 'phase-production-build' ? ATTENTES_BUILD : []
-  for (const attente of attentes) {
-    try {
-      return await envoyer<T>(url, headers, query, variables)
-    } catch (error) {
-      console.warn(`[Shopify] Échec pendant la construction, nouvel essai : ${error instanceof Error ? error.message : error}`)
-      await new Promise((r) => setTimeout(r, attente))
-    }
-  }
-  return envoyer<T>(url, headers, query, variables)
-}
-
-async function envoyer<T>(
   url: string,
   headers: Record<string, string>,
   query: string,
