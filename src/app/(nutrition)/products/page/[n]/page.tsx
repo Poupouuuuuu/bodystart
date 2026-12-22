@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { getCatalogue } from '@/lib/shopify/catalogue'
-import { nombreDePages, numeroDePage, ordreCatalogue, pageCatalogue } from '@/lib/catalogue'
+import { nombreDePages, numeroDePage, ordreRecommande, pageCatalogue } from '@/lib/catalogue'
 import TeteListe from '@/components/liste/TeteListe'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
 import PaginationCatalogue from '@/components/product/PaginationCatalogue'
@@ -30,7 +30,7 @@ export default async function CataloguePage({ params }: Props) {
   const n = numeroDePage((await params).n)
   if (!n) notFound()
   const { products, stockByProductId } = await getCatalogue()
-  const ordre = ordreCatalogue(products)
+  const ordre = ordreRecommande(products)
   const items = pageCatalogue(ordre, n)
   if (!items) notFound()
   const pages = nombreDePages(ordre.length)

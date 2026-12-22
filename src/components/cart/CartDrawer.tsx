@@ -25,7 +25,6 @@ import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
 import { choisirAjouts } from '@/lib/panier-affichage'
 import { choisirSuggestion } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
-import TitrePanierVide from '@/components/saison/PanierVideSaison'
 import { gaBeginCheckout } from '@/lib/analytics'
 
 const activeStore = BODY_START_STORES.find((s) => s.isActive)
@@ -411,8 +410,7 @@ export default function CartDrawer() {
         aria-hidden={!isOpen}
       >
         <div className="mb-2 flex flex-shrink-0 items-center justify-between">
-          {/* saison-titre : petite icône du thème pendant une période décorée. */}
-          <h2 className="saison-titre text-[30px]">Panier</h2>
+          <h2 className="text-[30px]">Panier</h2>
           <button ref={closeBtnRef} onClick={closeCart} className="-mr-2.5 grid h-11 w-11 place-items-center" aria-label="Fermer le panier">
             <X className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
           </button>
@@ -434,7 +432,7 @@ export default function CartDrawer() {
           </div>
         ) : isEmpty ? (
           <div className="flex flex-col items-start border-t border-ligne pt-9">
-            <TitrePanierVide className="text-[19px] font-[650]" />
+            <p className="text-[19px] font-[650]">Ton panier est vide</p>
             <p className="mb-6 mt-2 text-ink-mute">Choisis un produit et son format, il arrive ici.</p>
             <Link href="/products" onClick={closeCart} className="bouton">
               Voir tous les produits

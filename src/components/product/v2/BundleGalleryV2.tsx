@@ -59,7 +59,7 @@ export default function BundleGalleryV2({
   }
 
   const remise = discountPct !== null && (
-    <div className="saison-badge-citrouille saison-badge-citrouille-droite absolute left-[var(--marge-gauche)] top-4 z-30 bg-terracotta px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:top-6">
+    <div className="absolute left-[var(--marge-gauche)] top-4 z-30 bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:top-6">
       -{discountPct}&nbsp;%
     </div>
   )
@@ -70,7 +70,7 @@ export default function BundleGalleryV2({
     // deviennent des éléments de la grille de BuyBoxV2, qui place la liste après
     // la zone d'achat (order).
     <div className="max-[900px]:contents">
-      <div className={cn('saison-toile saison-toile-droite relative overflow-hidden', photo ? 'bg-white' : 'bg-sage', HAUTEUR_PHOTO)}>
+      <div className={cn('relative overflow-hidden', photo ? 'bg-white' : 'bg-sage', HAUTEUR_PHOTO)}>
         {remise}
         {principale ? (
           /* Coffret : sa photo, sur fond blanc. Pack : son image détourée, sur

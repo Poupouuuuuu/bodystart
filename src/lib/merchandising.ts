@@ -115,6 +115,9 @@ function empreinte(s: string): number {
   return h >>> 0
 }
 
+/** Pour arriver à 4 suggestions, dans cet ordre. */
+const EN_COMPLEMENT: Family[] = ['shaker', 'collation']
+
 /**
  * Suggestions pour un produit affiché : produits des familles complémentaires,
  * marques exclues retirées, disponibles, UN SEUL par famille, dans l'ordre de
@@ -127,9 +130,14 @@ function empreinte(s: string): number {
  * rendu à l'autre, mais varié d'une fiche à l'autre (SEO 2 : avec 1, toutes
  * les wheys proposaient les 4 mêmes produits). Par défaut 1 : la meilleure
  * vente de chaque famille.
+ *
+ * Il manque un produit ? Un shaker, sinon une barre (Gestion, 22/12/2026), si
+ * la famille n'est ni celle de la fiche ni déjà proposée.
  */
 export function pickComplements<T extends Candidate>(current: Candidate, pool: T[], n = 4, parmi = 1): T[] {
-  const wanted = COMPLEMENTS[familyOf(current)]
+  const famille = familyOf(current)
+  const preferees = COMPLEMENTS[famille]
+  const wanted = [...preferees, ...EN_COMPLEMENT.filter((f) => f !== famille && !preferees.includes(f))]
   const byFamily = new Map<Family, T[]>(wanted.map((f) => [f, []]))
   const seen = new Set<string>([current.handle])
   for (const p of pool) {

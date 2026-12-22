@@ -1,10 +1,8 @@
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
-import { decorSaison } from '@/components/saison/decors'
-import type { ThemeSaison } from '@/lib/saison'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
-import { horairesFetesActifs } from '@/lib/fermetures'
+import { resumeFetesActif } from '@/lib/fermetures'
 import { ACCESSOIRES, LIEN_CARTE_CADEAU, RAYONS_MENU } from '@/lib/menu'
 import {
   ShieldCheck,
@@ -86,24 +84,18 @@ const LIEN = 'flex min-h-[44px] items-center text-ink-mute hover:text-ink lg:min
 
 const INSTAGRAM_URL = 'https://www.instagram.com/bodystart_nutrition/'
 
-/** theme : période du mode saison au rendu (frise décorative en tête, lib/saison). */
 export default async function Footer({
-  theme = null,
   carteCadeau = false,
 }: {
-  theme?: ThemeSaison | null
   /** La carte cadeau est publiée : son lien peut s'afficher. */
   carteCadeau?: boolean
 }) {
   const boutique = [...RAYONS_MENU, ACCESSOIRES, ...(carteCadeau ? [LIEN_CARTE_CADEAU] : [])]
-  const fetes = horairesFetesActifs(new Date())
-  const Frise = decorSaison(theme)?.Frise
+  const fetes = resumeFetesActif(new Date())
   const paiement = await getMoyensPaiement()
   const badges = TRUST_BADGES.map((b) => (b.icon === ShieldCheck ? { ...b, sub: paiement.court } : b))
   return (
     <footer className="border-t border-ligne bg-white text-[15px]">
-      {Frise && <Frise />}
-
       <div className="pleine-largeur">
         <ul className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-ligne py-8 lg:grid-cols-4">
           {badges.map(({ icon: Icon, label, sub }) => (
@@ -130,7 +122,7 @@ export default async function Footer({
               />
             </Link>
             <p className="max-w-xs leading-relaxed text-ink-mute">
-              Compléments sport et santé, conseillés à Coignières, livrés dans le 78.
+              Compléments sport et santé, conseillés à Coignières, livrés partout en France.
             </p>
             {/* Instagram seul : pas de compte Facebook ni TikTok prêt (spec §3.10). */}
             <a
@@ -181,13 +173,13 @@ export default async function Footer({
               07 61 84 75 80
             </a>
             <p className="leading-relaxed text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
-            {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 02/01 au soir. */}
+            {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 01/01 au soir. */}
             {fetes && (
               <Link
                 href="/stores#horaires-fetes"
                 className="flex min-h-[44px] items-center font-semibold underline underline-offset-[3px]"
               >
-                Fêtes&nbsp;: fermé les 25/12 et 01/01, horaires ici
+                {fetes}
               </Link>
             )}
             <Link href="/complements-alimentaires-coignieres" className={LIEN}>

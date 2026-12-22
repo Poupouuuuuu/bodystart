@@ -36,27 +36,13 @@ import {
 } from '@/lib/choix-carte'
 import { fondParfum } from '@/lib/couleurs-parfums'
 import { estCarteCadeau } from '@/lib/carte-cadeau'
+import { formatDuNom, nomCarte } from '@/lib/nom-carte'
 import { chargerProduitAjout } from '@/components/product/ajout-rapide/donnees'
 
 // Chargée au premier appui : rien dans le JS initial.
 const FeuilleAjoutRapide = dynamic(() => import('@/components/product/ajout-rapide/FeuilleAjoutRapide'), {
   ssr: false,
 })
-
-// ─── Badges (tags Shopify) ───
-
-const SANTE_TAGS = new Set(['sante', 'santé', 'omega', 'omega-3', 'magnesium', 'vitamine', 'collagene', 'collagene-marin', 'immunite'])
-
-export function isSanteProduct(p: ShopifyProduct): boolean {
-  return (p.tags ?? []).some((t) => SANTE_TAGS.has(t.toLowerCase()))
-}
-
-export function isBestSeller(p: ShopifyProduct): boolean {
-  return (p.tags ?? []).some((t) => {
-    const tag = t.toLowerCase()
-    return tag === 'best-seller' || tag === 'bestseller' || tag === 'best_seller'
-  })
-}
 
 /** Pack ou coffret (variante à composants) : composé sur sa fiche, jamais dans la feuille. */
 function estCompose(p: ShopifyProduct): boolean {
@@ -170,12 +156,6 @@ export function ProductCardShop({
   )
 
   // ─── Badges ───
-  const isSante =
-    isSanteProduct(product) &&
-    (product.collections?.nodes?.[0]?.title ?? product.productType ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase() !== 'sante'
   const stockBas = stockBasCarte(variantes, stockAtStore)
 
   // Offre calculée côté serveur : retirée à la fin de la période, même si la
@@ -197,15 +177,13 @@ export function ProductCardShop({
   }, [offreFin])
   const offre = pastilleOffre?.trim() || (offreFinie ? null : product.carte?.offre ?? null)
 
-  // Par ordre d'utilité commerciale, 2 au plus, tous vrais.
-  // badge-saison : couleur d'accent pendant une période du mode saison (lib/saison).
+  // Offre en cours, remise, stock bas, nouveauté : 2 au plus, tous vrais, en noir
+  // et blanc. Pas de rayon ni de « Best-seller » (relecture du 22/12/2026).
   const badges = [
-    ...(offre ? [{ label: offre, className: 'badge-saison bg-ink text-white' }] : []),
-    ...(discountPct ? [{ label: `-${discountPct}\u00a0%`, className: 'bg-terracotta text-white' }] : []),
-    ...(stockBas ? [{ label: `Plus que ${stockBas}`, className: 'bg-white text-terracotta' }] : []),
+    ...(offre ? [{ label: offre, className: 'bg-ink text-white' }] : []),
+    ...(discountPct ? [{ label: `-${discountPct}\u00a0%`, className: 'bg-ink text-white' }] : []),
+    ...(stockBas ? [{ label: `Plus que ${stockBas}`, className: 'bg-white text-ink' }] : []),
     ...(product.carte?.nouveau ? [{ label: 'Nouveau', className: 'bg-white text-ink' }] : []),
-    ...(isBestSeller(product) ? [{ label: 'Best-seller', className: 'badge-saison bg-ink text-white' }] : []),
-    ...(isSante ? [{ label: 'Santé', className: 'bg-white text-ink' }] : []),
   ].slice(0, 2)
 
   // ─── Volet des formats ───
@@ -476,21 +454,23 @@ export function ProductCardShop({
             className={cn('min-h-[36px] px-2 text-[14px] font-medium', parfums.length <= PASTILLES + 1 && 'md:hidden')}
           >
             <span className="md:hidden">+{parfums.length - PASTILLES_MOBILE}</span>
-            <span className="max-md:hidden">+{parfums.length - PASTILLES}</span>
+            {parfums.length > PASTILLES + 1 && <span className="max-md:hidden">+{parfums.length - PASTILLES}</span>}
           </button>
         )}
       </div>
 
-      <h3 className="text-[16px] font-[650] leading-[1.3]">
-        <Link href={href} className="underline-offset-[3px] hover:underline">
-          {product.title}
+      <h3 className="pr-2.5 text-[16px] font-[650] leading-[1.3]">
+        <Link href={href} aria-label={product.title} className="underline-offset-[3px] hover:underline">
+          {nomCarte(product.title)}
         </Link>
       </h3>
-      <p className="mt-px text-[14.5px] leading-[1.35] text-ink-mute">
-        {[product.vendor, nomParfum, choix && choix.formats.length > 1 ? null : product.carte?.format].filter(Boolean).join(', ')}
+      <p className="mt-px pr-2.5 text-[14.5px] leading-[1.35] text-ink-mute">
+        {[product.vendor, nomParfum, choix && choix.formats.length > 1 ? null : (product.carte?.format ?? formatDuNom(product.title))]
+          .filter(Boolean)
+          .join(', ')}
       </p>
 
-      <p className={cn('mt-[7px] flex flex-wrap gap-x-4 font-[650] tabular-nums', (soldOut || parfumEpuise) && 'text-ink-mute')}>
+      <p className={cn('mt-[7px] flex flex-wrap gap-x-4 pr-2.5 font-[650] tabular-nums', (soldOut || parfumEpuise) && 'text-ink-mute')}>
         {lignesPrix.map((l) => (
           <span key={l.cle} className="whitespace-nowrap">
             {!choix && prixCarte?.from && <small className="mr-1 text-[14px] font-normal text-ink-mute">dès</small>}

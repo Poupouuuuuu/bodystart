@@ -9,7 +9,6 @@ import { getCollections } from '@/lib/shopify'
 import { apercuSaison, getSaison } from '@/lib/shopify/saison'
 import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
 import { indexPeriode, periodeServeur } from '@/lib/saison'
-import { decorSaison } from '@/components/saison/decors'
 import type { ShopifyCollection } from '@/lib/shopify/types'
 
 // Raccourcis vers les rayons les plus demandés : une 404 doit remettre le
@@ -52,13 +51,10 @@ export default async function NotFound() {
   const [saison, carteCadeau] = await Promise.all([getSaison(), carteCadeauPubliee()])
   const apercu = await apercuSaison()
   const periodeRendue = periodeServeur(saison, new Date(), apercu)
-  const theme = periodeRendue?.theme ?? null
-  const decor = decorSaison(theme)
 
   return (
     <>
       {/* Header et Footer hors <Suspense> : visibles sans JS (cf. layout Nutrition). */}
-      {decor && <style>{decor.css}</style>}
       <Header
         collections={collections}
         saison={saison}
@@ -122,7 +118,7 @@ export default async function NotFound() {
           </div>
         </div>
       </main>
-      <Footer theme={theme} carteCadeau={carteCadeau} />
+      <Footer carteCadeau={carteCadeau} />
     </>
   )
 }

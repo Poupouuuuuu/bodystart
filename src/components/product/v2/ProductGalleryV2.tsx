@@ -116,14 +116,12 @@ export default function ProductGalleryV2({
 
   return (
     <>
-      {/* saison-toile, saison-badge-citrouille : déco du thème pendant une
-          période décorée (components/saison/halloween/styles.ts). */}
-      <div className={cn('saison-toile relative overflow-hidden bg-sage', HAUTEUR_PHOTO)}>
+      <div className={cn('relative overflow-hidden bg-sage', HAUTEUR_PHOTO)}>
         {mention && (
           <p className="absolute left-[var(--marge-gauche)] top-4 z-10 text-[13.5px] text-ink-mute min-[901px]:top-6">{mention}</p>
         )}
         {discountPct && (
-          <span className="saison-badge-citrouille saison-badge-citrouille-droite absolute right-4 top-4 z-10 bg-terracotta px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:right-6 min-[901px]:top-6">
+          <span className="absolute right-4 top-4 z-10 bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:right-6 min-[901px]:top-6">
             -{discountPct}&nbsp;%
           </span>
         )}

@@ -32,7 +32,10 @@ describe('delaiRetrait', () => {
     expect(delaiRetrait(hours, new Date('2027-01-16T20:00:00Z'))).toBe(`Gratuit, lundi à 11${N}h`)
   })
   it('fermeture des fêtes prise en compte', () => {
-    expect(delaiRetrait(hours, new Date('2026-12-26T13:00:00Z'))).toBe(`Gratuit, lundi à 11${N}h`)
+    expect(delaiRetrait(hours, new Date('2026-12-26T13:00:00Z'))).toBe(`Gratuit, lundi 28/12 à 11${N}h`)
+    // 24/12 après 16 h, 30/12 après 19 h (Digital, 22/12/2026)
+    expect(delaiRetrait(hours, new Date('2026-12-24T15:30:00Z'))).toBe(`Gratuit, lundi 28/12 à 11${N}h`)
+    expect(delaiRetrait(hours, new Date('2026-12-30T18:30:00Z'))).toBe(`Gratuit, samedi 02/01 à 11${N}h`)
   })
 })
 

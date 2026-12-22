@@ -20,11 +20,11 @@ import { nombreDePages, PAR_PAGE } from '@/lib/catalogue'
 import {
   construireListe,
   ecrireFiltres,
+  filtresDepart,
   lireFiltres,
   memesFiltres,
   OBJECTIFS_LISTE,
-  SANS_FILTRE,
-  TRIS,
+  trisDe,
   type Compte,
   type Filtres,
   type Tri,
@@ -33,7 +33,7 @@ import { fondFamille } from '@/lib/parfums-familles'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 
 interface Props {
-  /** Dans l'ordre des ventes, épuisés en fin de liste. */
+  /** Dans l'ordre des ventes de Shopify. */
   produits: ShopifyProduct[]
   /** Page d'un rayon : ce rayon, sans onglets des autres. */
   rayon?: string
@@ -61,7 +61,7 @@ function LecteurAdresse({ onLire }: { onLire: (params: URLSearchParams) => unkno
 
 export default function ListeProduits({ produits, rayon, stockByProductId, parPages = false }: Props) {
   const rayonFixe = rayon ?? null
-  const [filtres, setFiltres] = useState<Filtres>({ ...SANS_FILTRE, rayon: rayonFixe })
+  const [filtres, setFiltres] = useState<Filtres>(() => filtresDepart(rayonFixe))
   // Cartes montrées par « Voir plus », pour cette sélection-là : une autre repart à 12.
   const [plus, setPlus] = useState<{ pour: Filtres; n: number } | null>(null)
   const visibles = plus && memesFiltres(plus.pour, filtres) ? plus.n : PAR_PAGE
@@ -149,7 +149,7 @@ export default function ListeProduits({ produits, rayon, stockByProductId, parPa
     })
   }
 
-  const parDefaut = memesFiltres(filtres, { ...SANS_FILTRE, rayon: rayonFixe })
+  const parDefaut = memesFiltres(filtres, filtresDepart(rayonFixe))
   const tuiles = rayon === 'proteines' && !filtres.famille && !filtres.parfum
   const objectif = OBJECTIFS_LISTE.find((o) => o.cle === filtres.objectif)
   const n = liste.lignes.length
@@ -200,7 +200,7 @@ export default function ListeProduits({ produits, rayon, stockByProductId, parPa
               onChange={(e) => changer({ tri: e.target.value as Tri })}
               className="min-h-[44px] max-w-[240px] flex-1 border-[1.5px] border-ligne bg-white px-2.5 text-[16px] font-semibold text-ink"
             >
-              {TRIS.map((t) => (
+              {trisDe(rayonFixe).map((t) => (
                 <option key={t.cle} value={t.cle}>
                   {t.label}
                 </option>
@@ -290,7 +290,7 @@ export default function ListeProduits({ produits, rayon, stockByProductId, parPa
           {filtres.parfum ? 'Rien en stock dans ce parfum. ' : 'Aucun produit ici pour le moment. '}
           <button
             type="button"
-            onClick={() => changer(filtres.parfum ? { parfum: null } : { ...SANS_FILTRE, rayon: rayonFixe })}
+            onClick={() => changer(filtres.parfum ? { parfum: null } : filtresDepart(rayonFixe))}
             className="min-h-[44px] font-[650] underline underline-offset-[3px]"
           >
             {filtres.parfum ? 'Voir tous les parfums' : 'Voir tous les produits'}

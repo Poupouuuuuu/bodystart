@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CATEGORY_PAGES, typesDuRayon } from './categories'
 import type { VarianteCompacte } from './choix-carte'
 import {
+  filtresDepart,
   construireListe,
   dansParfum,
   ecrireFiltres,
@@ -98,7 +99,9 @@ describe('adresse', () => {
   })
   it('page d’un rayon : le rayon ne se lit pas et ne s’écrit pas dans l’adresse', () => {
     const f = lire('cat=creatine&tag=whey&obj=muscle', 'proteines')
-    expect(f).toEqual(avec({ rayon: 'proteines', famille: 'whey' }))
+    expect(f).toEqual(avec({ rayon: 'proteines', famille: 'whey', tri: 'ventes' }))
+    expect(lire('tri=recommandes', 'proteines').tri).toBe('ventes')
+    expect(ecrireFiltres('', filtresDepart('proteines'), 'proteines')).toBe('')
     expect(ecrireFiltres('?utm_source=mail', { ...f, tri: 'prix-desc' }, 'proteines')).toBe('?utm_source=mail&tag=whey&tri=prix-desc')
   })
   it('écrit puis relit la même sélection, garde les autres paramètres, vide sans filtre', () => {
@@ -107,13 +110,15 @@ describe('adresse', () => {
     expect(q).toContain('saison=aucun')
     expect(lire(q)).toEqual(f)
     expect(ecrireFiltres('?cat=proteines&tri=prix', SANS_FILTRE)).toBe('')
+    expect(ecrireFiltres('', avec({ tri: 'ventes' }))).toBe('?tri=ventes')
   })
 })
 
 describe('construireListe', () => {
-  it('sans filtre : ordre reçu (ventes), épuisés en fin, comptes par rayon', () => {
+  it('« Recommandés » par défaut, « Les plus vendus » dans l’ordre reçu ; épuisés en fin, comptes par rayon', () => {
     const l = construireListe(CATALOGUE, SANS_FILTRE)
-    expect(handles(l)).toEqual(['whey', 'barre', 'gainer', 'canette', 'ashwagandha', 'shaker', 'isolate-epuisee'])
+    expect(handles(l)).toEqual(['whey', 'gainer', 'ashwagandha', 'barre', 'canette', 'shaker', 'isolate-epuisee'])
+    expect(handles(construireListe(CATALOGUE, avec({ tri: 'ventes' })))).toEqual(['whey', 'barre', 'gainer', 'canette', 'ashwagandha', 'shaker', 'isolate-epuisee'])
     expect(l.catalogue).toBe(7)
     expect(l.rayons.map((r) => [r.cle, r.compte])).toEqual([
       ['proteines', 3],

@@ -15,8 +15,6 @@ import { getCollections } from '@/lib/shopify'
 import { apercuSaison, getSaison } from '@/lib/shopify/saison'
 import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
 import { indexPeriode, periodeServeur } from '@/lib/saison'
-import { decorSaison } from '@/components/saison/decors'
-import AnimationsSaison from '@/components/saison/AnimationsSaison'
 import type { ShopifyCollection } from '@/lib/shopify/types'
 import { organizationJsonLd, storeJsonLd } from '@/lib/jsonld/local'
 
@@ -55,12 +53,8 @@ export default async function NutritionLayout({ children }: { children: React.Re
   // Hors production, `?saison=black-week` (cookie) force un thème : null en production.
   const apercu = await apercuSaison()
   const periodeRendue = periodeServeur(saison, new Date(), apercu)
-  const themeServeur = periodeRendue?.theme ?? null
   // Calculé au rendu (ISR 15 min) : les fermetures exceptionnelles passées sortent du JSON-LD.
   const storeLd = storeJsonLd(SITE_URL, new Date())
-  // Déco de saison complète (haut de l'accueil, séparateurs, frise du pied de
-  // page) : son CSS n'est émis que pendant la période (components/saison).
-  const decor = decorSaison(themeServeur)
 
   return (
     <>
@@ -91,14 +85,6 @@ export default async function NutritionLayout({ children }: { children: React.Re
       <VenometteBanner />
       {/* Compteur de navigations internes (bouton Retour des fiches produit) */}
       <NavigationTracker />
-      {/* Déco de saison : CSS du thème et pause des animations hors écran,
-          seulement pendant une période décorée (components/saison). */}
-      {decor && (
-        <>
-          <style>{decor.css}</style>
-          <AnimationsSaison />
-        </>
-      )}
       {/* Header et Footer HORS <Suspense> (08/10/2026) : une frontière Suspense
           autour d'un composant client fait partir son HTML dans un bloc caché,
           révélé par un script. Sans JS (ou si le script échoue), plus de menu
@@ -115,7 +101,7 @@ export default async function NutritionLayout({ children }: { children: React.Re
         <CartDrawerLazy />
       </Suspense>
       <ZonePrincipale className="flex-1">{children}</ZonePrincipale>
-      <Footer theme={themeServeur} carteCadeau={carteCadeau} />
+      <Footer carteCadeau={carteCadeau} />
       <BackToTop />
     </>
   )

@@ -1,15 +1,17 @@
+import { Fragment } from 'react'
 import Link from 'next/link'
+import { HEROS } from '@/content/heros-accueil'
 import { varianteLocale } from '@/lib/images'
+import { cn } from '@/lib/utils'
 
-const LARGE = '/accueil/heros-large.webp'
-const TELEPHONE = '/accueil/heros-tel.webp'
+const { large: LARGE, telephone: TELEPHONE } = HEROS
 const MEDIA_TELEPHONE = '(max-width: 760px)'
 const MEDIA_LARGE = '(min-width: 761px)'
 const SRCSET = [1080, 1440, 1920].map((l) => `${varianteLocale(LARGE, l) ?? LARGE} ${l}w`).join(', ')
 
 /**
  * Haut de l'accueil (maquette validée le 22/12/2026) : photo du pot, décor
- * composé autour, titre et deux boutons.
+ * composé autour, titre et deux boutons. Contenu dans content/heros-accueil.
  *
  * - Deux cadrages, l'un ou l'autre téléchargé (<picture>, ce que
  *   components/ui/Image ne sait pas faire). C'est l'élément LCP : préchargé en
@@ -40,7 +42,7 @@ export default function Heros() {
           sizes="100vw"
           width={1920}
           height={1000}
-          alt="Pot de whey Protimuscle chocolat posé sur une pierre noire, avec du chocolat et du cacao"
+          alt={HEROS.alt}
           fetchPriority="high"
           className="absolute inset-0 -z-10 h-full w-full object-cover object-[50%_0] min-[761px]:object-[50%_45%]"
         />
@@ -49,17 +51,20 @@ export default function Heros() {
 
       <div className="pleine-largeur w-full pb-[clamp(28px,4vw,56px)] pt-24">
         <h1 className="text-[clamp(54px,9.2vw,138px)] leading-[0.86] min-[761px]:text-[clamp(54px,8vw,120px)] min-[761px]:leading-[0.97]">
-          Whey. <br className="hidden min-[761px]:inline" />
-          Créatine. <br />
-          Gainers.{' '}
+          {HEROS.titre.map((ligne, i) => (
+            <Fragment key={ligne}>
+              {i > 0 && <br className={cn(i < HEROS.titre.length - 1 && 'hidden min-[761px]:inline')} />}
+              {ligne}{' '}
+            </Fragment>
+          ))}
           <span className="mt-4 block max-w-[52ch] font-sans text-[clamp(16px,1.35vw,19px)] font-normal normal-case leading-[1.45] tracking-normal [font-stretch:100%]">
             Compléments alimentaires et nutrition sportive à Coignières.
           </span>
         </h1>
-        <p className="mb-[22px] text-[clamp(16px,1.35vw,19px)] leading-[1.45]">Retrait en boutique ou livraison.</p>
+        <p className="mb-[22px] text-[clamp(16px,1.35vw,19px)] leading-[1.45]">{HEROS.phrase}</p>
         <div className="flex flex-wrap gap-2.5">
-          <Link href="/products" className="bouton bouton-blanc">
-            Voir les produits
+          <Link href={HEROS.bouton.href} className="bouton bouton-blanc">
+            {HEROS.bouton.label}
           </Link>
           <Link href="/conseil" className="bouton bouton-contour">
             Aide-moi à choisir

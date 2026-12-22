@@ -1,10 +1,11 @@
 import { cache } from 'react'
 import { getProducts, getCollections, getInventoryForVariants } from '@/lib/shopify'
 import { BODY_START_STORES, type ShopifyCollection, type ShopifyProduct } from '@/lib/shopify/types'
-import { estPackCatalogue, ordreCatalogue } from '@/lib/catalogue'
+import { estPackCatalogue } from '@/lib/catalogue'
 import { offresDesCartes } from '@/lib/offres-cartes'
 
 export interface Catalogue {
+  /** Dans l'ordre des ventes de Shopify (lib/catalogue, ordreRecommande pour la vue par défaut). */
   products: ShopifyProduct[]
   collections: ShopifyCollection[]
   /** Stock total à Coignières par productId (badge « Plus que X en stock »). */
@@ -23,9 +24,8 @@ export const getCatalogue = cache(async (): Promise<Catalogue> => {
     const [result, cols] = await Promise.all([
       // first:250 = tout le catalogue en une seule requete.
       // BEST_SELLING = classement reel des ventes Shopify (caisse POS incluse,
-      // 99 % du CA) : le tri par defaut « Les plus vendus » (decision Adam
-      // 2026-07, rappelee par Gestion le 22/12/2026). Le tri client
-      // « Nouveautes » repose sur le champ createdAt.
+      // 99 % du CA) : le tri « Les plus vendus », et la base de l'ordre
+      // « Recommandés » (lib/catalogue). « Nouveautes » repose sur createdAt.
       // offres : pastille « Offerte dès … » du cadeau des paliers en cours.
       getProducts({ first: 250, sortKey: 'BEST_SELLING', offres: offresDesCartes() }),
       getCollections(50),
@@ -33,8 +33,7 @@ export const getCatalogue = cache(async (): Promise<Catalogue> => {
     // Exclut les packs (type « Pack ») de "Tous les produits" : ils ont leur
     // propre page /packs. Avant (SEO 2) : aussi tout produit tagué « pack »,
     // donc Hit Pack Complex (multivitamines en sachets) n'était nulle part.
-    // Même ordre pour /products et /products/page/N (lib/catalogue).
-    products = ordreCatalogue(result.nodes.filter((p) => !estPackCatalogue(p)))
+    products = result.nodes.filter((p) => !estPackCatalogue(p))
     // Retire aussi la collection "Packs" de la barre de categories pour ne
     // pas laisser un filtre qui mene a une grille vide.
     collections = cols.filter((c) => c.handle !== 'packs')

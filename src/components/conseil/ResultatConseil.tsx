@@ -188,7 +188,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
 
   return (
     <div className="container max-w-2xl pb-16 pt-8 md:pb-24 md:pt-14">
-      <div className="saison-bandeau saison-bandeau-haut">
+      <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">{recap}</p>
         <h1
           ref={titreRef}

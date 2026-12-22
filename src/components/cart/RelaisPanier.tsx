@@ -1,8 +1,9 @@
 'use client'
 
 // Point relais Mondial Relay, sous la ligne « Point relais ou domicile » du
-// tiroir. Facultatif : sans choix, la boutique prend le plus proche de
-// l'adresse. Toujours à l'écran en mode livraison : plus bas, il sortait du
+// tiroir. Facultatif, et le paiement Shopify ne le demande jamais (4 commandes
+// sur 6 parties sans relais, #2325) : la phrase le dit, sans promettre le plus
+// proche. Toujours à l'écran en mode livraison : plus bas, il sortait du
 // premier écran et la 1re commande Mondial Relay du site (#1954) est partie
 // sans relais. Masqué si le widget ne charge pas (bloqueur de publicité, réseau).
 
@@ -63,8 +64,8 @@ export default function RelaisPanier() {
         <p className="-mt-2.5">
           <button type="button" onClick={() => setOpen(true)} className={LIEN}>
             Choisis ton point relais
-          </button>
-          , sinon le plus proche.
+          </button>{' '}
+          ici{'\u00a0'}: le paiement ne le demande pas.
         </p>
       )}
 

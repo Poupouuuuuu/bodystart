@@ -17,7 +17,6 @@ import { RAYONS_VISIBLES } from '@/lib/menu'
 import { FREE_SHIPPING_LABEL } from '@/lib/shipping'
 import {
   COOKIE_APERCU_SAISON,
-  cssSaison,
   dateSaison,
   lireApercu,
   periodeActive,
@@ -27,9 +26,7 @@ import {
   type ApercuSaison,
   type PeriodeSaison,
 } from '@/lib/saison'
-import DecorSaison from './DecorSaison'
 import PanneauRayons from './PanneauRayons'
-import LogoSaison from '@/components/saison/LogoSaison'
 
 type SearchResult = {
   id: string
@@ -61,13 +58,14 @@ interface HeaderProps {
   carteCadeau?: boolean
 }
 
+const BANDEAU = 'relative z-50 bg-ink px-4 text-center text-[13px] leading-snug text-white'
+
 /** Icônes de l'en-tête. */
 const ICONE = 'h-[23px] w-[23px]'
 
 export default function Header({ saison = [], rangServeur = -1, apercu = null, previsualisation = false, carteCadeau = false }: HeaderProps) {
   const [menuOuvert, setMenuOuvert] = useState(false)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
   const [searchTotal, setSearchTotal] = useState(0)
@@ -92,7 +90,6 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
   // l'heure du navigateur tombe dans une autre période, 27/11/2026) ; l'effet
   // ci-dessous passe ensuite à celle de l'heure du navigateur.
   const [periode, setPeriode] = useState<PeriodeSaison | null>(() => periodeDeRang(saison, rangServeur))
-  const theme = periode?.theme ?? null
   useEffect(() => {
     if (saison.length === 0) return
     // Preview : thème forcé par ?saison= (puis par le cookie, rendu serveur).
@@ -119,8 +116,8 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
     return () => clearTimeout(minuterie)
   }, [saison, previsualisation, apercu])
 
-  // Preview : ?saison=black-week pose le cookie lu par le serveur (déco de
-  // l'accueil, CSS du thème, pied de page), puis recharge le rendu serveur.
+  // Preview : ?saison=black-week pose le cookie lu par le serveur (le
+  // texte du bandeau), puis recharge le rendu serveur.
   // Il reste pour les pages suivantes ; ?saison=auto le retire.
   useEffect(() => {
     if (!previsualisation) return
@@ -141,12 +138,6 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
   const fermerClavier = () => {
     if (document.activeElement === searchInputRef.current) searchInputRef.current?.blur()
   }
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10)
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
 
   // A11y : le dropdown recherche replié (max-h-0 opacity-0) reste dans le DOM —
   // sans inert, son input et ses liens restaient tabbables invisibles.
@@ -242,47 +233,32 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
   }, [pathname])
 
   return (
-    // data-defile : page défilée (le décor de saison sous l'en-tête, comme la
-    // guirlande de Noël, s'efface pour ne pas couvrir le contenu).
-    <header
-      data-defile={scrolled || undefined}
-      className="sticky top-0 z-50"
-    >
-      {/* ─── Bandeau promo (top bar) ─── Mode saison (lib/saison) : même
-          bandeau, texte, lien et couleurs de la période ; liseré accent_2 en
-          ombre intérieure (hauteur inchangée) ; décor aux deux bouts. */}
-      {periode ? (
-        <div
-          className="relative z-50"
-          style={{ backgroundColor: periode.accent, color: periode.texteSurAccent, boxShadow: `inset 0 -2px 0 ${periode.accent2}` }}
-          data-saison={periode.theme}
-        >
-          <style>{cssSaison(periode)}</style>
-          <div className="container relative">
-            <DecorSaison decor={periode.decor} />
-            {periode.lien ? (
-              <Link
-                href={periode.lien}
-                className={cn('block text-center text-[12px] leading-snug sm:text-[13px] font-semibold py-[9px] underline-offset-2 hover:underline', periode.decor && 'px-8 sm:px-10')}
-              >
-                {periode.texte}
-              </Link>
+    <header className="sticky top-0 z-50">
+      {/* ─── Bandeau d'annonce ─── Toujours noir (décision de l'utilisateur,
+          22/12/2026) : une saison ou une fermeture (lib/saison, lib/fermetures)
+          n'en change que le texte et le lien, jamais les couleurs ni le reste
+          du site. */}
+      <div className={BANDEAU}>
+        {periode?.lien ? (
+          <Link href={periode.lien} className="block py-[9px] underline-offset-[3px] hover:underline">
+            {periode.texte}
+          </Link>
+        ) : (
+          <p className="py-[9px]">
+            {periode ? (
+              periode.texte
             ) : (
-              <p className={cn('text-center text-[12px] leading-snug sm:text-[13px] font-semibold py-[9px]', periode.decor && 'px-8 sm:px-10')}>{periode.texte}</p>
+              <>
+                Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Livraison offerte{' '}
+                {FREE_SHIPPING_LABEL}.
+              </>
             )}
-          </div>
-        </div>
-      ) : (
-        <p className="relative z-50 bg-ink px-4 py-[9px] text-center text-[13px] leading-snug text-white">
-          Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Livraison offerte{' '}
-          {FREE_SHIPPING_LABEL}.
-        </p>
-      )}
+          </p>
+        )}
+      </div>
 
       {/* ─── Header principal ─── */}
-      {/* saison-entete, saison-lien-nav : liseré et soulignés du thème pendant
-          une période décorée (lib/saison, CSS_THEME), rien hors période. */}
-      <div className="saison-entete relative z-40 border-b border-ligne bg-white">
+      <div className="relative z-40 border-b border-ligne bg-white">
         <nav
           aria-label="Principale"
           className="pleine-largeur grid h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-4 md:h-[68px]"
@@ -307,7 +283,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     className={cn(
-                      'saison-lien-nav whitespace-nowrap border-b-2 py-3 text-[15px] font-medium',
+                      'whitespace-nowrap border-b-2 py-3 text-[15px] font-medium',
                       active ? 'border-ink' : 'border-transparent hover:border-ink'
                     )}
                   >
@@ -324,11 +300,10 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
           <Link
             href="/"
             aria-label="BodyStart Nutrition, accueil"
-            className="mot-marque relative flex min-h-[44px] items-center text-[21px] md:text-[25px]"
+            className="mot-marque flex min-h-[44px] items-center text-[21px] md:text-[25px]"
             onClick={() => setMenuOuvert(false)}
           >
             BODYSTART
-            <LogoSaison theme={theme} />
           </Link>
 
           <div className="-mr-2.5 flex items-center justify-end md:gap-1">

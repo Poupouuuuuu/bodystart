@@ -214,9 +214,7 @@ export default function GuideConseil({ guide, catalogue }: Props) {
 
   return (
     <div ref={zoneRef} className="container max-w-2xl scroll-mt-24 pb-16 pt-8 md:pb-24 md:pt-14">
-      {/* saison-bandeau : fond du thème pendant une période décorée, rien hors
-          période (components/saison/halloween/styles.ts). */}
-      <div className="saison-bandeau saison-bandeau-haut">
+      <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">
           Conseil gratuit · Coignières
         </p>

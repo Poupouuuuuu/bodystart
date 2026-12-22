@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { nomCarte } from '@/lib/nom-carte'
 import { Package } from 'lucide-react'
 import Image from '@/components/ui/Image'
 import { formatPrice } from '@/lib/utils'
@@ -49,7 +50,7 @@ export default function AjoutsPanier<T extends ArticleAjout>({
             </Link>
             <div className="min-w-0">
               <Link href={`/products/${a.handle}`} onClick={onOuvrirFiche} className="line-clamp-2 underline-offset-[3px] hover:underline">
-                {a.title}
+                {nomCarte(a.title)}
               </Link>
               <p className="mt-0.5 text-[14px] text-ink-mute">
                 {formatPrice({ amount: a.price, currencyCode: a.currency })}

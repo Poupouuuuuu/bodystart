@@ -98,8 +98,7 @@ interface BuyBoxV2Props {
   children?: ReactNode
 }
 
-// saison-reassurance : filet de couleur du thème pendant une période décorée.
-const LISTE = 'saison-reassurance mt-5 text-[15px] leading-snug [&>li]:border-t [&>li]:border-ligne [&>li]:py-2.5'
+const LISTE = 'mt-5 text-[15px] leading-snug [&>li]:border-t [&>li]:border-ligne [&>li]:py-2.5'
 const LIEN_AVIS = 'inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-[3px]'
 
 /**

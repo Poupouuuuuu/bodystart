@@ -6,11 +6,13 @@
 //   ?cat=   rayon (sur /products seulement, le rayon d'une page est fixe)
 //   ?tag=   famille du rayon (whey, gainer…)
 //   ?parfum= famille de parfum
-//   ?tri=   prix, prix-desc ou nouveautes ; absent : les plus vendus
+//   ?tri=   ventes, prix, prix-desc ou nouveautes ; absent : recommandés sur
+//           /products, les plus vendus dans un rayon
 //   ?obj=   objectif, venu d'anciens liens (muscle, energie…)
 //
 // Pur. Testé dans liste-produits.test.ts.
 
+import { ordreRecommande } from '@/lib/catalogue'
 import { parfumDeVariante, parfumEnStock, prixAffiches, varianteMontree } from '@/lib/choix-carte'
 import { familleParfum, FAMILLES_PARFUM, type FamilleParfum } from '@/lib/parfums-familles'
 import { availableFirst } from '@/lib/product-order'
@@ -57,12 +59,16 @@ export const OBJECTIFS_LISTE: RayonListe[] = [
 ]
 
 export const TRIS = [
+  { cle: 'recommandes', label: 'Recommandés' },
   { cle: 'ventes', label: 'Les plus vendus' },
   { cle: 'prix', label: 'Prix croissant' },
   { cle: 'prix-desc', label: 'Prix décroissant' },
   { cle: 'nouveautes', label: 'Nouveautés' },
 ] as const
 export type Tri = (typeof TRIS)[number]['cle']
+
+/** « Recommandés » (lib/catalogue) ne vaut que pour tout le catalogue ; une page de rayon s'ouvre sur les ventes. */
+export const trisDe = (rayonFixe: string | null) => (rayonFixe ? TRIS.filter((t) => t.cle !== 'recommandes') : [...TRIS])
 
 export interface Filtres {
   rayon: string | null
@@ -72,7 +78,11 @@ export interface Filtres {
   tri: Tri
 }
 
-export const SANS_FILTRE: Filtres = { rayon: null, famille: null, parfum: null, objectif: null, tri: 'ventes' }
+export const SANS_FILTRE: Filtres = { rayon: null, famille: null, parfum: null, objectif: null, tri: 'recommandes' }
+
+/** Filtres à l'ouverture de la page : tout le catalogue, ou un rayon. */
+export const filtresDepart = (rayonFixe: string | null): Filtres =>
+  rayonFixe ? { ...SANS_FILTRE, rayon: rayonFixe, tri: 'ventes' } : SANS_FILTRE
 
 export const famillesDuRayon = (rayon: string | null): SousCategorie[] =>
   (rayon && (SOUS_CATEGORIES as Record<string, SousCategorie[]>)[rayon]) || []
@@ -91,7 +101,7 @@ export function lireFiltres(params: Pick<URLSearchParams, 'get'>, rayonFixe: str
     famille: famillesDuRayon(rayon).some((f) => f.key === tag) ? tag : null,
     parfum: connu(FAMILLES_PARFUM, params.get('parfum')),
     objectif: rayonFixe ? null : connu(OBJECTIFS_LISTE, params.get('obj')),
-    tri: (connu(TRIS, params.get('tri')) as Tri | null) ?? 'ventes',
+    tri: (connu(trisDe(rayonFixe), params.get('tri')) as Tri | null) ?? filtresDepart(rayonFixe).tri,
   }
 }
 
@@ -105,7 +115,7 @@ export function ecrireFiltres(recherche: string, f: Filtres, rayonFixe: string |
   }
   poser('tag', f.famille)
   poser('parfum', f.parfum)
-  poser('tri', f.tri === 'ventes' ? null : f.tri)
+  poser('tri', f.tri === filtresDepart(rayonFixe).tri ? null : f.tri)
   const q = params.toString()
   return q ? `?${q}` : ''
 }
@@ -174,12 +184,13 @@ export interface Liste {
 
 /**
  * `produits` arrive dans l'ordre des ventes de Shopify, caisse comprise (tri
- * « Les plus vendus »). Les épuisés vont en fin de liste quel que soit le tri
+ * « Les plus vendus ») ; « Recommandés » le retouche avant les filtres. Les épuisés vont en fin de liste quel que soit le tri
  * (lib/product-order).
  */
 export function construireListe(produits: ShopifyProduct[], f: Filtres): Liste {
   const objectif = OBJECTIFS_LISTE.find((o) => o.cle === f.objectif)
-  const base = objectif ? produits.filter((p) => duTypes(p, objectif.types)) : produits
+  const ordre = f.tri === 'recommandes' ? ordreRecommande(produits) : produits
+  const base = objectif ? ordre.filter((p) => duTypes(p, objectif.types)) : ordre
   const rayons = RAYONS_LISTE.map((r) => ({
     cle: r.cle,
     label: r.label,

@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import AccueilSaison from '@/components/home/AccueilSaison'
 import Heros from '@/components/home/accueil2027/Heros'
 import Ventes from '@/components/home/accueil2027/Ventes'
 import Rayons from '@/components/home/accueil2027/Rayons'
@@ -9,23 +8,20 @@ import Boutique from '@/components/home/accueil2027/Boutique'
 import Guides from '@/components/home/accueil2027/Guides'
 import CoffretsNoelV3 from '@/components/home/v3/CoffretsNoelV3'
 import VuSurInstagramV3 from '@/components/home/v3/VuSurInstagramV3'
-import { decorSaison } from '@/components/saison/decors'
 import { getCoffrets, getProductByHandle } from '@/lib/shopify'
 import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
-import { apercuSaison, getSaison } from '@/lib/shopify/saison'
 import { getPlusVendus } from '@/lib/shopify/vedettes'
 import { PAR_ONGLET } from '@/lib/accueil-rayons'
 import { coffretsVisibles, dateCoffrets } from '@/lib/coffrets'
 import { LIEN_CARTE_CADEAU } from '@/lib/menu'
 import { offresDesCartes } from '@/lib/offres-cartes'
 import { pastillesDesProduits } from '@/lib/pastilles-accueil'
-import { lireApercu, periodeServeur } from '@/lib/saison'
 import { buildPageMetadata } from '@/lib/seo'
 
 // Refonte 2027, maquette validée par l'utilisateur le 22/12/2026 : grande
 // photo, produits les plus vendus avec leurs onglets, rayons en photo, conseil,
-// carte cadeau, boutique. Pendant une période de saison décorée, l'accueil
-// d'avant la refonte (AccueilSaison) prend la place.
+// carte cadeau, boutique. Le même toute l'année : une saison ne change que le
+// texte du bandeau noir (décision de l'utilisateur, 22/12/2026).
 
 export const metadata: Metadata = {
   ...buildPageMetadata({
@@ -68,50 +64,15 @@ async function montantsCarteCadeau(): Promise<MontantCarte[]> {
     .sort((a, b) => a.euros - b.euros)
 }
 
-// Variante de couleur du haut de page en saison (?hero=a|b) : hors production
-// seulement, pour comparer sur la preview. En production searchParams n'est
-// jamais lu (ISR).
-async function varianteHero(searchParams: Promise<Record<string, string | string[] | undefined>>) {
-  if (process.env.VERCEL_ENV === 'production') return undefined
-  const v = (await searchParams).hero
-  return typeof v === 'string' ? v : undefined
-}
-
-// Thème forcé (?saison=black-week, puis le cookie posé par le header) : hors
-// production seulement, comme ?hero= ; en production, null sans rien lire.
-async function apercuAccueil(searchParams: Promise<Record<string, string | string[] | undefined>>) {
-  if (process.env.VERCEL_ENV === 'production') return null
-  return lireApercu((await searchParams).saison) ?? (await apercuSaison())
-}
-
 export default async function HomePage({
   searchParams,
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>
 }) {
-  const [saison, apercu, coffrets] = await Promise.all([
-    getSaison(),
-    apercuAccueil(searchParams),
-    coffretsDuMoment(searchParams),
-  ])
-  const periode = periodeServeur(saison, new Date(), apercu)
-  const decor = decorSaison(periode?.theme)
-  if (periode && decor) {
-    return (
-      <AccueilSaison
-        saison={saison}
-        periode={periode}
-        decor={decor}
-        apercu={apercu}
-        variante={await varianteHero(searchParams)}
-        coffrets={coffrets}
-      />
-    )
-  }
-
   // Produits rendus avec la page, SANS <Suspense> (en ISR, le streaming les
   // enverrait dans un bloc caché, invisible sans JS).
-  const [produits, offres, montants] = await Promise.all([
+  const [coffrets, produits, offres, montants] = await Promise.all([
+    coffretsDuMoment(searchParams),
     getPlusVendus(PAR_ONGLET),
     offresDesCartes(),
     montantsCarteCadeau(),

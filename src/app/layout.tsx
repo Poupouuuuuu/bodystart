@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     type: 'website',
     title: 'BodyStart, compléments sport et santé à Coignières',
     description:
-      "Conseil d'humain, produits propres, livrés dans le 78. On consomme ce qu'on vend.",
+      "Conseil d'humain, produits propres, livrés partout en France. On consomme ce qu'on vend.",
     images: [
       {
         url: '/assets/logos/logo-v2-og.png',
@@ -77,7 +77,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'BodyStart, compléments sport et santé',
-    description: 'Compléments sport et santé, conseillés à Coignières, livrés dans le 78.',
+    description: 'Compléments sport et santé, conseillés à Coignières, livrés partout en France.',
     images: ['/assets/logos/logo-v2-og.png'],
   },
   robots: {

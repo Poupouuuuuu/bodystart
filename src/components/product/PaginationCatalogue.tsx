@@ -28,7 +28,7 @@ export default function PaginationCatalogue({ page, pages }: { page: number; pag
         {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
           <li key={n}>
             {n === page ? (
-              <span aria-current="page" className={cn(pastille, 'saison-actif border-ink bg-ink text-white')}>
+              <span aria-current="page" className={cn(pastille, 'border-ink bg-ink text-white')}>
                 {n}
               </span>
             ) : (
