@@ -163,6 +163,8 @@ export interface CartItem {
       featuredImage: ShopifyImage | null
     }
     price: ShopifyMoney
+    /** Photo du parfum choisi ; Shopify rend celle du produit s'il n'y en a pas. */
+    image?: ShopifyImage | null
     selectedOptions: {
       name: string
       value: string

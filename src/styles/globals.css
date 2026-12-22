@@ -396,6 +396,42 @@
       padding-bottom: 90px;
     }
   }
+  /* Tiroir du panier. Téléphone ou écran bas : tout défile, total et bouton
+     collés en bas (un pied fixe complet prenait 37 % d'un écran de 844 px).
+     Ordinateur, tablette : seuls les articles défilent. */
+  .tiroir {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Au clavier, l'élément atteint ne se cache pas sous le total. */
+    scroll-padding-bottom: 170px;
+  }
+  .tiroir-pied {
+    @apply sticky bottom-0 border-t border-ligne;
+  }
+  .tiroir-articles {
+    flex: 1 0 auto;
+  }
+  .tiroir-rappel {
+    display: block;
+  }
+  @media (min-height: 720px) and (min-width: 640px) {
+    .tiroir {
+      overflow: visible;
+    }
+    .tiroir-articles {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .tiroir-pied {
+      position: static;
+      border-top: 0;
+    }
+    .tiroir-rappel {
+      display: none;
+    }
+  }
   /* Volets de la fiche (<details>) */
   .volet-fiche > summary {
     @apply flex min-h-[62px] cursor-pointer list-none items-center justify-between gap-4 py-4;

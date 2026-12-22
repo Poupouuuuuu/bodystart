@@ -3,7 +3,7 @@
 // ============================================================
 // Règles du 08/10/2026 :
 // - les blocs AUTOMATIQUES (complément des vedettes de l'accueil, suggestions
-//   sous une fiche, « Complète ta commande ») ne mettent jamais en avant les
+//   sous une fiche, « Tu peux ajouter » du panier) ne mettent jamais en avant les
 //   marques exclues ci-dessous. Elles restent au catalogue. Les vedettes de
 //   l'accueil choisies dans le metafield (lib/vedettes) font exception ;
 // - la carte cadeau n'y entre jamais non plus (22/12/2026) : ses ventes en
