@@ -47,6 +47,8 @@ const EXCLUSIONS = [
   /^\/assets\/images\//,
   // Logos : fichiers inchangés (image Open Graph, JSON-LD, en-tête).
   /^\/assets\/logos\//,
+  // Haut de l'accueil sur téléphone : 810 px, toujours servie entière.
+  /^\/accueil\/heros-tel/,
   // Les variantes elles-mêmes.
   /^\/tailles\//,
 ]

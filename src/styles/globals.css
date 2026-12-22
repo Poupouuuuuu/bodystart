@@ -55,6 +55,10 @@
   /* Courbe de sortie commune (decel forte, perçue comme physique) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
+  /* Marges latérales des pages (.pleine-largeur, .piste) */
+  --marge-gauche: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-left, 0px));
+  --marge-droite: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-right, 0px));
+
   /* Espacements */
   --section-padding: 5rem 0;
   --container-max: 1200px;
@@ -162,8 +166,62 @@
 
   /* Largeur entière, marges de la maquette (en-tête, pied de page). */
   .pleine-largeur {
-    padding-left: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-left, 0px));
-    padding-right: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-right, 0px));
+    padding-left: var(--marge-gauche);
+    padding-right: var(--marge-droite);
+  }
+
+  /* Rangée à faire glisser, posée dans .pleine-largeur : elle va jusqu'aux bords de l'écran. */
+  .piste {
+    @apply flex overflow-x-auto;
+    margin-left: calc(-1 * var(--marge-gauche));
+    margin-right: calc(-1 * var(--marge-droite));
+    padding-left: var(--marge-gauche);
+    padding-right: var(--marge-droite);
+    scroll-padding-left: var(--marge-gauche);
+    scrollbar-width: none;
+  }
+  .piste::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Boutons de la refonte : noir plein par défaut, inversé au survol.
+     `bouton-achat` (avec `survol-achat`) : ajout au panier et paiement seulement. */
+  .bouton {
+    @apply inline-flex min-h-[50px] items-center justify-center border-[1.5px] border-ink bg-ink px-7 text-center text-[16px] font-[650] leading-tight text-white transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .bouton-clair {
+    @apply bg-white text-ink;
+  }
+  .bouton-blanc {
+    @apply border-white bg-white text-ink;
+  }
+  .bouton-contour {
+    @apply border-white bg-transparent text-white;
+  }
+  .bouton-achat {
+    @apply border-achat bg-achat;
+  }
+  @media (hover: hover) {
+    .bouton:not(.bouton-clair, .bouton-blanc, .bouton-contour, .bouton-achat):hover,
+    .bouton-contour:hover {
+      @apply bg-white text-ink;
+    }
+    .bouton-clair:hover {
+      @apply bg-ink text-white;
+    }
+    .bouton-blanc:hover {
+      @apply bg-transparent text-white;
+    }
+  }
+
+  /* Onglets et filtres : contour gris, noir plein une fois choisi. */
+  .onglet {
+    @apply min-h-[44px] flex-none border-[1.5px] border-ligne px-[17px] text-[15px] font-[550] transition-colors duration-200 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white;
+  }
+  @media (hover: hover) {
+    .onglet:hover {
+      @apply border-ink;
+    }
   }
 
   .section {

@@ -41,6 +41,7 @@ const FOOTER_LINKS = {
   compte: [
     { label: 'Mon Compte', href: '/account' },
     { label: 'Mes Commandes', href: '/account?tab=orders' },
+    { label: 'Parrainage', href: '/parrainage' },
     { label: 'Guides nutrition', href: '/blog' },
     { label: 'Pourquoi BodyStart ?', href: '/pourquoi-bodystart' },
     { label: 'Livraison & Retours', href: '/livraison' },
