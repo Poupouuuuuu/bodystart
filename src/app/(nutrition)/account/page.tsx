@@ -34,10 +34,10 @@ type Tab = 'overview' | 'orders' | 'order-detail' | 'addresses' | 'profile' | 'r
 // Styles de statut (sémantiques, conservés) — sentence case géré côté rendu.
 const STATUS_MAP: Record<string, { label: string; style: string }> = {
   PAID: { label: 'Payé', style: 'bg-sage text-ink border-ligne' },
-  PENDING: { label: 'En attente', style: 'bg-amber-50 text-amber-700 border-amber-200' },
+  PENDING: { label: 'En attente', style: 'bg-white text-ink border-ink/30' },
   REFUNDED: { label: 'Remboursé', style: 'bg-canvas text-ink-mute border-spruce/15' },
-  FULFILLED: { label: 'Expédié', style: 'bg-blue-50 text-blue-700 border-blue-200' },
-  UNFULFILLED: { label: 'Préparation', style: 'bg-amber-50 text-amber-700 border-amber-200' },
+  FULFILLED: { label: 'Expédié', style: 'bg-ink text-white border-ink' },
+  UNFULFILLED: { label: 'Préparation', style: 'bg-white text-ink border-ink/30' },
 }
 const getStatus = (s: string) => STATUS_MAP[s] ?? { label: s, style: 'bg-canvas text-ink-mute border-spruce/15' }
 const STATUS_BADGE = 'text-[10px] font-semibold border px-2.5 py-1 rounded-full'
@@ -747,7 +747,7 @@ function AccountContent() {
                 ligne de flottaison : on tapait un onglet sans rien voir changer. */}
             <nav
               aria-label="Sections du compte"
-              className="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto snap-x pb-1"
+              className="lg:hidden -mx-4 px-4 flex gap-2 overflow-x-auto snap-x scroll-px-4 pb-1"
             >
               {[{ icon: User, label: 'Mon profil', tab: 'profile' as Tab, count: undefined as number | undefined }, ...navItems].map(
                 ({ icon: Icon, label, tab, count }) => (

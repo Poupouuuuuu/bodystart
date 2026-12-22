@@ -24,14 +24,11 @@ export default function StatutBoutique({ hours }: { hours: PlageHoraire[] }) {
     <span className="inline-flex min-h-[28px] items-center" aria-live="polite">
       {statut && (
         <span
-          className={cn(
-            'inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold',
-            statut.ouvert ? 'bg-sage text-spruce' : 'bg-terracotta/10 text-terracotta'
-          )}
+          className="inline-flex items-center gap-2 bg-sage px-3 py-1 text-[12px] font-semibold text-ink"
         >
           <span
             aria-hidden="true"
-            className={cn('h-1.5 w-1.5 rounded-rond', statut.ouvert ? 'bg-fresh' : 'bg-terracotta')}
+            className={cn('h-1.5 w-1.5 rounded-rond', statut.ouvert ? 'bg-ink' : 'border border-ink')}
           />
           {statut.libelle}
         </span>
