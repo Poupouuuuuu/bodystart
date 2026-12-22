@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { synchroniserBons } from '@/lib/fidelite/bons'
+import { acheteursRecents, synchroniserBons, synchroniserDiamant } from '@/lib/fidelite/bons'
 import { jourDeParis } from '@/lib/fidelite/dates'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
@@ -15,7 +15,7 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 //    texte de confidentialité de la carte).
 //
 // 3. Relevé gardé chaque lundi et au 31/12 (écrit dans la nuit, juste avant
-//    l'expiration). 4. Étiquettes de bons en retard.
+//    l'expiration). 4. Étiquettes de bons et du cadeau Diamant en retard.
 //
 // Ne fait rien tant que la cagnotte n'est pas ouverte, ni hors production.
 //
@@ -42,7 +42,8 @@ export async function GET(req: Request) {
     const expiration = await expirerCagnottes(supabase)
     const anonymisation = await anonymiserInactifs(supabase)
     const etiquettes = await synchroniserBons(supabase, await bonsEnRetard(supabase))
-    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes })
+    const diamant = await synchroniserDiamant(supabase, await acheteursRecents(supabase))
+    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes, diamant })
   } catch (err) {
     console.error('[fidelite/quotidien]', err)
     return NextResponse.json({ error: 'db' }, { status: 500 })

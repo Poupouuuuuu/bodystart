@@ -18,7 +18,7 @@ import { moneyStringToCents, type ShopifyOrderPayload } from '@/lib/loyalty/pars
 import { normalizeToE164, numeroDeFiche } from '@/lib/loyalty/phone'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { baseDeCagnotte, payeeEnCarteCadeau, type CommandeShopify, type TransactionShopify } from './base-commande'
-import { synchroniserBons } from './bons'
+import { synchroniserBons, synchroniserDiamant } from './bons'
 import { adherer, crediterAchat, ErreurCagnotte, ouvrir, utiliserBon, type Canal } from './moteur'
 import { bonDuCode } from './regles'
 import { lireTransactionsCommande } from './transactions-commande'
@@ -183,6 +183,7 @@ export async function traiterCommandePayee(
   }
   await tracer(client, r, remplacer)
   await synchroniserBons(client, touches)
+  await synchroniserDiamant(client, [r.customerId])
   return r
 }
 

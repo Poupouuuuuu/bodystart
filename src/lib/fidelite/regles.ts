@@ -3,11 +3,14 @@
 // jours de Paris.
 import { jourDeParis } from './dates'
 
+/** Toujours affichés « niveau Argent », jamais « Argent » seul à côté d'un montant. */
 export const NIVEAUX = [
-  { tauxBp: 300, seuilCents: 0 },
-  { tauxBp: 400, seuilCents: 30_000 },
-  { tauxBp: 500, seuilCents: 60_000 },
+  { nom: 'Argent', tauxBp: 300, seuilCents: 0 },
+  { nom: 'Or', tauxBp: 400, seuilCents: 30_000 },
+  { nom: 'Platine', tauxBp: 500, seuilCents: 60_000 },
+  { nom: 'Diamant', tauxBp: 500, seuilCents: 120_000 },
 ] as const
+export type NomNiveau = (typeof NIVEAUX)[number]['nom']
 
 export const CAGNOTTE = {
   /** 1er achat payé avec le numéro, une seule fois. */
@@ -40,12 +43,19 @@ export interface Achat {
 }
 
 export interface EtatNiveau {
+  nom: NomNiveau
   tauxBp: number
   /** Achats de l'année civile en cours. */
   anneeCents: number
   /** Niveau suivant et ce qu'il reste à acheter cette année pour l'atteindre. */
-  prochain: { tauxBp: number; manqueCents: number } | null
+  prochain: { nom: NomNiveau; tauxBp: number; manqueCents: number } | null
 }
+
+const anneeDeParis = (d: Date) => Number(jourDeParis(d).slice(0, 4))
+
+/** Achats d'une année civile de Paris, passés à cet instant. */
+const achatsDe = (achats: readonly Achat[], annee: number, maintenant: Date) =>
+  achats.reduce((s, x) => (x.le <= maintenant && x.montantCents > 0 && anneeDeParis(x.le) === annee ? s + Math.round(x.montantCents) : s), 0)
 
 /**
  * Niveau à un instant donné : le meilleur entre les achats de l'année écoulée
@@ -53,20 +63,53 @@ export interface EtatNiveau {
  * à la main, jamais une baisse.
  */
 export function niveau(achats: readonly Achat[], maintenant: Date, minimumBp = 0): EtatNiveau {
-  const annee = Number(jourDeParis(maintenant).slice(0, 4))
-  const total = (a: number) =>
-    achats.reduce((s, x) => (x.le <= maintenant && x.montantCents > 0 && Number(jourDeParis(x.le).slice(0, 4)) === a ? s + Math.round(x.montantCents) : s), 0)
+  const annee = anneeDeParis(maintenant)
   const rang = (cents: number) => NIVEAUX.findLastIndex((n) => cents >= n.seuilCents)
-  const anneeCents = total(annee)
-  const i = Math.max(rang(anneeCents), rang(total(annee - 1)))
+  const anneeCents = achatsDe(achats, annee, maintenant)
+  const i = Math.max(
+    rang(anneeCents),
+    rang(achatsDe(achats, annee - 1, maintenant)),
+    NIVEAUX.findIndex((n) => n.tauxBp >= minimumBp)
+  )
   const suivant = NIVEAUX[i + 1]
   return {
+    nom: NIVEAUX[i].nom,
     tauxBp: Math.max(NIVEAUX[i].tauxBp, minimumBp),
     anneeCents,
-    prochain: suivant ? { tauxBp: suivant.tauxBp, manqueCents: Math.max(0, suivant.seuilCents - anneeCents) } : null,
+    prochain: suivant ? { nom: suivant.nom, tauxBp: suivant.tauxBp, manqueCents: Math.max(0, suivant.seuilCents - anneeCents) } : null,
   }
 }
 
 /** Taux d'un achat : celui d'avant lui. L'achat qui franchit un seuil compte à l'ancien taux. */
 export const tauxDeLAchat = (le: Date, achats: readonly Achat[], minimumBp = 0): number =>
   niveau(achats.filter((a) => a.le < le), le, minimumBp).tauxBp
+
+/** Créatine 500 g offerte, une fois par année civile où les achats atteignent le seuil du niveau Diamant. */
+export interface CadeauDiamant {
+  annee: number
+  /** Code commun, réservé dans Shopify aux fiches qui portent l'étiquette, une fois par client. */
+  code: string
+  etiquette: string
+  /** Dernier jour du code : le 31 mars de l'année suivante. */
+  jusquAu: string
+}
+
+const cadeauDe = (annee: number): CadeauDiamant => ({
+  annee,
+  code: `DIAMANT${annee % 100}`,
+  etiquette: `cagnotte-diamant-${annee % 100}`,
+  jusquAu: `${annee + 1}-03-31`,
+})
+
+/** Années dont le cadeau peut encore servir : la précédente jusqu'au 31 mars, puis celle en cours. */
+export function anneesDiamant(maintenant: Date): CadeauDiamant[] {
+  const jour = jourDeParis(maintenant)
+  return [cadeauDe(anneeDeParis(maintenant) - 1), cadeauDe(anneeDeParis(maintenant))].filter((c) => jour <= c.jusquAu)
+}
+
+/** Atteint avec ces achats ? Un niveau Diamant gardé au 1er janvier ne redonne pas le cadeau. */
+export const diamantAtteint = (achats: readonly Achat[], annee: number, maintenant: Date) =>
+  achatsDe(achats, annee, maintenant) >= NIVEAUX[NIVEAUX.length - 1].seuilCents
+
+export const cadeauxDiamant = (achats: readonly Achat[], maintenant: Date): CadeauDiamant[] =>
+  anneesDiamant(maintenant).filter((c) => diamantAtteint(achats, c.annee, maintenant))

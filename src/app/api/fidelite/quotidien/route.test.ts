@@ -8,7 +8,7 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
   },
 }))
 const etiquettes = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes }))
+vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes, acheteursRecents: async () => ['c1'], synchroniserDiamant: async (_: unknown, ids: string[]) => ids.length }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ rpc }) }))
 
 import { GET } from './route'
@@ -62,6 +62,7 @@ describe('GET /api/fidelite/quotidien', () => {
       expiration: { clients: 2, expireCents: 750 },
       anonymisation: { clients: 1 },
       etiquettes: 1,
+      diamant: 1,
     })
     expect(etiquettes).toHaveBeenCalledWith(expect.anything(), ['c1'])
     expect(rpc.mock.calls.map((c) => c[0])).toEqual(['fidelite_ouvrir', 'fidelite_expirer', 'fidelite_anonymiser', 'fidelite_bons_en_retard'])

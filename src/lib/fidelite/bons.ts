@@ -4,7 +4,8 @@
 // quotidien rattrape un oubli.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { BONS, bonsPour } from './regles'
+import { debutUtile } from './carte'
+import { anneesDiamant, BONS, bonsPour, diamantAtteint } from './regles'
 
 const ETIQUETTES = `mutation EtiquettesCagnotte($id: ID!, $poser: [String!]!, $retirer: [String!]!) {
   tagsAdd(id: $id, tags: $poser) { userErrors { message } }
@@ -32,9 +33,51 @@ async function etiqueter(numero: string, poser: string[], retirer: string[]): Pr
 
 const numeros = (comptes: (string | null)[]) => [...new Set(comptes.flatMap((c) => (c ? [c.split('/').pop()!] : [])))]
 
-/** Départ du programme : ferme tous les bons. Un échec remonte, le départ attend. */
-export async function retirerBons(comptes: (string | null)[]): Promise<void> {
-  for (const numero of numeros(comptes)) await etiqueter(numero, [], BONS.map((b) => b.etiquette))
+/** Départ du programme : ferme tous les bons et le cadeau. Un échec remonte, le départ attend. */
+export async function retirerBons(comptes: (string | null)[], maintenant = new Date()): Promise<void> {
+  const etiquettes = [...BONS.map((b) => b.etiquette), ...anneesDiamant(maintenant).map((c) => c.etiquette)]
+  for (const numero of numeros(comptes)) await etiqueter(numero, [], etiquettes)
+}
+
+/**
+ * Cadeau du niveau Diamant : étiquette de l'année sur les fiches Shopify du
+ * client dès que ses achats de l'année l'atteignent, retirée si un
+ * remboursement le fait repasser dessous. Rejouable ; un échec attend le
+ * passage quotidien.
+ */
+export async function synchroniserDiamant(client: SupabaseClient, ids: (string | null | undefined)[], maintenant = new Date()): Promise<number> {
+  const uniques = [...new Set(ids.filter((i): i is string => !!i))]
+  if (uniques.length === 0) return 0
+  const [comptes, achats] = await Promise.all([
+    client.from('loyalty_customers').select('id, shopify_customer_id, shopify_caisse_id').in('id', uniques),
+    client
+      .from('loyalty_purchases')
+      .select('customer_id, eligible_cents, refunded_cents, purchased_at')
+      .in('customer_id', uniques)
+      .gte('purchased_at', debutUtile(maintenant).toISOString()),
+  ])
+  for (const r of [comptes, achats]) if (r.error) throw new Error(`[diamant] ${r.error.message}`)
+  const lignes = (achats.data ?? []) as { customer_id: string; eligible_cents: number; refunded_cents: number; purchased_at: string }[]
+  let faits = 0
+  for (const c of (comptes.data ?? []) as Pick<Ligne, 'id' | 'shopify_customer_id' | 'shopify_caisse_id'>[]) {
+    const siens = lignes.filter((l) => l.customer_id === c.id)
+    const total = (rembourse: boolean) =>
+      siens.map((l) => ({ le: new Date(l.purchased_at), montantCents: l.eligible_cents - (rembourse ? l.refunded_cents : 0) }))
+    const poser: string[] = []
+    const retirer: string[] = []
+    for (const { annee, etiquette } of anneesDiamant(maintenant)) {
+      if (diamantAtteint(total(true), annee, maintenant)) poser.push(etiquette)
+      else if (diamantAtteint(total(false), annee, maintenant)) retirer.push(etiquette)
+    }
+    if (poser.length + retirer.length === 0) continue
+    try {
+      for (const numero of numeros([c.shopify_customer_id, c.shopify_caisse_id])) await etiqueter(numero, poser, retirer)
+      faits++
+    } catch (err) {
+      console.error('[diamant] étiquette en retard pour une fiche :', err)
+    }
+  }
+  return faits
 }
 
 /** Une étiquette en retard ne fait jamais échouer un crédit : le passage quotidien recommence. */
@@ -80,4 +123,14 @@ export async function ecrireTelephone(gid: string, telephone: string): Promise<v
   } catch (err) {
     console.warn('[cagnotte] numéro non écrit sur la fiche Shopify :', err)
   }
+}
+
+/** Membres qui ont acheté depuis trois jours : leur étiquette Diamant est revue chaque nuit, si Shopify l'avait refusée. */
+export async function acheteursRecents(client: SupabaseClient, maintenant = new Date()): Promise<string[]> {
+  const { data, error } = await client
+    .from('loyalty_purchases')
+    .select('customer_id')
+    .gte('purchased_at', new Date(maintenant.getTime() - 3 * 864e5).toISOString())
+  if (error) throw new Error(`[diamant] ${error.message}`)
+  return [...new Set(((data ?? []) as { customer_id: string }[]).map((l) => l.customer_id))]
 }

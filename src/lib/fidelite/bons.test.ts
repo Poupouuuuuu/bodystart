@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const admin = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: admin }))
-import { synchroniserBons } from './bons'
+import { retirerBons, synchroniserBons, synchroniserDiamant } from './bons'
 
 const ok = { tagsAdd: { userErrors: [] }, tagsRemove: { userErrors: [] } }
 const update = vi.fn(() => ({ eq: vi.fn().mockResolvedValue({ error: null }) }))
@@ -40,5 +40,41 @@ describe('étiquettes de bons', () => {
     admin.mockResolvedValue({ ...ok, tagsAdd: { userErrors: [{ message: 'non' }] } })
     expect(await synchroniserBons(base([fiche()]), ['c'])).toBe(0)
     expect(update).not.toHaveBeenCalled()
+  })
+})
+
+describe('étiquette du cadeau Diamant', () => {
+  const LE = new Date('2028-02-01T12:00:00Z')
+  const achat = (le: string, eligible: number, rembourse = 0) => ({ customer_id: 'c', eligible_cents: eligible, refunded_cents: rembourse, purchased_at: le })
+  const base2 = (achats: object[], compte: object = {}) =>
+    ({
+      from: (table: string) => ({
+        select: () => ({
+          in: () =>
+            table === 'loyalty_purchases'
+              ? { gte: async () => ({ data: achats, error: null }) }
+              : Promise.resolve({ data: [{ id: 'c', shopify_customer_id: 'gid://shopify/Customer/42', shopify_caisse_id: null, ...compte }], error: null }),
+        }),
+      }),
+    }) as unknown as SupabaseClient
+
+  it('1 200 € l’an passé : étiquette de cette année-là, sur le compte et la fiche de caisse', async () => {
+    expect(await synchroniserDiamant(base2([achat('2027-12-30T12:00:00Z', 120_000)], { shopify_caisse_id: 'gid://shopify/Customer/43' }), ['c'], LE)).toBe(1)
+    expect(admin.mock.calls.map((c) => c[1])).toEqual(['42', '43'].map((n) => ({ id: `gid://shopify/Customer/${n}`, poser: ['cagnotte-diamant-27'], retirer: [] })))
+  })
+
+  it('un remboursement fait repasser dessous : étiquette retirée', async () => {
+    await synchroniserDiamant(base2([achat('2028-01-10T12:00:00Z', 130_000, 20_000)]), ['c'], LE)
+    expect(admin.mock.calls[0][1]).toMatchObject({ poser: [], retirer: ['cagnotte-diamant-28'] })
+  })
+
+  it('seuil jamais atteint : aucun appel à Shopify', async () => {
+    expect(await synchroniserDiamant(base2([achat('2028-01-10T12:00:00Z', 119_999)]), ['c'], LE)).toBe(0)
+    expect(admin).not.toHaveBeenCalled()
+  })
+
+  it('départ du programme : bons et cadeaux des deux années retirés', async () => {
+    await retirerBons(['42'], LE)
+    expect(admin.mock.calls[0][1].retirer).toEqual(['cagnotte-5', 'cagnotte-10', 'cagnotte-20', 'cagnotte-diamant-27', 'cagnotte-diamant-28'])
   })
 })
