@@ -83,17 +83,19 @@ export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
   }
 
   const admin = getLoyaltyAdminClient()
-  const SELECT = 'id, phone, email, first_name, referral_code, loyalty_balance_cents, has_first_purchase, referral_commission_until, shopify_customer_id'
+  const SELECT = 'id, phone, email, first_name, referral_code, loyalty_balance_cents, has_first_purchase, referral_commission_until, shopify_customer_id, created_at'
 
-  // 3. Lookup prioritaire par shopify_customer_id
+  // 3. Lookup prioritaire par compte Shopify. Deux formats en base : le gid
+  // (activation en ligne) et le numéro seul (fiche créée par une commande).
+  const numeroCompte = shopify.id.split('/').pop() ?? shopify.id
   const byShopifyId = await admin
     .from('loyalty_customers')
     .select(SELECT)
-    .eq('shopify_customer_id', shopify.id)
-    .maybeSingle()
-
-  if (byShopifyId.data) {
-    return { state: 'enrolled', shopify, customer: rowToCustomer(byShopifyId.data) }
+    .in('shopify_customer_id', [shopify.id, numeroCompte])
+  const siennes = byShopifyId.data ?? []
+  const sienne = siennes.find((l) => l.shopify_customer_id === shopify.id) ?? siennes[0]
+  if (sienne) {
+    return { state: 'enrolled', shopify, customer: rowToCustomer(sienne) }
   }
 
   // 4. Fallback : lookup par email
@@ -107,6 +109,15 @@ export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
     .maybeSingle()
 
   if (!byEmail.data) {
+    return { state: 'not_enrolled', shopify }
+  }
+
+  // Fiche déjà reliée à un autre compte : l'e-mail ne suffit pas si le compte
+  // connecté a été créé après elle. Le rattachement se fait en boutique.
+  if (
+    byEmail.data.shopify_customer_id &&
+    Date.parse(shopifyCustomer.createdAt) > Date.parse(byEmail.data.created_at)
+  ) {
     return { state: 'not_enrolled', shopify }
   }
 
