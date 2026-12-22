@@ -76,37 +76,58 @@ export const GET_CUSTOMER = `
           name
         }
       }
-      orders(first: 10, sortKey: PROCESSED_AT, reverse: true) {
+      orders(first: 20, sortKey: PROCESSED_AT, reverse: true) {
         nodes {
           id
           orderNumber
           processedAt
+          canceledAt
           financialStatus
           fulfillmentStatus
-          currentTotalPrice {
-            amount
-            currencyCode
+          currentTotalPrice { amount currencyCode }
+          totalPrice { amount currencyCode }
+          totalRefunded { amount currencyCode }
+          totalShippingPrice { amount currencyCode }
+          shippingDiscountAllocations { allocatedAmount { amount currencyCode } }
+          shippingAddress { city }
+          customAttributes { key value }
+          successfulFulfillments(first: 5) {
+            trackingCompany
+            trackingInfo(first: 3) { number url }
           }
-          lineItems(first: 5) {
+          lineItems(first: 20) {
             nodes {
               title
               quantity
+              currentQuantity
+              originalTotalPrice { amount currencyCode }
+              discountAllocations { allocatedAmount { amount currencyCode } }
               variant {
-                image {
-                  url
-                  altText
-                  width
-                  height
-                }
-                price {
-                  amount
-                  currencyCode
-                }
+                id
+                title
+                availableForSale
+                image { url altText width height }
+                price { amount currencyCode }
+                product { handle isGiftCard }
               }
             }
           }
         }
       }
+    }
+  }
+`
+
+/** Côté serveur, seulement pour reconnaître le client (lib/loyalty/session). */
+export const GET_CUSTOMER_SESSION = `
+  query GetCustomerSession($customerAccessToken: String!) {
+    customer(customerAccessToken: $customerAccessToken) {
+      id
+      email
+      firstName
+      lastName
+      phone
+      createdAt
     }
   }
 `

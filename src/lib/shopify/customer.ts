@@ -1,3 +1,4 @@
+import type { CommandeCompte } from '@/lib/compte'
 import { shopifyFetch } from './client'
 import {
   CUSTOMER_CREATE,
@@ -46,24 +47,8 @@ export interface CustomerAddress {
   name?: string
 }
 
-export interface CustomerOrder {
-  id: string
-  orderNumber: number
-  processedAt: string
-  financialStatus: string
-  fulfillmentStatus: string
-  currentTotalPrice: { amount: string; currencyCode: string }
-  lineItems: {
-    nodes: {
-      title: string
-      quantity: number
-      variant: {
-        image: { url: string; altText: string | null; width: number; height: number } | null
-        price: { amount: string; currencyCode: string }
-      } | null
-    }[]
-  }
-}
+/** Commande : champs et lecture dans lib/compte. */
+export type CustomerOrder = CommandeCompte
 
 const TOKEN_KEY = 'body-start-customer-token'
 

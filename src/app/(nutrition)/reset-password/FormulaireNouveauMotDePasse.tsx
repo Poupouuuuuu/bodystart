@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useCustomer } from '@/context/CustomerContext'
 import { setStoredToken } from '@/lib/shopify/customer'
-import { MESSAGES_COMPTE } from '@/lib/erreurs-compte'
+import { MESSAGES_COMPTE, MOT_DE_PASSE_MIN } from '@/lib/erreurs-compte'
 
 // Formulaire de /reset-password : le mot de passe part vers
 // /api/compte/mot-de-passe, qui lit le lien Shopify dans le cookie httpOnly.
@@ -83,7 +83,7 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           id="nouveau-mot-de-passe"
           type="password"
           required
-          minLength={5}
+          minLength={MOT_DE_PASSE_MIN}
           maxLength={40}
           autoComplete="new-password"
           aria-describedby="regles-mot-de-passe"
@@ -92,7 +92,7 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           onChange={(e) => setMotDePasse(e.target.value)}
         />
         <p id="regles-mot-de-passe" className="mt-2 text-[12px] text-ink-mute">
-          5 à 40 caractères, sans espace au début ni à la fin.
+          {MOT_DE_PASSE_MIN} à 40 caractères, sans espace au début ni à la fin.
         </p>
       </div>
       <div>
@@ -103,7 +103,7 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           id="confirmation-mot-de-passe"
           type="password"
           required
-          minLength={5}
+          minLength={MOT_DE_PASSE_MIN}
           maxLength={40}
           autoComplete="new-password"
           className={CHAMP}

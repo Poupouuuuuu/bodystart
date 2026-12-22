@@ -19,7 +19,7 @@ export type LoyaltyMeState =
       }
       recentTransactions: Array<{
         id: string
-        type: 'referral_commission' | 'spend' | 'adjustment' | 'import_credit'
+        type: string
         amountCents: number
         balanceAfterCents: number
         channel: 'in_store' | 'online'

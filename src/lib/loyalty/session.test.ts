@@ -63,9 +63,6 @@ describe('resolveLoyaltyForSession', () => {
       lastName: 'L',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
     mockSupabaseChain({
       data: {
@@ -99,9 +96,6 @@ describe('resolveLoyaltyForSession', () => {
       lastName: '',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
     // Ni par compte, ni par e-mail
     const maybeSingle = vi.fn()
@@ -128,9 +122,6 @@ describe('resolveLoyaltyForSession', () => {
       lastName: '',
       phone: null,
       createdAt: '2026-01-01',
-      defaultAddress: null,
-      addresses: { nodes: [] },
-      orders: { nodes: [] },
     })
     const updateEq = vi.fn().mockResolvedValue({ error: null })
     const update = vi.fn().mockReturnValue({ eq: updateEq })
@@ -172,7 +163,7 @@ describe('resolveLoyaltyForSession', () => {
       mockCookies('valid-token')
       vi.mocked(getCustomer).mockResolvedValue({
         id: `gid://shopify/Customer/${id}`, email: 'c@exemple.invalid', firstName: 'C', lastName: '', phone: null, createdAt,
-        defaultAddress: null, addresses: { nodes: [] }, orders: { nodes: [] },
+        
       })
       const parIds = vi.fn().mockResolvedValue({ data: parCompte, error: null })
       const maybeSingle = vi.fn().mockResolvedValue({ data: parEmail, error: null })
