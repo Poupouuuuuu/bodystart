@@ -198,9 +198,10 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       "Les pré-workouts se choisissent au comptoir de notre boutique de Coignières. On regarde avec toi l'heure de ta séance, ta tolérance à la caféine et ce que tu en prends déjà dans la journée (café, boissons énergisantes), puis on compare les étiquettes ensemble.",
     ],
     enBoutique: {
-      titre: 'Nos pré-workouts sont en boutique',
+      // L'adresse, les horaires et le téléphone sont dans la carte à côté.
+      titre: "D'autres pré-workouts en boutique",
       texte:
-        "Avec ou sans caféine, on les choisit avec toi au comptoir. Passe nous voir, ou appelle-nous pour savoir ce qu'on a en rayon avant de venir.",
+        'En ligne, une sélection sans stimulant. Le reste de nos pré-workouts se choisit au comptoir, avec nos conseils.',
     },
     // Liens calculés sur le stock (demande de l'Agent Digital du 21/11/2026) :
     // L-citrulline pure, bêta-alanine, shot avec caféine (lib/composer-pre-workout).

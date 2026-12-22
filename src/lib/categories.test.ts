@@ -23,7 +23,7 @@ describe('Pré-workout en boutique (décision de Gestion du 18/11/2026)', () => 
 
   it('la page existe toujours, avec son encadré boutique', () => {
     expect(cat).toBeDefined()
-    expect(cat?.enBoutique?.titre).toBe('Nos pré-workouts sont en boutique')
+    expect(cat?.enBoutique?.titre).toBe("D'autres pré-workouts en boutique")
   })
 
   it('liens « pour composer le tien » calculés sur le stock, aucun lien en dur', () => {

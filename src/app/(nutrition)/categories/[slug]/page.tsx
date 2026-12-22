@@ -9,8 +9,11 @@ import { buildPageMetadata } from '@/lib/seo'
 import { CATEGORY_PAGES, getCategoryPage, typesDuRayon } from '@/lib/categories'
 import ListeProduits from '@/components/liste/ListeProduits'
 import TeteListe from '@/components/liste/TeteListe'
+import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
 import BoutiqueConseil from '@/components/conseil/BoutiqueConseil'
+import SansCoupure from '@/components/ui/SansCoupure'
 import { catalogueDuSite } from '@/lib/shopify/recherche'
+import { RAYONS_AVEC_BLOC } from '@/lib/en-boutique'
 import { liensComposerPreWorkout, type LigneComposer } from '@/lib/composer-pre-workout'
 import { PICKUP_PROMISE } from '@/lib/shipping'
 import { frenchSpacing } from '@/lib/typo'
@@ -135,7 +138,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         >
           <div>
             <h2 id="en-boutique" className={TITRE_SECTION}>
-              {cat.enBoutique.titre}
+              <SansCoupure texte={cat.enBoutique.titre} />
             </h2>
             <p className="mt-3.5 max-w-[46ch]">{frenchSpacing(cat.enBoutique.texte)}</p>
           </div>
@@ -163,6 +166,8 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
           .
         </p>
       )}
+
+      {RAYONS_AVEC_BLOC.includes(cat.slug) && <AutresEnBoutique className="mt-[clamp(44px,5vw,76px)]" />}
 
       {/* Texte du rayon, en entier, sous la grille (maquette du 22/12/2026). */}
       <section

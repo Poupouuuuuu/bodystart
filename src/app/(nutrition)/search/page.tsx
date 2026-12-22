@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { rechercherProduits, type ResultatRecherche } from '@/lib/shopify/recherche'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
+import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
+import { rechercheEnBoutique } from '@/lib/en-boutique'
 import SearchBar from '@/components/ui/SearchBar'
 import { PackageSearch } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
@@ -119,6 +121,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
           </div>
         )}
       </div>
+
+      {rechercheEnBoutique(q) && <AutresEnBoutique />}
     </div>
   )
 }
