@@ -43,7 +43,7 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
             [
               "% de protéines",
               "Grammes de protéines pour 100 g de poudre, sur l'étiquette",
-              "Environ 80 % pour une concentrée, 90 % et plus pour une isolate"
+              "Environ 70 à 80 % pour une concentrée, 80 à 90 % pour une isolate"
             ],
             [
               "Digestion",

@@ -90,7 +90,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
             [
               "Protéines",
               "~70-80 %",
-              "≥ 90 %"
+              "Environ 80 à 90 %"
             ],
             [
               "Lactose",
