@@ -55,16 +55,16 @@ const ISOLATES = [
 ]
 const lire = (fiches: FicheComparable[], slug: string) =>
   lignesComparatif(fiches, getSousRayon(slug)!).map((l) =>
-    [l.nom, l.format, l.dose, l.proteines, l.kcal, l.prix].map((x) => x?.replace(/[\u00a0\u202f]/g, ' ')).join(' | ')
+    [l.nom, l.format, l.dose, l.proteines, l.kcal, l.prix, ...(l.prixEnergie ? [l.prixEnergie] : [])].map((x) => x?.replace(/[\u00a0\u202f]/g, ' ')).join(' | ')
   )
 
 describe('comparatif, sur les vraies fiches', () => {
-  it('gainers : par dose, doses entières, Critical Mass hors tableau', () => {
+  it('gainers : par dose, doses entières, triés au prix pour 1 000 kcal, Critical Mass hors tableau', () => {
     expect(lire(GAINERS, 'gainers')).toEqual([
-      'Metabolic Mass | 6 kg | 150 g | 42 g | 592 kcal | 2,00 €',
-      'Game Changer Mass | 3 kg | 150 g | 48 g | 599 kcal | 2,50 €',
-      'Mutant Mass | 6,8 kg | 280 g | 56 g | 1 100 kcal | 3,54 €',
-      'Mutant Mass | 2,27 kg | 280 g | 56 g | 1 100 kcal | 4,86 €',
+      'Mutant Mass | 6,8 kg | 280 g | 56 g | 1 100 kcal | 3,54 € | 3,22 €',
+      'Metabolic Mass | 6 kg | 150 g | 42 g | 592 kcal | 2,00 € | 3,37 €',
+      'Game Changer Mass | 3 kg | 150 g | 48 g | 599 kcal | 2,50 € | 4,17 €',
+      'Mutant Mass | 2,27 kg | 280 g | 56 g | 1 100 kcal | 4,86 € | 4,42 €',
     ])
   })
 
@@ -87,6 +87,12 @@ describe('comparatif, sur les vraies fiches', () => {
     const sans = (garde: RegExp) => ({ ...mutant, variants: { nodes: mutant.variants.nodes.map((v) => ({ ...v, availableForSale: garde.test(v.selectedOptions[1].value) })) } })
     expect(lire([sans(/6\.8/), ...autres], 'gainers').filter((l) => l.startsWith('Mutant'))).toHaveLength(1)
     expect(lire([sans(/jamais/), ...autres], 'gainers').filter((l) => l.startsWith('Mutant'))).toHaveLength(0)
+  })
+
+  it('gainer sans calories lisibles : dernière ligne, case vide', () => {
+    const sansKcal = { ...GAINERS[1], valeurs: { value: 'Nutriment | Pour 150 g (1 dose)\nProtéines | 42 g' } }
+    const l = lignesComparatif([sansKcal, GAINERS[2]], getSousRayon('gainers')!)
+    expect(l.map((x) => [x.nom, x.prixEnergie === null])).toEqual([['Game Changer Mass', false], ['Metabolic Mass', true]])
   })
 
   it('fiche sans valeurs : pas de ligne', () => {

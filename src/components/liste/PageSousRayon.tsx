@@ -107,6 +107,7 @@ export default async function PageSousRayon({ sousRayon: sr, siteUrl }: { sousRa
         <TableauComparatif
           lignes={lignes}
           base={sr.base}
+          energie={sr.energie}
           titre={sr.base === '30g' ? 'Comparer pour 30\u00a0g' : 'Comparer dose par dose'}
           notes={(sr.notes ?? []).filter((n) => lignes.some((l) => l.href.endsWith(`/${n.handle}`))).map((n) => n.texte)}
         />

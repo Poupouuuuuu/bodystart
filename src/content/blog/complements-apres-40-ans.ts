@@ -15,7 +15,7 @@ export const complementsApres40Ans: BlogArticle = {
   excerpt:
     "Après 40 ans, les priorités changent : les protéines pour préserver le muscle, la vitamine D et le magnésium comme fondations, la créatine pour les efforts intenses et répétés. On te donne l'ordre logique, avec des allégations honnêtes : un complément à la fois, choisi pour une vraie raison.",
   datePublished: '2026-07-17',
-  dateModified: '2026-10-15',
+  dateModified: '2026-12-22',
   sections: [
     {
       h2: 'Qu\'est-ce qui change vraiment après 40 ans ?',
@@ -73,7 +73,7 @@ export const complementsApres40Ans: BlogArticle = {
         },
         {
           type: 'p',
-          text: 'Pour le confort digestif, privilégie une forme bien tolérée comme le **bisglycinate**, à l\'inverse de l\'oxyde de magnésium bon marché qui laisse plus souvent des désagréments. Notre [Magnésium Bisglycinate DY](/products/magnesium-bisglycinate-dy-90-capsules) coche cette case ({{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}}). Le magnésium se prend volontiers le soir, dans le cadre d\'une routine de fin de journée.',
+          text: 'Pour le confort digestif, privilégie une forme bien tolérée comme le **bisglycinate**, à l\'inverse de l\'oxyde de magnésium bon marché qui laisse plus souvent des désagréments. Nos magnésiums sont au [rayon santé](/categories/sante). Le magnésium se prend volontiers le soir, dans le cadre d\'une routine de fin de journée.',
         },
       ],
     },
@@ -143,7 +143,6 @@ export const complementsApres40Ans: BlogArticle = {
   products: [
     { handle: 'whey-native-protimuscle', label: 'Whey Native Protimuscle' },
     { handle: 'vitamine-d3-k2-osavi-60-softgels', label: 'Vitamine D3 + K2 Osavi' },
-    { handle: 'magnesium-bisglycinate-dy-90-capsules', label: 'Magnésium Bisglycinate DY' },
   ],
   categories: [
     { slug: 'sante', label: 'Santé & bien-être' },

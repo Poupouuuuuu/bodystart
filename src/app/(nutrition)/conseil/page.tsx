@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   }),
   // Title exact (bypass du template '%s | BodyStart').
   title: {
-    absolute: 'Conseil nutrition gratuit à Coignières (78) | BodyStart Nutrition',
+    absolute: 'Conseil nutrition gratuit à Coignières (78) | BodyStart',
   },
 }
 

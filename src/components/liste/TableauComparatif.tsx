@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { LigneComparatif } from '@/lib/comparatif'
 import { frenchSpacing } from '@/lib/typo'
+import { cn } from '@/lib/utils'
 
 const CASE = 'whitespace-nowrap py-3.5 pl-3 text-right align-top tabular-nums min-[761px]:pl-6'
 
@@ -12,11 +13,14 @@ export default function TableauComparatif({
   lignes,
   titre,
   base,
+  energie = false,
   notes,
 }: {
   lignes: LigneComparatif[]
   titre: string
   base: 'dose' | '30g'
+  /** Colonne « Prix pour 1 000 kcal ». Sur téléphone, elle prend la place des protéines. */
+  energie?: boolean
   notes: string[]
 }) {
   const pour30 = base === '30g'
@@ -36,7 +40,7 @@ export default function TableauComparatif({
                 Dose
               </th>
             )}
-            <th scope="col" className="py-2.5 pl-3 text-right font-medium min-[761px]:pl-6">
+            <th scope="col" className={cn('py-2.5 pl-3 text-right font-medium min-[761px]:pl-6', energie && 'max-[760px]:hidden')}>
               Protéines
             </th>
             {!pour30 && (
@@ -47,6 +51,11 @@ export default function TableauComparatif({
             <th scope="col" className="py-2.5 pl-3 text-right font-medium min-[761px]:pl-6">
               {pour30 ? 'Prix pour 30\u00a0g' : 'Prix par dose'}
             </th>
+            {energie && (
+              <th scope="col" className="py-2.5 pl-3 text-right font-medium min-[761px]:pl-6">
+                Prix pour 1&nbsp;000&nbsp;kcal
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -63,9 +72,10 @@ export default function TableauComparatif({
                 </Link>
               </th>
               {!pour30 && <td className={`${CASE} max-[760px]:hidden`}>{l.dose}</td>}
-              <td className={CASE}>{l.proteines}</td>
+              <td className={cn(CASE, energie && 'max-[760px]:hidden')}>{l.proteines}</td>
               {!pour30 && <td className={CASE}>{l.kcal}</td>}
-              <td className={`${CASE} font-[650]`}>{l.prix}</td>
+              <td className={cn(CASE, !energie && 'font-[650]')}>{l.prix}</td>
+              {energie && <td className={`${CASE} font-[650]`}>{l.prixEnergie}</td>}
             </tr>
           ))}
         </tbody>

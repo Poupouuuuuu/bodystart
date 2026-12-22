@@ -40,7 +40,9 @@ export interface LigneComparatif {
   proteines: string | null
   kcal: string | null
   prix: string
-  /** Pour trier. */
+  /** Prix pour 1 000 kcal, si le rayon l'affiche et si la fiche donne les calories. */
+  prixEnergie: string | null
+  /** Pour trier : le prix pour 1 000 kcal s'il est affiché, sinon celui de la dose. */
   montant: number
 }
 
@@ -89,6 +91,8 @@ export function lignesComparatif(fiches: FicheComparable[], sr: SousRayon): Lign
       // Dose : doses entières du pot, comme sur la fiche. 30 g : au prorata, la dose des marques diffère.
       const doses = sr.base === '30g' ? contenu / dose : dosesEntieres(contenu, dose)
       if (doses < 1) continue
+      const parDose = prix / doses
+      const pour1000 = sr.energie && kcal ? (parDose / kcal) * 1000 : null
       lignes.push({
         cle: `${f.handle}-${contenu}`,
         href: `/products/${f.handle}`,
@@ -98,8 +102,10 @@ export function lignesComparatif(fiches: FicheComparable[], sr: SousRayon): Lign
         dose: grammes(dose),
         proteines: proteines === null ? null : mini < maxi ? `${chiffre(mini, 1)} à ${grammes(maxi)}` : grammes(proteines),
         kcal: kcal === null ? null : `${chiffre(kcal, 0)}\u00a0kcal`,
-        prix: euros(prix / doses),
-        montant: prix / doses,
+        prix: euros(parDose),
+        prixEnergie: pour1000 === null ? null : euros(pour1000),
+        // Calories illisibles : en fin de tableau.
+        montant: sr.energie ? (pour1000 ?? Infinity) : parDose,
       })
     }
   }

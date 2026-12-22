@@ -10,7 +10,7 @@ export const complementsDebutantMusculation: BlogArticle = {
   "metaDescription": "Débutant en musculation ? Commence par 2 compléments de base : whey (20-25 g/dose) et créatine (3-5 g/j). Budget, dosages et conseils pour bien démarrer.",
   "excerpt": "Pour débuter en musculation, deux compléments suffisent : une whey si tu n'atteins pas tes apports en protéines (1,6 à 2,2 g/kg/j) et de la créatine monohydrate à 3-5 g par jour. Tout le reste vient après, et seulement si ton assiette, ton sommeil et ton entraînement suivent déjà.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-10-10",
+  "dateModified": "2026-12-22",
   "sections": [
     {
       "h2": "Faut-il des compléments pour débuter la musculation ?",
@@ -73,8 +73,8 @@ export const complementsDebutantMusculation: BlogArticle = {
         {
           "type": "list",
           "items": [
-            "**Vitamine D en hiver** : la vitamine D contribue au fonctionnement normal du système immunitaire et au maintien d'une ossature normale. D'octobre à mars, l'ensoleillement en France permet rarement d'en synthétiser assez. Une formule comme la [Vitamin D3+K2 Evolite](/products/vitamin-d3-k2) à {{prix:vitamin-d3-k2|17,90 €}} couvre ce besoin saisonnier.",
-            "**Magnésium en cas de fatigue** : le magnésium contribue à réduire la fatigue et à un fonctionnement musculaire normal. La forme bisglycinate est appréciée pour sa bonne tolérance digestive. C'est celle du [Magnésium Bisglycinate DY Nutrition](/products/magnesium-bisglycinate-dy-90-capsules) à {{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}}.",
+            "**Vitamine D en hiver** : la vitamine D contribue au fonctionnement normal du système immunitaire et au maintien d'une ossature normale. D'octobre à mars, l'ensoleillement en France permet rarement d'en synthétiser assez. Une formule comme la [Vitamine D3 + K2 DY](/products/vitamin-d3-k2-dy-60-softgels) à {{prix:vitamin-d3-k2-dy-60-softgels|14,90 €}} couvre ce besoin saisonnier.",
+            "**Magnésium en cas de fatigue** : le magnésium contribue à réduire la fatigue et à un fonctionnement musculaire normal. La forme bisglycinate est appréciée pour sa bonne tolérance digestive. C'est cette forme qu'on a choisie au [rayon santé](/categories/sante).",
             "**Oméga 3 si tu manges peu de poisson gras** : l'EPA et le DHA contribuent à une fonction cardiaque normale (effet obtenu avec 250 mg d'EPA et de DHA par jour). Utile si le saumon, le maquereau ou les sardines passent rarement dans ton assiette."
           ]
         },
@@ -129,12 +129,12 @@ export const complementsDebutantMusculation: BlogArticle = {
             [
               "Vitamine D (optionnel, en hiver)",
               "Selon l'étiquette",
-              "Vitamin D3+K2 Evolite ({{prix:vitamin-d3-k2|17,90 €}})"
+              "Vitamine D3 + K2 DY ({{prix:vitamin-d3-k2-dy-60-softgels|14,90 €}})"
             ],
             [
               "Magnésium (optionnel, si fatigue)",
               "Selon l'étiquette",
-              "Magnésium Bisglycinate DY Nutrition ({{prix:magnesium-bisglycinate-dy-90-capsules|16,90 €}})"
+              "Voir le [rayon santé](/categories/sante)"
             ]
           ]
         },
@@ -200,8 +200,8 @@ export const complementsDebutantMusculation: BlogArticle = {
       "label": "Micronized Creatine Monohydrate (Dedicated)"
     },
     {
-      "handle": "vitamin-d3-k2",
-      "label": "Vitamine D3 + K2 (Evolite)"
+      "handle": "vitamin-d3-k2-dy-60-softgels",
+      "label": "Vitamine D3 + K2 (DY Nutrition)"
     }
   ],
   "categories": [
