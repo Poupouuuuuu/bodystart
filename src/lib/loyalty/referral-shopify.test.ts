@@ -29,20 +29,6 @@ beforeEach(() => {
 })
 
 describe('ensureReferralCodeShopify', () => {
-  it('après le 31/03/2027 à 23 h 59 (Paris) : aucun code Shopify créé, aucune lecture', async () => {
-    const from = vi.fn()
-    await ensureReferralCodeShopify({ from }, 'cust-0', 'BS-ZZZZZ', 'z@b.fr', new Date('2027-03-31T22:00:00Z'))
-    expect(from).not.toHaveBeenCalled()
-    expect(mockCreate).not.toHaveBeenCalled()
-  })
-
-  it('le 31/03/2027 à 23 h 59 (Paris) : encore créé', async () => {
-    mockCreate.mockResolvedValue('gid://last')
-    const from = vi.fn().mockReturnValueOnce(fakeQuery({ data: null })).mockReturnValueOnce(fakeQuery({ data: null }))
-    await ensureReferralCodeShopify({ from }, 'cust-9', 'BS-YYYYY', null, new Date('2027-03-31T21:59:00Z'))
-    expect(mockCreate).toHaveBeenCalledTimes(1)
-  })
-
   it('skip si le customer a déjà un code Shopify (idempotence)', async () => {
     const selectQ = fakeQuery({ data: { shopify_referral_discount_id: 'gid://existing' } })
     const from = vi.fn(() => selectQ)

@@ -121,13 +121,18 @@ describe('planRetours', () => {
 
 type Rpc = { data?: unknown; error?: { message: string } | null }
 
+const etiquettes = vi.hoisted(() => vi.fn())
+vi.mock('./bons', () => ({ synchroniserBons: etiquettes }))
+
 function fauxClient(dejaVus: string[], reponses: Rpc[] = [], erreurLecture: string | null = null) {
   const lecture = { table: '', colonne: '', valeurs: [] as string[] }
   const from = vi.fn((table: string) => {
-    lecture.table = table
+    if (table === 'loyalty_refunds_processed') lecture.table = table
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const q: any = {}
     q.select = vi.fn(() => q)
+    // Relecture des clients de la commande, pour leurs étiquettes de bons.
+    if (table !== 'loyalty_refunds_processed') return { select: () => ({ eq: async () => ({ data: [{ customer_id: 'c1' }], error: null }) }) }
     q.in = vi.fn((colonne: string, valeurs: string[]) => {
       lecture.colonne = colonne
       lecture.valeurs = valeurs
@@ -205,6 +210,7 @@ describe('traiterRetoursCommande', () => {
         { p_refund_ref: 'annulation-6123456789', p_order_ref: '6123456789', p_refunded_products_cents: 7400, p_order_products_cents: 7400 },
       ],
     ])
+    expect(etiquettes).toHaveBeenCalledWith(f.client, ['c1', 'c1'])
     expect(r.etapes[0].resultat).toEqual({
       traite: true,
       gainRetireCents: 81,

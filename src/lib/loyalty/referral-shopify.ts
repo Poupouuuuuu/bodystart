@@ -10,12 +10,7 @@
  * Ne throw JAMAIS : l'inscription doit réussir même si Shopify est down ;
  * l'échec est persisté (colonnes *_last_error / *_last_attempt_at) et
  * réparable via la vue loyalty_customers_with_failed_referral_code.
- *
- * Après le 31/03/2027 à 23 h 59 (heure de Paris), plus aucun code Shopify
- * n'est créé (décision du 14/12/2026, option A) : le code BS- reste le code
- * parrain affiché sur la carte, le filleul le donne à l'inscription.
  */
-import { FIN_CODES_BS } from '@/lib/fidelite/codes-bs'
 import { createReferralDiscountCode } from '@/lib/shopify/loyalty-discounts'
 
 // Client Supabase admin minimal (évite de figer le type généré)
@@ -26,10 +21,8 @@ export async function ensureReferralCodeShopify(
   supabase: SupabaseAdmin,
   customerId: string,
   referralCode: string,
-  email: string | null,
-  maintenant: Date = new Date()
+  email: string | null
 ): Promise<void> {
-  if (maintenant.getTime() >= Date.parse(FIN_CODES_BS)) return
   const attemptAt = new Date().toISOString()
   try {
     const { data: existing } = await supabase

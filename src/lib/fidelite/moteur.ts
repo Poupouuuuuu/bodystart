@@ -1,32 +1,17 @@
 /**
- * Moteur de cagnotte de la règle du 31/10 (E1b, 14/12/2026) : appels aux
- * fonctions SQL fidelite_* de la migration 00020, côté serveur uniquement,
- * avec le client service_role.
- *
- * Appelé seulement si FIDELITE_MOTEUR vaut « actif » en production
- * (moteurActif) : webhook orders/paid (commande-payee.ts), webhook des
- * remboursements et annulations (retours-commande.ts), cron quotidien. La
- * caisse passera dessus au lancement, à la place de finalize_order_loyalty.
- *
- * Ce qui ne dépend pas du choix remise ou carte cadeau (point 3.3) est ici :
- * taux de l'achat, gain, bonus, parrainage, utilisation (minimum, plafond),
- * retour, expiration, anonymisation. La base d'une commande Shopify est dans
- * base-commande.ts (elle ne dépend pas de ce choix non plus). La façon
- * d'appliquer la cagnotte au paiement et le non-cumul avec un code en % au
- * paiement viendront avec ce choix.
+ * Moteur de la cagnotte : appels aux fonctions SQL fidelite_* (migrations 00020
+ * à 00025), côté serveur, avec le client service_role. Ne tourne que si
+ * moteurActif() : cagnotte ouverte et production, jamais depuis un aperçu.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { chargerCarte } from './carte'
-import { CAGNOTTE, niveauPourUnAchat, regleActive, type Regle } from './regles'
+import { chargerFiche } from './carte'
+import { CAGNOTTE_OUVERTE } from './ouverture'
+import { CAGNOTTE, tauxDeLAchat } from './regles'
 
 export type Canal = 'online' | 'in_store'
 
 export type CodeErreurCagnotte =
-  | 'solde_insuffisant'
-  | 'sous_le_minimum'
-  | 'au_dessus_du_plafond'
   | 'client_anonymise'
-  | 'non_cumulable'
   | 'base'
 
 /** Refus du moteur (règle non respectée) ou erreur de base, avec un code stable. */
@@ -41,9 +26,6 @@ export class ErreurCagnotte extends Error {
 }
 
 const CODES_SQL: [string, CodeErreurCagnotte][] = [
-  ['insufficient_balance', 'solde_insuffisant'],
-  ['below_minimum', 'sous_le_minimum'],
-  ['above_cap', 'au_dessus_du_plafond'],
   ['customer_anonymized', 'client_anonymise'],
 ]
 
@@ -58,169 +40,86 @@ async function appeler<T>(client: SupabaseClient, fonction: string, args: Record
   return data as T
 }
 
-/**
- * Montant de cagnotte utilisable sur un ticket : 0 si un code en % est déjà
- * appliqué (non cumulable), sinon le solde dans la limite de 50 % du ticket,
- * et 0 si cela fait moins de 1 €.
- */
-export function montantUtilisableMax(disponibleCents: number, ticketCents: number, options: { codePourcentage?: boolean } = {}): number {
-  if (options.codePourcentage) return 0
-  if (!Number.isFinite(disponibleCents) || !Number.isFinite(ticketCents)) return 0
-  const max = Math.min(Math.floor(disponibleCents), Math.floor(ticketCents * CAGNOTTE.plafondTicketRatio))
-  return max >= CAGNOTTE.utilisationMinCents ? max : 0
-}
-
 export type EntreeAchat = {
   customerId: string
-  /** Référence unique de la commande (id Shopify, ou « caisse-… »). */
+  /** Référence unique de la commande (id Shopify). */
   orderRef: string
   canal: Canal
-  /** Base de la cagnotte (projet de CGV 12.2), en centimes. */
+  /** Payé pour les produits, après remises et bon. */
   baseCents: number
-  /** Instant de la vente. */
   le: Date
-  /** Code de parrainage saisi au 1er achat, s'il y en a un. */
   codeParrain?: string | null
-  /**
-   * Codes de réduction appliqués à la commande. Si le code du parrain y
-   * figure, le filleul a eu la remise de l'ancien code BS- (10 € dès 60 €,
-   * jusqu'au 31/03/2027) et ne touche pas les 5 € de parrainage (00021).
-   */
-  codesRemise?: Array<string | null | undefined> | null
-  staffUserId?: string | null
+  /** Codes de réduction de la commande : le filleul qui a eu les 10 € de l'ancien code BS- ne touche pas les 5 €. */
+  codesRemise?: string[]
 }
 
 export type ResultatAchat =
-  | { credite: false; raison: 'sans_carte' | 'carte_bloquee' | 'deja_traite'; tauxBp: number | null }
-  | {
-      credite: true
-      tauxBp: number
-      gainCents: number
-      finDeValidite: string
-      premierAchat: boolean
-      bonusDebloqueCents: number
-      /** Parrainage versé à l'acheteur (0 s'il a eu la remise BS-). */
-      parrainageFilleulCents: number
-      /** Parrainage versé à son parrain. */
-      parrainageParrainCents: number
-      remiseBsEue: boolean
-      parrainId: string | null
-      soldeCents: number
-      detteCents: number
-    }
+  | { credite: false; raison: 'sans_carte' | 'carte_bloquee' | 'deja_traite' }
+  | { credite: true; tauxBp: number; gainCents: number; bonusCents: number; parrainageCents: number; commissionCents: number; parrainId: string | null; soldeCents: number }
 
-type RetourAchatSql = {
-  idempotent_skip: boolean
-  earned_cents?: number
-  expires_at?: string
-  is_first_purchase?: boolean
-  welcome_bonus_unlocked_cents?: number
-  referral_bonus_cents?: number
-  referee_bonus_cents?: number
-  referee_had_bs_discount?: boolean
-  referrer_id?: string | null
-  balance_cents?: number
-  debt_cents?: number
-}
-
-/** Codes de réduction sans vides ni doublons ; null si non transmis. */
-function codesNettoyes(codes: EntreeAchat['codesRemise']): string[] | null {
-  if (!codes) return null
-  return [...new Set(codes.map((c) => (typeof c === 'string' ? c.trim().toUpperCase() : '')).filter((c) => c.length > 0))]
-}
-
-/**
- * Crédite la cagnotte d'un achat payé. Le taux est celui du client avant cet
- * achat (règle active), minimum manuel compris. Sans carte, ou carte bloquée,
- * rien n'est crédité.
- */
-export async function crediterAchat(client: SupabaseClient, entree: EntreeAchat, regle: Regle = regleActive()): Promise<ResultatAchat> {
-  const donnees = await chargerCarte(client, entree.customerId, entree.le)
-  if (!donnees) return { credite: false, raison: 'sans_carte', tauxBp: null }
-  if (donnees.carte.statut !== 'active') return { credite: false, raison: 'carte_bloquee', tauxBp: null }
-
-  const { tauxBp } = niveauPourUnAchat(
-    regle,
-    { le: entree.le, montantCents: entree.baseCents },
-    { carteCreeeLe: donnees.carte.debutLe, achats: donnees.achats, tauxMinimumBp: donnees.carte.tauxMinimumBp }
-  )
-
-  const r = await appeler<RetourAchatSql>(client, 'fidelite_crediter_achat', {
-    p_customer_id: entree.customerId,
-    p_order_ref: entree.orderRef,
-    p_channel: entree.canal,
-    p_eligible_cents: Math.max(0, Math.round(entree.baseCents)),
+/** Crédite un achat payé, au taux d'avant cet achat. Sans fiche, ou fiche bloquée : rien. */
+export async function crediterAchat(client: SupabaseClient, e: EntreeAchat): Promise<ResultatAchat> {
+  const fiche = await chargerFiche(client, e.customerId, e.le)
+  if (!fiche) return { credite: false, raison: 'sans_carte' }
+  if (!fiche.active) return { credite: false, raison: 'carte_bloquee' }
+  const tauxBp = tauxDeLAchat(e.le, fiche.achats, fiche.tauxMinimumBp)
+  const r = await appeler<{
+    idempotent_skip: boolean
+    earned_cents: number
+    welcome_bonus_unlocked_cents: number
+    referee_bonus_cents: number
+    commission_cents: number
+    referrer_id: string | null
+    balance_cents: number
+  }>(client, 'fidelite_crediter_achat', {
+    p_customer_id: e.customerId,
+    p_order_ref: e.orderRef,
+    p_channel: e.canal,
+    p_eligible_cents: Math.max(0, Math.round(e.baseCents)),
     p_rate_bp: tauxBp,
-    p_purchased_at: entree.le.toISOString(),
-    p_referred_by_code_used: entree.codeParrain?.trim().toUpperCase() || null,
-    p_staff_user_id: entree.staffUserId ?? null,
+    p_purchased_at: e.le.toISOString(),
+    p_referred_by_code_used: e.codeParrain?.trim().toUpperCase() || null,
     p_referral_bonus_cents: CAGNOTTE.parrainageCents,
-    p_discount_codes: codesNettoyes(entree.codesRemise),
+    p_discount_codes: (e.codesRemise ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean),
+    p_welcome_cents: CAGNOTTE.bienvenueCents,
+    p_referral_min_cents: CAGNOTTE.parrainageDesCents,
+    p_commission_bp: CAGNOTTE.commissionBp,
   })
-  if (r.idempotent_skip) return { credite: false, raison: 'deja_traite', tauxBp }
-
+  if (r.idempotent_skip) return { credite: false, raison: 'deja_traite' }
   return {
     credite: true,
     tauxBp,
-    gainCents: r.earned_cents ?? 0,
-    finDeValidite: r.expires_at ?? '',
-    premierAchat: r.is_first_purchase ?? false,
-    bonusDebloqueCents: r.welcome_bonus_unlocked_cents ?? 0,
-    parrainageFilleulCents: r.referee_bonus_cents ?? 0,
-    parrainageParrainCents: r.referral_bonus_cents ?? 0,
-    remiseBsEue: r.referee_had_bs_discount ?? false,
-    parrainId: r.referrer_id ?? null,
-    soldeCents: r.balance_cents ?? 0,
-    detteCents: r.debt_cents ?? 0,
+    gainCents: r.earned_cents,
+    bonusCents: r.welcome_bonus_unlocked_cents,
+    parrainageCents: r.referee_bonus_cents,
+    commissionCents: r.commission_cents,
+    parrainId: r.referrer_id,
+    soldeCents: r.balance_cents,
   }
 }
 
-export type EntreeUtilisation = {
-  customerId: string
-  orderRef: string
-  montantCents: number
-  canal: Canal
-  /** Ticket de référence pour le plafond de 50 %. */
-  ticketCents: number
-  /** Un code en % est appliqué : la cagnotte n'est pas cumulable. */
-  codePourcentage?: boolean
-  staffUserId?: string | null
-}
-
-/** Utilise la cagnotte sur une commande. Refus : ErreurCagnotte avec le code de la règle. */
-export async function utiliserCagnotte(
-  client: SupabaseClient,
-  entree: EntreeUtilisation
-): Promise<{ dejaTraite: boolean; soldeCents: number | null }> {
-  if (entree.codePourcentage) {
-    throw new ErreurCagnotte('non_cumulable', '[utiliserCagnotte] non cumulable avec un code en %')
-  }
-  const r = await appeler<{ idempotent_skip: boolean; balance_cents?: number }>(client, 'fidelite_utiliser', {
-    p_customer_id: entree.customerId,
-    p_order_ref: entree.orderRef,
-    p_amount_cents: Math.round(entree.montantCents),
-    p_channel: entree.canal,
-    p_ticket_cents: Math.round(entree.ticketCents),
-    p_staff_user_id: entree.staffUserId ?? null,
-    p_min_cents: CAGNOTTE.utilisationMinCents,
-    p_cap_ratio: CAGNOTTE.plafondTicketRatio,
+/** Débite un bon déjà déduit par Shopify. Jamais refusé : le manque devient une dette. */
+export const utiliserBon = (client: SupabaseClient, e: { customerId: string; orderRef: string; cents: number; canal: Canal }) =>
+  appeler<{ idempotent_skip: boolean; debt_added_cents?: number }>(client, 'fidelite_utiliser_bon', {
+    p_customer_id: e.customerId,
+    p_order_ref: e.orderRef,
+    p_amount_cents: e.cents,
+    p_channel: e.canal,
   })
-  return { dejaTraite: r.idempotent_skip, soldeCents: r.balance_cents ?? null }
-}
 
-export type EntreeRetour = {
-  /** Référence unique du remboursement (id Shopify du refund, ou « caisse-… »). */
-  refundRef: string
-  orderRef: string
-  /** Part de la base de la cagnotte remboursée par ce remboursement. */
-  baseRembourseeCents: number
-  /** Cagnotte utilisée à recréditer, si on la connaît ; sinon prorata de la base. */
-  cagnotteARecrediterCents?: number | null
-}
+/** Au premier passage après l'ouverture : reprend les membres et les soldes actuels. Ensuite, ne fait rien. */
+export const ouvrir = (client: SupabaseClient) => appeler<{ deja_ouverte: boolean }>(client, 'fidelite_ouvrir', {})
 
-export type ResultatRetour =
-  | { traite: false; raison: 'deja_traite' | 'commande_inconnue' }
-  | { traite: true; gainRetireCents: number; detteAjouteeCents: number; cagnotteRecrediteeCents: number; soldeCents: number; detteCents: number }
+/** Fiche d'un nouveau membre et date de son accord ; sans effet s'il l'a déjà. */
+export async function adherer(client: SupabaseClient, customerId: string, canal: 'site' | 'boutique'): Promise<void> {
+  await appeler(client, 'fidelite_creer_carte', { p_customer_id: customerId, p_bonus_cents: 0 })
+  const { error } = await client
+    .from('loyalty_customers')
+    .update({ accord_le: new Date().toISOString(), accord_canal: canal })
+    .eq('id', customerId)
+    .is('accord_le', null)
+  if (error) throw new ErreurCagnotte('base', `[adherer] ${error.message}`)
+}
 
 type RetourSql = {
   idempotent_skip: boolean
@@ -232,16 +131,9 @@ type RetourSql = {
   debt_cents?: number
 }
 
-/** Retour : retire la cagnotte gagnée (dette si déjà utilisée) et recrédite la cagnotte utilisée. */
-export async function retourAchat(client: SupabaseClient, entree: EntreeRetour): Promise<ResultatRetour> {
-  const r = await appeler<RetourSql>(client, 'fidelite_retour', {
-    p_refund_ref: entree.refundRef,
-    p_order_ref: entree.orderRef,
-    p_refunded_eligible_cents: Math.max(0, Math.round(entree.baseRembourseeCents)),
-    p_spend_recredit_cents: entree.cagnotteARecrediterCents == null ? null : Math.max(0, Math.round(entree.cagnotteARecrediterCents)),
-  })
-  return resultatRetour(r)
-}
+export type ResultatRetour =
+  | { traite: false; raison: 'deja_traite' | 'commande_inconnue' }
+  | { traite: true; gainRetireCents: number; detteAjouteeCents: number; cagnotteRecrediteeCents: number; soldeCents: number; detteCents: number }
 
 export type EntreeRetourCumule = {
   /** Référence unique du remboursement (id Shopify du refund, ou « annulation-<commande> »). */
@@ -285,23 +177,6 @@ function resultatRetour(r: RetourSql): ResultatRetour {
   }
 }
 
-/**
- * Crée la carte d'un client (idempotent) avec le bonus de bienvenue, bloqué
- * jusqu'au 1er achat payé. `debutLe` : début de l'ancienneté (reprise des
- * membres actuels) ; `bonusCents` : 0 pour ne pas en donner.
- */
-export async function creerCarte(
-  client: SupabaseClient,
-  entree: { customerId: string; bonusCents?: number; debutLe?: Date | null }
-): Promise<{ creee: boolean; numero: string }> {
-  const r = await appeler<{ created: boolean; card_number: string }>(client, 'fidelite_creer_carte', {
-    p_customer_id: entree.customerId,
-    p_bonus_cents: entree.bonusCents ?? CAGNOTTE.bonusCreationCents,
-    p_started_at: entree.debutLe ? entree.debutLe.toISOString() : null,
-  })
-  return { creee: r.created, numero: r.card_number }
-}
-
 /** Met à zéro les lots arrivés à échéance (cron quotidien). */
 export async function expirerCagnottes(client: SupabaseClient): Promise<{ clients: number; expireCents: number }> {
   const r = await appeler<{ customers: number; expired_cents: number }>(client, 'fidelite_expirer', {})
@@ -320,10 +195,12 @@ export async function anonymiserInactifs(client: SupabaseClient, limite = 500): 
   return { clients: r.customers }
 }
 
-/**
- * Le moteur ne tourne qu'en production, et seulement une fois activé
- * (FIDELITE_MOTEUR=actif, au lancement). Jamais depuis un aperçu Vercel.
- */
-export function moteurActif(env: Record<string, string | undefined> = process.env): boolean {
-  return env.VERCEL_ENV === 'production' && env.FIDELITE_MOTEUR === 'actif'
-}
+export const moteurActif = (): boolean => CAGNOTTE_OUVERTE && process.env.VERCEL_ENV === 'production'
+
+/** Relevé sans donnée personnelle (équipe, Finances). `garder` : l'enregistre à la date du jour de Paris. */
+export const releve = (client: SupabaseClient, garder = false) =>
+  appeler<Record<string, unknown>>(client, garder ? 'fidelite_enregistrer_releve' : 'fidelite_releve', {})
+
+/** Fiches dont les étiquettes de bons ne correspondent plus au solde. */
+export const bonsEnRetard = async (client: SupabaseClient): Promise<string[]> =>
+  ((await appeler<{ id: string }[] | null>(client, 'fidelite_bons_en_retard', {})) ?? []).map((l) => l.id)

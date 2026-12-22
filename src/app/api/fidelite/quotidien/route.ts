@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server'
-import { anonymiserInactifs, expirerCagnottes, moteurActif } from '@/lib/fidelite/moteur'
+import { synchroniserBons } from '@/lib/fidelite/bons'
+import { jourDeParis } from '@/lib/fidelite/dates'
+import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 
@@ -12,9 +14,10 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 // 2. Anonymisation des membres sans achat depuis 3 ans (durée annoncée dans le
 //    texte de confidentialité de la carte).
 //
-// Ne fait rien tant que le moteur n'est pas activé (FIDELITE_MOTEUR=actif, au
-// lancement de la carte), ni ailleurs qu'en production : un aperçu n'écrit
-// jamais en base.
+// 3. Relevé gardé chaque lundi et au 31/12 (écrit dans la nuit, juste avant
+//    l'expiration). 4. Étiquettes de bons en retard.
+//
+// Ne fait rien tant que la cagnotte n'est pas ouverte, ni hors production.
 //
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 
@@ -30,9 +33,16 @@ export async function GET(req: Request) {
 
   const supabase = getLoyaltyAdminClient()
   try {
+    await ouvrir(supabase)
+    // Avant l'expiration : dans la nuit du 31/12 au 1er janvier, le relevé montre
+    // la cagnotte encore entière, à la date du 31/12.
+    const jour = jourDeParis(new Date())
+    const garde = jour.endsWith('-01-01') || new Date(`${jour}T12:00:00Z`).getUTCDay() === 1
+    if (garde) await releve(supabase, true)
     const expiration = await expirerCagnottes(supabase)
     const anonymisation = await anonymiserInactifs(supabase)
-    return NextResponse.json({ ok: true, actif: true, expiration, anonymisation })
+    const etiquettes = await synchroniserBons(supabase, await bonsEnRetard(supabase))
+    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes })
   } catch (err) {
     console.error('[fidelite/quotidien]', err)
     return NextResponse.json({ error: 'db' }, { status: 500 })

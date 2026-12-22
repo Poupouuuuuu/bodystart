@@ -1,6 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }))
+// Interrupteur piloté par la variable, pour tester ouverte et éteinte.
+vi.mock('@/lib/fidelite/ouverture', () => ({
+  get CAGNOTTE_OUVERTE() {
+    return process.env.FIDELITE_MOTEUR === 'actif'
+  },
+}))
+const etiquettes = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ rpc }) }))
 
 import { GET } from './route'
@@ -16,11 +24,17 @@ beforeEach(() => {
   rpc.mockReset().mockImplementation(async (fonction: string) => {
     if (fonction === 'fidelite_expirer') return { data: { customers: 2, expired_cents: 750 }, error: null }
     if (fonction === 'fidelite_anonymiser') return { data: { customers: 1 }, error: null }
-    return { data: null, error: { message: 'inconnue' } }
+    if (fonction === 'fidelite_bons_en_retard') return { data: [{ id: 'c1' }], error: null }
+    return { data: {}, error: null }
   })
+  etiquettes.mockReset().mockResolvedValue(1)
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date('2027-03-02T23:15:00Z') })
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
-afterEach(() => vi.unstubAllEnvs())
+afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllEnvs()
+})
 
 describe('GET /api/fidelite/quotidien', () => {
   it('sans le secret du cron : 401, rien en base', async () => {
@@ -44,11 +58,24 @@ describe('GET /api/fidelite/quotidien', () => {
     expect(await res.json()).toEqual({
       ok: true,
       actif: true,
+      releve: false,
       expiration: { clients: 2, expireCents: 750 },
       anonymisation: { clients: 1 },
+      etiquettes: 1,
     })
-    expect(rpc).toHaveBeenNthCalledWith(1, 'fidelite_expirer', {})
-    expect(rpc).toHaveBeenNthCalledWith(2, 'fidelite_anonymiser', { p_years: 3, p_limit: 500 })
+    expect(etiquettes).toHaveBeenCalledWith(expect.anything(), ['c1'])
+    expect(rpc.mock.calls.map((c) => c[0])).toEqual(['fidelite_ouvrir', 'fidelite_expirer', 'fidelite_anonymiser', 'fidelite_bons_en_retard'])
+    expect(rpc).toHaveBeenCalledWith('fidelite_anonymiser', { p_years: 3, p_limit: 500 })
+  })
+
+  it.each([
+    ['nuit du dimanche au lundi', '2027-03-07T23:15:00Z'],
+    ['nuit du 31/12 au 1er janvier', '2027-12-31T23:15:00Z'],
+  ])('%s : relevé gardé avant l’expiration', async (_, quand) => {
+    vi.setSystemTime(new Date(quand))
+    expect((await (await call(`Bearer ${SECRET}`)).json()).releve).toBe(true)
+    const appels = rpc.mock.calls.map((c) => c[0])
+    expect(appels.indexOf('fidelite_enregistrer_releve')).toBeLessThan(appels.indexOf('fidelite_expirer'))
   })
 
   it('erreur de base : 500 (Vercel la journalise)', async () => {

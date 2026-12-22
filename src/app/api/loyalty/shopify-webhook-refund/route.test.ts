@@ -15,6 +15,12 @@ const m = vi.hoisted(() => ({
   reverseAmbSpend: vi.fn(),
 }))
 
+// Interrupteur piloté par la variable, pour tester ouverte et éteinte.
+vi.mock('@/lib/fidelite/ouverture', () => ({
+  get CAGNOTTE_OUVERTE() {
+    return process.env.FIDELITE_MOTEUR === 'actif'
+  },
+}))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: m.client }))
 vi.mock('@/lib/loyalty/revoke', () => ({ revokeReferralReward: m.revokeReferral, reverseLoyaltySpend: m.reverseSpend }))
@@ -122,10 +128,20 @@ describe('POST /api/loyalty/shopify-webhook-refund, moteur de la carte actif (pr
     for (const f of leviers()) expect(f).not.toHaveBeenCalled()
   })
 
-  it('remboursement total : nouveau moteur, puis les leviers pour ce qui date d’avant la bascule', async () => {
+  it('remboursement total : le nouveau moteur, et les ambassadeurs comme avant', async () => {
     const res = await appeler(TOTAL)
-    expect(await res.json()).toEqual({ ok: true, ...LEVIERS, moteur: MOTEUR })
+    expect(await res.json()).toEqual({ ok: true, ...LEVIERS, result: null, loyalty_spend: null, moteur: MOTEUR })
     expect(m.traiter).toHaveBeenCalledWith(CLIENT, TOTAL)
+    // Sinon la commission et le bon seraient repris deux fois.
+    expect(m.revokeReferral).not.toHaveBeenCalled()
+    expect(m.reverseSpend).not.toHaveBeenCalled()
+    expect(m.revokeAmb).toHaveBeenCalledWith(CLIENT, '6123456789')
+    expect(m.reverseAmbSpend).toHaveBeenCalledWith(CLIENT, '6123456789')
+  })
+
+  it('commande d’avant l’ouverture, inconnue du nouveau moteur : l’ancien fait tout', async () => {
+    m.traiter.mockResolvedValue({ ...MOTEUR, issue: 'commande_inconnue', etapes: [] })
+    await appeler(TOTAL)
     for (const f of leviers()) expect(f).toHaveBeenCalledWith(CLIENT, '6123456789')
   })
 

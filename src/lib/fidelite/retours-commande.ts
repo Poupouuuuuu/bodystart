@@ -32,6 +32,7 @@
  *     La façon de l'utiliser au paiement dépend du point 3.3.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { synchroniserBons } from './bons'
 import { netLigneCents, quantiteLigne, type CommandeShopify, type LigneCommandeShopify } from './base-commande'
 import { retourCumule, type ResultatRetour } from './moteur'
 
@@ -200,5 +201,9 @@ export async function traiterRetoursCommande(
     }
     etapes.push({ refundRef: e.refundRef, resultat })
   }
+  const { data: lots, error: e } = await client.from('loyalty_lots').select('customer_id').eq('order_ref', plan.orderRef)
+  const { data: bons, error: e2 } = await client.from('loyalty_order_spends').select('customer_id').eq('order_ref', plan.orderRef)
+  if (e ?? e2) console.error('[retours] étiquettes non relues :', (e ?? e2)!.message)
+  await synchroniserBons(client, [...(lots ?? []), ...(bons ?? [])].map((l) => (l as { customer_id: string }).customer_id))
   return { issue: 'traite', etapes, ...base }
 }

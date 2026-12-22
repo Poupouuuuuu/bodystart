@@ -78,6 +78,9 @@ export async function POST(req: Request) {
     }
   }
   const avecMoteur = moteur ? { moteur } : {}
+  // Commande du nouveau programme : l'ancien moteur la retrouverait par son id
+  // et reprendrait une deuxième fois la commission et le bon.
+  const dejaRepris = moteur?.issue === 'traite' || moteur?.issue === 'deja_traite'
 
   const financialStatus = String(payload?.financial_status ?? '')
   if (financialStatus !== 'refunded') {
@@ -102,10 +105,10 @@ export async function POST(req: Request) {
     // NB : commission parrain ET dépense fidélité peuvent coexister sur la
     // même commande (le filleul a payé avec sa cagnotte + code parrain lié).
     const [referral, ambassador, ambassadorSpend, loyaltySpend] = await Promise.all([
-      revokeReferralReward(supabase, orderId),
+      dejaRepris ? null : revokeReferralReward(supabase, orderId),
       revokeAmbassadorCommission(supabase, orderId),
       reverseAmbassadorSpend(supabase, orderId),
-      reverseLoyaltySpend(supabase, orderId),
+      dejaRepris ? null : reverseLoyaltySpend(supabase, orderId),
     ])
     return NextResponse.json({
       ok: true,

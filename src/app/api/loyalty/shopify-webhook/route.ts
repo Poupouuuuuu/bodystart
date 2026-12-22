@@ -22,8 +22,8 @@
  *
  * Idempotence cote Postgres via loyalty_processed_orders.
  *
- * Carte de fidélité (moteur du 31/10, 14/12/2026) : si moteurActif()
- * (production ET FIDELITE_MOTEUR=actif), après les blocs ambassadeur, la
+ * Nouvelle cagnotte (règle du 22/12/2026) : si moteurActif()
+ * (ouverte ET production), après les blocs ambassadeur, la
  * commande part dans traiterCommandePayee (lib/fidelite/commande-payee.ts) à
  * la place des étapes 3 à 8. Moteur coupé (aujourd'hui, et toujours en
  * aperçu), rien ne change : route.test.ts le vérifie.
@@ -211,7 +211,7 @@ export async function POST(req: Request) {
     ambassadorSpendResult = { spend: 'error', detail: err instanceof Error ? err.message : 'unknown' }
   }
 
-  // ─── Carte de fidélité : moteur du 31/10, seulement s'il est actif ───
+  // ─── Carte de fidélité : nouvelle cagnotte, seulement si elle est ouverte ───
   if (moteurActif()) {
     try {
       const moteur = await traiterCommandePayee(supabase, ambPayload)

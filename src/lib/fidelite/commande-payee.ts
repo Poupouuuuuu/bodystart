@@ -1,39 +1,25 @@
 /**
- * Carte de fidélité : commande Shopify payée (webhook orders/paid) → cagnotte
- * du moteur du 31/10 (14/12/2026).
+ * Commande Shopify payée → cagnotte. Appelé par /api/loyalty/shopify-webhook
+ * seulement si moteurActif() ; sinon l'ancien moteur fait comme avant.
  *
- * Appelé par /api/loyalty/shopify-webhook SEULEMENT si moteurActif() (production
- * et FIDELITE_MOTEUR=actif). Moteur coupé, le webhook fait exactement ce qu'il
- * fait aujourd'hui (finalize_order_loyalty) et ce fichier n'est pas appelé.
+ *   1. Client : son compte Shopify, jamais le téléphone tapé pour la livraison.
+ *      En boutique, un client rattaché à la vente avec un numéro devient membre
+ *      s'il ne l'est pas (CGV 13.1). En ligne, il faut avoir activé sa cagnotte.
+ *   2. Bon BON5, BON10 ou BON20 : Shopify a déjà fait la remise, on débite.
+ *   3. Gain, bonus, parrainage, au taux d'avant l'achat.
+ *   4. Issue écrite dans loyalty_order_outcomes ; étiquettes de bons à jour.
  *
- * Étapes :
- *   1. Canal : vente Shopify POS → en boutique, sinon en ligne.
- *   2. En boutique, la carte doit être présentée au paiement (projet de CGV
- *      12.2) : sans client rattaché à la vente, rien n'est crédité, et
- *      c'est tracé (compteur des tickets sans client).
- *   3. Client : par téléphone (même ordre qu'aujourd'hui), sinon par l'id
- *      client Shopify. Pas d'inscription automatique : sans fiche ni carte,
- *      rien n'est crédité (tracé).
- *   4. Base (base-commande.ts) ; transactions lues seulement si la commande
- *      a été payée en carte cadeau.
- *   5. Crédit (crediterAchat) avec le code parrain et les codes de réduction
- *      appliqués (ancien code BS- : voir 00021).
- *   6. Issue écrite dans loyalty_order_outcomes (00022), 1re issue gardée.
- *
- * Idempotence : Shopify rejoue ses webhooks. Un même order id ne crédite
- * qu'une fois grâce à la contrainte unique loyalty_purchases.order_ref et au
- * « on conflict do nothing » de fidelite_crediter_achat, en base.
- *
- * Une erreur (base, Shopify) remonte : le webhook répond 500 et Shopify
- * réessaie ; le crédit déjà fait n'est pas refait.
- *
- * Annulations et remboursements, partiels compris : retours-commande.ts,
- * appelé par le webhook des commandes mises à jour (fidelite_retour_cumul).
+ * Rejouable : Shopify renvoie ses webhooks, une commande ne compte qu'une fois
+ * (références uniques en base). Une erreur remonte (500) et Shopify réessaie.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { extractPhoneE164, type ShopifyOrderPayload } from '@/lib/loyalty/parse-shopify-order'
+import { moneyStringToCents, type ShopifyOrderPayload } from '@/lib/loyalty/parse-shopify-order'
+import { normalizeToE164 } from '@/lib/loyalty/phone'
+import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { baseDeCagnotte, payeeEnCarteCadeau, type CommandeShopify, type TransactionShopify } from './base-commande'
-import { crediterAchat, ErreurCagnotte, type Canal } from './moteur'
+import { synchroniserBons } from './bons'
+import { adherer, crediterAchat, ErreurCagnotte, ouvrir, utiliserBon, type Canal } from './moteur'
+import { bonDuCode } from './regles'
 import { lireTransactionsCommande } from './transactions-commande'
 
 export type CommandePayee = ShopifyOrderPayload &
@@ -41,16 +27,11 @@ export type CommandePayee = ShopifyOrderPayload &
     source_name?: string | null
     processed_at?: string | null
     created_at?: string | null
+    note?: string | null
+    note_attributes?: ({ name?: string | null; value?: string | null } | null)[] | null
   }
 
-export type IssueCommande =
-  | 'credite'
-  | 'deja_traite'
-  | 'caisse_sans_client'
-  | 'client_inconnu'
-  | 'sans_carte'
-  | 'carte_bloquee'
-  | 'client_anonymise'
+export type IssueCommande = 'credite' | 'deja_traite' | 'caisse_sans_client' | 'client_inconnu' | 'sans_carte' | 'carte_bloquee' | 'client_anonymise'
 
 export type ResultatCommande = {
   issue: IssueCommande
@@ -59,6 +40,7 @@ export type ResultatCommande = {
   customerId: string | null
   baseCents: number | null
   gainCents: number | null
+  bonCents: number
 }
 
 /** Valeur de loyalty_order_outcomes.outcome pour chaque issue tracée. */
@@ -71,7 +53,17 @@ const ISSUE_EN_BASE: Record<Exclude<IssueCommande, 'deja_traite'>, string> = {
   client_anonymise: 'anonymized',
 }
 
-const CODE_PARRAIN = /^BS-[A-Z0-9]{5}$/i
+const CODE_PARRAIN = /\bBS-[A-Z0-9]{5}\b/i
+
+/** Code d'un parrain : code de réduction, champ du panier, ou note écrite en caisse. */
+export function codeParrain(c: CommandePayee): string | null {
+  const textes = [...(c.discount_codes ?? []).map((d) => d?.code), ...(c.note_attributes ?? []).map((n) => n?.value), c.note]
+  for (const t of textes) {
+    const code = CODE_PARRAIN.exec(t ?? '')?.[0]
+    if (code) return code.toUpperCase()
+  }
+  return null
+}
 
 export type Dependances = {
   lireTransactions: (orderId: string) => Promise<TransactionShopify[]>
@@ -85,102 +77,100 @@ function instantDeVente(c: CommandePayee): Date {
   return new Date()
 }
 
-async function trouverClient(client: SupabaseClient, c: CommandePayee): Promise<string | null> {
-  const telephone = extractPhoneE164(c)
-  if (telephone) {
-    const { data, error } = await client.from('loyalty_customers').select('id').eq('phone', telephone).maybeSingle()
-    if (error) throw new Error(`Recherche du client par téléphone : ${error.message}`)
-    if (data) return (data as { id: string }).id
+async function trouverClient(client: SupabaseClient, c: CommandePayee, canal: Canal): Promise<string | null> {
+  const numero = String(c.customer?.id ?? '').split('/').pop()?.trim()
+  if (!numero) return null
+  const gid = `gid://shopify/Customer/${numero}`
+  const lire = async (colonne: string, valeurs: string[]) => {
+    const { data, error } = await client.from('loyalty_customers').select('id, shopify_customer_id').in(colonne, valeurs).limit(1).maybeSingle()
+    if (error) throw new Error(`Recherche du client : ${error.message}`)
+    return data as { id: string; shopify_customer_id: string | null } | null
   }
-  const idShopify = c.customer?.id
-  if (idShopify !== null && idShopify !== undefined && String(idShopify).trim() !== '') {
-    const brut = String(idShopify).trim()
-    const numero = brut.replace(/^gid:\/\/shopify\/Customer\//, '')
-    const { data, error } = await client
-      .from('loyalty_customers')
-      .select('id')
-      .in('shopify_customer_id', [numero, `gid://shopify/Customer/${numero}`])
-      .limit(1)
-      .maybeSingle()
-    if (error) throw new Error(`Recherche du client par id Shopify : ${error.message}`)
-    if (data) return (data as { id: string }).id
+  const connu = await lire('shopify_customer_id', [numero, gid])
+  if (connu) return connu.id
+
+  // Numéro ou e-mail de la fiche client Shopify, seulement pour une fiche de
+  // cagnotte encore reliée à aucun compte.
+  const telephone = normalizeToE164(c.customer?.phone ?? c.customer?.default_address?.phone ?? '')
+  const email = c.customer?.email?.trim().toLowerCase()
+  const libre = (canal === 'in_store' && telephone ? await lire('phone', [telephone]) : null) ?? (email ? await lire('email', [email]) : null)
+  if (libre) {
+    if (libre.shopify_customer_id) return null
+    const { error } = await client.from('loyalty_customers').update({ shopify_customer_id: gid }).eq('id', libre.id).is('shopify_customer_id', null)
+    if (error) throw new Error(`Rattachement du client : ${error.message}`)
+    return libre.id
   }
-  return null
+  if (canal !== 'in_store' || !telephone) return null
+  const nouveau = await createLoyaltyCustomer(client, {
+    phone: telephone,
+    firstName: c.customer?.first_name?.trim() ?? '',
+    email: email ?? null,
+    shopifyCustomerId: gid,
+    source: 'in_store',
+  })
+  return nouveau?.id ?? null
 }
 
 async function tracer(client: SupabaseClient, r: ResultatCommande): Promise<void> {
   if (r.issue === 'deja_traite') return
   const { error } = await client.from('loyalty_order_outcomes').upsert(
-    {
-      order_ref: r.orderRef,
-      channel: r.canal,
-      outcome: ISSUE_EN_BASE[r.issue],
-      customer_id: r.customerId,
-      base_cents: r.baseCents,
-      earned_cents: r.gainCents,
-    },
+    { order_ref: r.orderRef, channel: r.canal, outcome: ISSUE_EN_BASE[r.issue], customer_id: r.customerId, base_cents: r.baseCents, earned_cents: r.gainCents },
     { onConflict: 'order_ref', ignoreDuplicates: true }
   )
   if (error) throw new Error(`Suivi de la commande ${r.orderRef} : ${error.message}`)
 }
 
-/** Traite une commande payée avec le moteur du 31/10. */
 export async function traiterCommandePayee(
   client: SupabaseClient,
   commande: CommandePayee,
   deps: Dependances = { lireTransactions: lireTransactionsCommande }
 ): Promise<ResultatCommande> {
-  if (commande.id === null || commande.id === undefined || String(commande.id).trim() === '') {
-    throw new Error('Commande Shopify sans id')
-  }
-  const orderRef = String(commande.id).trim()
-  const canal: Canal = commande.source_name === 'pos' ? 'in_store' : 'online'
-  const sans = (issue: IssueCommande, customerId: string | null = null): ResultatCommande => ({
-    issue,
-    orderRef,
-    canal,
-    customerId,
-    baseCents: null,
-    gainCents: null,
-  })
+  const orderRef = String(commande.id ?? '').trim()
+  if (!orderRef) throw new Error('Commande Shopify sans id')
+  await ouvrir(client)
 
-  let resultat: ResultatCommande
-  if (canal === 'in_store' && !commande.customer) {
-    resultat = sans('caisse_sans_client')
+  const canal: Canal = commande.source_name === 'pos' ? 'in_store' : 'online'
+  const codes = (commande.discount_codes ?? []).map((d) => d?.code?.trim() ?? '').filter(Boolean)
+  const remise = (commande.discount_codes ?? []).find((d) => bonDuCode(d?.code))
+  const bon = bonDuCode(remise?.code)
+  const r: ResultatCommande = { issue: 'credite', orderRef, canal, customerId: null, baseCents: null, gainCents: null, bonCents: 0 }
+  const touches: (string | null)[] = []
+
+  r.customerId = await trouverClient(client, commande, canal)
+  if (!r.customerId) {
+    r.issue = canal === 'in_store' && !commande.customer ? 'caisse_sans_client' : 'client_inconnu'
+    if (bon) console.error(`[fidelite] commande ${orderRef} : ${bon.code} utilisé sans fiche de cagnotte, rien débité`)
   } else {
-    const customerId = await trouverClient(client, commande)
-    if (!customerId) {
-      resultat = sans('client_inconnu')
-    } else {
-      const transactions = payeeEnCarteCadeau(commande) ? await deps.lireTransactions(orderRef) : null
-      const base = baseDeCagnotte(commande, transactions)
-      if (base.ecartSousTotalCents !== null && base.ecartSousTotalCents !== 0) {
-        console.warn(`[fidelite] commande ${orderRef} : écart de ${base.ecartSousTotalCents} centimes avec subtotal_price`)
+    touches.push(r.customerId)
+    try {
+      if (canal === 'in_store') await adherer(client, r.customerId, 'boutique')
+      if (bon) {
+        // Montant vraiment déduit : une petite commande peut borner la remise.
+        const deduit = moneyStringToCents(remise?.amount ?? null)
+        r.bonCents = deduit > 0 ? Math.min(deduit, bon.cents) : bon.cents
+        await utiliserBon(client, { customerId: r.customerId, orderRef, cents: r.bonCents, canal })
       }
-      const codes = (commande.discount_codes ?? []).map((d) => d?.code?.trim() ?? '').filter((c) => c.length > 0)
-      try {
-        const r = await crediterAchat(client, {
-          customerId,
-          orderRef,
-          canal,
-          baseCents: base.baseCents,
-          le: instantDeVente(commande),
-          codeParrain: codes.find((c) => CODE_PARRAIN.test(c)) ?? null,
-          codesRemise: codes,
-        })
-        if (r.credite) {
-          resultat = { issue: 'credite', orderRef, canal, customerId, baseCents: base.baseCents, gainCents: r.gainCents }
-        } else {
-          const issue = r.raison === 'sans_carte' ? 'sans_carte' : r.raison === 'carte_bloquee' ? 'carte_bloquee' : 'deja_traite'
-          resultat = { ...sans(issue, customerId), baseCents: base.baseCents }
-        }
-      } catch (e) {
-        if (e instanceof ErreurCagnotte && e.code === 'client_anonymise') resultat = sans('client_anonymise', customerId)
-        else throw e
-      }
+      const base = baseDeCagnotte(commande, payeeEnCarteCadeau(commande) ? await deps.lireTransactions(orderRef) : null)
+      r.baseCents = base.baseCents
+      const gain = await crediterAchat(client, {
+        customerId: r.customerId,
+        orderRef,
+        canal,
+        baseCents: base.baseCents,
+        le: instantDeVente(commande),
+        codeParrain: codeParrain(commande),
+        codesRemise: codes,
+      })
+      if (gain.credite) {
+        r.gainCents = gain.gainCents
+        touches.push(gain.parrainId)
+      } else r.issue = gain.raison
+    } catch (e) {
+      if (!(e instanceof ErreurCagnotte && e.code === 'client_anonymise')) throw e
+      r.issue = 'client_anonymise'
     }
   }
-
-  await tracer(client, resultat)
-  return resultat
+  await tracer(client, r)
+  await synchroniserBons(client, touches)
+  return r
 }

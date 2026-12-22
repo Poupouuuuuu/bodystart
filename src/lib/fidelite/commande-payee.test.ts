@@ -1,180 +1,120 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { crediterAchat } = vi.hoisted(() => ({ crediterAchat: vi.fn() }))
-vi.mock('./moteur', async (original) => ({ ...(await original<typeof import('./moteur')>()), crediterAchat }))
-
+const m = vi.hoisted(() => ({ ouvrir: vi.fn(), adherer: vi.fn(), crediter: vi.fn(), bon: vi.fn(), etiquettes: vi.fn(), creer: vi.fn() }))
+vi.mock('./moteur', async (vrai) => ({ ...(await vrai<typeof import('./moteur')>()), ouvrir: m.ouvrir, adherer: m.adherer, crediterAchat: m.crediter, utiliserBon: m.bon }))
+vi.mock('./bons', () => ({ synchroniserBons: m.etiquettes }))
+vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer }))
+import { codeParrain, traiterCommandePayee, type CommandePayee } from './commande-payee'
 import { ErreurCagnotte } from './moteur'
-import { traiterCommandePayee, type CommandePayee } from './commande-payee'
 
-type Appel = { table: string; methode: string; args: unknown[] }
+type Fiche = { id: string; shopify_customer_id: string | null; phone?: string; email?: string }
+const trace = vi.fn(async (..._: unknown[]) => ({ error: null }))
+const relie = vi.fn()
+const base = (fiches: Fiche[] = []) =>
+  ({
+    from: (table: string) =>
+      table === 'loyalty_order_outcomes'
+        ? { upsert: trace }
+        : {
+            select: () => ({
+              in: (col: keyof Fiche, v: string[]) => ({ limit: () => ({ maybeSingle: async () => ({ data: fiches.find((f) => v.includes(String(f[col]))) ?? null, error: null }) }) }),
+            }),
+            update: (o: object) => ({ eq: () => ({ is: async () => (relie(o), { error: null }) }) }),
+          },
+  }) as unknown as SupabaseClient
 
-/** Faux client : loyalty_customers trouvé par téléphone ou par id Shopify, suivi enregistré. */
-function fauxClient(o: { parTelephone?: string | null; parIdShopify?: string | null; erreur?: string } = {}) {
-  const appels: Appel[] = []
-  const from = vi.fn((table: string) => {
-    const filtres: Appel[] = []
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const q: any = {}
-    for (const m of ['select', 'eq', 'in', 'limit', 'maybeSingle', 'upsert']) {
-      q[m] = vi.fn((...args: unknown[]) => {
-        const a = { table, methode: m, args }
-        appels.push(a)
-        filtres.push(a)
-        return q
-      })
-    }
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    q.then = (res: any, rej: any) => {
-      let data: unknown = null
-      if (table === 'loyalty_customers') {
-        const parTel = filtres.some((f) => f.methode === 'eq' && f.args[0] === 'phone')
-        const id = parTel ? o.parTelephone : o.parIdShopify
-        data = id ? { id } : null
-      }
-      return Promise.resolve({ data, error: o.erreur ? { message: o.erreur } : null }).then(res, rej)
-    }
-    return q
-  })
-  return { client: { from } as unknown as SupabaseClient, appels }
-}
-
-const suivi = (appels: Appel[]) => appels.filter((a) => a.table === 'loyalty_order_outcomes' && a.methode === 'upsert')
-
-const commande = (extra: Partial<CommandePayee> = {}): CommandePayee => ({
-  id: 6123456789,
-  source_name: 'web',
-  processed_at: '2027-02-10T15:30:00+01:00',
-  customer: { id: 777, phone: '+33612345678' },
-  line_items: [{ price: '50.00', quantity: 1, discount_allocations: [{ amount: '10.00' }] }],
-  subtotal_price: '40.00',
-  payment_gateway_names: ['shopify_payments'],
-  discount_codes: [{ code: 'BS-AB2CD', amount: '10.00' }, { code: ' NOEL10 ' }],
-  ...extra,
-})
-
-const CREDITE = {
-  credite: true,
-  tauxBp: 300,
-  gainCents: 120,
-  finDeValidite: '2027-12-31T23:00:00Z',
-  premierAchat: true,
-  bonusDebloqueCents: 300,
-  parrainageFilleulCents: 0,
-  parrainageParrainCents: 500,
-  remiseBsEue: true,
-  parrainId: 'p1',
-  soldeCents: 420,
-  detteCents: 0,
-}
+const commande = (o: Partial<CommandePayee> = {}) =>
+  ({
+    id: 77, source_name: 'web', processed_at: '2027-03-01T10:00:00Z', subtotal_price: '55.00',
+    customer: { id: 42, phone: '0612345678', email: 'A@exemple.fr', first_name: 'Ana' },
+    line_items: [{ price: '60.00', quantity: 1, discount_allocations: [{ amount: '5.00' }] }],
+    discount_codes: [], ...o,
+  }) as CommandePayee
+const membre: Fiche = { id: 'c1', shopify_customer_id: 'gid://shopify/Customer/42' }
 
 beforeEach(() => {
-  crediterAchat.mockReset().mockResolvedValue(CREDITE)
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  for (const f of Object.values(m)) f.mockReset()
+  m.crediter.mockResolvedValue({ credite: true, gainCents: 165, parrainId: null })
+  trace.mockClear()
+  relie.mockClear()
+  vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
-describe('traiterCommandePayee', () => {
-  it('vente en caisse sans client rattaché : rien de crédité, tracé', async () => {
-    const { client, appels } = fauxClient({ parTelephone: 'c1' })
-    const r = await traiterCommandePayee(client, commande({ source_name: 'pos', customer: null }))
-    expect(r).toEqual({ issue: 'caisse_sans_client', orderRef: '6123456789', canal: 'in_store', customerId: null, baseCents: null, gainCents: null })
-    expect(crediterAchat).not.toHaveBeenCalled()
-    expect(appels.some((a) => a.table === 'loyalty_customers')).toBe(false)
-    expect(suivi(appels)[0].args).toEqual([
-      { order_ref: '6123456789', channel: 'in_store', outcome: 'pos_no_customer', customer_id: null, base_cents: null, earned_cents: null },
-      { onConflict: 'order_ref', ignoreDuplicates: true },
-    ])
+describe('commande payée', () => {
+  it('membre : crédité sur le payé après remises, étiquettes mises à jour avec son parrain', async () => {
+    m.crediter.mockResolvedValue({ credite: true, gainCents: 165, parrainId: 'p1' })
+    const r = await traiterCommandePayee(base([membre]), commande())
+    expect(r).toMatchObject({ issue: 'credite', customerId: 'c1', baseCents: 5500, gainCents: 165, bonCents: 0 })
+    expect(m.etiquettes).toHaveBeenCalledWith(expect.anything(), ['c1', 'p1'])
+    expect(m.ouvrir).toHaveBeenCalled()
+    expect(m.adherer).not.toHaveBeenCalled()
   })
 
-  it('en ligne, client trouvé par téléphone : crédit sur la base CGV 12.2, avec code parrain et codes de réduction', async () => {
-    const { client, appels } = fauxClient({ parTelephone: 'c1' })
-    const lireTransactions = vi.fn()
-    const r = await traiterCommandePayee(client, commande(), { lireTransactions })
-    expect(r).toEqual({ issue: 'credite', orderRef: '6123456789', canal: 'online', customerId: 'c1', baseCents: 4000, gainCents: 120 })
-    expect(crediterAchat).toHaveBeenCalledWith(client, {
-      customerId: 'c1',
-      orderRef: '6123456789',
-      canal: 'online',
-      baseCents: 4000,
-      le: new Date('2027-02-10T14:30:00Z'),
-      codeParrain: 'BS-AB2CD',
-      codesRemise: ['BS-AB2CD', 'NOEL10'],
-    })
-    expect(lireTransactions).not.toHaveBeenCalled()
-    expect(suivi(appels)[0].args[0]).toEqual({
-      order_ref: '6123456789',
-      channel: 'online',
-      outcome: 'credited',
-      customer_id: 'c1',
-      base_cents: 4000,
-      earned_cents: 120,
-    })
+  it('bon : débité avant le gain, au montant vraiment déduit', async () => {
+    const r = await traiterCommandePayee(base([membre]), commande({ discount_codes: [{ code: 'bon5', amount: '5.00' }] }))
+    expect(m.bon).toHaveBeenCalledWith(expect.anything(), { customerId: 'c1', orderRef: '77', cents: 500, canal: 'online' })
+    expect(m.bon.mock.invocationCallOrder[0]).toBeLessThan(m.crediter.mock.invocationCallOrder[0])
+    expect(r.bonCents).toBe(500)
+    await traiterCommandePayee(base([membre]), commande({ discount_codes: [{ code: 'BON20', amount: '12.40' }] }))
+    expect(m.bon.mock.calls[1][1].cents).toBe(1240)
   })
 
-  it('en caisse avec client rattaché, sans téléphone : trouvé par son id Shopify', async () => {
-    const { client, appels } = fauxClient({ parIdShopify: 'c2' })
-    const r = await traiterCommandePayee(client, commande({ source_name: 'pos', customer: { id: 'gid://shopify/Customer/888' }, discount_codes: [] }))
-    expect(r.issue).toBe('credite')
-    expect(r.canal).toBe('in_store')
-    expect(r.customerId).toBe('c2')
-    const recherche = appels.find((a) => a.methode === 'in')
-    expect(recherche?.args).toEqual(['shopify_customer_id', ['888', 'gid://shopify/Customer/888']])
-    expect(crediterAchat.mock.calls[0][1].codeParrain).toBeNull()
-  })
-
-  it('client absent du registre : rien de crédité, tracé', async () => {
-    const { client, appels } = fauxClient()
-    const r = await traiterCommandePayee(client, commande())
+  it('bon sans fiche : rien débité à un autre, une alerte', async () => {
+    const r = await traiterCommandePayee(base([]), commande({ discount_codes: [{ code: 'BON5', amount: '5.00' }] }))
     expect(r.issue).toBe('client_inconnu')
-    expect(crediterAchat).not.toHaveBeenCalled()
-    expect((suivi(appels)[0].args[0] as { outcome: string }).outcome).toBe('unknown_customer')
+    expect(m.bon).not.toHaveBeenCalled()
+    expect(console.error).toHaveBeenCalled()
+  })
+})
+
+describe('à qui est l’achat', () => {
+  it('en ligne, le téléphone ne désigne jamais une autre fiche', async () => {
+    const r = await traiterCommandePayee(base([{ id: 'x', shopify_customer_id: null, phone: '+33612345678' }]), commande())
+    expect(r.issue).toBe('client_inconnu')
+    expect(m.creer).not.toHaveBeenCalled()
   })
 
-  it('client sans carte ou carte bloquée : rien de crédité, tracé avec la base', async () => {
-    crediterAchat.mockResolvedValue({ credite: false, raison: 'sans_carte', tauxBp: null })
-    const a = fauxClient({ parTelephone: 'c1' })
-    expect((await traiterCommandePayee(a.client, commande())).issue).toBe('sans_carte')
-    expect(suivi(a.appels)[0].args[0]).toMatchObject({ outcome: 'no_card', customer_id: 'c1', base_cents: 4000, earned_cents: null })
-
-    crediterAchat.mockResolvedValue({ credite: false, raison: 'carte_bloquee', tauxBp: null })
-    const b = fauxClient({ parTelephone: 'c1' })
-    expect((await traiterCommandePayee(b.client, commande())).issue).toBe('carte_bloquee')
-    expect(suivi(b.appels)[0].args[0]).toMatchObject({ outcome: 'card_blocked' })
+  it('fiche libre au même e-mail : reliée ; déjà reliée à un autre compte : jamais', async () => {
+    expect((await traiterCommandePayee(base([{ id: 'l', shopify_customer_id: null, email: 'a@exemple.fr' }]), commande())).customerId).toBe('l')
+    expect(relie).toHaveBeenCalledWith({ shopify_customer_id: 'gid://shopify/Customer/42' })
+    expect((await traiterCommandePayee(base([{ id: 'a', shopify_customer_id: '9', email: 'a@exemple.fr' }]), commande())).customerId).toBeNull()
   })
 
-  it('webhook rejoué : déjà traité, rien de crédité ni de tracé en plus', async () => {
-    crediterAchat.mockResolvedValue({ credite: false, raison: 'deja_traite', tauxBp: 300 })
-    const { client, appels } = fauxClient({ parTelephone: 'c1' })
-    expect((await traiterCommandePayee(client, commande())).issue).toBe('deja_traite')
-    expect(suivi(appels)).toHaveLength(0)
+  it('en caisse : le client qui donne son numéro devient membre', async () => {
+    m.creer.mockResolvedValue({ id: 'neuf' })
+    const r = await traiterCommandePayee(base([]), commande({ source_name: 'pos' }))
+    expect(m.creer).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ phone: '+33612345678', firstName: 'Ana', source: 'in_store', shopifyCustomerId: 'gid://shopify/Customer/42' }))
+    expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'neuf', 'boutique')
+    expect(r.issue).toBe('credite')
   })
 
-  it('client anonymisé : rien de crédité, tracé', async () => {
-    crediterAchat.mockRejectedValue(new ErreurCagnotte('client_anonymise', 'customer_anonymized'))
-    const { client, appels } = fauxClient({ parTelephone: 'c1' })
-    expect((await traiterCommandePayee(client, commande())).issue).toBe('client_anonymise')
-    expect((suivi(appels)[0].args[0] as { outcome: string }).outcome).toBe('anonymized')
+  it('en caisse sans client, ou client sans numéro : rien', async () => {
+    expect((await traiterCommandePayee(base([]), commande({ source_name: 'pos', customer: null }))).issue).toBe('caisse_sans_client')
+    expect((await traiterCommandePayee(base([]), commande({ source_name: 'pos', customer: { id: 42 } }))).issue).toBe('client_inconnu')
+  })
+})
+
+describe('code parrain', () => {
+  it('lu dans les codes, le panier ou la note écrite en caisse', () => {
+    expect(codeParrain(commande({ discount_codes: [{ code: 'bs-abcde' }] }))).toBe('BS-ABCDE')
+    expect(codeParrain(commande({ note_attributes: [{ name: 'parrain', value: 'BS-FGHJK' }] }))).toBe('BS-FGHJK')
+    expect(codeParrain(commande({ note: 'Code de son pote : bs-23456.' }))).toBe('BS-23456')
+    expect(codeParrain(commande({ note: 'BS-1234567', discount_codes: [{ code: 'BON5' }] }))).toBeNull()
+  })
+})
+
+describe('erreurs et rejeux', () => {
+  it('client anonymisé : tracé ; toute autre erreur remonte pour que Shopify réessaie', async () => {
+    m.crediter.mockRejectedValue(new ErreurCagnotte('client_anonymise', 'x'))
+    expect((await traiterCommandePayee(base([membre]), commande())).issue).toBe('client_anonymise')
+    m.crediter.mockRejectedValue(new Error('base perdue'))
+    await expect(traiterCommandePayee(base([membre]), commande())).rejects.toThrow('base perdue')
   })
 
-  it('payée en carte cadeau : lit les transactions et retire leur part de la base', async () => {
-    const { client } = fauxClient({ parTelephone: 'c1' })
-    const lireTransactions = vi.fn().mockResolvedValue([{ gateway: 'gift_card', kind: 'SALE', status: 'SUCCESS', amountSet: { shopMoney: { amount: '15.00' } } }])
-    const r = await traiterCommandePayee(client, commande({ payment_gateway_names: ['gift_card', 'shopify_payments'] }), { lireTransactions })
-    expect(lireTransactions).toHaveBeenCalledWith('6123456789')
-    expect(r.baseCents).toBe(2500)
-  })
-
-  it('erreur de base ou de Shopify : elle remonte (le webhook répond 500, Shopify réessaie)', async () => {
-    await expect(traiterCommandePayee(fauxClient({ erreur: 'timeout' }).client, commande())).rejects.toThrow(/téléphone : timeout/)
-    crediterAchat.mockRejectedValue(new ErreurCagnotte('base', 'connexion perdue'))
-    await expect(traiterCommandePayee(fauxClient({ parTelephone: 'c1' }).client, commande())).rejects.toThrow(/connexion perdue/)
-    const lireTransactions = vi.fn().mockRejectedValue(new Error('Shopify 503'))
-    await expect(
-      traiterCommandePayee(fauxClient({ parTelephone: 'c1' }).client, commande({ payment_gateway_names: ['gift_card'] }), { lireTransactions })
-    ).rejects.toThrow(/503/)
-  })
-
-  it('refuse une commande sans id', async () => {
-    await expect(traiterCommandePayee(fauxClient().client, commande({ id: undefined }))).rejects.toThrow(/sans id/)
+  it('déjà traitée : rien de plus au suivi', async () => {
+    m.crediter.mockResolvedValue({ credite: false, raison: 'deja_traite' })
+    expect((await traiterCommandePayee(base([membre]), commande())).issue).toBe('deja_traite')
+    expect(trace).not.toHaveBeenCalled()
   })
 })

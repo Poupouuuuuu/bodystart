@@ -542,7 +542,7 @@ as $$
                          when 'commission' then 'parrainage' when 'carryover' then 'ancien_solde' when 'spend_reversal' then 'bon_rendu'
                          else 'correction' end as origine,
              sum(amount_cents - least(amount_cents, reversed_cents))::bigint as gagne_cents,
-             coalesce(sum(remaining_cents) filter (where expires_at > now() and unlocked_at is not null), 0)::bigint as restant_cents
+             sum(remaining_cents)::bigint as restant_cents
       from public.loyalty_lots group by 1, 2) g), '[]'::jsonb),
     'bons', coalesce((select jsonb_agg(to_jsonb(b) order by b.mois, b.bon_cents, b.canal) from (
       select to_char(created_at at time zone 'Europe/Paris', 'YYYY-MM') as mois, amount_cents as bon_cents, channel as canal,
@@ -550,6 +550,38 @@ as $$
       from public.loyalty_order_spends group by 1, 2, 3) b), '[]'::jsonb),
     'expire_cents', (select coalesce(sum(amount_cents), 0) from public.loyalty_transactions where type = 'expiry')
   )
+$$;
+
+create or replace function public.fidelite_enregistrer_releve()
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  insert into public.fidelite_releves(jour, contenu)
+  -- Passage de nuit (0 h 15 ou 1 h 15 à Paris) : le relevé porte le jour qui finit.
+  values (((now() at time zone 'Europe/Paris') - interval '3 hours')::date, public.fidelite_releve())
+  on conflict (jour) do update set contenu = excluded.contenu, created_at = now()
+  returning contenu
+$$;
+
+-- Étiquettes de bons à refaire : mêmes seuils que BONS (src/lib/fidelite/regles.ts).
+create or replace function public.fidelite_bons_en_retard()
+returns table (id uuid)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.id from public.loyalty_customers c
+  where c.shopify_customer_id is not null and c.anonymized_at is null
+    and c.bon_max_cents <> case
+      when c.loyalty_balance_cents - c.loyalty_debt_cents >= 2000 then 2000
+      when c.loyalty_balance_cents - c.loyalty_debt_cents >= 1000 then 1000
+      when c.loyalty_balance_cents - c.loyalty_debt_cents >= 500 then 500
+      else 0 end
+  order by c.id
+  limit 200
 $$;
 
 -- Le site appelle seulement ces fonctions ; les autres sont internes.
@@ -560,7 +592,8 @@ begin
     'fidelite_reconcilier(uuid)', 'fidelite_reprendre_lot(uuid, integer, text, text)',
     'fidelite_utiliser_bon(uuid, text, integer, text)',
     'fidelite_crediter_achat(uuid, text, text, integer, integer, timestamptz, text, uuid, integer, text[], integer, integer, integer)',
-    'fidelite_retour(text, text, integer, integer)', 'fidelite_ouvrir()', 'fidelite_releve()'
+    'fidelite_retour(text, text, integer, integer)', 'fidelite_ouvrir()', 'fidelite_releve()',
+    'fidelite_enregistrer_releve()', 'fidelite_bons_en_retard()'
   ] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated, service_role', f);
     if f !~ '^fidelite_(reconcilier|reprendre_lot)' then

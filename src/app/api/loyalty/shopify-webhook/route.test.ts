@@ -15,6 +15,12 @@ const m = vi.hoisted(() => ({
   from: vi.fn(),
 }))
 
+// Interrupteur piloté par la variable, pour tester ouverte et éteinte.
+vi.mock('@/lib/fidelite/ouverture', () => ({
+  get CAGNOTTE_OUVERTE() {
+    return process.env.FIDELITE_MOTEUR === 'actif'
+  },
+}))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: m.from }) }))
 vi.mock('@/lib/loyalty/finalize', () => ({ finalizeOrderLoyalty: m.finalize }))
