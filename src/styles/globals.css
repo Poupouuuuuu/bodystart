@@ -246,13 +246,6 @@
     @apply bg-cream-200;
   }
 
-  /* Panneau « Rayons » (components/layout/PanneauRayons) : voile sombre sur le
-     reste de la page, sous le panneau seulement (l'en-tête reste net). */
-  .panneau-rayons {
-    box-shadow: 0 0 0 100vmax rgb(var(--color-ombre) / 0.45);
-    clip-path: inset(0 -100vmax -100vmax);
-  }
-
   /* ─── Carte produit (components/product/ProductCardShop) ───
      Volet des formats : au survol d'une vraie souris, ou `data-ouvert` posé
      par « + » (doigt, clavier). */

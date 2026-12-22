@@ -28,12 +28,12 @@ export default function ToasterLazy() {
       position="top-right"
       toastOptions={{
         style: {
-          borderRadius: '12px',
+          borderRadius: 0,
           fontFamily: 'var(--font-archivo)',
         },
         success: {
           iconTheme: {
-            primary: '#15803d',
+            primary: 'rgb(var(--color-achat))',
             secondary: '#fff',
           },
         },

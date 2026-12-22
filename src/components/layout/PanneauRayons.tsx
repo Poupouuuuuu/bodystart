@@ -72,105 +72,109 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
     { label: 'La boutique à Coignières', href: '/stores' },
     ...(carteCadeau ? [LIEN_CARTE_CADEAU] : []),
     ACCESSOIRES,
-    connecte ? { label: 'Mon compte', href: '/account' } : { label: 'Connexion ou inscription', href: '/login' },
+    { label: 'Mon compte', href: connecte ? '/account' : '/login' },
   ]
 
   return (
-    <div ref={zone}>
-      <button
-        ref={bouton}
-        type="button"
-        onClick={() => setOuvert(!ouvert)}
-        aria-expanded={ouvert}
-        aria-controls="panneau-rayons"
-        className="group -ml-2.5 flex h-11 min-w-11 items-center justify-center gap-[9px] text-[15px] font-[650] min-[1061px]:ml-0"
-      >
-        {ouvert ? (
-          <X className="h-[23px] w-[23px]" strokeWidth={1.7} aria-hidden="true" />
-        ) : (
-          <Menu className="h-[23px] w-[23px]" strokeWidth={1.7} aria-hidden="true" />
-        )}
-        <span className="border-b-2 border-transparent py-2 group-hover:border-ink group-aria-expanded:border-ink max-[1060px]:sr-only">
-          Rayons
-        </span>
-      </button>
+    <>
+      <div ref={zone}>
+        <button
+          ref={bouton}
+          type="button"
+          onClick={() => setOuvert(!ouvert)}
+          aria-expanded={ouvert}
+          aria-controls="panneau-rayons"
+          className="group -ml-2.5 flex h-11 min-w-11 items-center justify-center gap-[9px] text-[15px] font-[650] min-[1061px]:ml-0"
+        >
+          {ouvert ? (
+            <X className="h-[23px] w-[23px]" strokeWidth={1.7} aria-hidden="true" />
+          ) : (
+            <Menu className="h-[23px] w-[23px]" strokeWidth={1.7} aria-hidden="true" />
+          )}
+          <span className="border-b-2 border-transparent py-2 group-hover:border-ink group-aria-expanded:border-ink max-[1060px]:sr-only">
+            Rayons
+          </span>
+        </button>
 
-      <div
-        id="panneau-rayons"
-        hidden={!ouvert}
-        style={{ maxHeight: `calc(100dvh - ${bas}px)` }}
-        className="panneau-rayons absolute inset-x-0 top-full z-40 overflow-y-auto overscroll-contain border-y border-ligne bg-white"
-        onClick={(e) => {
-          if ((e.target as HTMLElement).closest('a')) fermer()
-        }}
-      >
-        <div className="pleine-largeur grid grid-cols-2 gap-x-4 gap-y-6 pb-8 pt-3 md:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-[clamp(24px,4vw,64px)] md:py-[clamp(24px,3vw,44px)]">
-          <ul className="col-span-2 md:col-span-1 md:columns-2 md:gap-x-[clamp(20px,3vw,48px)]" aria-label="Tous les rayons">
-            {RAYONS_MENU.map((r) => (
-              <li key={r.href} className="break-inside-avoid max-md:border-b max-md:border-ligne">
-                <Link
-                  href={r.href}
-                  aria-current={pathname === r.href ? 'page' : undefined}
-                  className="titre-condense flex min-h-[52px] items-center text-[28px] decoration-[3px] underline-offset-[5px] hover:underline aria-[current=page]:underline md:min-h-[44px] md:py-1.5 md:text-[clamp(25px,2.35vw,36px)]"
+        <div
+          id="panneau-rayons"
+          hidden={!ouvert}
+          style={{ maxHeight: `calc(100dvh - ${bas}px)` }}
+          className="absolute inset-x-0 top-full z-40 overflow-y-auto overscroll-contain border-b border-ligne bg-white"
+          onClick={(e) => {
+            if ((e.target as HTMLElement).closest('a')) fermer()
+          }}
+        >
+          <div className="pleine-largeur grid grid-cols-2 gap-x-4 gap-y-6 pb-8 pt-3 md:grid-cols-[minmax(0,2.3fr)_minmax(0,1fr)_minmax(0,1fr)] md:gap-x-[clamp(24px,4vw,64px)] md:py-[clamp(24px,3vw,44px)]">
+            <ul className="col-span-2 md:col-span-1 md:columns-2 md:gap-x-[clamp(20px,3vw,48px)]" aria-label="Tous les rayons">
+              {RAYONS_MENU.map((r) => (
+                <li key={r.href} className="break-inside-avoid max-md:border-b max-md:border-ligne">
+                  <Link
+                    href={r.href}
+                    aria-current={pathname === r.href ? 'page' : undefined}
+                    className="titre-condense flex min-h-[52px] items-center text-[28px] decoration-[3px] underline-offset-[5px] hover:underline aria-[current=page]:underline md:min-h-[44px] md:py-1.5 md:text-[clamp(25px,2.35vw,36px)]"
+                  >
+                    {r.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div>
+              <p className="mb-1 text-[14px] text-ink-mute">Besoin d&apos;un coup de main</p>
+              <ul>
+                {aide.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={LIEN_AIDE}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p className="mb-1 text-[14px] text-ink-mute">BodyStart</p>
+              <ul>
+                {boutique.map((l) => (
+                  <li key={l.href}>
+                    <Link href={l.href} className={LIEN_AIDE}>
+                      {l.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Téléphone : appeler ou venir, sans quitter le menu. */}
+            <div className="col-span-2 bg-sage p-4 md:hidden">
+              <p className="flex items-start gap-2 text-[15px] font-semibold">
+                <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
+                {STORE.address}, Coignières
+              </p>
+              <p className="mt-1 pl-6 text-[14px] text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <a
+                  href={STORE_TEL}
+                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 bg-ink px-4 text-[15px] font-semibold text-white"
                 >
-                  {r.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <div>
-            <p className="mb-1 text-[14px] text-ink-mute">Besoin d&apos;un coup de main</p>
-            <ul>
-              {aide.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={LIEN_AIDE}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <p className="mb-1 text-[14px] text-ink-mute">BodyStart</p>
-            <ul>
-              {boutique.map((l) => (
-                <li key={l.href}>
-                  <Link href={l.href} className={LIEN_AIDE}>
-                    {l.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Téléphone : appeler ou venir, sans quitter le menu. */}
-          <div className="col-span-2 bg-sage p-4 md:hidden">
-            <p className="flex items-start gap-2 text-[15px] font-semibold">
-              <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
-              {STORE.address}, Coignières
-            </p>
-            <p className="mt-1 pl-6 text-[14px] text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <a
-                href={STORE_TEL}
-                className="press inline-flex min-h-[44px] items-center justify-center gap-2 bg-ink px-4 text-[15px] font-semibold text-white"
-              >
-                <Phone className="h-4 w-4" aria-hidden="true" />
-                Appeler
-              </a>
-              <a
-                href={GOOGLE_DIRECTIONS_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="press inline-flex min-h-[44px] items-center justify-center gap-2 border border-ink bg-white px-4 text-[15px] font-semibold text-ink"
-              >
-                <Navigation className="h-4 w-4" aria-hidden="true" />
-                Itinéraire
-              </a>
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Appeler
+                </a>
+                <a
+                  href={GOOGLE_DIRECTIONS_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 border border-ink bg-white px-4 text-[15px] font-semibold text-ink"
+                >
+                  <Navigation className="h-4 w-4" aria-hidden="true" />
+                  Itinéraire
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+      {/* Voile sur le reste de la page, l'en-tête reste net. */}
+      {ouvert && <div aria-hidden="true" className="fixed inset-x-0 bottom-0 z-30 bg-ink/45" style={{ top: bas }} />}
+    </>
   )
 }
