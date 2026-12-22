@@ -19,14 +19,14 @@ const RAYONS = [
 export default function Rayons() {
   return (
     <section aria-labelledby="titre-rayons" className="pleine-largeur pt-[clamp(44px,5vw,76px)]">
-      <h2 id="titre-rayons" className="mb-[22px] text-[clamp(30px,3.6vw,46px)]">
+      <h2 id="titre-rayons" className="mb-[22px] text-section">
         Les rayons
       </h2>
       {/* Sous 1 061 px : piste à faire glisser, sans JavaScript. */}
-      <ul className="piste snap-x snap-mandatory gap-[3px] min-[1061px]:grid min-[1061px]:grid-cols-6">
+      <ul className="piste snap-x snap-mandatory gap-3 min-[1061px]:grid min-[1061px]:grid-cols-6">
         {RAYONS.map((r) => (
           <li key={r.href} className="flex-[0_0_clamp(210px,38vw,300px)] snap-start min-[1061px]:flex-auto">
-            <Link href={r.href} className="group relative flex aspect-[3/4] items-end overflow-hidden bg-[#111] text-white">
+            <Link href={r.href} className="group relative flex aspect-[3/4] items-end overflow-hidden rounded-carte bg-[#111] text-white">
               <Image
                 src={r.photo}
                 alt=""
@@ -35,7 +35,7 @@ export default function Rayons() {
                 className="object-cover transition-transform duration-[600ms] ease-[cubic-bezier(.2,.7,.2,1)] group-hover:scale-[1.045]"
               />
               <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,#0000_45%,#000000cc)]" />
-              <span className="titre-condense relative p-[18px] text-[clamp(23px,2vw,32px)] leading-[0.95]">
+              <span className="titre-section relative p-[18px] text-[clamp(20px,1.8vw,27px)]">
                 {/* « bien-être » ne se coupe pas au trait d'union. */}
                 {r.label.split(' ').map((mot, i) => (
                   <Fragment key={i}>

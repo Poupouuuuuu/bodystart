@@ -11,13 +11,23 @@ const config: Config = {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
-    // Coins droits partout, `rounded-full` compris. Un vrai rond (point de
-    // statut, pastille de nombre, bouton radio) s'écrit `rounded-rond`.
+    // Style adouci (22/12/2026). Quatre arrondis, réglés dans styles/globals.css
+    // (`--arrondi-*`) : pastille, bouton, carte, bloc. Les noms de Tailwind y
+    // renvoient, `rounded-full` compris : un vrai rond s'écrit `rounded-rond`.
     borderRadius: {
-      none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0',
+      none: '0',
+      pastille: 'var(--arrondi-pastille)',
+      bouton: 'var(--arrondi-bouton)',
+      carte: 'var(--arrondi-carte)',
+      bloc: 'var(--arrondi-bloc)',
+      sm: 'var(--arrondi-pastille)', DEFAULT: 'var(--arrondi-pastille)', md: 'var(--arrondi-pastille)', lg: 'var(--arrondi-pastille)',
+      xl: 'var(--arrondi-bouton)', full: 'var(--arrondi-bouton)',
+      '2xl': 'var(--arrondi-carte)', '3xl': 'var(--arrondi-bloc)',
       rond: '9999px',
     },
     extend: {
+      // Titre de section (h2).
+      fontSize: { section: 'clamp(27px, 3.1vw, 40px)' },
       colors: {
         // ─── REDESIGN V2 — Palette source de verite ─────────────
         // cf. tech-specs/redesign-v2-direction-artistique.md §A.Palette
@@ -36,7 +46,8 @@ const config: Config = {
         'achat-deep': jeton('achat-deep'),  // hover des boutons d'achat
         spruce:  jeton('spruce'),  // titres forts
         sage:    jeton('sage'),  // fond des photos, aplats gris chaud
-        ligne:   jeton('ligne'),  // filets, contours
+        ligne:   jeton('ligne'),  // filets
+        contour: jeton('contour'),  // contour des champs, onglets, choix et boutons clairs
 
         // Textes
         ink:     jeton('ink'),  // texte courant
@@ -94,6 +105,8 @@ const config: Config = {
         // utilisent `md:py-18` qui ne générait RIEN sans ce token — le rythme
         // vertical desktop voulu par la DA (72px) s'applique enfin.
         '18': '4.5rem',
+        // Écart entre deux cartes ou deux blocs voisins.
+        grille: 'var(--ecart-grille)',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

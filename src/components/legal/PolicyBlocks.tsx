@@ -116,7 +116,7 @@ function Paragraph({ runs, options }: { runs: InlineRun[]; options: PolicyRender
     const isForm = /formulaire/i.test(title)
     return (
       <div>
-        <h3 className="font-display text-[17px] font-extrabold tracking-tight text-spruce mb-2">
+        <h3 className="text-[17px] text-spruce mb-2">
           {frenchSpacing(title)}
         </h3>
         {rest.length > 0 && (

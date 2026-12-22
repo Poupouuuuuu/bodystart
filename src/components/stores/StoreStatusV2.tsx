@@ -22,7 +22,7 @@ export default function StoreStatusV2({ hours }: { hours: PlageHoraire[] }) {
   // en cache : le HTML affichait « Ouvert » la nuit et le dimanche (audit du
   // 10/10/2026). Le statut réel n'apparaît qu'une fois calculé dans le navigateur.
   return (
-    <span className="inline-flex items-center gap-2 self-start bg-sage px-3 py-1 text-[12px] font-semibold text-ink">
+    <span className="inline-flex items-center gap-2 self-start rounded-pastille bg-sage px-3 py-1 text-[12px] font-semibold text-ink">
       <span
         aria-hidden="true"
         className={`h-1.5 w-1.5 rounded-rond ${statut?.ouvert ? 'bg-ink' : 'border border-ink'}`}

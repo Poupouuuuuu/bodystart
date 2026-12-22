@@ -99,7 +99,7 @@ export const metadata: Metadata = {
 // Next 14 : themeColor vit dans l'export viewport (plus dans metadata).
 // Noir du bandeau d'annonce (--color-ink) pour la barre d'adresse mobile / PWA.
 export const viewport: Viewport = {
-  themeColor: '#0A0A0A',
+  themeColor: '#171614',
   // Mobile first : la page occupe tout l'ecran (encoche, barre iOS) ; les
   // elements colles en bas ajoutent env(safe-area-inset-bottom).
   viewportFit: 'cover',

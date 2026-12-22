@@ -12,8 +12,9 @@
   /* Surfaces */
   --color-canvas: 255 255 255;       /* fond principal page */
   /* card = #FFFFFF (utiliser bg-white) */
-  --color-sage: 239 238 235;         /* gris chaud : fond des photos, aplats discrets */
-  --color-ligne: 217 215 210;        /* filets, contours des cartes */
+  --color-sage: 244 242 238;         /* gris chaud : fond des photos, aplats discrets */
+  --color-ligne: 231 228 222;        /* filets */
+  --color-contour: 207 203 195;      /* contour des champs, onglets, choix et boutons clairs */
 
   /* Vert = action d'achat, rien d'autre : ajouter au panier, reserver, payer,
      pastille du panier. Tout le reste est noir, blanc ou gris (22/12/2026). */
@@ -21,23 +22,23 @@
   --color-achat-deep: 20 53 12;
 
   /* Teinte des ombres (shadow-soft, card, lift, hero et ombres sur mesure) */
-  --color-ombre: 10 10 10;
+  --color-ombre: 23 22 20;
 
   /* Anciens verts, passes au noir avec la refonte (noms gardes : des centaines
      d'usages) : boutons et liens (fresh), leur survol, titres (spruce). */
-  --color-fresh: 10 10 10;
+  --color-fresh: 23 22 20;
   --color-fresh-deep: 51 51 48;
-  --color-spruce: 10 10 10;
+  --color-spruce: 23 22 20;
 
   /* Textes */
-  --color-ink: 10 10 10;
-  --color-ink-mute: 102 100 96;
+  --color-ink: 23 22 20;
+  --color-ink-mute: 102 99 93;
 
   /* Accents contextuels */
   /* Etoiles d'avis et ancien jaune : noir. Un badge plein s'ecrit donc
      bg-ink text-white, jamais bg-mustard text-mustard-ink (noir sur noir). */
-  --color-mustard: 10 10 10;
-  --color-mustard-ink: 10 10 10;
+  --color-mustard: 23 22 20;
+  --color-mustard-ink: 23 22 20;
   /* Rouge : erreurs, stock bas et remises. 6,5:1 sur blanc, 5,5:1 sur
      bg-terracotta/10 (seuil AA : 4,5:1). */
   --color-terracotta: 179 38 30;
@@ -52,6 +53,14 @@
   --color-cream-dark: #F0EBE1;
   --color-cream-border: #E2D9CE;
 
+  /* Arrondis et écart de grille du style adouci (22/12/2026), lus par
+     tailwind.config.ts. Sur téléphone, cartes et blocs sont un peu moins ronds. */
+  --arrondi-pastille: 7px;
+  --arrondi-bouton: 12px;
+  --arrondi-carte: 14px;
+  --arrondi-bloc: 20px;
+  --ecart-grille: 10px;
+
   /* Courbe de sortie commune (decel forte, perçue comme physique) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
@@ -65,11 +74,27 @@
   --container-padding: 1.5rem;
 }
 
+@media (min-width: 761px) {
+  :root {
+    --arrondi-carte: 18px;
+    --arrondi-bloc: 26px;
+    --ecart-grille: 14px;
+  }
+}
+
+/* Arial resserré à la largeur d'Archivo (mesurée sur les titres du site) : les
+   lignes ne changent pas de coupure quand la police arrive. */
 @font-face {
-  font-family: 'Repli titre';
+  font-family: 'Repli page';
   src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
   font-weight: 100 900;
-  size-adjust: 74%;
+  size-adjust: 78%;
+}
+@font-face {
+  font-family: 'Repli section';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
+  font-weight: 100 900;
+  size-adjust: 85%;
 }
 
 /* ─── Base ───────────────────────────────────────────────── */
@@ -122,17 +147,27 @@
     text-wrap: pretty;
   }
 
-  /* Titres de page et de section : Archivo condensé, gras, capitales.
-     `Repli titre` : Arial resserré à la même largeur, pour que l'arrivée de la
-     police ne change pas les coupures de ligne. */
-  h1, h2 {
-    font-family: Archivo, 'Repli titre', sans-serif;
-    font-stretch: 68%;
-    font-weight: 800;
+  /* Titre de page : Archivo condensé, gras, capitales. */
+  h1 {
+    font-family: Archivo, 'Repli page', sans-serif;
+    font-stretch: 74%;
+    font-weight: 760;
     text-transform: uppercase;
     letter-spacing: -0.005em;
     line-height: 0.96;
     text-wrap: balance;
+  }
+  /* Titre de section : minuscules, moins serré. Même dessin : .titre-section. */
+  h2 {
+    font-family: Archivo, 'Repli section', sans-serif;
+    font-stretch: 84%;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+  h3 {
+    font-weight: 650;
   }
 
   a {
@@ -170,6 +205,17 @@
     padding-right: var(--marge-droite);
   }
 
+  /* Bloc de couleur posé dans la marge : jamais d'un bord à l'autre de l'écran. */
+  .bloc {
+    @apply overflow-hidden rounded-bloc;
+    margin-left: var(--marge-gauche);
+    margin-right: var(--marge-droite);
+  }
+  .bloc-dedans {
+    padding-left: clamp(20px, 3.4vw, 56px);
+    padding-right: clamp(20px, 3.4vw, 56px);
+  }
+
   /* Rangée à faire glisser, posée dans .pleine-largeur : elle va jusqu'aux bords de l'écran. */
   .piste {
     @apply flex overflow-x-auto;
@@ -187,10 +233,10 @@
   /* Boutons de la refonte : noir plein par défaut, inversé au survol.
      `bouton-achat` (avec `survol-achat`) : ajout au panier et paiement seulement. */
   .bouton {
-    @apply inline-flex min-h-[50px] items-center justify-center border-[1.5px] border-ink bg-ink px-7 text-center text-[16px] font-[650] leading-tight text-white transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex min-h-[50px] items-center justify-center rounded-bouton border border-ink bg-ink px-7 text-center text-[16px] font-[650] leading-tight text-white transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
   }
   .bouton-clair {
-    @apply bg-white text-ink;
+    @apply border-contour bg-white text-ink;
   }
   .bouton-blanc {
     @apply border-white bg-white text-ink;
@@ -226,7 +272,7 @@
 
   /* Onglets et filtres : contour gris, noir plein une fois choisi. */
   .onglet {
-    @apply min-h-[44px] flex-none border-[1.5px] border-ligne px-[17px] text-[15px] font-[550] transition-colors duration-200 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white;
+    @apply min-h-[44px] flex-none rounded-bouton border border-contour px-[17px] text-[15px] font-[550] transition-colors duration-200 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white;
   }
   @media (hover: hover) {
     .onglet:hover {
@@ -298,7 +344,7 @@
 
   /* Input */
   .input {
-    @apply w-full px-4 py-3 rounded-2xl border border-ink-mute bg-white
+    @apply w-full px-4 py-3 rounded-bouton border border-ink-mute bg-white
            text-ink placeholder-ink-mute font-medium
            focus:outline-none focus:ring-1 focus:ring-ink focus:border-ink
            transition duration-200;
@@ -326,10 +372,10 @@
     transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
   }
   .carte-plus {
-    @apply absolute bottom-2.5 right-2.5 z-10 grid h-[46px] w-[46px] place-items-center bg-achat text-white transition-opacity duration-200;
+    @apply absolute bottom-2.5 right-2.5 z-10 grid h-11 w-11 place-items-center rounded-bouton bg-achat text-white md:h-[46px] md:w-[46px] transition-opacity duration-200;
   }
   .carte-volet {
-    @apply invisible absolute inset-x-1 bottom-1 z-20 bg-white p-[9px] md:inset-x-2.5 md:bottom-2.5 md:p-3;
+    @apply invisible absolute inset-x-1 bottom-1 z-20 rounded-[11px] bg-white p-[9px] md:inset-x-2.5 md:bottom-2.5 md:rounded-[14px] md:p-3;
     transform: translateY(calc(100% + 12px));
     transition:
       transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
@@ -360,7 +406,7 @@
     }
   }
   .carte-format {
-    @apply flex min-h-[46px] items-center justify-between gap-1.5 border-b border-r border-ligne px-2.5 py-1.5 text-left text-[15px] font-[650] leading-tight transition-colors md:block md:min-h-[54px];
+    @apply flex min-h-[46px] items-center justify-between gap-1.5 rounded-[10px] border border-contour px-2.5 py-1.5 text-left text-[15px] font-[650] leading-tight transition-colors md:block md:min-h-[54px];
   }
   .carte-format small {
     @apply block text-[13px] font-normal text-ink-mute;
@@ -378,7 +424,7 @@
     background: linear-gradient(to top right, #fff calc(50% - 0.7px), rgb(var(--color-ligne)) 50%, #fff calc(50% + 0.7px));
   }
   .carte-achat {
-    @apply flex min-h-[46px] w-full items-center justify-center bg-achat px-3 text-[15px] font-semibold text-white;
+    @apply flex min-h-[46px] w-full items-center justify-center rounded-[10px] bg-achat px-3 text-[15px] font-semibold text-white;
   }
   @media (hover: hover) {
     .carte-format:not(:disabled):not(.carte-format-ailleurs):hover,
@@ -461,7 +507,7 @@
     @apply grid h-9 w-[31px] place-items-center md:w-[34px];
   }
   .pastille-parfum i {
-    @apply relative block h-5 w-5 md:h-[22px] md:w-[22px];
+    @apply relative block h-5 w-5 rounded-pastille md:h-[22px] md:w-[22px];
     box-shadow: inset 0 0 0 1px rgb(var(--color-ombre) / 0.17);
   }
   .pastille-parfum[aria-pressed='true'] i {
@@ -475,6 +521,7 @@
     content: '';
     position: absolute;
     inset: 0;
+    border-radius: inherit;
     background: linear-gradient(
       to top right,
       transparent calc(50% - 1.4px),
@@ -489,7 +536,7 @@
     .survol-achat:not(:disabled):hover {
       background-color: #fff;
       color: rgb(var(--color-achat));
-      box-shadow: inset 0 0 0 1.5px rgb(var(--color-achat));
+      box-shadow: inset 0 0 0 1px rgb(var(--color-achat));
     }
   }
 }
@@ -557,14 +604,13 @@
     @apply transition-all duration-200 ease-out-expo active:scale-[0.975];
   }
 
-  /* Même dessin que h1 et h2, pour un texte qui n'est pas un titre HTML. */
-  .titre-condense {
-    font-family: Archivo, 'Repli titre', sans-serif;
-    font-stretch: 68%;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: -0.005em;
-    line-height: 0.96;
+  /* Même dessin que h2, pour un texte qui n'est pas un titre HTML. */
+  .titre-section {
+    font-family: Archivo, 'Repli section', sans-serif;
+    font-stretch: 84%;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+    line-height: 1.08;
   }
 
   /* Le mot BODYSTART de l'en-tête. */

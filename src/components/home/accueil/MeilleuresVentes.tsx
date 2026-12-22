@@ -54,7 +54,7 @@ export default function MeilleuresVentes({
           role="region"
           aria-label="Meilleures ventes"
           tabIndex={0}
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-[3px] overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-grille overflow-x-auto px-4 pb-4 pt-1 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-5 lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {products.map((p) => (
             <div

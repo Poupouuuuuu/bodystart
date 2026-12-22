@@ -87,7 +87,7 @@ export default function NutritionTableV2({ metafields }: NutritionTableV2Props) 
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               Valeurs nutritionnelles
             </p>
-            <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+            <h2 className="text-[28px] md:text-[36px] text-spruce">
               Ce qu&apos;il y a dedans
             </h2>
           </div>

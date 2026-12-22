@@ -80,7 +80,7 @@ export default function StockAlertForm({ variantId }: StockAlertFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="ton@email.fr"
-          className="min-h-[48px] border-[1.5px] border-ligne bg-white px-3.5 text-[16px] placeholder:text-ink-mute focus:border-ink focus:outline-none flex-[999_1_200px]"
+          className="min-h-[48px] rounded-bouton border border-contour bg-white px-3.5 text-[16px] placeholder:text-ink-mute focus:border-ink focus:outline-none flex-[999_1_200px]"
         />
         <button
           type="submit"

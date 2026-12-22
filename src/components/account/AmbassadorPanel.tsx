@@ -125,7 +125,7 @@ export function AmbassadorPanel() {
       <div>
         <div className="flex items-center gap-2 mb-2">
           <BadgeCheck className="w-6 h-6 text-fresh" />
-          <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1]">
+          <h2 className="text-[28px] text-spruce">
             Espace ambassadeur
           </h2>
         </div>
@@ -263,7 +263,7 @@ export function AmbassadorPanel() {
 
       {/* Historique */}
       <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-8">
-        <h3 className="font-display font-bold text-spruce mb-5 text-lg">Historique</h3>
+        <h3 className="text-spruce mb-5 text-lg">Historique</h3>
         {transactions.length === 0 ? (
           <p className="text-ink-mute text-sm font-medium">Aucun mouvement pour l’instant.</p>
         ) : (

@@ -396,7 +396,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Rechercher un produit, une marque, un objectif..."
                   aria-label="Rechercher un produit"
-                  className="w-full text-base font-medium py-4 pl-14 pr-14 outline-none border transition-colors bg-white border-ink-mute text-ink focus:border-ink focus:shadow-[inset_0_0_0_1px_rgb(var(--color-ink))] placeholder-ink-mute [&::-webkit-search-cancel-button]:hidden"
+                  className="w-full text-base font-medium py-4 pl-14 pr-14 outline-none rounded-bouton border transition-colors bg-white border-ink-mute text-ink focus:border-ink focus:shadow-[inset_0_0_0_1px_rgb(var(--color-ink))] placeholder-ink-mute [&::-webkit-search-cancel-button]:hidden"
                 />
                 {isSearching ? (
                   <Loader2 className="absolute right-5 top-1/2 -translate-y-1/2 w-5 h-5 animate-spin text-fresh" />
@@ -434,7 +434,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                     <p className="mb-4 text-[14px] text-ink-mute">
                       {searchTotal} produit{searchTotal > 1 ? 's' : ''} trouvé{searchTotal > 1 ? 's' : ''}
                     </p>
-                    <div className="grid grid-cols-2 gap-x-[3px] gap-y-5 md:grid-cols-3">
+                    <div className="grid grid-cols-2 gap-x-grille gap-y-5 md:grid-cols-3">
                       {searchResults.map((result) => (
                         <Link
                           key={result.id}
@@ -442,9 +442,9 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                           onClick={() => setIsSearchOpen(false)}
                           className="group relative flex flex-col"
                         >
-                          <div className="relative aspect-square overflow-hidden bg-sage">
+                          <div className="relative aspect-square overflow-hidden rounded-carte bg-sage">
                             {result.availableForSale === false && (
-                              <span className="absolute top-2 left-2 z-10 bg-white px-2 py-1 text-[13px] font-semibold leading-tight text-ink">
+                              <span className="absolute top-2 left-2 z-10 rounded-pastille bg-white px-2 py-1 text-[13px] font-semibold leading-tight text-ink">
                                 Épuisé
                               </span>
                             )}

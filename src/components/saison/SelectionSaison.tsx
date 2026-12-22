@@ -33,7 +33,7 @@ interface SelectionSaisonProps {
 }
 
 const RANGEE =
-  '-mx-4 flex snap-x snap-mandatory gap-[3px] overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0'
+  '-mx-4 flex snap-x snap-mandatory gap-grille overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0 lg:pb-0'
 
 export default function SelectionSaison({
   packs,

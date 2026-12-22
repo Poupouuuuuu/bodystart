@@ -513,7 +513,7 @@ export default function BuyBoxV2({
 
             {/* Épuisé + alerte de retour en stock */}
             {selectedUnavailable && (
-              <div className="mt-6 border border-ligne p-4">
+              <div className="mt-6 rounded-carte border border-contour p-4">
                 <p className="font-[650]">
                   {parfumVide && hasOtherAvailableVariant
                     ? 'Momentanément épuisé dans ce parfum.'
@@ -533,7 +533,7 @@ export default function BuyBoxV2({
               {!carteCadeau && !selectedUnavailable && (
                 <div className="flex items-center justify-between max-[480px]:w-full">
                   <span className="text-[15px] min-[481px]:sr-only">Quantité</span>
-                  <div className="flex h-[58px] items-center border-[1.5px] border-ligne max-[480px]:h-[47px]">
+                  <div className="flex h-[58px] items-center rounded-bouton border border-contour max-[480px]:h-[47px]">
                     <button
                       type="button"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
@@ -561,7 +561,7 @@ export default function BuyBoxV2({
                 disabled={selectedUnavailable || adding}
                 aria-label={selectedUnavailable ? `${title}, épuisé` : `Ajouter ${title} au panier, ${formatPrice(total)}`}
                 className={cn(
-                  'flex min-h-[58px] flex-1 items-center justify-between gap-3 whitespace-nowrap px-5 text-[17px] font-[650] transition-colors max-[480px]:basis-full',
+                  'flex min-h-[58px] flex-1 items-center justify-between rounded-bouton gap-3 whitespace-nowrap px-5 text-[17px] font-[650] transition-colors max-[480px]:basis-full',
                   selectedUnavailable ? 'cursor-not-allowed bg-[#e4e2dd] text-[#6b6863]' : 'survol-achat bg-achat text-white'
                 )}
               >
@@ -660,7 +660,7 @@ export default function BuyBoxV2({
             onClick={handleAddToCart}
             disabled={selectedUnavailable || adding}
             className={cn(
-              'min-h-[48px] shrink-0 px-5 text-[16px] font-[650] transition-colors',
+              'min-h-[48px] shrink-0 rounded-bouton px-5 text-[16px] font-[650] transition-colors',
               selectedUnavailable ? 'cursor-not-allowed bg-[#e4e2dd] text-[#6b6863]' : 'survol-achat bg-achat text-white'
             )}
           >

@@ -195,7 +195,7 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
       onClick={onClose}
     >
       <div
-        className="bg-white w-full h-full sm:h-auto sm:max-h-[88vh] sm:max-w-2xl overflow-hidden flex flex-col"
+        className="bg-white w-full h-full sm:rounded-bloc sm:h-auto sm:max-h-[88vh] sm:max-w-2xl overflow-hidden flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}

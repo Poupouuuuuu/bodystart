@@ -298,4 +298,4 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
   )
 }
 
-const TITRE_SECTION = 'text-[clamp(30px,3.6vw,46px)]'
+const TITRE_SECTION = 'text-section'

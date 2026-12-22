@@ -200,7 +200,7 @@ export default function ListeProduits({ produits, rayon, uneFamille = false, sto
             <select
               value={filtres.tri}
               onChange={(e) => changer({ tri: e.target.value as Tri })}
-              className="min-h-[44px] max-w-[240px] flex-1 border-[1.5px] border-ligne bg-white px-2.5 text-[16px] font-semibold text-ink"
+              className="min-h-[44px] max-w-[240px] flex-1 rounded-bouton border border-contour bg-white px-2.5 text-[16px] font-semibold text-ink"
             >
               {trisDe(rayonFixe).map((t) => (
                 <option key={t.cle} value={t.cle}>
@@ -231,7 +231,7 @@ export default function ListeProduits({ produits, rayon, uneFamille = false, sto
               >
                 <i
                   aria-hidden="true"
-                  className="h-[22px] w-[22px] shadow-[inset_0_0_0_1px_rgb(0_0_0/0.17)]"
+                  className="h-[22px] w-[22px] rounded-pastille shadow-[inset_0_0_0_1px_rgb(0_0_0/0.17)]"
                   style={{ background: fondFamille(f) }}
                 />
                 {f.label}
@@ -272,7 +272,7 @@ export default function ListeProduits({ produits, rayon, uneFamille = false, sto
       {n > 0 ? (
         <div
           onClickCapture={retenir}
-          className="grid grid-cols-2 gap-x-[3px] gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4"
+          className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4"
         >
           {affichees.map(({ produit, varianteId }, i) => (
             <Fragment key={produit.id}>

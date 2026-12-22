@@ -53,7 +53,7 @@ export default async function PacksPage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-4">
               Bons plans
             </p>
-            <h1 className="font-display text-[36px] sm:text-[44px] lg:text-[52px] font-extrabold text-spruce leading-[1.05] tracking-tight mb-5">
+            <h1 className="text-[36px] sm:text-[44px] lg:text-[52px] text-spruce mb-5">
               Nos packs
             </h1>
             {packs.length > 0 && (
@@ -88,7 +88,7 @@ export default async function PacksPage() {
               <div className="w-12 h-12 bg-sage rounded-full mx-auto mb-5 flex items-center justify-center">
                 <Package className="w-5 h-5 text-spruce" aria-hidden="true" />
               </div>
-              <h2 className="font-display text-[22px] md:text-[26px] font-extrabold text-spruce tracking-tight mb-3">
+              <h2 className="text-[22px] md:text-[26px] text-spruce mb-3">
                 Nos packs arrivent
               </h2>
               <p className="text-ink-mute text-[15px] leading-[1.6] max-w-md mx-auto mb-6">

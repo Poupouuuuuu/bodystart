@@ -8,7 +8,7 @@ import { descriptionSousRayon, SOUS_RAYONS, type SousRayon } from '@/lib/sous-ra
 import { contenuSousRayon } from '@/lib/shopify/sous-rayon'
 import { frenchSpacing } from '@/lib/typo'
 
-const TITRE_SECTION = 'text-[clamp(30px,3.6vw,46px)]'
+const TITRE_SECTION = 'text-section'
 const LIEN = 'underline underline-offset-[3px]'
 
 /**
@@ -95,7 +95,7 @@ export default async function PageSousRayon({ sousRayon: sr, siteUrl }: { sousRa
           <h2 id="proches" className={TITRE_SECTION}>
             D&apos;autres protéines en stock
           </h2>
-          <div className="mt-5 grid grid-cols-2 gap-x-[3px] gap-y-7 min-[1061px]:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-x-grille gap-y-7 min-[1061px]:grid-cols-4">
             {proches.map((p) => (
               <ProductCardShop key={p.id} product={p} />
             ))}

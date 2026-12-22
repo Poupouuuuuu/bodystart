@@ -44,7 +44,7 @@ export default async function MentionsLegalesPage() {
             <div className="w-12 h-12 rounded-full bg-sage flex items-center justify-center flex-shrink-0">
               <Scale className="w-6 h-6 text-spruce" />
             </div>
-            <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+            <h1 className="text-[32px] md:text-[40px] text-spruce">
               Mentions légales
             </h1>
           </div>
@@ -66,7 +66,7 @@ export default async function MentionsLegalesPage() {
                       <div className="w-10 h-10 rounded-full bg-sage flex items-center justify-center flex-shrink-0">
                         <Icon className="w-5 h-5 text-spruce" />
                       </div>
-                      <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce">
+                      <h2 className="text-xl md:text-2xl text-spruce">
                         {frenchSpacing(title)}
                       </h2>
                     </div>
@@ -76,7 +76,7 @@ export default async function MentionsLegalesPage() {
                   </>
                 ) : (
                   <>
-                    <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+                    <h2 className="text-xl md:text-2xl text-spruce mb-4">
                       {frenchSpacing(title)}
                     </h2>
                     <PolicyBlocks blocks={blocks} linkEmails />

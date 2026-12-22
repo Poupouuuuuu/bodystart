@@ -5,7 +5,7 @@ import Link from 'next/link'
 import type { BundleComponentDetail } from '@/lib/shopify/bundle'
 import type { ShopifyImage } from '@/lib/shopify/types'
 import { cn } from '@/lib/utils'
-import { HAUTEUR_PHOTO } from './ProductGalleryV2'
+import { CADRE_PHOTO } from './ProductGalleryV2'
 
 interface BundleGalleryV2Props {
   /**
@@ -55,11 +55,11 @@ export default function BundleGalleryV2({
   if (components.length === 0 && !photo && !imagePack) {
     // Securite : ce composant ne devrait etre rendu que si components > 0
     // (la fiche fait deja la detection). Mais on garde un fallback propre.
-    return <div className={cn('bg-sage', HAUTEUR_PHOTO)} />
+    return <div className={cn('bg-sage', CADRE_PHOTO)} />
   }
 
   const remise = discountPct !== null && (
-    <div className="absolute left-[var(--marge-gauche)] top-4 z-30 bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:top-6">
+    <div className="absolute left-4 top-4 z-30 rounded-pastille bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:left-[22px] min-[901px]:top-6">
       -{discountPct}&nbsp;%
     </div>
   )
@@ -70,7 +70,7 @@ export default function BundleGalleryV2({
     // deviennent des éléments de la grille de BuyBoxV2, qui place la liste après
     // la zone d'achat (order).
     <div className="max-[900px]:contents">
-      <div className={cn('relative overflow-hidden', photo ? 'bg-white' : 'bg-sage', HAUTEUR_PHOTO)}>
+      <div className={cn(photo ? 'bg-white' : 'bg-sage', CADRE_PHOTO)}>
         {remise}
         {principale ? (
           /* Coffret : sa photo, sur fond blanc. Pack : son image détourée, sur
@@ -111,12 +111,12 @@ export default function BundleGalleryV2({
 
       {/* ─── Composants : nom, quantité, lien vers chaque produit qui a une fiche ─── */}
       <div className="pl-[var(--marge-gauche)] pr-[var(--marge-droite)] py-[clamp(20px,3vw,40px)] max-[900px]:order-2 max-[900px]:pb-[30px] max-[900px]:pt-0">
-        <h2 className="mb-3 text-[clamp(26px,2.4vw,34px)]">{libelleComposants}</h2>
+        <h2 className="mb-3 text-[clamp(23px,2.1vw,30px)]">{libelleComposants}</h2>
         <ul className="border-b border-ligne">
           {components.map((c, i) => {
             const contenu = (
               <>
-                <span className="relative h-14 w-14 shrink-0 bg-sage">
+                <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-bouton bg-sage">
                   {c.image?.url && <Image src={c.image.url} alt="" fill sizes="56px" className="object-contain p-1" />}
                 </span>
                 <span className="font-[650] leading-snug">

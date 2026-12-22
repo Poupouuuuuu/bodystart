@@ -35,7 +35,7 @@ export default function NutritionError({
           <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
             Erreur de chargement
           </p>
-          <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-tight text-spruce md:text-[44px] [text-wrap:balance]">
+          <h1 className="text-[34px] text-spruce md:text-[44px]">
             Impossible de charger cette page.
           </h1>
           <p className="mt-5 text-[17px] leading-[1.65] text-ink-mute">

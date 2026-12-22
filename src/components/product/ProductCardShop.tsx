@@ -292,7 +292,7 @@ export function ProductCardShop({
 
   return (
     <div ref={carte} className="carte-produit group relative flex flex-col" data-ouvert={ouvert || undefined}>
-      <div className="carte-photo relative aspect-[3/4] overflow-hidden bg-sage md:aspect-[4/5]">
+      <div className="carte-photo relative aspect-[3/4] overflow-hidden rounded-carte bg-sage md:aspect-[4/5]">
         {/* Doublon du lien du nom, retiré du clavier et des lecteurs d'écran. */}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
           {source ? (
@@ -312,10 +312,10 @@ export function ProductCardShop({
 
         <div className="pointer-events-none absolute left-2.5 right-2.5 top-2.5 z-10 flex flex-col items-start gap-1">
           {soldOut ? (
-            <span className="bg-white px-2 py-1 text-[13px] font-semibold leading-tight text-ink">Épuisé</span>
+            <span className="rounded-pastille bg-white px-2 py-1 text-[13px] font-semibold leading-tight text-ink">Épuisé</span>
           ) : (
             badges.map((b) => (
-              <span key={b.label} className={cn('px-2 py-1 text-[13px] font-semibold leading-tight', b.className)}>
+              <span key={b.label} className={cn('rounded-pastille px-2 py-1 text-[13px] font-semibold leading-tight', b.className)}>
                 {b.label}
               </span>
             ))
@@ -362,7 +362,7 @@ export function ProductCardShop({
             {choix ? (
               <>
                 <p className="mb-2 text-[13px] font-semibold leading-tight">{titreVolet}</p>
-                <div className="grid border-l border-t border-ligne md:grid-cols-[repeat(auto-fit,minmax(74px,1fr))]">
+                <div className="grid gap-1.5 md:grid-cols-[repeat(auto-fit,minmax(74px,1fr))]">
                   {formats.map((f) => {
                     const ailleurs = f.etat === 'ailleurs' && f.parfum !== undefined ? parfums[f.parfum] : null
                     const libelle = f.libelle || 'Ajouter'

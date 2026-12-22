@@ -193,7 +193,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
         <h1
           ref={titreRef}
           tabIndex={-1}
-          className="mt-3 font-display text-[34px] font-extrabold leading-[1.05] tracking-tight text-spruce outline-none sm:text-[44px]"
+          className="mt-3 text-[34px] text-spruce outline-none sm:text-[44px]"
         >
           {titre}
         </h1>
@@ -316,7 +316,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
 
       {resultat.type === 'boutique' && lignes.length > 0 && (
         <section className="mt-12" aria-labelledby="conseil-idees">
-          <h2 id="conseil-idees" className="font-display text-[24px] font-extrabold tracking-tight text-spruce">
+          <h2 id="conseil-idees" className="text-[24px] text-spruce">
             Pour te donner une idée
           </h2>
           <ul className="mt-4 space-y-4">

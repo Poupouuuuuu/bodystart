@@ -10,11 +10,11 @@ export default function AutresEnBoutique({ className }: { className?: string }) 
     <section
       aria-labelledby="autres-en-boutique"
       className={cn(
-        'pleine-largeur grid gap-x-[clamp(24px,6vw,96px)] gap-y-3.5 bg-sage py-[clamp(32px,4vw,60px)] min-[761px]:grid-cols-[5fr_7fr]',
+        'bloc bloc-dedans grid gap-x-[clamp(24px,6vw,96px)] gap-y-3.5 bg-sage py-[clamp(32px,4vw,60px)] min-[761px]:grid-cols-[5fr_7fr]',
         className
       )}
     >
-      <h2 id="autres-en-boutique" className="text-balance text-[clamp(28px,3vw,40px)]">
+      <h2 id="autres-en-boutique" className="text-section">
         <SansCoupure texte={AUTRES_EN_BOUTIQUE.titre} />
       </h2>
       <div>

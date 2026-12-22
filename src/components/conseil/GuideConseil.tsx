@@ -342,7 +342,7 @@ function Question({
         id="conseil-question"
         ref={titreRef}
         tabIndex={-1}
-        className="font-display text-[24px] font-extrabold leading-tight tracking-tight text-spruce outline-none md:text-[30px]"
+        className="text-[24px] text-spruce outline-none md:text-[30px]"
       >
         {frenchSpacing(titre)}
       </h2>
@@ -407,7 +407,7 @@ function EcranContraintes({
         id="conseil-question"
         ref={titreRef}
         tabIndex={-1}
-        className="font-display text-[24px] font-extrabold leading-tight tracking-tight text-spruce outline-none md:text-[30px]"
+        className="text-[24px] text-spruce outline-none md:text-[30px]"
       >
         {frenchSpacing(QUESTION_CONTRAINTES)}
       </h2>

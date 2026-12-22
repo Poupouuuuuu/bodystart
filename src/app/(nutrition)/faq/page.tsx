@@ -99,7 +99,7 @@ export default async function FAQPage() {
         >
           <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" /> Retour à l&apos;accueil
         </Link>
-        <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-4">
+        <h1 className="text-[32px] md:text-[40px] text-spruce mb-4">
           Questions fréquentes
         </h1>
         <p className="text-ink-mute text-[16px] leading-[1.6] mb-12">

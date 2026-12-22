@@ -22,14 +22,14 @@ function Jauge({ phrase, valeur, reperes, children }: { phrase: ReactNode; valeu
     <div className="flex-shrink-0 border-b border-ligne pb-4 text-[14.5px] leading-snug">
       <p aria-live="polite">{phrase}</p>
       <div
-        className="mt-2 h-[5px] bg-sage"
+        className="mt-2 h-[5px] overflow-hidden rounded-rond bg-sage"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={max}
         aria-valuenow={Math.min(max, Math.round(valeur))}
         aria-label="Progression vers les cadeaux et la livraison offerte"
       >
-        <div className="h-full bg-achat transition-[width] duration-[400ms]" style={{ width: `${Math.min(100, (valeur / max) * 100)}%` }} />
+        <div className="h-full rounded-rond bg-achat transition-[width] duration-[400ms]" style={{ width: `${Math.min(100, (valeur / max) * 100)}%` }} />
       </div>
       <ul
         className="mt-2 grid text-right text-[13px] leading-tight text-ink-mute"

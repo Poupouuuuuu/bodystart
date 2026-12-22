@@ -117,7 +117,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </ol>
         </nav>
 
-        <h1 className="font-display text-[30px] md:text-[40px] font-extrabold text-spruce leading-[1.08] tracking-tight mb-5">
+        <h1 className="text-[30px] md:text-[40px] text-spruce mb-5">
           {frenchSpacing(article.title)}
         </h1>
 
@@ -132,7 +132,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
 
         {/* Answer-first : la réponse avant tout */}
-        <p className="bg-sage/70 border-l-4 border-fresh rounded-r-xl px-5 py-4 text-[17px] leading-[1.65] font-medium text-spruce mb-10">
+        <p className="rounded-carte bg-sage px-5 py-4 text-[17px] leading-[1.65] font-medium text-spruce mb-10">
           {frenchSpacing(article.excerpt)}
         </p>
 
@@ -140,13 +140,13 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {/* FAQ visible (= schema FAQPage) */}
         <section className="mb-12">
-          <h2 className="font-display text-[24px] font-extrabold text-spruce tracking-tight mb-5">
+          <h2 className="text-[24px] text-spruce mb-5">
             Questions fréquentes
           </h2>
           <div className="space-y-4">
             {article.faq.map(({ q, a }) => (
               <div key={q} className="bg-white rounded-xl border border-spruce/10 p-5">
-                <h3 className="font-display font-bold text-[15px] text-spruce mb-2">{frenchSpacing(q)}</h3>
+                <h3 className="text-[15px] text-spruce mb-2">{frenchSpacing(q)}</h3>
                 <p className="text-[14px] leading-[1.7] text-ink/90">{frenchSpacing(a)}</p>
               </div>
             ))}

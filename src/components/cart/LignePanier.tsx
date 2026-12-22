@@ -69,7 +69,7 @@ export default function LignePanier({
 
   return (
     <li className={cn('grid grid-cols-[76px_minmax(0,1fr)_auto] gap-3.5 border-b border-ligne py-3.5', fige && 'pointer-events-none opacity-60')}>
-      <Link href={href} onClick={onOuvrirFiche} tabIndex={-1} aria-hidden="true" className="relative grid h-[92px] place-items-center overflow-hidden bg-sage">
+      <Link href={href} onClick={onOuvrirFiche} tabIndex={-1} aria-hidden="true" className="relative grid h-[92px] place-items-center overflow-hidden rounded-bouton bg-sage">
         {image ? (
           <Image src={image.url} alt="" fill className="object-contain p-2" sizes="76px" />
         ) : composants.length > 0 ? (
@@ -95,7 +95,7 @@ export default function LignePanier({
                 <select
                   value={item.merchandise.id}
                   onChange={(e) => onVariante(e.target.value)}
-                  className="h-11 w-full border border-ligne bg-white px-2 text-[16px] md:h-9 md:text-[14px]"
+                  className="h-11 w-full rounded-bouton border border-contour bg-white px-2 text-[16px] md:h-9 md:text-[14px]"
                 >
                   {variantes.map((v) => (
                     <option key={v.id} value={v.id}>
@@ -114,7 +114,7 @@ export default function LignePanier({
           </div>
         ) : (
           <div className="mt-2 flex items-center gap-3.5">
-            <div className="inline-flex border border-ligne">
+            <div className="inline-flex rounded-bouton border border-contour">
               <button type="button" onClick={() => onQuantite(-1)} disabled={quantite <= 1} aria-label={`Réduire la quantité de ${product.title}`} className={BOUTON_QTE}>
                 −
               </button>

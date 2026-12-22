@@ -10,7 +10,7 @@ export default function PrecautionsEmploiV2() {
   return (
     <section aria-labelledby="titre-precautions" className="pleine-largeur pt-[clamp(36px,4vw,60px)]">
       <div className="max-w-[80ch] border-t border-ligne pt-4 text-[14px] leading-[1.55] text-ink-mute">
-        <h2 id="titre-precautions" className="mb-1 font-sans text-[14px] font-[650] normal-case leading-snug tracking-normal text-ink [font-stretch:100%]">
+        <h2 id="titre-precautions" className="mb-1 font-sans text-[14px] font-[650] tracking-normal text-ink [font-stretch:100%]">
           Précautions d&apos;emploi
         </h2>
         <p>

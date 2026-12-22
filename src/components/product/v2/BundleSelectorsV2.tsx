@@ -120,7 +120,7 @@ export default function BundleSelectorsV2({
                   value={currentSelection[axis.name] ?? ''}
                   onChange={(e) => handleChange(axis.name, e.target.value)}
                   aria-label={label}
-                  className="min-h-[48px] w-full cursor-pointer appearance-none border-[1.5px] border-ligne bg-white py-2.5 pl-3.5 pr-11 text-[16px] font-[650] transition-colors hover:border-ink"
+                  className="min-h-[48px] w-full cursor-pointer appearance-none rounded-bouton border border-contour bg-white py-2.5 pl-3.5 pr-11 text-[16px] font-[650] transition-colors hover:border-ink"
                 >
                   {axis.values.map((val) => {
                     const avail = isBundleOptionAvailable(

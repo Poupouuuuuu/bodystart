@@ -24,7 +24,7 @@ function Volet({ titre, ouvert, children }: { titre: string; ouvert?: boolean; c
   return (
     <details open={ouvert} className="volet-fiche border-b border-ligne">
       <summary>
-        <h2 className="font-sans text-[18px] font-[650] normal-case leading-snug tracking-normal [font-stretch:100%]">{titre}</h2>
+        <h2 className="font-sans text-[18px] font-[650] tracking-normal [font-stretch:100%]">{titre}</h2>
       </summary>
       <div className="pb-6">{children}</div>
     </details>

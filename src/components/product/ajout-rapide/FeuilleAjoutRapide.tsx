@@ -162,7 +162,7 @@ export default function FeuilleAjoutRapide({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <h2 id={titreId} className="font-display text-[17px] font-bold leading-snug text-spruce line-clamp-2">
+            <h2 id={titreId} className="text-[17px] text-spruce line-clamp-2">
               {produit?.title ?? titre}
             </h2>
             {variante && (

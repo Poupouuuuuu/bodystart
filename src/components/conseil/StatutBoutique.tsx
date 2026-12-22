@@ -24,7 +24,7 @@ export default function StatutBoutique({ hours }: { hours: PlageHoraire[] }) {
     <span className="inline-flex min-h-[28px] items-center" aria-live="polite">
       {statut && (
         <span
-          className="inline-flex items-center gap-2 bg-sage px-3 py-1 text-[12px] font-semibold text-ink"
+          className="inline-flex items-center gap-2 rounded-pastille bg-sage px-3 py-1 text-[12px] font-semibold text-ink"
         >
           <span
             aria-hidden="true"

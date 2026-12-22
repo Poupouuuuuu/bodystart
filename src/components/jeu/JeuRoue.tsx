@@ -361,7 +361,7 @@ export default function JeuRoue() {
           <p className="inline-flex items-center gap-1.5 rounded-lg bg-sage px-3 py-1.5 text-[13px] font-semibold text-spruce">
             Jeu en boutique · Coignières
           </p>
-          <h1 id="jeu-titre" ref={headingRef} tabIndex={-1} className="mt-3 text-[2.15rem] leading-[1.08] text-spruce outline-none sm:text-[2.6rem]">
+          <h1 id="jeu-titre" ref={headingRef} tabIndex={-1} className="mt-3 text-[2.15rem] text-spruce outline-none sm:text-[2.6rem]">
             Tourne la roue, gagne ton cadeau
           </h1>
           <p className="mt-3 text-[15px] leading-relaxed text-ink-mute">
@@ -490,7 +490,7 @@ export default function JeuRoue() {
           <span className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-card">
             <GoogleG className="h-8 w-8" />
           </span>
-          <h1 id="jeu-avis" ref={headingRef} tabIndex={-1} className="mt-5 text-[2rem] leading-tight text-spruce outline-none">
+          <h1 id="jeu-avis" ref={headingRef} tabIndex={-1} className="mt-5 text-[2rem] text-spruce outline-none">
             {frenchSpacing('Étape 2 : ton avis Google')}
           </h1>
           <p className="mt-3 text-[17px] leading-relaxed text-ink">
@@ -541,7 +541,7 @@ export default function JeuRoue() {
 
       {screen === 'roue' && (
         <section aria-labelledby="jeu-roue-titre" className="pt-2 text-center">
-          <h1 id="jeu-roue-titre" ref={headingRef} tabIndex={-1} className="text-[1.9rem] leading-tight text-spruce outline-none">
+          <h1 id="jeu-roue-titre" ref={headingRef} tabIndex={-1} className="text-[1.9rem] text-spruce outline-none">
             {frenchSpacing(`Bonne chance, ${form.firstName.trim()} !`)}
           </h1>
           <div className="mt-8">
@@ -606,7 +606,7 @@ function ResultScreen({
               Tu as déjà participé
             </p>
           )}
-          <h1 id="jeu-resultat" ref={headingRef} tabIndex={-1} className="pt-2 text-[1.85rem] leading-[1.15] text-spruce outline-none">
+          <h1 id="jeu-resultat" ref={headingRef} tabIndex={-1} className="pt-2 text-[1.85rem] text-spruce outline-none">
             {variant === 'won' ? frenchSpacing('Bravo, tu as gagné : ') : frenchSpacing('Ton cadeau : ')}
             <span className="text-ink">{frenchSpacing(result.label)}</span>
           </h1>
@@ -661,7 +661,7 @@ function ResultScreen({
           <p className="inline-flex items-center rounded-lg bg-mustard/15 px-3 py-1.5 text-[13px] font-semibold text-mustard-ink">
             Tu as déjà participé
           </p>
-          <h1 id="jeu-resultat" ref={headingRef} tabIndex={-1} className="mt-3 text-[1.85rem] leading-[1.15] text-spruce outline-none">
+          <h1 id="jeu-resultat" ref={headingRef} tabIndex={-1} className="mt-3 text-[1.85rem] text-spruce outline-none">
             Une participation par personne
           </h1>
           <p className="mt-4 text-[16px] leading-relaxed text-ink">
