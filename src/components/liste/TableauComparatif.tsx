@@ -22,7 +22,7 @@ export default function TableauComparatif({
   const pour30 = base === '30g'
   return (
     <section aria-labelledby="comparer" className="pleine-largeur pt-[clamp(52px,6vw,90px)]">
-      <h2 id="comparer" className="text-[clamp(30px,3.6vw,46px)]">
+      <h2 id="comparer" className="text-section">
         {titre}
       </h2>
       <table className="mt-5 w-full max-w-[1080px] border-collapse text-[15px] leading-snug min-[761px]:text-[16px]">

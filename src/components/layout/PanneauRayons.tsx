@@ -112,7 +112,7 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
                   <Link
                     href={r.href}
                     aria-current={pathname === r.href ? 'page' : undefined}
-                    className="titre-condense flex min-h-[52px] items-center text-[28px] decoration-[3px] underline-offset-[5px] hover:underline aria-[current=page]:underline md:min-h-[44px] md:py-1.5 md:text-[clamp(25px,2.35vw,36px)]"
+                    className="titre-section flex min-h-[52px] items-center text-[26px] decoration-2 underline-offset-[5px] hover:underline aria-[current=page]:underline md:min-h-[44px] md:py-1.5 md:text-[clamp(22px,2vw,31px)]"
                   >
                     {r.label}
                   </Link>
@@ -145,7 +145,7 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
             </div>
 
             {/* Téléphone : appeler ou venir, sans quitter le menu. */}
-            <div className="col-span-2 bg-sage p-4 md:hidden">
+            <div className="col-span-2 rounded-carte bg-sage p-4 md:hidden">
               <p className="flex items-start gap-2 text-[15px] font-semibold">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0" aria-hidden="true" />
                 {STORE.address}, Coignières
@@ -154,7 +154,7 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <a
                   href={STORE_TEL}
-                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 bg-ink px-4 text-[15px] font-semibold text-white"
+                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-bouton bg-ink px-4 text-[15px] font-semibold text-white"
                 >
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   Appeler
@@ -163,7 +163,7 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
                   href={GOOGLE_DIRECTIONS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 border border-ink bg-white px-4 text-[15px] font-semibold text-ink"
+                  className="press inline-flex min-h-[44px] items-center justify-center gap-2 rounded-bouton border border-contour bg-white px-4 text-[15px] font-semibold text-ink"
                 >
                   <Navigation className="h-4 w-4" aria-hidden="true" />
                   Itinéraire

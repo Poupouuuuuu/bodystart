@@ -85,7 +85,7 @@ export function CagnottePanel() {
           <div className="w-10 h-10 rounded-full bg-sage flex items-center justify-center">
             <Wallet className="w-5 h-5 text-spruce" />
           </div>
-          <h2 className="font-display text-[20px] font-extrabold tracking-tight text-spruce leading-none">
+          <h2 className="text-[20px] text-spruce">
             Ma cagnotte
           </h2>
         </div>
@@ -128,7 +128,7 @@ export function CagnottePanel() {
       {/* Historique */}
       <div className="bg-white rounded-2xl border border-spruce/10 overflow-hidden">
         <div className="px-6 md:px-8 py-5 border-b border-spruce/10">
-          <h3 className="font-display font-bold text-spruce text-sm">
+          <h3 className="text-spruce text-sm">
             Historique
           </h3>
         </div>

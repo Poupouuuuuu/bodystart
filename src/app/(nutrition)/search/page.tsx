@@ -51,7 +51,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       <div>
         <div className="pleine-largeur pt-6 md:pt-10">
           {q && <p className="mb-2 text-[14px] text-ink-mute">Recherche</p>}
-          <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+          <h1 className="text-[32px] md:text-[40px] text-spruce">
             {q ? (
               <>&laquo; {q} &raquo;</>
             ) : (
@@ -108,7 +108,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
         ) : (
           // 2 colonnes dès le mobile — même densité que /products et la home
           // (1 colonne = 1 produit géant par écran, comparaison impossible)
-          <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
             {results.map(({ produit, varianteId, varianteTitre }, i) => (
               <ProductCardShop
                 key={produit.id}

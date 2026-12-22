@@ -34,7 +34,7 @@ export default function TeteListe({ fil, titre }: { fil: Etape[]; titre: string 
           ))}
         </ol>
       </nav>
-      <h1 className="text-[clamp(38px,6.6vw,96px)] !leading-[0.9]">
+      <h1 className="text-[clamp(38px,6.6vw,96px)]">
         {grand}
         {suite && (
           <>

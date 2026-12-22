@@ -14,7 +14,7 @@ export default async function ReviewsV2() {
       aria-labelledby="titre-avis"
       className="pleine-largeur grid scroll-mt-24 gap-x-[60px] gap-y-6 pt-[clamp(44px,5vw,76px)] min-[761px]:grid-cols-[5fr_7fr]"
     >
-      <h2 id="titre-avis" className="text-[clamp(30px,3.6vw,46px)]">
+      <h2 id="titre-avis" className="text-section">
         {formatRating(rating)}/5 sur Google
       </h2>
       <div>

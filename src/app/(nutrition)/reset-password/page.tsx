@@ -37,7 +37,7 @@ export default async function ResetPasswordPage() {
               className="h-10 w-auto"
             />
           </Link>
-          <h1 className="mb-3 font-display text-[34px] font-extrabold leading-[1.05] tracking-tight text-spruce md:text-[42px]">
+          <h1 className="mb-3 text-[34px] text-spruce md:text-[42px]">
             {activation ? 'Active ton compte' : 'Nouveau mot de passe'}
           </h1>
           <p className="text-[15px] font-medium text-ink-mute">

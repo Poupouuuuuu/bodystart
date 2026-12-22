@@ -72,7 +72,7 @@ export default function ParrainagePage() {
             <p className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               <Gift className="w-3.5 h-3.5" /> Programme parrainage
             </p>
-            <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-5">
+            <h1 className="text-[32px] md:text-[40px] text-spruce mb-5">
               Tu recommandes, ton pote économise, tu gagnes.
             </h1>
             <p className="text-ink-mute text-[16px] md:text-[18px] leading-[1.6] max-w-2xl mb-8">
@@ -88,7 +88,7 @@ export default function ParrainagePage() {
 
       {/* Comment ca marche */}
       <section className="container pb-16 md:pb-20">
-        <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-8 md:mb-10 max-w-2xl">
+        <h2 className="text-[28px] md:text-[36px] text-spruce mb-8 md:mb-10 max-w-2xl">
           Comment ça marche
         </h2>
 
@@ -101,7 +101,7 @@ export default function ParrainagePage() {
                 </div>
                 <Icon className="w-5 h-5 text-spruce" />
               </div>
-              <h3 className="font-display text-[18px] font-extrabold text-spruce tracking-tight mb-2">
+              <h3 className="text-[18px] text-spruce mb-2">
                 {title}
               </h3>
               <p className="text-ink-mute text-[14px] leading-[1.65]">{desc}</p>
@@ -112,7 +112,7 @@ export default function ParrainagePage() {
 
       {/* FAQ */}
       <section className="container pb-16 md:pb-20">
-        <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-8 md:mb-10 max-w-2xl">
+        <h2 className="text-[28px] md:text-[36px] text-spruce mb-8 md:mb-10 max-w-2xl">
           Les questions qu&apos;on nous pose
         </h2>
 
@@ -138,7 +138,7 @@ export default function ParrainagePage() {
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
             Aucune carte physique. Aucune appli à installer.
           </p>
-          <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-7">
+          <h2 className="text-[28px] md:text-[36px] text-spruce mb-7">
             Ton compte BodyStart fait tout.
           </h2>
           <ParrainageCta variant="footer" />

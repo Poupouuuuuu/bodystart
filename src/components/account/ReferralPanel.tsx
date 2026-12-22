@@ -84,7 +84,7 @@ export function ReferralPanel() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1] mb-2">
+        <h2 className="text-[28px] text-spruce mb-2">
           Parrainage
         </h2>
         <p className="text-ink-mute font-medium text-sm">
@@ -160,7 +160,7 @@ export function ReferralPanel() {
 
       {/* Comment ca marche */}
       <div className="bg-white rounded-2xl border border-spruce/10 p-8">
-        <h3 className="font-display font-bold text-spruce mb-6 flex items-center gap-2 text-lg">
+        <h3 className="text-spruce mb-6 flex items-center gap-2 text-lg">
           <Users className="w-5 h-5 text-spruce" /> Comment ça marche
         </h3>
         <div className="space-y-5">

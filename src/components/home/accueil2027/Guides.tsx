@@ -21,7 +21,7 @@ export default function Guides() {
   return (
     <section aria-labelledby="titre-guides" className="pleine-largeur py-[clamp(44px,5vw,76px)]">
       <div className="mb-[22px] flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-        <h2 id="titre-guides" className="text-[clamp(30px,3.6vw,46px)]">
+        <h2 id="titre-guides" className="text-section">
           Les guides
         </h2>
         <Link href="/blog" className="inline-flex min-h-[44px] items-center font-medium underline underline-offset-[3px]">

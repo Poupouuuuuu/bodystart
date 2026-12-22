@@ -74,7 +74,7 @@ export default async function NotFound() {
               <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute">
                 Page introuvable
               </p>
-              <h1 className="font-display text-[34px] font-extrabold leading-[1.02] tracking-tight text-spruce md:text-[48px] [text-wrap:balance]">
+              <h1 className="text-[34px] text-spruce md:text-[48px]">
                 Cette page n&apos;existe pas, ou plus.
               </h1>
               <p className="mt-5 max-w-[46ch] text-[17px] leading-[1.65] text-ink-mute">
@@ -111,7 +111,7 @@ export default async function NotFound() {
 
             {/* « 404 » en très grand, gris pâle. Purement décoratif → aria-hidden. */}
             <div className="order-1 select-none lg:order-2 lg:justify-self-end" aria-hidden="true">
-              <span className="titre-condense block text-[120px] font-extrabold leading-[0.85] tracking-tight text-spruce/[0.12] md:text-[200px] lg:text-[240px]">
+              <span className="titre-section block text-[120px] leading-[0.85] text-spruce/[0.12] md:text-[200px] lg:text-[240px]">
                 404
               </span>
             </div>

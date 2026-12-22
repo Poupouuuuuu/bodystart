@@ -126,7 +126,7 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
             Épuisé
           </span>
         ) : hasSavings && (
-          <div className="absolute top-3 left-3 z-20 bg-ink px-2 py-1 text-[13px] font-semibold text-white">
+          <div className="absolute top-3 left-3 z-20 rounded-pastille bg-ink px-2 py-1 text-[13px] font-semibold text-white">
             Économise {formatPrice({ amount: savingsAmount.toFixed(2), currencyCode: currency })}
           </div>
         )}

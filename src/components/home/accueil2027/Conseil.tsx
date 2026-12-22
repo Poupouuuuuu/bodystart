@@ -13,23 +13,23 @@ export default function Conseil() {
   return (
     <section
       aria-labelledby="titre-conseil"
-      className="mt-[clamp(48px,6vw,92px)] bg-ink py-[clamp(40px,5vw,76px)] text-white [&_:focus-visible]:outline-white"
+      className="bloc mt-[clamp(48px,6vw,92px)] bg-ink py-[clamp(40px,5vw,76px)] text-white [&_:focus-visible]:outline-white"
     >
-      <div className="pleine-largeur grid items-start gap-x-[60px] gap-y-7 min-[761px]:grid-cols-[5fr_7fr]">
+      <div className="bloc-dedans grid items-start gap-x-[60px] gap-y-7 min-[761px]:grid-cols-[5fr_7fr]">
         <div>
-          <h2 id="titre-conseil" className="text-[clamp(30px,3.6vw,46px)]">
+          <h2 id="titre-conseil" className="text-section">
             Tu cherches quoi&nbsp;?
           </h2>
           <p className="mt-3.5 max-w-[36ch] text-[#c9c7c2]">
             Réponds à quelques questions, on te propose une sélection. Les mêmes conseils qu&apos;au comptoir.
           </p>
         </div>
-        <ul className="border-t border-[#3a3a38]">
+        <ul className="border-t border-white/20">
           {OBJECTIFS.map((o) => (
             <li key={o.href}>
               <Link
                 href={o.href}
-                className="flex items-center justify-between gap-4 border-b border-[#3a3a38] py-[17px] text-[clamp(20px,2vw,28px)] font-semibold leading-[1.15] transition-[padding] duration-[250ms] hover:pl-3"
+                className="flex items-center justify-between gap-4 border-b border-white/20 py-[17px] text-[clamp(20px,2vw,28px)] font-semibold leading-[1.15] transition-[padding] duration-[250ms] hover:pl-3"
               >
                 {o.label}
                 <svg

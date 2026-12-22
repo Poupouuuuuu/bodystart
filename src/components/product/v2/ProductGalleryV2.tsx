@@ -12,7 +12,8 @@ import { altImage } from '@/lib/alt-produit'
  * colonne sur ordinateur, grande photo sur téléphone. Là, le bouton d'achat est
  * plus bas : la barre fixe donne le prix et l'achat dès le premier écran.
  */
-export const HAUTEUR_PHOTO = 'h-[min(106vw,560px)] min-[901px]:h-[min(calc(100dvh-70px),800px)] min-[901px]:min-h-[520px]'
+export const CADRE_PHOTO =
+  'relative mx-[var(--marge-gauche)] mt-3 h-[min(103vw,548px)] overflow-hidden rounded-bloc min-[901px]:mr-0 min-[901px]:mt-4 min-[901px]:h-[min(calc(100dvh-102px),800px)] min-[901px]:min-h-[520px]'
 
 interface ProductGalleryV2Props {
   images: ShopifyImage[]
@@ -116,12 +117,12 @@ export default function ProductGalleryV2({
 
   return (
     <>
-      <div className={cn('relative overflow-hidden bg-sage', HAUTEUR_PHOTO)}>
+      <div className={cn('bg-sage', CADRE_PHOTO)}>
         {mention && (
-          <p className="absolute left-[var(--marge-gauche)] top-4 z-10 text-[13.5px] text-ink-mute min-[901px]:top-6">{mention}</p>
+          <p className="absolute left-4 top-4 z-10 text-[13.5px] text-ink-mute min-[901px]:left-[22px] min-[901px]:top-6">{mention}</p>
         )}
         {discountPct && (
-          <span className="absolute right-4 top-4 z-10 bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:right-6 min-[901px]:top-6">
+          <span className="absolute right-4 top-4 z-10 rounded-pastille bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:right-6 min-[901px]:top-6">
             -{discountPct}&nbsp;%
           </span>
         )}
@@ -151,7 +152,7 @@ export default function ProductGalleryV2({
                 sizes="(max-width: 900px) 72vw, 42vw"
               />
             </span>
-            <span aria-hidden="true" className="absolute bottom-4 right-[var(--marge-droite)] grid h-11 w-11 place-items-center bg-white text-ink">
+            <span aria-hidden="true" className="absolute bottom-4 right-4 grid h-11 w-11 place-items-center rounded-bouton bg-white min-[901px]:right-[22px] text-ink">
               <ZoomIn className="h-5 w-5" />
             </span>
           </button>
@@ -160,7 +161,7 @@ export default function ProductGalleryV2({
         )}
 
         {images.length > 1 && (
-          <div className="absolute bottom-4 left-[var(--marge-gauche)] z-10 flex max-w-[calc(100%-var(--marge-gauche)-var(--marge-droite)-56px)] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="absolute bottom-4 left-4 z-10 flex max-w-[calc(100%-88px)] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {images.map((img, i) => (
               <button
                 key={img.url}
@@ -169,7 +170,7 @@ export default function ProductGalleryV2({
                 aria-pressed={selectedIndex === i}
                 aria-label={`Photo ${i + 1} sur ${images.length}`}
                 className={cn(
-                  'relative h-[58px] w-[48px] shrink-0 border-[1.5px] bg-white transition-colors focus-visible:-outline-offset-4 sm:h-20 sm:w-[66px]',
+                  'relative h-[58px] w-[48px] shrink-0 rounded-bouton border bg-white transition-colors focus-visible:-outline-offset-4 sm:h-20 sm:w-[66px]',
                   selectedIndex === i ? 'border-ink' : 'border-transparent hover:border-ligne'
                 )}
               >

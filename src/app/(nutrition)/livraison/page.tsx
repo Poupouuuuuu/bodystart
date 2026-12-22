@@ -89,7 +89,7 @@ export default async function LivraisonPage() {
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               Expédition & Retours
             </p>
-            <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-5">
+            <h1 className="text-[32px] md:text-[40px] text-spruce mb-5">
               Livraison & Retours
             </h1>
             <p className="text-ink-mute text-[16px] md:text-[18px] leading-[1.6]">
@@ -131,7 +131,7 @@ export default async function LivraisonPage() {
 
         {/* Modes de livraison */}
         <section className="mb-16 md:mb-20">
-          <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-8">
+          <h2 className="text-[28px] md:text-[36px] text-spruce mb-8">
             Modes de livraison
           </h2>
           <div className="space-y-4">
@@ -145,7 +145,7 @@ export default async function LivraisonPage() {
                 </div>
                 <div className="flex-1 w-full">
                   <div className="flex items-center justify-between gap-4 flex-wrap mb-2">
-                    <h3 className="font-display font-extrabold text-[18px] text-spruce tracking-tight">
+                    <h3 className="text-[18px] text-spruce">
                       {name}
                     </h3>
                     <span className="inline-flex items-center bg-sage text-spruce text-[12px] font-semibold px-3 py-1.5 rounded-full shrink-0">
@@ -164,7 +164,7 @@ export default async function LivraisonPage() {
 
         {/* Retours : « Politique de remboursement » lue dans Shopify (source unique) */}
         <section id="retours" className="mb-16 scroll-mt-28 md:mb-20">
-          <h2 className="font-display text-[28px] md:text-[36px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-8">
+          <h2 className="text-[28px] md:text-[36px] text-spruce mb-8">
             Politique de retour
           </h2>
           <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-10 space-y-6">
@@ -178,7 +178,7 @@ export default async function LivraisonPage() {
             )}
             {refund.sections.map(({ title, blocks }, i) => (
               <div key={i}>
-                <h3 className="font-display text-[17px] font-extrabold tracking-tight text-spruce mb-2">
+                <h3 className="text-[17px] text-spruce mb-2">
                   {frenchSpacing(title)}
                 </h3>
                 <PolicyBlocks blocks={blocks} leadHeadings linkEmails />
@@ -189,7 +189,7 @@ export default async function LivraisonPage() {
 
         {/* Contact Footer */}
         <section className="bg-white rounded-2xl border border-spruce/10 p-8 md:p-10 text-center">
-          <h2 className="font-display text-[22px] md:text-[26px] font-extrabold text-spruce tracking-tight mb-3">
+          <h2 className="text-[22px] md:text-[26px] text-spruce mb-3">
             Une question ?
           </h2>
           <p className="text-ink-mute text-[15px] leading-[1.6]">

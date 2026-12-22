@@ -44,7 +44,7 @@ export default function AjoutsPanier<T extends ArticleAjout>({
               onClick={onOuvrirFiche}
               tabIndex={-1}
               aria-hidden="true"
-              className="relative grid h-[60px] place-items-center overflow-hidden bg-sage"
+              className="relative grid h-[60px] place-items-center overflow-hidden rounded-bouton bg-sage"
             >
               {a.image ? <Image src={a.image} alt="" fill className="object-contain p-1.5" sizes="52px" /> : <Package className="h-5 w-5 text-ink/25" />}
             </Link>
@@ -62,7 +62,7 @@ export default function AjoutsPanier<T extends ArticleAjout>({
               onClick={() => onAjouter(a)}
               disabled={enAjout !== null}
               aria-label={`Ajouter ${a.title} au panier`}
-              className="min-h-[44px] border-[1.5px] border-ink px-3.5 text-[14.5px] font-semibold transition-colors disabled:opacity-50 [@media(hover:hover)]:hover:border-achat [@media(hover:hover)]:hover:bg-achat [@media(hover:hover)]:hover:text-white"
+              className="min-h-[44px] rounded-bouton border border-ink px-3.5 text-[14.5px] font-semibold transition-colors disabled:opacity-50 [@media(hover:hover)]:hover:border-achat [@media(hover:hover)]:hover:bg-achat [@media(hover:hover)]:hover:text-white"
             >
               {enAjout === a.handle ? 'Ajout…' : 'Ajouter'}
             </button>

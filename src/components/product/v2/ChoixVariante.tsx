@@ -73,14 +73,14 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
                     aria-label={dispo ? nom : `${nom}, épuisé`}
                     onClick={() => choisirParfum(p)}
                     className={cn(
-                      'inline-flex min-h-[44px] items-center gap-2.5 border-[1.5px] bg-white py-1.5 pl-2.5 pr-3.5 text-left text-[15px] leading-tight transition-colors',
-                      p === parfum ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-ligne hover:border-ink',
+                      'inline-flex min-h-[44px] items-center gap-2.5 rounded-bouton border bg-white py-1.5 pl-2.5 pr-3.5 text-left text-[15px] leading-tight transition-colors',
+                      p === parfum ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-contour hover:border-ink',
                       !dispo && 'text-ink-mute'
                     )}
                   >
                     <i
                       aria-hidden="true"
-                      className={cn('block h-[22px] w-[22px] shrink-0 shadow-[inset_0_0_0_1px_rgb(var(--color-ombre)/0.17)]', !dispo && 'opacity-40')}
+                      className={cn('block h-[22px] w-[22px] shrink-0 rounded-pastille shadow-[inset_0_0_0_1px_rgb(var(--color-ombre)/0.17)]', !dispo && 'opacity-40')}
                       style={{ background: fondParfum(nom) }}
                     />
                     <span className={cn(!dispo && 'line-through')}>{nom}</span>
@@ -121,8 +121,8 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
                   onPointerEnter={(e) => e.pointerType === 'mouse' && gid && onSurvol(gid)}
                   onPointerLeave={() => onSurvol(null)}
                   className={cn(
-                    'flex min-h-[60px] flex-col items-start justify-center gap-0.5 border-[1.5px] px-3 py-2 text-left text-[16px] font-[650] leading-tight transition-colors',
-                    presse ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-ligne enabled:hover:border-ink',
+                    'flex min-h-[60px] flex-col items-start justify-center gap-0.5 rounded-bouton border px-3 py-2 text-left text-[16px] font-[650] leading-tight transition-colors',
+                    presse ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-contour enabled:hover:border-ink',
                     f.etat === 'epuise' ? 'fiche-epuise text-ink-mute' : 'bg-white'
                   )}
                 >
@@ -189,8 +189,8 @@ export function ChoixOptions({
               aria-label={dispo ? undefined : `${formatPoids(x)}, épuisé`}
               onClick={() => onVariante(trouver(nom, x).id)}
               className={cn(
-                'min-h-[44px] border-[1.5px] px-3.5 py-1.5 text-[15px] font-[650] leading-tight transition-colors',
-                presse ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-ligne hover:border-ink',
+                'min-h-[44px] rounded-bouton border px-3.5 py-1.5 text-[15px] font-[650] leading-tight transition-colors',
+                presse ? 'border-ink shadow-[inset_0_0_0_1px_rgb(var(--color-ink))]' : 'border-contour hover:border-ink',
                 !dispo && 'text-ink-mute line-through'
               )}
             >

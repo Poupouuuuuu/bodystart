@@ -55,7 +55,7 @@ function OverviewPanel({ customer, onViewOrders, onViewOrderDetail }: {
   return (
     <div className="rounded-2xl overflow-hidden border bg-white border-spruce/10">
       <div className="flex items-center justify-between px-8 py-6 border-b border-spruce/10">
-        <h2 className="font-display font-extrabold tracking-tight text-xl flex items-center gap-2 text-spruce">
+        <h2 className="text-xl flex items-center gap-2 text-spruce">
           <ShoppingBag className="w-5 h-5 text-spruce" />
           Dernières commandes
         </h2>
@@ -225,7 +225,7 @@ function OrderDetailPanel({ customer, orderId, onBack }: {
       </button>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display text-[28px] md:text-[34px] font-extrabold tracking-tight text-spruce leading-[1.1]">
+          <h2 className="text-[28px] md:text-[34px] text-spruce">
             Commande #{order.orderNumber}
           </h2>
           <p className="text-sm font-medium text-ink-mute mt-2">
@@ -239,7 +239,7 @@ function OrderDetailPanel({ customer, orderId, onBack }: {
       </div>
       <div className="bg-white rounded-2xl border border-spruce/10 overflow-hidden">
         <div className="px-6 md:px-8 py-5 border-b border-spruce/10">
-          <h3 className="font-display font-bold text-spruce text-sm">Articles ({order.lineItems.nodes.length})</h3>
+          <h3 className="text-spruce text-sm">Articles ({order.lineItems.nodes.length})</h3>
         </div>
         <div className="divide-y divide-spruce/10">
           {order.lineItems.nodes.map((item, i) => (
@@ -371,7 +371,7 @@ function AddressesPanel({ customer }: { customer: NonNullable<ReturnType<typeof 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1]">Mes adresses</h2>
+        <h2 className="text-[28px] text-spruce">Mes adresses</h2>
         {!showForm && (
           <button onClick={openAdd} className="inline-flex items-center gap-2 px-5 py-3 bg-fresh text-white text-[14px] font-semibold rounded-full hover:bg-fresh-deep transition-colors">
             <Plus className="w-4 h-4" /> Ajouter
@@ -383,7 +383,7 @@ function AddressesPanel({ customer }: { customer: NonNullable<ReturnType<typeof 
       {showForm && (
         <div className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-8">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="font-display font-bold text-spruce text-lg">{editingId ? "Modifier l'adresse" : 'Nouvelle adresse'}</h3>
+            <h3 className="text-spruce text-lg">{editingId ? "Modifier l'adresse" : 'Nouvelle adresse'}</h3>
             <button onClick={closeForm} className="w-8 h-8 rounded-full bg-sage flex items-center justify-center hover:bg-spruce/10 transition-colors"><X className="w-4 h-4 text-spruce" /></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -551,7 +551,7 @@ function ProfilePanel({ customer }: { customer: NonNullable<ReturnType<typeof us
 
   return (
     <div className="space-y-5">
-      <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1]">Mon profil</h2>
+      <h2 className="text-[28px] text-spruce">Mon profil</h2>
       <div className="bg-white rounded-2xl border border-spruce/10 p-8 md:p-10">
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-2 gap-4">
@@ -569,7 +569,7 @@ function ProfilePanel({ customer }: { customer: NonNullable<ReturnType<typeof us
         </form>
       </div>
       <div className="bg-white rounded-2xl border border-spruce/10 p-8 md:p-10">
-        <h3 className="font-display font-bold text-spruce mb-4 text-lg">Sécurité</h3>
+        <h3 className="text-spruce mb-4 text-lg">Sécurité</h3>
         <Link href="/forgot-password" className="inline-flex items-center gap-2 px-6 py-3 border border-spruce text-spruce text-[14px] font-semibold rounded-full hover:bg-spruce/5 transition-all">
           Changer mon mot de passe
         </Link>
@@ -585,7 +585,7 @@ function ReviewsPanel() {
   return (
     <div className="bg-white rounded-2xl border border-spruce/10 p-12 text-center">
       <div className="w-20 h-20 rounded-full bg-sage flex items-center justify-center mx-auto mb-6"><Star className="w-8 h-8 text-spruce" /></div>
-      <h2 className="font-display font-bold text-spruce text-lg mb-2">Aucun avis pour le moment</h2>
+      <h2 className="text-spruce text-lg mb-2">Aucun avis pour le moment</h2>
       <p className="text-sm text-ink-mute mb-8 max-w-sm mx-auto font-medium">Après avoir reçu une commande, tu pourras noter et commenter les produits achetés.</p>
       <Link href="/products" className="inline-flex items-center gap-2 px-7 py-3.5 bg-fresh text-white text-[14px] font-semibold rounded-full hover:bg-fresh-deep transition-colors">
         <Package className="w-4 h-4" /> Découvrir nos produits
@@ -726,7 +726,7 @@ function AccountContent() {
               {customer.firstName?.charAt(0)}{customer.lastName?.charAt(0)}
             </div>
             <div>
-              <h1 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce leading-tight">
+              <h1 className="text-xl md:text-2xl text-spruce">
                 {customer.firstName} {customer.lastName}
               </h1>
               <p className="text-ink-mute text-[14px] font-medium mt-1">{customer.email}</p>

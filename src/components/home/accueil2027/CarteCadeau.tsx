@@ -35,7 +35,7 @@ export default function CarteCadeau({ montants }: { montants: MontantCarte[] }) 
   }
 
   return (
-    <section id="carte-cadeau" aria-labelledby="titre-carte-cadeau" className="grid scroll-mt-20 bg-sage min-[761px]:grid-cols-2">
+    <section id="carte-cadeau" aria-labelledby="titre-carte-cadeau" className="bloc mt-grille grid scroll-mt-20 bg-sage min-[761px]:grid-cols-2">
       <div aria-hidden="true" className="grid place-items-center px-6 py-[clamp(34px,6vw,90px)]">
         <div className="relative flex aspect-[1.586] w-[min(430px,100%)] -rotate-[5deg] flex-col justify-between overflow-hidden rounded-[16px] bg-[#0d0d0d] p-[7%] text-white shadow-[inset_0_2px_0_#2c2c2c,0_34px_44px_-18px_#00000066]">
           <span className="absolute -bottom-[20%] -right-[7%] aspect-[463/359] h-[105%] bg-[url(/accueil/embleme-blanc.svg)] bg-contain bg-no-repeat opacity-[0.13]" />
@@ -43,8 +43,8 @@ export default function CarteCadeau({ montants }: { montants: MontantCarte[] }) 
           <span className="relative text-[15px] text-[#cfcdc8]">Carte cadeau de {choisi.euros}&nbsp;€</span>
         </div>
       </div>
-      <div className="self-center py-[clamp(30px,5vw,80px)] pl-[var(--marge-gauche)] pr-[var(--marge-droite)] max-[760px]:pt-0 min-[761px]:pl-0">
-        <h2 id="titre-carte-cadeau" className="text-[clamp(30px,3.6vw,46px)]">
+      <div className="bloc-dedans self-center py-[clamp(30px,5vw,80px)] max-[760px]:pt-0 min-[761px]:pl-0">
+        <h2 id="titre-carte-cadeau" className="text-section">
           Offre une carte cadeau
         </h2>
         <p className="mb-5 mt-3.5 max-w-[42ch]">
@@ -58,7 +58,7 @@ export default function CarteCadeau({ montants }: { montants: MontantCarte[] }) 
               aria-pressed={m.id === choisi.id}
               onClick={() => setChoisi(m)}
               className={cn(
-                'min-h-[54px] min-w-[84px] border-[1.5px] border-ink text-[18px] font-bold tabular-nums transition-colors',
+                'min-h-[54px] min-w-[84px] rounded-bouton border border-ink text-[18px] font-bold tabular-nums transition-colors',
                 m.id === choisi.id ? 'bg-ink text-white' : 'hover:bg-white'
               )}
             >

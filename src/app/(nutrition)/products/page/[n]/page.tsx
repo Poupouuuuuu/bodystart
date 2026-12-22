@@ -55,7 +55,7 @@ export default async function CataloguePage({ params }: Props) {
             Filtrer par rayon ou par parfum
           </Link>
         </p>
-        <div className="grid grid-cols-2 gap-x-[3px] gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
+        <div className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
           {items.map((product, i) => (
             <ProductCardShop
               key={product.id}

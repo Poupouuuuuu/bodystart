@@ -43,13 +43,13 @@ export default function GlobalError({
           margin: 0,
           minHeight: '100vh',
           background: '#FFFFFF',
-          color: '#0A0A0A',
+          color: '#171614',
           fontFamily: 'Archivo, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
         }}
       >
         <main style={{ maxWidth: 560, margin: '0 auto', padding: '64px 16px' }}>
           {reloading ? (
-            <p style={{ fontSize: 17, color: '#666460' }}>Mise à jour du site, un instant…</p>
+            <p style={{ fontSize: 17, color: '#66635d' }}>Mise à jour du site, un instant…</p>
           ) : (
             <>
               <p
@@ -59,18 +59,18 @@ export default function GlobalError({
                   fontWeight: 600,
                   letterSpacing: '0.2em',
                   textTransform: 'uppercase',
-                  color: '#666460',
+                  color: '#66635d',
                 }}
               >
                 Erreur
               </p>
-              <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.05, fontWeight: 800, color: '#0A0A0A' }}>
+              <h1 style={{ margin: 0, fontSize: 34, lineHeight: 1.05, fontWeight: 800, color: '#171614' }}>
                 Une erreur est survenue.
               </h1>
-              <p style={{ margin: '20px 0 0', fontSize: 17, lineHeight: 1.65, color: '#666460' }}>
+              <p style={{ margin: '20px 0 0', fontSize: 17, lineHeight: 1.65, color: '#66635d' }}>
                 Quelque chose s&apos;est mal passé de notre côté. Tu peux réessayer, ou revenir à l&apos;accueil.
                 Besoin d&apos;aide&nbsp;? Appelle-nous au{' '}
-                <a href="tel:+33761847580" style={{ color: '#0A0A0A', fontWeight: 600 }}>
+                <a href="tel:+33761847580" style={{ color: '#171614', fontWeight: 600 }}>
                   07&nbsp;61&nbsp;84&nbsp;75&nbsp;80
                 </a>
                 .
@@ -79,19 +79,19 @@ export default function GlobalError({
                 <button
                   type="button"
                   onClick={reset}
-                  style={{ ...bouton, border: 'none', background: '#0A0A0A', color: '#FFFFFF' }}
+                  style={{ ...bouton, border: 'none', background: '#171614', color: '#FFFFFF' }}
                 >
                   Réessayer
                 </button>
                 {/* Lien HTML simple : le routeur peut être hors service ici. */}
                 {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-                <a href="/" style={{ ...bouton, border: '1px solid #0A0A0A', color: '#0A0A0A' }}>
+                <a href="/" style={{ ...bouton, border: '1px solid #171614', color: '#171614' }}>
                   Retour à l&apos;accueil
                 </a>
               </div>
               {error.digest && (
-                <p style={{ marginTop: 32, fontSize: 12, color: '#666460' }}>
-                  Référence&nbsp;: <span style={{ color: '#0A0A0A', fontWeight: 500 }}>{error.digest}</span>
+                <p style={{ marginTop: 32, fontSize: 12, color: '#66635d' }}>
+                  Référence&nbsp;: <span style={{ color: '#171614', fontWeight: 500 }}>{error.digest}</span>
                 </p>
               )}
             </>

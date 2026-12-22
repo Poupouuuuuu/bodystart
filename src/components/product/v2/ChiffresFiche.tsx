@@ -1,4 +1,5 @@
 import Image from '@/components/ui/Image'
+import { cn } from '@/lib/utils'
 import type { ChiffresCles } from '@/lib/dose-fiche'
 import type { Rayon } from '@/lib/rayon-fiche'
 
@@ -20,12 +21,12 @@ const BOUTIQUE = { photo: '/assets/interieur.webp', legende: 'La boutique, à Co
 export default function ChiffresFiche({ chiffres, rayon }: { chiffres: ChiffresCles | null; rayon: Rayon }) {
   const { photo, legende } = PHOTOS[rayon.href] ?? BOUTIQUE
   return (
-    <div className={chiffres ? 'mt-[3px] grid gap-[3px] min-[561px]:grid-cols-2' : 'mt-[3px]'}>
+    <div className={cn('mx-[var(--marge-gauche)] mt-grille min-[901px]:mr-0', chiffres && 'grid gap-grille min-[561px]:grid-cols-2')}>
       {chiffres && (
-        <div className="flex flex-col justify-center gap-[clamp(18px,2.2vw,30px)] bg-ink px-[var(--marge-gauche)] py-[clamp(30px,3.6vw,54px)] text-white">
+        <div className="flex flex-col justify-center gap-[clamp(18px,2.2vw,30px)] rounded-bloc bg-ink px-[clamp(20px,2.8vw,40px)] py-[clamp(30px,3.6vw,54px)] text-white">
           {chiffres.chiffres.map((c) => (
             <p key={c.texte}>
-              <strong className="titre-condense block text-[58px] !normal-case !leading-[0.9] min-[561px]:text-[clamp(46px,5.4vw,82px)]">
+              <strong className="titre-section block text-[clamp(42px,4.8vw,70px)] !leading-[0.95] [font-stretch:78%]">
                 {c.valeur}
               </strong>
               <span className="mt-1.5 block text-[15.5px] leading-snug text-[#cfcdc8]">{c.texte}</span>
@@ -34,7 +35,7 @@ export default function ChiffresFiche({ chiffres, rayon }: { chiffres: ChiffresC
           {chiffres.parfum && <p className="text-[14px] text-[#a9a6a0]">Parfum {chiffres.parfum}</p>}
         </div>
       )}
-      <figure className={chiffres ? 'relative min-h-[300px] min-[561px]:min-h-[420px]' : 'relative h-[300px] min-[561px]:h-[420px]'}>
+      <figure className={cn('relative overflow-hidden rounded-bloc', chiffres ? 'min-h-[300px] min-[561px]:min-h-[420px]' : 'h-[300px] min-[561px]:h-[420px]')}>
         <Image
           src={photo}
           alt=""

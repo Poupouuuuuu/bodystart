@@ -20,7 +20,7 @@ export default function GuidesFicheV2({ guides }: { guides: GuideFiche[] }) {
       className="pleine-largeur grid gap-x-[60px] gap-y-6 pt-[clamp(44px,5vw,76px)] min-[761px]:grid-cols-[5fr_7fr]"
     >
       <div>
-        <h2 id="titre-question" className="text-[clamp(30px,3.6vw,46px)]">
+        <h2 id="titre-question" className="text-section">
           Une question&nbsp;?
         </h2>
         <p className="mt-3.5 max-w-[40ch] text-ink-mute">

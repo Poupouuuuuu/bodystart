@@ -13,8 +13,14 @@ describe('jetons de couleur', () => {
   const ombres = [...config.matchAll(/var\(--color-([a-z-]+)\)/g)].map((m) => m[1])
 
   it('sont bien lus depuis les variables CSS', () => {
-    expect(lus).toHaveLength(13)
+    expect(lus).toHaveLength(14)
     expect(ombres).toContain('ombre')
+  })
+
+  it('les arrondis et l’écart de grille ont une valeur', () => {
+    const noms = [...new Set([...config.matchAll(/var\((--(?:arrondi|ecart)-[a-z]+)\)/g)].map((m) => m[1]))]
+    expect(noms).toHaveLength(5)
+    for (const nom of noms) expect(css).toMatch(new RegExp(`${nom}: \\d+px;`))
   })
 
   it.each([...new Set([...lus, ...ombres])])('--color-%s a une valeur en canaux R V B', (nom) => {

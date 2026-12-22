@@ -70,7 +70,7 @@ export function EnrollmentBlock({ onEnrolled }: EnrollmentBlockProps) {
         <Phone className="w-6 h-6 text-spruce" />
       </div>
 
-      <h2 className="font-display text-[28px] font-extrabold tracking-tight text-spruce leading-[1.1] mb-3">
+      <h2 className="text-[28px] text-spruce mb-3">
         Rejoins le programme
       </h2>
 

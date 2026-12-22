@@ -66,7 +66,7 @@ export default function Ventes({ produits, pastilles }: { produits: ShopifyProdu
   return (
     <section id="meilleures-ventes" aria-labelledby="titre-ventes" className="pleine-largeur scroll-mt-20">
       <div className="mb-[22px] flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-[clamp(44px,5vw,76px)]">
-        <h2 id="titre-ventes" aria-live="polite" className="text-[clamp(30px,3.6vw,46px)]">
+        <h2 id="titre-ventes" aria-live="polite" className="text-section">
           {onglet?.label ?? 'Les plus vendus'}
         </h2>
         <div
@@ -93,7 +93,7 @@ export default function Ventes({ produits, pastilles }: { produits: ShopifyProdu
       <div
         aria-busy={attente !== null}
         className={cn(
-          'grid grid-cols-2 gap-x-[3px] gap-y-7 transition-opacity duration-200 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4',
+          'grid grid-cols-2 gap-x-grille gap-y-7 transition-opacity duration-200 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4',
           attente && 'opacity-50'
         )}
       >

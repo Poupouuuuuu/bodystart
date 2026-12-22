@@ -11,8 +11,8 @@ import { cn } from '@/lib/utils'
  */
 export default function PaginationCatalogue({ page, pages }: { page: number; pages: number }) {
   if (pages <= 1) return null
-  const pastille = 'inline-flex h-11 min-w-[44px] items-center justify-center border-[1.5px] px-3 text-[15px] font-[550] transition-colors'
-  const lien = cn(pastille, 'border-ligne hover:border-ink')
+  const pastille = 'inline-flex h-11 min-w-[44px] items-center justify-center rounded-bouton border px-3 text-[15px] font-[550] transition-colors'
+  const lien = cn(pastille, 'border-contour hover:border-ink')
   return (
     <nav aria-label="Pages du catalogue" className="mt-8">
       <p className="mb-3 text-center text-[14px] text-ink-mute">Tout le catalogue, page par page</p>

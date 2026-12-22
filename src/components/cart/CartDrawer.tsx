@@ -399,7 +399,7 @@ export default function CartDrawer() {
       <div
         ref={panelRef}
         className={cn(
-          'tiroir fixed right-0 top-0 z-50 flex h-full w-full flex-col bg-white px-5 pt-[max(0.75rem,env(safe-area-inset-top))] text-ink transition-transform duration-300 ease-out sm:w-[430px]',
+          'tiroir fixed right-0 top-0 z-50 flex h-full w-full flex-col bg-white px-5 pt-[max(0.75rem,env(safe-area-inset-top))] text-ink transition-transform duration-300 ease-out sm:w-[430px] sm:rounded-l-3xl',
           isOpen ? 'translate-x-0' : 'translate-x-full'
         )}
         // h-full = repli ; 100dvh suit la barre d'adresse des téléphones.
@@ -410,7 +410,7 @@ export default function CartDrawer() {
         aria-hidden={!isOpen}
       >
         <div className="mb-2 flex flex-shrink-0 items-center justify-between">
-          <h2 className="text-[30px]">Panier</h2>
+          <h2 className="text-[28px]">Panier</h2>
           <button ref={closeBtnRef} onClick={closeCart} className="-mr-2.5 grid h-11 w-11 place-items-center" aria-label="Fermer le panier">
             <X className="h-6 w-6" strokeWidth={1.8} aria-hidden="true" />
           </button>
@@ -422,10 +422,10 @@ export default function CartDrawer() {
           <div className="border-t border-ligne" aria-hidden="true">
             {[0, 1].map((i) => (
               <div key={i} className="grid animate-pulse grid-cols-[76px_1fr] gap-3.5 border-b border-ligne py-3.5">
-                <div className="h-[92px] bg-sage" />
+                <div className="h-[92px] rounded-bouton bg-sage" />
                 <div className="space-y-3 pt-1">
-                  <div className="h-4 w-3/4 bg-sage" />
-                  <div className="h-3 w-1/3 bg-sage" />
+                  <div className="h-4 w-3/4 rounded-pastille bg-sage" />
+                  <div className="h-3 w-1/3 rounded-pastille bg-sage" />
                 </div>
               </div>
             ))}

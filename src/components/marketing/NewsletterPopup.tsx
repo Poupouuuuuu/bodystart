@@ -233,7 +233,7 @@ export default function NewsletterPopup() {
               <span className="inline-flex w-14 h-14 rounded-full bg-fresh/15 items-center justify-center mb-5">
                 <Check className="w-7 h-7 text-fresh-deep" />
               </span>
-              <h2 className="font-display text-[24px] font-extrabold text-spruce leading-tight mb-3">
+              <h2 className="text-[24px] text-spruce mb-3">
                 C&apos;est bon !
               </h2>
               <p className="text-[15px] text-ink leading-relaxed mb-7">
@@ -255,7 +255,7 @@ export default function NewsletterPopup() {
               <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-fresh-deep mb-1.5 sm:mb-2 pr-12 sm:pr-0">
                 Offre de bienvenue
               </p>
-              <h2 className="font-display text-[22px] sm:text-[28px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-2 sm:mb-3 pr-10 sm:pr-0">
+              <h2 className="text-[22px] sm:text-[28px] text-spruce mb-2 sm:mb-3 pr-10 sm:pr-0">
                 -5 % sur ta première commande ?
               </h2>
               <p className="text-[14px] sm:text-[15px] text-ink-mute leading-relaxed mb-4 sm:mb-6">

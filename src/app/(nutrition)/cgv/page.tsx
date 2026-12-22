@@ -38,7 +38,7 @@ export default async function CGVPage() {
               <ScrollText className="w-6 h-6 text-spruce" />
             </div>
             <div>
-              <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+              <h1 className="text-[32px] md:text-[40px] text-spruce">
                 Conditions Générales de Vente
               </h1>
             </div>
@@ -58,7 +58,7 @@ export default async function CGVPage() {
         <div className="space-y-6">
           {sections.map(({ title, blocks }, i) => (
             <section key={i} className="bg-white rounded-2xl border border-spruce/10 p-8">
-              <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+              <h2 className="text-xl md:text-2xl text-spruce mb-4">
                 {frenchSpacing(title)}
               </h2>
               <PolicyBlocks blocks={blocks} />

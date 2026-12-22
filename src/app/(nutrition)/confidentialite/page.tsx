@@ -27,7 +27,7 @@ export default function ConfidentialitePage() {
               <Shield className="w-6 h-6 text-spruce" />
             </div>
             <div className="min-w-0">
-              <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight break-words">
+              <h1 className="text-[32px] md:text-[40px] text-spruce break-words">
                 Politique de confidentialité
               </h1>
             </div>
@@ -40,7 +40,7 @@ export default function ConfidentialitePage() {
 
         <div className="space-y-6">
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Responsable du traitement
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -55,7 +55,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Données collectées
             </h2>
             <ul className="space-y-3 list-none">
@@ -74,7 +74,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Finalités du traitement
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -83,7 +83,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Conservation des données
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -92,7 +92,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Vos droits
             </h2>
             <p className="text-ink leading-relaxed text-base mb-4">
@@ -137,7 +137,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Sous-traitants et transferts
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -151,7 +151,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Mesure d&apos;audience (Google Analytics 4)
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -190,7 +190,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Publicité (pixel Meta)
             </h2>
             <p className="text-ink leading-relaxed text-base">
@@ -234,7 +234,7 @@ export default function ConfidentialitePage() {
           </section>
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
-            <h2 className="font-display text-xl md:text-2xl font-extrabold tracking-tight text-spruce mb-4">
+            <h2 className="text-xl md:text-2xl text-spruce mb-4">
               Cookies
             </h2>
             <p className="text-ink leading-relaxed text-base">

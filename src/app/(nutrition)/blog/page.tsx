@@ -24,7 +24,7 @@ export default function BlogPage() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
           Le blog BodyStart
         </p>
-        <h1 className="font-display text-[34px] md:text-[48px] font-extrabold text-spruce leading-[1.05] tracking-tight mb-5">
+        <h1 className="text-[34px] md:text-[48px] text-spruce mb-5">
           Guides nutrition sportive
         </h1>
         <p className="text-ink-mute text-[17px] leading-[1.65] max-w-[640px] mb-12">
@@ -47,7 +47,7 @@ export default function BlogPage() {
               <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-mute mb-3">
                 {formatArticleDate(a.dateModified)}
               </p>
-              <h2 className="font-display text-[20px] font-extrabold text-spruce tracking-tight leading-snug mb-3 group-hover:text-fresh transition-colors">
+              <h2 className="text-[20px] text-spruce mb-3 group-hover:text-fresh transition-colors">
                 {a.title}
               </h2>
               <p className="text-[14px] text-ink-mute leading-[1.65] mb-5 flex-1">{a.excerpt}</p>

@@ -5,7 +5,7 @@ import { GOOGLE_DIRECTIONS_URL } from '@/lib/store-info'
 
 const INFOS = [
   { terme: 'Adresse', texte: '8 rue du Pont des Landes, 78310 Coignières' },
-  { terme: 'Horaires', texte: 'Du lundi au samedi, 11\u00a0h à 19\u00a0h' },
+  { terme: 'Horaires', texte: 'Du lundi au samedi, 11\u00a0h\u00a0à\u00a019\u00a0h' },
   { terme: 'Téléphone', texte: '07 61 84 75 80', lien: 'tel:+33761847580' },
   { terme: 'Retrait', texte: 'Gratuit et immédiat si c\u2019est en stock' },
 ]
@@ -13,7 +13,7 @@ const INFOS = [
 export default function Boutique() {
   const fetes = horairesFetesActifs(new Date())
   return (
-    <section aria-labelledby="titre-boutique" className="mt-[3px] grid min-[761px]:grid-cols-[7fr_5fr]">
+    <section aria-labelledby="titre-boutique" className="bloc mt-grille grid bg-sage min-[761px]:grid-cols-[7fr_5fr]">
       <div className="relative min-h-[320px] max-[760px]:aspect-square max-[760px]:max-h-[420px] min-[761px]:max-h-[640px] min-[761px]:min-h-[560px]">
         <Image
           src="/accueil/devanture-soir.webp"
@@ -23,13 +23,13 @@ export default function Boutique() {
           className="object-cover object-[50%_22%]"
         />
       </div>
-      <div className="self-center py-[clamp(32px,5vw,80px)] pl-[var(--marge-gauche)] pr-[var(--marge-droite)] min-[761px]:pl-[clamp(16px,4vw,64px)]">
-        <h2 id="titre-boutique" className="text-[clamp(30px,3.6vw,46px)]">
+      <div className="bloc-dedans self-center py-[clamp(32px,5vw,80px)]">
+        <h2 id="titre-boutique" className="text-section">
           Passe à la boutique
         </h2>
         <dl className="mb-6 mt-[22px]">
           {INFOS.map((i) => (
-            <div key={i.terme} className="grid grid-cols-[104px_1fr] gap-3 border-t border-ligne py-[11px]">
+            <div key={i.terme} className="grid grid-cols-[104px_1fr] gap-3 border-t border-contour py-[11px]">
               <dt className="text-ink-mute">{i.terme}</dt>
               <dd className="font-medium">
                 {i.lien ? (

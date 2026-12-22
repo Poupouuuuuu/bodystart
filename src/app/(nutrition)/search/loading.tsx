@@ -8,7 +8,7 @@ export default function SearchLoading() {
               key={i}
               className="bg-white rounded-2xl border border-spruce/10 overflow-hidden animate-pulse"
             >
-              <div className="aspect-[4/5] bg-sage/40" />
+              <div className="aspect-[4/5] rounded-carte bg-sage/40" />
               <div className="p-5 space-y-3">
                 <div className="h-3 bg-sage/60 rounded w-1/3" />
                 <div className="h-4 bg-sage/60 rounded w-3/4" />

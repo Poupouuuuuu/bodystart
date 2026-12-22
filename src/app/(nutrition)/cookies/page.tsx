@@ -56,7 +56,7 @@ export default function CookiesPage() {
             <div className="w-12 h-12 rounded-full bg-sage flex items-center justify-center flex-shrink-0">
               <Cookie className="w-6 h-6 text-spruce" />
             </div>
-            <h1 className="font-display text-[32px] md:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight">
+            <h1 className="text-[32px] md:text-[40px] text-spruce">
               Politique des cookies
             </h1>
           </div>
@@ -76,7 +76,7 @@ export default function CookiesPage() {
                   <div className="w-10 h-10 rounded-full bg-sage flex items-center justify-center flex-shrink-0">
                     <Icon className="w-5 h-5 text-spruce" />
                   </div>
-                  <h2 className="font-display text-xl font-extrabold tracking-tight text-spruce">
+                  <h2 className="text-xl text-spruce">
                     {name}
                   </h2>
                 </div>
@@ -102,7 +102,7 @@ export default function CookiesPage() {
         </div>
 
         <div className="bg-white rounded-2xl border border-spruce/10 p-8 mt-10">
-          <h2 className="font-display text-xl font-extrabold tracking-tight text-spruce mb-3">
+          <h2 className="text-xl text-spruce mb-3">
             Modifier vos choix
           </h2>
           <p className="text-ink leading-relaxed mb-3">
