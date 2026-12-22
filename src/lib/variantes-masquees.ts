@@ -15,10 +15,23 @@
 // saveurs et formats, lien ?variant=, prix « dès » des cartes, JSON-LD,
 // recherche ; et dans le flux Merchant (google-feed.xml).
 //
+// Produit sans aucune variante (22/12/2026) : dans Shopify, un produit peut être
+// publié sur le site sans que sa variante le soit. L'API le renvoie alors avec
+// une liste vide et un prix à 0 €. Rien à vendre : il n'existe pas pour le site
+// (aDesVariantes), sa fiche redirige ou répond 404 au lieu de planter.
+//
 // Pur, sans réseau. Testé dans variantes-masquees.test.ts.
 
 /** Champ GraphQL (Storefront et Admin) à ajouter aux variantes lues. */
 export const CHAMP_MASQUE = `masque: metafield(namespace: "bodystart", key: "masquer_site") { value }`
+
+type Liste = { nodes: readonly unknown[] } | null
+
+/** Faux si les variantes ont été lues et qu'il n'y en a aucune. */
+export function aDesVariantes(p: { prixVariantes?: Liste; variantes?: Liste; variants?: Liste }): boolean {
+  const lues = p.prixVariantes ?? p.variantes ?? p.variants
+  return !lues || lues.nodes.length > 0
+}
 
 export interface VarianteMasquable {
   availableForSale?: boolean

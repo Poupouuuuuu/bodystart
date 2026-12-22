@@ -456,7 +456,7 @@ export const GET_SITEMAP_PRODUCTS = `
   query SitemapProducts($first: Int!, $after: String) {
     products(first: $first, after: $after, sortKey: BEST_SELLING) {
       pageInfo { hasNextPage endCursor }
-      nodes { handle updatedAt productType tags }
+      nodes { handle updatedAt productType tags variants(first: 1) { nodes { id } } }
     }
   }
 `
