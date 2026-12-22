@@ -99,3 +99,16 @@ it('numéro masqué', () => {
   expect(numeroMasque('+32470123456')).toBe('•• •• •• 56')
   expect(numeroMasque(null)).toBeNull()
 })
+
+describe('mouvements de la nouvelle cagnotte', () => {
+  it('chaque type a son libellé et son sens', () => {
+    const m = (type: string, qui: string | null = null) => mouvement({ type, amountCents: 300, relatedCustomerFirstName: qui })
+    expect([m('earn'), m('welcome_bonus'), m('referral_bonus', 'Tom'), m('earn_reversal'), m('expiry')]).toEqual([
+      { label: 'Cagnotte gagnée', cents: 300 },
+      { label: 'Bonus de premier achat', cents: 300 },
+      { label: 'Parrainage (Tom)', cents: 300 },
+      { label: 'Achat remboursé', cents: -300 },
+      { label: 'Cagnotte expirée', cents: -300 },
+    ])
+  })
+})

@@ -1,3 +1,4 @@
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Shield, ChevronRight } from 'lucide-react'
@@ -90,6 +91,19 @@ export default function ConfidentialitePage() {
               Vos données sont conservées pendant 3 ans à compter de votre dernière interaction avec BODYSTART NUTRITION, ou pendant la durée légalement requise.
             </p>
           </section>
+
+          {CAGNOTTE_OUVERTE && (
+            <section className="bg-white rounded-2xl border border-spruce/10 p-8">
+              <h2 className="text-xl md:text-2xl text-spruce mb-4">Programme de fidélité</h2>
+              <p className="text-ink leading-relaxed text-base">
+                Si vous adhérez à la cagnotte, nous traitons votre numéro de téléphone, votre adresse e-mail si vous utilisez l&apos;espace client,
+                l&apos;historique de vos achats en boutique et en ligne, ainsi que le solde et les mouvements de votre cagnotte. Ces données servent
+                seulement à gérer votre cagnotte et votre niveau. Elles sont conservées tant que votre compte est actif, puis 3 ans après votre
+                dernier achat&nbsp;; passé ce délai, votre nom, votre numéro et votre adresse e-mail sont effacés et seuls des montants anonymes
+                restent. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
+              </p>
+            </section>
+          )}
 
           <section className="bg-white rounded-2xl border border-spruce/10 p-8">
             <h2 className="text-xl md:text-2xl text-spruce mb-4">

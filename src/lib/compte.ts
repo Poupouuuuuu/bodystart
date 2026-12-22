@@ -180,6 +180,16 @@ export function mouvement(m: MouvementCagnotte): { label: string; cents: number 
       return { label: 'Cagnotte utilisée', cents: -montant }
     case 'spend_reversal':
       return { label: 'Cagnotte rendue, commande remboursée', cents: montant }
+    case 'earn':
+      return { label: 'Cagnotte gagnée', cents: montant }
+    case 'earn_reversal':
+      return { label: 'Achat remboursé', cents: -montant }
+    case 'welcome_bonus':
+      return { label: 'Bonus de premier achat', cents: montant }
+    case 'referral_bonus':
+      return { label: `Parrainage${qui}`, cents: montant }
+    case 'expiry':
+      return { label: 'Cagnotte expirée', cents: -montant }
     case 'import_credit':
       return { label: 'Crédit de bienvenue', cents: montant }
     default:

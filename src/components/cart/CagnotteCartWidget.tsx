@@ -16,6 +16,8 @@ import {
 } from '@/lib/cagnotte-panier'
 import { REDEEM_CART_CAP_RATIO, REDEEM_MIN_BALANCE_CENTS } from '@/lib/loyalty/calculate'
 import { contientCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import BonsPanier from './BonsPanier'
 
 // Prefix des codes generes par createRedemptionDiscountCode (cf. src/lib/shopify/loyalty-discounts.ts)
 const LOYALTY_CODE_PREFIX = 'LY-'
@@ -66,8 +68,8 @@ export function CagnotteCartWidget() {
   if (state.kind === 'logged_out') {
     return (
       <p className={CADRE}>
-        Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.{' '}
-        <Link href="/login?redirect=/account%3Ftab%3Dreferral" onClick={closeCart} className={`${LIEN} py-3`}>
+        {CAGNOTTE_OUVERTE ? '3\u00a0% de cet achat vont dans ta cagnotte.' : 'Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.'}{' '}
+        <Link href={CAGNOTTE_OUVERTE ? '/login?redirect=/account' : '/login?redirect=/account%3Ftab%3Dreferral'} onClick={closeCart} className={`${LIEN} py-3`}>
           Connecte-toi
         </Link>
       </p>
@@ -78,13 +80,15 @@ export function CagnotteCartWidget() {
   if (state.kind === 'not_enrolled') {
     return (
       <p className={CADRE}>
-        Active ton programme fidélité pour gagner sur tes prochaines commandes.{' '}
+        {CAGNOTTE_OUVERTE ? 'Active ta cagnotte : cet achat te rapporte 3\u00a0%, et 3\u00a0€ si c’est le premier.' : 'Active ton programme fidélité pour gagner sur tes prochaines commandes.'}{' '}
         <Link href="/account?tab=cagnotte" onClick={closeCart} className={`${LIEN} py-3`}>
           Activer
         </Link>
       </p>
     )
   }
+
+  if (state.programme) return <BonsPanier programme={state.programme} />
 
   const { customer } = state
   const balanceCents = customer.loyaltyBalanceCents

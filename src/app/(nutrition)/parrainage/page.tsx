@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 import { Gift, Users, ShoppingBag, ChevronDown } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
 import ParrainageCta from '@/components/marketing/ParrainageCta'
+import ParrainageOuvert from '@/components/marketing/ParrainageOuvert'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 
 // Page marketing STATIQUE (ISR 1 h) : l'appel cookies() qui la rendait
 // dynamique (TTFB ~490 ms) est remplacé par le composant client ParrainageCta.
@@ -9,9 +11,10 @@ export const revalidate = 3600
 
 export const metadata: Metadata = buildPageMetadata({
   path: '/parrainage',
-  title: 'Parrainage BodyStart : 10 € pour ton pote, 5 % à vie pour toi',
-  description:
-    'Partage ton code parrain BodyStart. Ton pote a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de tous ses achats en cagnotte, à vie. Aucune carte, aucune appli.',
+  title: CAGNOTTE_OUVERTE ? 'Parrainage BodyStart : 5 € pour ton pote, 5 € pour toi' : 'Parrainage BodyStart : 10 € pour ton pote, 5 % à vie pour toi',
+  description: CAGNOTTE_OUVERTE
+    ? 'Ton pote active sa cagnotte avec ton code. À son premier achat dès 60 €, en boutique à Coignières ou sur le site, vous recevez chacun 5 €.'
+    : 'Partage ton code parrain BodyStart. Ton pote a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de tous ses achats en cagnotte, à vie. Aucune carte, aucune appli.',
 })
 
 const STEPS = [
@@ -63,6 +66,7 @@ const FAQ = [
 ]
 
 export default function ParrainagePage() {
+  if (CAGNOTTE_OUVERTE) return <ParrainageOuvert />
   return (
     <div className="bg-canvas min-h-screen">
       {/* Hero */}

@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState, useCallback } from 'react'
+import type { Programme } from '@/lib/fidelite/programme'
 
 export type LoyaltyMeState =
   | { kind: 'loading' }
@@ -31,6 +32,8 @@ export type LoyaltyMeState =
       }>
       totals: { earnedCents: number; spentCents: number }
       referral: { filleulsCount: number; earnedNetCents: number }
+      /** Nouvelle cagnotte, seulement une fois ouverte. */
+      programme?: Programme
     }
 
 interface UseLoyaltyMeReturn {
@@ -84,6 +87,7 @@ export function useLoyaltyMe(
             recentTransactions: json.recentTransactions,
             totals: json.totals,
             referral: json.referral ?? { filleulsCount: 0, earnedNetCents: 0 },
+            programme: json.programme,
           })
         } else {
           setState({ kind: 'error', error: 'unknown_state' })

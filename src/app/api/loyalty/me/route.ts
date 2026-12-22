@@ -9,6 +9,8 @@
  * Pas de body. Auth via cookie body-start-customer-token (Shopify).
  */
 import { NextResponse } from 'next/server'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { lireProgramme } from '@/lib/fidelite/programme'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
 
@@ -106,8 +108,14 @@ export async function GET() {
   const referralEarnedNetCents = Math.max(0, referralCommissionCents - referralRevokeCents)
   const filleulsCount = filleulsQuery.count ?? 0
 
+  // Nouvelle cagnotte : illisible, l'écran garde le solde et cache le reste.
+  const programme = CAGNOTTE_OUVERTE
+    ? await lireProgramme(admin, customerId).catch((err) => (console.error('[loyalty/me] programme :', err), null))
+    : null
+
   return NextResponse.json({
     state: 'enrolled',
+    ...(programme ? { programme } : {}),
     customer: {
       id: session.customer.id,
       firstName: session.customer.firstName,

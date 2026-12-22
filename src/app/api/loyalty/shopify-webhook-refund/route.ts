@@ -15,9 +15,17 @@
  *
  * Flow :
  *   1. RAW body + HMAC SHA256 → 401 si invalide.
- *   2. financial_status !== 'refunded' → skip 200.
- *   3. revoke_referral_reward(order_id) : débite le parrain (plancher 0),
+ *   2. Moteur de la carte de fidélité actif (moteurActif(), production
+ *      seulement) : remboursements, partiels compris, et annulation passent
+ *      dans traiterRetoursCommande (idempotent par id de remboursement),
+ *      résultat ajouté sous « moteur ». Coupé : cette étape n'existe pas et
+ *      la route fait exactement ce qu'elle faisait.
+ *   3. financial_status !== 'refunded' → skip 200.
+ *   4. revoke_referral_reward(order_id) : débite le parrain (plancher 0),
  *      passe la referral_rewards en 'revoked'. Idempotent (already_revoked).
+ *      Les quatre leviers de l'ancien moteur restent appelés moteur actif :
+ *      ils ne trouvent rien pour une commande payée après la bascule, et
+ *      traitent les commandes (et les codes cagnotte) d'avant.
  */
 import { NextResponse } from 'next/server'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
@@ -25,6 +33,8 @@ import { verifyShopifyHmac } from '@/lib/loyalty/verify-hmac'
 import { revokeReferralReward, reverseLoyaltySpend } from '@/lib/loyalty/revoke'
 import { revokeAmbassadorCommission } from '@/lib/loyalty/ambassador'
 import { reverseAmbassadorSpend } from '@/lib/loyalty/ambassador-redemption'
+import { moteurActif } from '@/lib/fidelite/moteur'
+import { traiterRetoursCommande, type CommandeAvecRetours, type ResultatRetours } from '@/lib/fidelite/retours-commande'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -42,7 +52,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_hmac' }, { status: 401 })
   }
 
-  let payload: { id?: number | string; financial_status?: string | null }
+  let payload: CommandeAvecRetours & { financial_status?: string | null }
   try {
     payload = JSON.parse(rawBody)
   } catch {
@@ -54,6 +64,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true, skip_reason: 'no_order_id' })
   }
 
+  // Carte de fidélité (moteur du 31/10) : remboursements partiels compris.
+  let moteur: ResultatRetours | null = null
+  if (moteurActif()) {
+    try {
+      moteur = await traiterRetoursCommande(getLoyaltyAdminClient(), payload)
+    } catch (err) {
+      console.error('[loyalty refund webhook] moteur error:', err)
+      return NextResponse.json(
+        { error: 'moteur_failed', detail: err instanceof Error ? err.message : 'unknown' },
+        { status: 500 }
+      )
+    }
+  }
+  const avecMoteur = moteur ? { moteur } : {}
+  // Commande du nouveau programme : l'ancien moteur la retrouverait par son id
+  // et reprendrait une deuxième fois la commission et le bon.
+  const dejaRepris = moteur?.issue === 'traite' || moteur?.issue === 'deja_traite'
+
   const financialStatus = String(payload?.financial_status ?? '')
   if (financialStatus !== 'refunded') {
     return NextResponse.json({
@@ -61,6 +89,7 @@ export async function POST(req: Request) {
       skip_reason: 'not_total_refund',
       financial_status: financialStatus,
       order_ref: orderId,
+      ...avecMoteur,
     })
   }
 
@@ -76,10 +105,10 @@ export async function POST(req: Request) {
     // NB : commission parrain ET dépense fidélité peuvent coexister sur la
     // même commande (le filleul a payé avec sa cagnotte + code parrain lié).
     const [referral, ambassador, ambassadorSpend, loyaltySpend] = await Promise.all([
-      revokeReferralReward(supabase, orderId),
+      dejaRepris ? null : revokeReferralReward(supabase, orderId),
       revokeAmbassadorCommission(supabase, orderId),
       reverseAmbassadorSpend(supabase, orderId),
-      reverseLoyaltySpend(supabase, orderId),
+      dejaRepris ? null : reverseLoyaltySpend(supabase, orderId),
     ])
     return NextResponse.json({
       ok: true,
@@ -87,6 +116,7 @@ export async function POST(req: Request) {
       ambassador,
       ambassador_spend: ambassadorSpend,
       loyalty_spend: loyaltySpend,
+      ...avecMoteur,
     })
   } catch (err) {
     console.error('[loyalty refund webhook] revoke error:', err)

@@ -17,6 +17,9 @@ import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
 import { normalizeToE164 } from '@/lib/loyalty/phone'
 import { isValidReferralCode } from '@/lib/loyalty/calculate'
 import { numeroAutorise } from '@/lib/loyalty/limite-numero'
+import { ecrireTelephone } from '@/lib/fidelite/bons'
+import { adherer } from '@/lib/fidelite/moteur'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import { updateCustomerPhoneServer } from '@/lib/shopify/customer-server'
@@ -30,6 +33,9 @@ const BodySchema = z.object({
   phone: z.string().min(5).max(32),
   // Code parrain capturé (cookie bs_referral). Optionnel ; validé ci-dessous.
   referredByCode: z.string().trim().max(20).optional().nullable(),
+  accord: z.boolean().optional(),
+  /** Code tapé par le client (et non repris d'un lien) : on lui dit s'il n'existe pas. */
+  codeSaisi: z.boolean().optional(),
 })
 
 export async function POST(req: NextRequest) {
@@ -57,6 +63,11 @@ export async function POST(req: NextRequest) {
     )
   }
 
+  // Nouvelle cagnotte : l'accord est exigé ici aussi, et daté (accord_le).
+  if (CAGNOTTE_OUVERTE && parsed.accord !== true) {
+    return NextResponse.json({ error: 'accord' }, { status: 400 })
+  }
+
   const e164 = normalizeToE164(parsed.phone)
   if (!e164) {
     return NextResponse.json({ error: 'invalid_phone' }, { status: 400 })
@@ -71,6 +82,12 @@ export async function POST(req: NextRequest) {
         : null
 
     const admin = getLoyaltyAdminClient()
+    if (CAGNOTTE_OUVERTE && parsed.codeSaisi) {
+      const { data: parrain } = referredByCode
+        ? await admin.from('loyalty_customers').select('id').eq('referral_code', referredByCode).maybeSingle()
+        : { data: null }
+      if (!parrain) return NextResponse.json({ error: 'code_parrain' }, { status: 400 })
+    }
     const result = await createLoyaltyCustomer(admin, {
       phone: e164,
       firstName: session.shopify.firstName,
@@ -86,7 +103,13 @@ export async function POST(req: NextRequest) {
     // code de réduction Shopify correspondant (best-effort, idempotent). Sans cet appel,
     // le filleul qui tape le code d'un parrain inscrit en ligne aurait un
     // « code invalide » au checkout.
-    await ensureReferralCodeShopify(admin, result.id, result.referralCode, result.email)
+    // Nouvelle cagnotte : le code parrain n'est plus une remise de 10 €.
+    if (CAGNOTTE_OUVERTE) {
+      await adherer(admin, result.id, 'site')
+      // Le numéro sur la fiche Shopify : la caisse retrouve ce compte en le tapant.
+      await ecrireTelephone(session.shopify.id, e164)
+    }
+    else await ensureReferralCodeShopify(admin, result.id, result.referralCode, result.email)
 
     // Sync profil Shopify ← cagnotte : on écrit le numéro saisi à l'enrôlement
     // dans le profil client, pour qu'il n'y ait QU'UN seul numéro (best-effort).

@@ -4,15 +4,84 @@ import type { LoyaltyMeState } from '@/hooks/useLoyaltyMe'
 import ActiverCagnotte from './ActiverCagnotte'
 import { numeroMasque } from '@/lib/compte'
 import { REDEEM_MIN_BALANCE_CENTS as SEUIL_CENTS } from '@/lib/loyalty/calculate'
+import type { Programme } from '@/lib/fidelite/programme'
+import { BONS, bonDuCode, NIVEAUX } from '@/lib/fidelite/regles'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { formatPrice } from '@/lib/utils'
 
 const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), currencyCode: 'EUR' })
 
+const pourcent = (bp: number) => `${bp / 100}\u00a0%`
+const court = (cents: number) => (cents % 100 === 0 ? `${cents / 100}\u00a0€` : eur(cents))
+
+/** Colonne de droite de la nouvelle cagnotte : le niveau, puis les bons. */
+function Niveau({ programme }: { programme?: Programme }) {
+  const max = NIVEAUX[NIVEAUX.length - 1].seuilCents
+  const annee = programme?.anneeCents ?? 0
+  const suivant = programme ? programme.prochain : { tauxBp: NIVEAUX[1].tauxBp, manqueCents: NIVEAUX[1].seuilCents }
+  return (
+    <>
+      <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">
+        {pourcent(programme?.tauxBp ?? NIVEAUX[0].tauxBp)} de chaque achat te reviennent.{' '}
+        {suivant ? (
+          <>
+            Encore {court(suivant.manqueCents)} cette année et tu passes à {pourcent(suivant.tauxBp)}.
+          </>
+        ) : (
+          'C’est le meilleur taux.'
+        )}
+      </p>
+      <div>
+        <div
+          role="img"
+          aria-label={`${eur(annee)} d'achats cette année`}
+          className="relative h-2.5 overflow-hidden rounded-rond bg-white/20"
+        >
+          <div className="h-full rounded-rond bg-white" style={{ width: `${Math.min(100, (annee / max) * 100)}%` }} />
+          <span aria-hidden="true" className="absolute inset-y-0 left-1/2 w-0.5 bg-ink" />
+        </div>
+        <ol className="mt-2.5 grid grid-cols-3 text-[14.5px] text-[#c9c7c2]">
+          {NIVEAUX.map((n, i) => (
+            <li key={n.tauxBp} className={i === 1 ? 'text-center' : i === 2 ? 'text-right' : ''}>
+              <b className={`block text-[19px] ${programme && programme.tauxBp >= n.tauxBp ? 'text-white' : ''}`}>{pourcent(n.tauxBp)}</b>
+              {i === 0 ? 'au départ' : `dès ${court(n.seuilCents)}`}
+            </li>
+          ))}
+        </ol>
+      </div>
+      <ul aria-label="Bons" className="grid grid-cols-3 gap-2">
+        {BONS.map((b) => {
+          const mien = programme?.bons.includes(b.code)
+          return (
+            <li key={b.code} className={`rounded-bouton px-3 py-[13px] ${mien ? 'bg-white text-ink' : 'bg-white/[0.08]'}`}>
+              <b className="block text-[21px] leading-[1.2]">{court(b.cents)}</b>
+              <span className={`block text-[14px] leading-[1.35] ${mien ? 'text-ink-mute' : 'text-[#c9c7c2]'}`}>
+                {mien ? 'bon prêt' : `dès ${court(b.desCents)} d'achat`}
+              </span>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="text-[15px] text-[#c9c7c2]">En boutique, donne ton numéro de téléphone. Ta carte, c&apos;est lui.</p>
+    </>
+  )
+}
+
+/** Sous le solde : ce qu'il permet, ce qui expire, ce qui reste dû. */
+function resume(p: Programme): string {
+  if (p.detteCents > 0) return `${eur(p.detteCents)} à rattraper avec tes prochains achats.`
+  const grand = bonDuCode(p.bons.at(-1))
+  const bons = grand ? `Ton bon de ${court(grand.cents)} t'attend dans le panier.` : `Encore ${court(BONS[0].cents - p.soldeCents)} et ton premier bon arrive.`
+  const fin = p.expire && new Date(p.expire.le)
+  // Rappel à partir du 1er novembre, seulement si c'est pour cette année.
+  const bientot = fin && fin.getTime() - Date.now() < 62 * 864e5
+  return bientot ? `${bons} ${eur(p.expire!.cents)} à utiliser avant le 31 décembre.` : bons
+}
+
 /**
  * La carte noire : le solde à gauche (ou l'activation), les règles à droite.
- * La colonne de droite accueillera les niveaux quand la nouvelle cagnotte
- * ouvrira : rien ne les annonce avant, et rien ne promet la cagnotte au
- * comptoir (décision de Gestion, 22/12/2026).
+ * Nouvelle cagnotte fermée : rien n'annonce les niveaux ni ne promet la
+ * cagnotte au comptoir (décision de Gestion, 22/12/2026).
  */
 export default function CarteCagnotte({
   etat,
@@ -24,7 +93,8 @@ export default function CarteCagnotte({
   telephone: string | null
 }) {
   const active = etat.kind === 'enrolled'
-  const solde = active ? etat.customer.loyaltyBalanceCents : 0
+  const programme = active ? etat.programme : undefined
+  const solde = active ? (programme?.soldeCents ?? etat.customer.loyaltyBalanceCents) : 0
   const numero = active ? numeroMasque(etat.customer.phone ?? telephone) : null
   const reste = SEUIL_CENTS - solde
   return (
@@ -63,7 +133,7 @@ export default function CarteCagnotte({
               )}
             </div>
             {active ? (
-              <p>{solde >= SEUIL_CENTS ? 'Utilisable dès maintenant.' : 'Tu la gagnes en parrainant tes potes.'}</p>
+              <p>{programme ? resume(programme) : solde >= SEUIL_CENTS ? 'Utilisable dès maintenant.' : 'Tu la gagnes en parrainant tes potes.'}</p>
             ) : etat.kind === 'logged_out' ? (
               <a href="/login?redirect=%2Faccount" className="bouton bouton-blanc self-start">
                 Me reconnecter
@@ -79,29 +149,35 @@ export default function CarteCagnotte({
         )}
       </div>
       <div className="flex flex-col justify-center gap-[22px] p-[clamp(22px,3vw,44px)]">
-        <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">
-          {active && reste > 0 ? <>Encore {eur(reste)} et tu peux l&apos;utiliser.</> : 'Elle s’utilise en un clic, dans ton panier.'}
-        </p>
-        {active && (
-          <div
-            role="img"
-            aria-label={`${eur(Math.min(solde, SEUIL_CENTS))} sur ${eur(SEUIL_CENTS)}`}
-            className="h-2.5 overflow-hidden rounded-rond bg-white/20"
-          >
-            <div className="h-full rounded-rond bg-white" style={{ width: `${Math.min(100, (solde / SEUIL_CENTS) * 100)}%` }} />
-          </div>
+        {CAGNOTTE_OUVERTE ? (
+          <Niveau programme={programme} />
+        ) : (
+          <>
+            <p className="text-balance text-[clamp(21px,2vw,27px)] font-[650] leading-[1.25]">
+              {active && reste > 0 ? <>Encore {eur(reste)} et tu peux l&apos;utiliser.</> : 'Elle s’utilise en un clic, dans ton panier.'}
+            </p>
+            {active && (
+              <div
+                role="img"
+                aria-label={`${eur(Math.min(solde, SEUIL_CENTS))} sur ${eur(SEUIL_CENTS)}`}
+                className="h-2.5 overflow-hidden rounded-rond bg-white/20"
+              >
+                <div className="h-full rounded-rond bg-white" style={{ width: `${Math.min(100, (solde / SEUIL_CENTS) * 100)}%` }} />
+              </div>
+            )}
+            <dl className="grid grid-cols-2 gap-2">
+              {[
+                ['Dès 20\u00a0€', "pour commencer à l'utiliser"],
+                ['50\u00a0%', 'du panier au maximum'],
+              ].map(([chiffre, texte]) => (
+                <div key={chiffre} className="flex flex-col-reverse justify-end rounded-bouton bg-white/[0.08] px-3 py-[13px]">
+                  <dt className="text-[14px] leading-[1.35] text-[#c9c7c2]">{texte}</dt>
+                  <dd className="text-[23px] font-bold leading-[1.2]">{chiffre}</dd>
+                </div>
+              ))}
+            </dl>
+          </>
         )}
-        <dl className="grid grid-cols-2 gap-2">
-          {[
-            ['Dès 20\u00a0€', "pour commencer à l'utiliser"],
-            ['50\u00a0%', 'du panier au maximum'],
-          ].map(([chiffre, texte]) => (
-            <div key={chiffre} className="flex flex-col-reverse justify-end rounded-bouton bg-white/[0.08] px-3 py-[13px]">
-              <dt className="text-[14px] leading-[1.35] text-[#c9c7c2]">{texte}</dt>
-              <dd className="text-[23px] font-bold leading-[1.2]">{chiffre}</dd>
-            </div>
-          ))}
-        </dl>
       </div>
     </section>
   )

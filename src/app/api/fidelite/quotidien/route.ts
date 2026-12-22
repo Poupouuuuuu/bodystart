@@ -1,0 +1,50 @@
+import { NextResponse } from 'next/server'
+import { synchroniserBons } from '@/lib/fidelite/bons'
+import { jourDeParis } from '@/lib/fidelite/dates'
+import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
+import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
+import { isAuthorizedCron } from '@/lib/stock-alerts/core'
+
+// ============================================================
+// GET /api/fidelite/quotidien : cron Vercel quotidien (vercel.json), 23 h 15 UTC
+// (00 h 15 à Paris en hiver, juste après la fin de validité du 1er janvier).
+// ============================================================
+// 1. Expiration des lots de cagnotte arrivés à échéance (chaque opération le
+//    fait aussi pour son client ; le cron tient les soldes affichés à jour).
+// 2. Anonymisation des membres sans achat depuis 3 ans (durée annoncée dans le
+//    texte de confidentialité de la carte).
+//
+// 3. Relevé gardé chaque lundi et au 31/12 (écrit dans la nuit, juste avant
+//    l'expiration). 4. Étiquettes de bons en retard.
+//
+// Ne fait rien tant que la cagnotte n'est pas ouverte, ni hors production.
+//
+// Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
+
+export const dynamic = 'force-dynamic'
+export const runtime = 'nodejs'
+export const maxDuration = 60
+
+export async function GET(req: Request) {
+  if (!isAuthorizedCron(req.headers.get('authorization'), process.env.CRON_SECRET)) {
+    return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
+  }
+  if (!moteurActif()) return NextResponse.json({ ok: true, actif: false })
+
+  const supabase = getLoyaltyAdminClient()
+  try {
+    await ouvrir(supabase)
+    // Avant l'expiration : dans la nuit du 31/12 au 1er janvier, le relevé montre
+    // la cagnotte encore entière, à la date du 31/12.
+    const jour = jourDeParis(new Date())
+    const garde = jour.endsWith('-01-01') || new Date(`${jour}T12:00:00Z`).getUTCDay() === 1
+    if (garde) await releve(supabase, true)
+    const expiration = await expirerCagnottes(supabase)
+    const anonymisation = await anonymiserInactifs(supabase)
+    const etiquettes = await synchroniserBons(supabase, await bonsEnRetard(supabase))
+    return NextResponse.json({ ok: true, actif: true, releve: garde, expiration, anonymisation, etiquettes })
+  } catch (err) {
+    console.error('[fidelite/quotidien]', err)
+    return NextResponse.json({ error: 'db' }, { status: 500 })
+  }
+}
