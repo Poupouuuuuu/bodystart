@@ -76,7 +76,7 @@ describe('fermetures exceptionnelles', () => {
   it('statut : fermé le 11/11, ouvre jeudi à 11 h', () => {
     const nbsp = ' '
     // Mardi 10/11, 20 h à Paris : la réouverture saute le mercredi
-    expect(statutOuverture(HOURS, new Date('2026-11-10T19:00:00Z')).libelle).toBe(`Fermé, ouvre jeudi à 11${nbsp}h`)
+    expect(statutOuverture(HOURS, new Date('2026-11-10T19:00:00Z')).libelle).toBe(`Fermé, ouvre jeudi 12/11 à 11${nbsp}h`)
     // Mercredi 11/11, 14 h à Paris
     expect(statutOuverture(HOURS, new Date('2026-11-11T13:00:00Z'))).toEqual({ ouvert: false, libelle: `Fermé, ouvre demain à 11${nbsp}h` })
     // Jeudi 12/11, 14 h : ouvert
@@ -175,9 +175,9 @@ describe('fêtes 2026 : statut, JSON-LD, dates limites, horaires', () => {
   it('24/12 : ouvert de 11 h à 16 h, puis fermé jusqu’au lundi 28', () => {
     expect(statutOuverture(HOURS, new Date('2026-12-24T09:00:00Z')).libelle).toBe('Fermé, ouvre à 11\u00a0h')
     expect(statutOuverture(HOURS, new Date('2026-12-24T14:30:00Z')).ouvert).toBe(true)
-    expect(statutOuverture(HOURS, new Date('2026-12-24T15:30:00Z')).libelle).toBe('Fermé, ouvre lundi à 11\u00a0h')
+    expect(statutOuverture(HOURS, new Date('2026-12-24T15:30:00Z')).libelle).toBe('Fermé, ouvre lundi 28/12 à 11\u00a0h')
     expect(statutOuverture(HOURS, new Date('2026-12-26T13:00:00Z')).ouvert).toBe(false)
-    expect(statutOuverture(HOURS, new Date('2026-12-30T19:00:00Z')).libelle).toBe('Fermé, ouvre samedi à 11\u00a0h')
+    expect(statutOuverture(HOURS, new Date('2026-12-30T19:00:00Z')).libelle).toBe('Fermé, ouvre samedi 02/01 à 11\u00a0h')
     expect(estJourFerme('2026-12-24')).toBe(false)
     expect(estJourFerme('2027-01-01')).toBe(true)
   })

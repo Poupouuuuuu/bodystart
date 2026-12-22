@@ -32,9 +32,6 @@ export const MESSAGES_CARTE_CADEAU = {
  */
 export const VALIDITE_CARTE = '12\u00a0mois après l\u2019achat'
 
-/** Phrase du panier, sous le bouton de paiement (texte validé par Digital le 21/12/2026). */
-export const PHRASE_CODE_CARTE = 'Carte cadeau\u00a0? Tu taperas son code à l\u2019étape du paiement.'
-
 export function estCarteCadeau(p: { isGiftCard?: boolean | null } | null | undefined): boolean {
   return p?.isGiftCard === true
 }

@@ -66,10 +66,10 @@ export default function StockAlertForm({ variantId }: StockAlertFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="mt-3" noValidate>
-      <label htmlFor={`stock-alert-${variantId}`} className="block text-[13px] text-ink-mute mb-2">
+      <label htmlFor={`stock-alert-${variantId}`} className="mb-2 block text-[14px] text-ink-mute">
         Laisse ton email, on te prévient dès qu&apos;il revient.
       </label>
-      <div className="flex flex-col sm:flex-row gap-2">
+      <div className="flex flex-wrap gap-2">
         <input
           id={`stock-alert-${variantId}`}
           type="email"
@@ -80,22 +80,19 @@ export default function StockAlertForm({ variantId }: StockAlertFormProps) {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="ton@email.fr"
-          className="h-11 sm:flex-1 rounded-full border border-spruce/20 bg-white px-4 text-[16px] md:text-[14px] text-ink placeholder:text-ink-mute/70 focus:outline-none focus:ring-2 focus:ring-fresh/40"
+          className="min-h-[48px] border-[1.5px] border-ligne bg-white px-3.5 text-[16px] placeholder:text-ink-mute focus:border-ink focus:outline-none flex-[999_1_200px]"
         />
         <button
           type="submit"
           disabled={status === 'loading' || !email.includes('@')}
-          className={cn(
-            'h-11 px-5 rounded-full text-[14px] font-semibold text-white inline-flex items-center justify-center gap-2 transition-colors press',
-            status === 'loading' || !email.includes('@') ? 'bg-ink-mute/40 cursor-not-allowed' : 'bg-fresh hover:bg-fresh-deep'
-          )}
+          className="bouton min-h-[48px] flex-[1_0_auto] gap-2 px-5"
         >
           <BellRing className="w-4 h-4" aria-hidden="true" />
           {status === 'loading' ? 'Un instant…' : 'Me prévenir'}
         </button>
       </div>
       {message && (
-        <p className={cn('mt-2 text-[13px]', status === 'error' ? 'text-terracotta' : 'text-spruce')} role="status">
+        <p className={cn('mt-2 text-[14px]', status === 'error' ? 'text-terracotta' : 'text-spruce')} role="status">
           {message}
         </p>
       )}

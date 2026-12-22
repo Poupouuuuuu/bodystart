@@ -57,7 +57,7 @@ function Block({ block }: { block: ArticleBlock }) {
         <ul className="space-y-2.5 mb-5 pl-1">
           {block.items.map((item, i) => (
             <li key={i} className="flex gap-3 text-[16px] leading-[1.7] text-ink/90">
-              <span className="w-1.5 h-1.5 rounded-full bg-fresh flex-shrink-0 mt-[11px]" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-rond bg-fresh flex-shrink-0 mt-[11px]" aria-hidden="true" />
               <span>{renderInline(item)}</span>
             </li>
           ))}

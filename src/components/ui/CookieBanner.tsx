@@ -105,7 +105,7 @@ export default function CookieBanner() {
       ref={bandeauRef}
       role="region"
       aria-label="Préférences cookies"
-      className="fixed bottom-0 left-0 right-0 z-[60] max-h-[100dvh] overflow-y-auto bg-white border-t border-spruce/15 shadow-[0_-4px_20px_rgba(45,90,45,0.06)]"
+      className="fixed bottom-0 left-0 right-0 z-[60] max-h-[100dvh] overflow-y-auto bg-white border-t border-spruce/15 shadow-[0_-4px_20px_rgb(var(--color-ombre)/0.06)]"
     >
       <div className="container pt-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] md:py-4">
         <div className="flex flex-col md:flex-row md:items-center gap-3.5 md:gap-6">
@@ -221,11 +221,11 @@ function CategoryRow({
         <span
           aria-hidden="true"
           className={cn(
-            'w-9 h-5 rounded-full flex items-center px-0.5 transition-colors',
+            'w-9 h-5 rounded-rond flex items-center px-0.5 transition-colors',
             checked ? 'bg-fresh justify-end' : 'bg-spruce/15 justify-start'
           )}
         >
-          <span className="w-4 h-4 bg-white rounded-full shadow-sm" />
+          <span className="w-4 h-4 bg-white rounded-rond shadow-sm" />
         </span>
       </button>
     </div>

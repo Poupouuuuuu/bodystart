@@ -1,8 +1,7 @@
 'use client'
 
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
-import Link from 'next/link'
-import { ShoppingCart, Check, Minus, Plus, Truck, Store, MapPin, ShieldCheck, RotateCcw, Award, Star, Mail, Gift, CalendarDays } from 'lucide-react'
+import { useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { formatPrice, cn } from '@/lib/utils'
 import { formatPoids } from '@/lib/typo'
 import { GOOGLE_LISTING_URL, GOOGLE_RATING, type GoogleRating } from '@/lib/store-info'
@@ -11,14 +10,24 @@ import { useCart } from '@/hooks/useCart'
 import ProductGalleryV2 from './ProductGalleryV2'
 import BundleGalleryV2 from './BundleGalleryV2'
 import BundleSelectorsV2 from './BundleSelectorsV2'
+import ChoixVariante, { ChoixOptions } from './ChoixVariante'
+import FilArianeV2 from './FilArianeV2'
 import StockAlertForm from './StockAlertForm'
 import { getBundleComponentDetailsFromVariant, getCompleteBundleVariants, pickInitialBundleVariant } from '@/lib/shopify/bundle'
-import { initialImageIndex, libelleVariante, pickDefaultVariant, variantFromSearch } from '@/lib/product-variant'
+import { initialImageIndex, libelleVariante, pickDefaultVariant, pickOpeningVariant, variantFromSearch } from '@/lib/product-variant'
+import { construireChoix, gidVariante, parfumEnStock, photoDe } from '@/lib/choix-carte'
 import TrackViewItem from '@/components/analytics/TrackViewItem'
 import { discountPctOf } from '@/lib/product-price'
 import { mentionCadeauFiche, type CadeauFiche } from '@/lib/paliers'
 import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
+import type { Rayon } from '@/lib/rayon-fiche'
 import type { ShopifyImage, ShopifyProductVariant, BodyStartStore } from '@/lib/shopify/types'
+
+/** Prix ramenés au kilo et à la dose, calculés par la page (lib/dose-fiche). */
+export interface MesuresVariante {
+  kilo: string | null
+  dose: string | null
+}
 
 interface BuyBoxV2Props {
   images: ShopifyImage[]
@@ -28,14 +37,13 @@ interface BuyBoxV2Props {
   handle: string
   /** Type de produit Shopify : catégorie pour Meta (ViewContent). */
   productType?: string | null
-  collectionName: string | null
-  collectionHandle: string | null
+  /** Rayon du fil d'Ariane (lib/rayon-fiche), le même que dans le JSON-LD. */
+  rayon?: Rayon | null
   activeStore?: BodyStartStore
   /**
    * gid du produit — sert au fetch CLIENT du stock boutique par variante
    * (/api/inventory?productId=…&locationId=…). La page est en ISR : le stock
    * C&C reste temps réel car il est chargé au montage, pas au rendu serveur.
-   * Le bloc stock n'apparaît qu'une fois la réponse reçue (pas de flash faux).
    */
   productId?: string
   benefits?: string[]
@@ -44,9 +52,9 @@ interface BuyBoxV2Props {
    * la page (lib/points-forts). Vide : bloc absent.
    */
   pointsForts?: string[]
-  /** Format / grammage du produit (ex: "1,5 kg"). Source : metafield Shopify. */
+  /** Format du produit (métachamp Shopify), affiché quand il n'y a pas de format à choisir. */
   format?: string | null
-  /** Fournisseur Shopify (vendor) du produit, affiche en eyebrow. */
+  /** Marque (vendor Shopify), à la fin du fil d'Ariane. */
   vendor?: string | null
   /**
    * Si true, on bascule en mode bundle : galerie gauche = BundleGalleryV2
@@ -68,7 +76,7 @@ interface BuyBoxV2Props {
   rating?: { ratingValue: number; reviewCount: number } | null
   /** Note Google de la boutique (métachamps Shopify, lue par la page). */
   googleRating?: GoogleRating
-  /** Sur-titre imposé par la page (ex. « Coffrets de Noël »), sinon fournisseur ou « Packs ». */
+  /** Dernier élément du fil d'Ariane imposé par la page (ex. « Coffrets de Noël »), à la place de la marque. */
   surTitre?: { label: string; href: string } | null
   /** Coffret : sa photo en tête de galerie, avant les composants (cf. BundleGalleryV2). */
   photoCoffret?: ShopifyImage | null
@@ -79,39 +87,29 @@ interface BuyBoxV2Props {
   /** Black Week : palier qui offre une variante de cette fiche (mention sous le prix). */
   cadeauFiche?: CadeauFiche | null
   /**
-   * Carte cadeau Shopify (lib/carte-cadeau) : « Montant » au lieu de « Saveur »,
-   * pas de quantité (une par commande), ni livraison, ni retrait, ni retour, ni
+   * Carte cadeau Shopify (lib/carte-cadeau) : « Montant » au lieu du format, pas
+   * de quantité (une par commande), ni livraison, ni retrait, ni retour, ni
    * stock en boutique (il n'est pas suivi : la fiche disait « Indisponible »).
    */
   carteCadeau?: boolean
+  /** Prix au kilo et à la dose, par variante (gid). */
+  mesures?: Record<string, MesuresVariante>
+  /** Chiffres clés et volets, rendus par le serveur : sous la photo sur ordinateur, sous l'achat sur téléphone. */
+  children?: ReactNode
 }
 
-const LOW_STOCK_THRESHOLD = 5
-
-// Pastilles saveur / format : une seule rangée qui défile au doigt sous sm
-// (7 saveurs sur 3 rangées repoussaient le bouton d'achat hors du premier
-// écran), retour à la ligne à partir de sm. -mx-4 px-4 : la rangée va
-// jusqu'au bord de l'écran, comme la bande des vignettes.
-const PILLS_ROW =
-  '-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0'
-
-// Décomposition du titre de variante Shopify « Saveur / Format ».
-// Matching EXACT sur chaque segment — l'ancien `title.includes(flavor)`
-// était fragile (« vanille » matchait « vanille-1 », etc.).
-const variantFlavor = (v: ShopifyProductVariant) => v.title.split(' / ')[0]?.trim() || v.title
-const variantSize = (v: ShopifyProductVariant) => v.title.split(' / ')[1]?.trim() ?? ''
-// Affichage seulement (« 2.27kg » → « 2,27 kg », lib/typo) : les titres Shopify
-// restent tels quels, le metafield du guide /conseil s'en sert pour les formats.
+const LISTE = 'mt-5 text-[15px] leading-snug [&>li]:border-t [&>li]:border-ligne [&>li]:py-2.5'
+const LIEN_AVIS = 'inline-flex min-h-[44px] items-center text-[15px] underline underline-offset-[3px]'
 
 /**
- * Buy box V2 — galerie gauche + panneau achat droite.
- * Cf. tech-specs/redesign-v2-direction-artistique.md §B.Fiche produit.1
- *      tech-specs/site-rewrite-copy-v1.md §4.1 (abonnement RETIRE)
+ * Haut de la fiche (style 2027, maquette validée par l'utilisateur le
+ * 22/12/2026) : grande photo à gauche, achat à droite qui suit le défilement.
  *
- * Decisions appliquees :
- * - Pas d'abonnement (achat unique only)
- * - Stock <= 5 → chiffre exact terracotta ; sinon "En stock" sage
- * - Reassurance sous le bouton : livraison 85 € · retrait (immédiat si la variante est en stock à Coignières) · paiement securise
+ * - Parfum, format, photo et « Dispo en … » : mêmes règles que la carte
+ *   (lib/choix-carte), la fiche s'ouvre sur le même format qu'elle.
+ * - Stock : « En stock » seulement si Shopify le dit, jamais de quantité ni de
+ *   compte à rebours (décision de l'utilisateur ; avant : « Plus que 3 »).
+ * - Achat unique, pas d'abonnement.
  */
 export default function BuyBoxV2({
   images,
@@ -119,7 +117,7 @@ export default function BuyBoxV2({
   title,
   handle,
   productType = null,
-  collectionHandle,
+  rayon = null,
   activeStore,
   productId,
   benefits = [],
@@ -136,22 +134,59 @@ export default function BuyBoxV2({
   altImages,
   cadeauFiche = null,
   carteCadeau = false,
+  mesures = {},
+  children,
 }: BuyBoxV2Props) {
+  // Parfums et formats, comme sur la carte. null : une variante, un pack, ou des
+  // options qui ne sont ni un parfum ni un format (ChoixOptions prend le relais).
+  const choix = useMemo(
+    () => (isBundle ? null : construireChoix(variants, { imagePrincipale: images[0]?.url, libelleFormat: formatPoids })),
+    [isBundle, variants, images]
+  )
+  // Photo d'une variante dans la galerie, et ce qu'il faut en dire quand ce
+  // n'est pas la sienne (« Photo du format 810 g »).
+  const photoVariante = useCallback(
+    (v: ShopifyProductVariant): { index: number; mention: string | null } => {
+      const indice = (url: string | null | undefined) => (url ? images.findIndex((img) => img.url === url) : -1)
+      if (!choix) return { index: indice(v.image?.url), mention: null }
+      const photo = photoDe(choix, v.id.split('/').pop() ?? null)
+      return {
+        index: Math.max(0, indice(photo.url)),
+        mention: photo.autreFormat
+          ? `Photo du format ${photo.autreFormat}`
+          : photo.autreParfum
+            ? 'Photo d\u2019un autre parfum'
+            : null,
+      }
+    },
+    [choix, images]
+  )
+
   // Variante d'ouverture (rendu serveur, donc sans ?variant=) :
   // - bundle : une variante COMPLÈTE (composants tous présents), pour ne pas
   //   afficher un prix / une galerie issus d'une combinaison cassée (ex Sub
   //   Zero chocolate-muffin 810g qui n'existe pas) ;
-  // - sinon la première variante DISPONIBLE (lib/product-variant). La page
-  //   applique la même règle au JSON-LD.
+  // - sinon la variante montrée sur la carte : le plus grand format en stock du
+  //   parfum le mieux fourni (lib/product-variant).
   // ?variant= est appliqué après l'hydratation (effet plus bas).
-  const [openingVariant] = useState<ShopifyProductVariant>(() =>
-    isBundle ? pickInitialBundleVariant(variants) : pickDefaultVariant(variants) ?? variants[0]
+  // - carte cadeau : le premier montant, pas le plus grand.
+  const [openingVariant] = useState<ShopifyProductVariant>(
+    () =>
+      (isBundle
+        ? pickInitialBundleVariant(variants)
+        : carteCadeau
+          ? pickDefaultVariant(variants)
+          : pickOpeningVariant(variants, images[0]?.url)) ?? variants[0]
   )
   const [selectedVariant, setSelectedVariant] = useState<ShopifyProductVariant>(openingVariant)
   // Galerie : image de la variante d'ouverture quand ce n'est plus la première
   // variante. C'est aussi l'image préchargée (LCP), cf. ProductGalleryV2.
-  const [openingImageIndex] = useState(() => initialImageIndex(images, variants, openingVariant))
+  const [openingImageIndex] = useState(() =>
+    choix ? photoVariante(openingVariant).index : initialImageIndex(images, variants, openingVariant)
+  )
   const [selectedImageIndex, setSelectedImageIndex] = useState(openingImageIndex)
+  // Format survolé à la souris : sa photo, sans changer le choix.
+  const [survol, setSurvol] = useState<ShopifyProductVariant | null>(null)
   const [quantity, setQuantity] = useState(1)
   const [adding, setAdding] = useState(false)
   const [added, setAdded] = useState(false)
@@ -172,49 +207,19 @@ export default function BuyBoxV2({
   }, [isBundle, selectedVariant])
   const isBundleMode = bundleDetails.length > 0
 
-  // Saveurs / formats
-  const flavors = Array.from(new Set(variants.map(variantFlavor)))
-  const defaultSizes = Array.from(
-    new Set(variants.map(variantSize).filter(Boolean))
-  )
-  const [selectedFlavor, setSelectedFlavor] = useState<string>(
-    variantFlavor(selectedVariant) || flavors[0]
-  )
-  const [selectedSize, setSelectedSize] = useState<string>(
-    variantSize(selectedVariant) || defaultSizes[0] || ''
-  )
-
-  // Sélection complète d'une variante : pastilles + image dédiée de la galerie.
+  // Sélection d'une variante et de sa photo.
   const applyVariant = useCallback(
     (v: ShopifyProductVariant) => {
       setSelectedVariant(v)
-      setSelectedFlavor(variantFlavor(v))
-      setSelectedSize(variantSize(v))
-      // Sync image galerie si la variante a une image dediee
-      if (v.image?.url) {
-        const matchIndex = images.findIndex((img) => img.url === v.image?.url)
-        if (matchIndex >= 0) setSelectedImageIndex(matchIndex)
-      }
+      const { index } = photoVariante(v)
+      if (index >= 0) setSelectedImageIndex(index)
     },
-    [images]
+    [photoVariante]
   )
-
-  const handleOptionChange = (flavor: string, size: string) => {
-    // ⚠️ Ne JAMAIS mettre à jour les pastilles avant d'avoir résolu la
-    // variante : l'ancien code posait selectedFlavor/Size d'abord — si la
-    // combinaison saveur × format n'existait pas (ex. Vanilla Ice Cream
-    // seulement en 6.8kg alors qu'on est sur 2.27kg), la pastille s'affichait
-    // sélectionnée mais prix + « Ajouter au panier » restaient sur l'ANCIENNE
-    // saveur → mauvaise saveur commandée.
-    let found = size ? variants.find((v) => variantFlavor(v) === flavor && variantSize(v) === size) : undefined
-    if (!found) {
-      // Combinaison inexistante : on bascule sur un format EXISTANT de la
-      // saveur demandée (achetable de préférence) — comportement standard.
-      const flavorVariants = variants.filter((v) => variantFlavor(v) === flavor)
-      found = flavorVariants.find((v) => v.availableForSale) ?? flavorVariants[0]
-    }
-    if (!found) return // saveur inconnue → on ne touche à rien (zéro désync)
-    applyVariant(found)
+  const varianteDe = (gid: string) => variants.find((v) => v.id === gid) ?? null
+  const choisir = (gid: string) => {
+    const v = varianteDe(gid)
+    if (v) applyVariant(v)
   }
 
   // Lien avec ?variant=<ID> (pubs dynamiques Meta, canal Facebook & Instagram,
@@ -234,37 +239,24 @@ export default function BuyBoxV2({
   }, [isBundle, variants, applyVariant, openingVariant])
 
   /**
-   * Sens inverse galerie → selecteur de saveur (synchro bidirectionnelle).
-   *
-   * Quand on clique une vignette, on remonte cette image au mapping
-   * variant.image.url existant (deja utilise pour le sens forward
-   * saveur → image). Si elle correspond au featured media d'une variante,
-   * on bascule aussi la selection de saveur/format pour que le pill
-   * actif suive l'image affichee.
-   *
-   * Cas image secondaire (produit avec plus d'images que de variantes) :
-   * matchingVariant est undefined, on update juste l'index image sans
-   * toucher a la variante selectionnee. Pas de desselection, pas de reset.
+   * Sens inverse : une vignette qui est la photo d'une variante choisit cette
+   * variante (même parfum d'abord, sinon un format en stock). Une photo
+   * secondaire, ou déjà celle de la variante choisie, ne change rien.
    */
   const handleImageChange = useCallback(
     (index: number) => {
       setSelectedImageIndex(index)
-
-      const clickedImage = images[index]
-      if (!clickedImage) return
-
-      const matchingVariant = variants.find((v) => v.image?.url === clickedImage.url)
-      if (!matchingVariant) return // image secondaire non rattachee a une variante
-      if (matchingVariant.id === selectedVariant.id) return // deja selectionnee
-
-      setSelectedVariant(matchingVariant)
-      const parts = matchingVariant.title.split(' / ').map((s) => s.trim())
-      const flavor = parts[0]
-      const size = parts[1] ?? ''
-      if (flavor) setSelectedFlavor(flavor)
-      setSelectedSize(size)
+      const url = images[index]?.url
+      if (!url || !choix) return
+      const portent = choix.variantes.filter((v) => v[5] >= 0 && choix.photos?.[v[5]] === url)
+      const actuelle = choix.variantes.find((v) => gidVariante(v[0]) === selectedVariant.id)
+      if (portent.length === 0 || (actuelle && portent.includes(actuelle))) return
+      const cible =
+        portent.find((v) => v[1] === actuelle?.[1] && v[4] === 1) ?? portent.filter((v) => v[4] === 1).pop() ?? portent[0]
+      const variante = variants.find((v) => v.id === gidVariante(cible[0]))
+      if (variante) setSelectedVariant(variante)
     },
-    [images, variants, selectedVariant.id]
+    [images, variants, choix, selectedVariant.id]
   )
 
   async function handleAddToCart() {
@@ -367,26 +359,50 @@ export default function BuyBoxV2({
     }
   }, [carteCadeau, productId, activeStore?.shopifyLocationId])
 
-  const storeStock = activeStore ? variantStock?.[selectedVariant.id] : undefined
-  const showExactStock = storeStock !== undefined && storeStock > 0 && storeStock <= LOW_STOCK_THRESHOLD
+  // Stock à Coignières : lu en direct, sinon celui de la page (3 min au plus).
+  // undefined : inconnu ou non suivi, la fiche ne dit alors rien du stock.
+  const enDirect = variantStock?.[selectedVariant.id]
+  const stockBoutique = variantStock ? enDirect : selectedVariant.quantityAvailable || undefined
 
   // Disponibilité en ligne de la variante sélectionnée (achat e-commerce).
   const selectedUnavailable = !selectedVariant?.availableForSale
-  // Choix rappelé dans la barre fixe (saveur, format, formule d'un pack).
+  // Choix rappelé dans la barre fixe (parfum, format, formule d'un pack).
   const choixVariante = libelleVariante(selectedVariant, variants)
-  // Une autre variante (saveur/format) est-elle dispo ? → on invite à la choisir.
+  // Épuisé dans ce parfum, mais pas dans un autre ? Pas dans ce format ?
+  const parfumActuel = choix?.variantes.find((v) => gidVariante(v[0]) === selectedVariant.id)?.[1]
+  const parfumVide = choix?.parfums !== undefined && parfumActuel !== undefined && !parfumEnStock(choix, parfumActuel)
   const hasOtherAvailableVariant = variants.some((v) => v.availableForSale)
 
-  // Eyebrow (sus-titre) : fournisseur du produit. "Packs" pour un bundle.
-  // Fallback "BodyStart Nutrition" si le vendor est vide ou generique.
-  const vendorClean = (vendor ?? '').trim()
-  const isGenericVendor =
-    vendorClean === '' || ['bodystart', 'bodystart nutrition'].includes(vendorClean.toLowerCase())
-  const eyebrowLabel =
-    surTitre?.label ?? (isBundle ? 'Packs' : isGenericVendor ? 'BodyStart Nutrition' : vendorClean)
-  const eyebrowHref =
-    surTitre?.href ??
-    (isBundle ? '/packs' : collectionHandle ? `/products?cat=${collectionHandle}` : '/products')
+  const photo = photoVariante(survol ?? selectedVariant)
+  const apercuIndex = survol && photo.index >= 0 ? photo.index : null
+  const mention = (apercuIndex ?? selectedImageIndex) === photo.index ? photo.mention : null
+
+  const mesure = mesures[selectedVariant.id]
+  const marque = (vendor ?? '').trim()
+  const maison = marque === '' || /^bodystart( nutrition)?$/i.test(marque)
+  const total = {
+    amount: (parseFloat(selectedVariant.price.amount) * (carteCadeau ? 1 : quantity)).toFixed(2),
+    currencyCode: selectedVariant.price.currencyCode,
+  }
+  // Un seul format : écrit, puisqu'il n'y a rien à choisir.
+  const formatUnique = carteCadeau || (choix && choix.formats.length > 1) ? null : format
+
+  // Ordinateur : la colonne d'achat suit le défilement. Plus haute que l'écran
+  // (beaucoup de parfums, alerte de retour), elle s'arrête sur son bas, sinon
+  // la fin resterait hors de portée jusqu'au bout de la page.
+  const colonneRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = colonneRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const caler = () => el.style.setProperty('--haut', `${Math.min(92, window.innerHeight - el.offsetHeight - 24)}px`)
+    const ro = new ResizeObserver(caler)
+    ro.observe(el)
+    window.addEventListener('resize', caler)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', caler)
+    }
+  }, [])
 
   return (
     <>
@@ -402,18 +418,13 @@ export default function BuyBoxV2({
           category={productType ?? undefined}
         />
       )}
-      {/* Premier écran du téléphone (28/11/2026) : photo réduite, nom, prix,
-          points forts, choix et bouton d'achat visibles sans défiler sur
-          390×844. Écarts resserrés sous sm ; à partir de lg, mise en page
-          d'ordinateur inchangée (galerie collante à gauche). */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-4 sm:gap-10 lg:gap-14 items-start">
-        {/* ─── Galerie ─── */}
-        {/* Pastille -X % : remise de la variante AFFICHÉE (compareAtPrice > price
-            sur cette variante), pas celle de la variante d'ouverture. */}
-        {/* Pack : sous lg, la colonne galerie se fond dans la grille
-            (max-lg:contents) pour que la liste « Dans ce pack » passe après
-            la zone d'achat (order) au lieu de repousser le bouton. */}
-        <div className={cn(isBundleMode && 'max-lg:contents', 'lg:sticky lg:top-24')}>
+
+      <div className="grid grid-cols-1 min-[901px]:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] min-[901px]:grid-rows-[auto_1fr]">
+        {/* ─── Photo ─── */}
+        {/* Pastille -X % : remise de la variante AFFICHÉE. Pack : sous 901 px la
+            colonne se fond dans la grille (contents), pour que « Dans ce pack »
+            passe après la zone d'achat (order). */}
+        <div className={cn('min-w-0 min-[901px]:col-start-1 min-[901px]:row-start-1', isBundleMode && 'max-[900px]:contents')}>
           {isBundleMode ? (
             <BundleGalleryV2
               components={bundleDetails}
@@ -433,386 +444,192 @@ export default function BuyBoxV2({
               selectedIndex={selectedImageIndex}
               priorityIndex={openingImageIndex}
               onImageChange={handleImageChange}
+              apercuIndex={apercuIndex}
+              mention={mention}
             />
           )}
         </div>
 
-        {/* ─── Panneau achat ─── */}
-        <div className="max-lg:order-1">
-          {/* Fournisseur (vendor) — "Packs" pour un bundle */}
-          <Link
-            href={eyebrowHref}
-            // Zone tactile de 44 px qui déborde sur les marges (-mt, -mb sous sm) :
-            // le libellé ne fait que 11 px de haut.
-            className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute -mt-3.5 max-sm:-mb-1.5 inline-flex min-h-[44px] items-center hover:text-spruce transition-colors"
-          >
-            {eyebrowLabel}
-          </Link>
+        {/* ─── Achat ─── */}
+        <div className="min-w-0 pb-[30px] pl-[var(--marge-gauche)] pr-[var(--marge-droite)] pt-[clamp(16px,2.2vw,34px)] max-[900px]:order-1 min-[901px]:col-start-2 min-[901px]:row-span-2 min-[901px]:row-start-1 min-[901px]:pb-12 min-[901px]:pl-[clamp(20px,4vw,60px)]">
+          <div ref={colonneRef} className="min-[901px]:sticky min-[901px]:top-[var(--haut,92px)] min-[901px]:max-w-[520px]">
+            {rayon && <FilArianeV2 rayon={rayon} fin={surTitre ?? (maison || isBundle ? null : { label: marque })} />}
 
-          {/* Titre */}
-          <h1 className="font-display text-[28px] md:text-[36px] lg:text-[40px] font-extrabold text-spruce leading-[1.1] tracking-tight mb-1 sm:mb-2">
-            {title}
-          </h1>
+            <h1 className="mt-1 break-words text-[clamp(36px,3.9vw,58px)]">{title}</h1>
 
-          {/* Format / grammage (metafield Shopify) */}
-          {format && (
-            <p className="text-[14px] text-ink-mute font-medium mb-2 sm:mb-5">{formatPoids(format)}</p>
-          )}
-          {!format && <div className="mb-2 sm:mb-5" />}
+            {benefits.length > 0 && <p className="mt-2.5 text-[15px] text-ink-mute">{benefits.join(', ')}</p>}
 
-          {/* Pastilles benefices (sage + spruce) */}
-          {benefits.length > 0 && (
-            <ul className="flex flex-wrap gap-2 mb-4 sm:mb-6">
-              {benefits.map((b) => (
-                <li
-                  key={b}
-                  className="inline-flex items-center bg-sage text-spruce text-[12px] font-semibold px-3 py-1.5 rounded-full"
-                >
-                  {b}
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* Prix */}
-          <div className={cn('flex items-baseline gap-3', cadeauFiche || pointsForts.length > 0 ? 'mb-3' : 'mb-3 sm:mb-7')}>
-            <span className="font-display text-[32px] md:text-[36px] font-extrabold text-spruce leading-none">
-              {formatPrice(selectedVariant.price)}
-            </span>
-            {selectedVariant.compareAtPrice && discountPctOf(selectedVariant) !== null && (
-              <span className="text-[16px] text-ink-mute line-through font-medium">
-                {formatPrice(selectedVariant.compareAtPrice)}
-              </span>
-            )}
-          </div>
-          {/* Black Week : cadeau d'un palier (lib/paliers), sous le prix. */}
-          {cadeauFiche && (
-            <p className={cn('flex items-start gap-2.5 text-[14px] font-semibold leading-snug text-ink', pointsForts.length > 0 ? 'mb-3' : 'mb-4 sm:mb-7')}>
-              <span aria-hidden="true" className="mt-[5px] h-2.5 w-2.5 shrink-0 rotate-45 bg-[#F2C200] ring-1 ring-ink/25" />
-              {mentionCadeauFiche(cadeauFiche, selectedVariant.id)}
+            {/* Prix */}
+            <p className="mt-4 flex flex-wrap items-baseline gap-x-3 gap-y-0.5 tabular-nums">
+              <span className="text-[25px] font-[650] leading-tight">{formatPrice(selectedVariant.price)}</span>
+              {selectedVariant.compareAtPrice && discountPctOf(selectedVariant) !== null && (
+                <s className="text-[16px] text-ink-mute">{formatPrice(selectedVariant.compareAtPrice)}</s>
+              )}
+              {mesure?.kilo && <span className="text-[15px] text-ink-mute">{mesure.kilo}</span>}
             </p>
-          )}
+            {mesure?.dose && <p className="mt-0.5 text-[15px] text-ink-mute">{mesure.dose}</p>}
 
-          {/* Points forts : les 3 premiers éléments de liste de la description
-              Shopify (lib/points-forts), une ligne chacun. Aucun texte écrit ici. */}
-          {pointsForts.length > 0 && (
-            <ul data-points-forts="" className="mb-4 space-y-1.5 sm:mb-7">
-              {pointsForts.map((point) => (
-                <li key={point} className="flex items-center gap-2 text-[14px] leading-snug text-ink">
-                  <Check className="h-4 w-4 shrink-0 text-fresh" aria-hidden="true" />
-                  <span className="min-w-0 truncate">{point}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {/* Selecteurs : BundleSelectorsV2 si bundle, sinon saveur/format produit normal */}
-          {isBundleMode ? (
-            <BundleSelectorsV2
-              variants={variants}
-              selectedVariant={selectedVariant}
-              onVariantChange={(v) => {
-                setSelectedVariant(v)
-                // Pour un bundle on ne resync pas la galerie (BundleGalleryV2
-                // ne depend pas du variant courant), donc on s'arrete la.
-              }}
-            />
-          ) : (
-            <>
-              {/* Selecteur saveur (produit non-bundle) */}
-              {variants.length > 1 && flavors.length > 1 && (
-                <div className="mb-3 sm:mb-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-1.5 sm:mb-2.5">
-                    {carteCadeau ? 'Montant' : 'Saveur'}
-                    {/* Sous sm, les pastilles défilent : la saveur choisie peut être hors champ. */}
-                    <span className="sm:hidden normal-case tracking-normal font-medium text-ink"> · {formatPoids(selectedFlavor)}</span>
-                  </p>
-                  <div className={PILLS_ROW}>
-                    {flavors.map((flavor) => {
-                      const isAvailable = variants.some(
-                        (v) => variantFlavor(v) === flavor && v.availableForSale
-                      )
-                      return (
-                        <button
-                          key={flavor}
-                          onClick={() => handleOptionChange(flavor, selectedSize)}
-                          disabled={!isAvailable}
-                          aria-pressed={selectedFlavor === flavor}
-                          className={cn(
-                            'inline-flex shrink-0 whitespace-nowrap min-h-[44px] md:min-h-0 items-center px-4 py-2 rounded-full border text-[13px] font-semibold transition-colors',
-                            selectedFlavor === flavor
-                              ? 'border-spruce bg-spruce text-white'
-                              : 'border-spruce/20 text-spruce hover:border-spruce/40',
-                            !isAvailable && 'opacity-40 cursor-not-allowed line-through'
-                          )}
-                        >
-                          {formatPoids(flavor)}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Selecteur format (produit non-bundle) */}
-              {variants.length > 1 && defaultSizes.length > 1 && (
-                <div className="mb-3 sm:mb-5">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-1.5 sm:mb-2.5">
-                    Format
-                  </p>
-                  <div className={PILLS_ROW}>
-                    {defaultSizes.map((size) => {
-                      // Grisé si la combinaison n'EXISTE pas pour la saveur
-                      // courante ou n'est pas achetable (matching exact).
-                      const isAvailable = variants.some(
-                        (v) =>
-                          variantFlavor(v) === selectedFlavor &&
-                          variantSize(v) === size &&
-                          v.availableForSale
-                      )
-                      return (
-                        <button
-                          key={size}
-                          onClick={() => handleOptionChange(selectedFlavor, size)}
-                          disabled={!isAvailable}
-                          aria-pressed={selectedSize === size}
-                          className={cn(
-                            'inline-flex shrink-0 whitespace-nowrap min-h-[44px] md:min-h-0 items-center px-4 py-2 rounded-full border text-[13px] font-semibold transition-colors',
-                            selectedSize === size
-                              ? 'border-spruce bg-spruce text-white'
-                              : 'border-spruce/20 text-spruce hover:border-spruce/40',
-                            !isAvailable && 'opacity-40 cursor-not-allowed line-through'
-                          )}
-                        >
-                          {formatPoids(size)}
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              )}
-            </>
-          )}
-
-          {/* Bandeau épuisé (au-dessus du bouton d'achat) + alerte retour en stock */}
-          {selectedUnavailable && (
-            <div className="mt-4 sm:mt-7 rounded-2xl border border-spruce/15 bg-sage/50 px-5 py-4">
-              <p className="text-[14px] font-semibold text-spruce">
-                Ce produit est momentanément épuisé, il revient bientôt.
+            {/* Black Week : cadeau d'un palier (lib/paliers), sous le prix. */}
+            {cadeauFiche && (
+              <p className="mt-3 flex items-start gap-2.5 text-[15px] font-semibold leading-snug">
+                <span aria-hidden="true" className="mt-[5px] h-2.5 w-2.5 shrink-0 rotate-45 bg-[#F2C200] ring-1 ring-ink/25" />
+                {mentionCadeauFiche(cadeauFiche, selectedVariant.id)}
               </p>
-              {hasOtherAvailableVariant && (
-                <p className="text-[13px] text-ink-mute mt-1">
-                  Une autre option est disponible. Choisis-la ci-dessus.
-                </p>
-              )}
-              <StockAlertForm key={selectedVariant.id} variantId={selectedVariant.id} />
-            </div>
-          )}
-
-          {/* Quantite + Ajouter au panier */}
-          <div className={cn('flex items-stretch gap-3', selectedUnavailable ? 'mt-4' : 'mt-1 sm:mt-7')}>
-            {!carteCadeau && (
-            <div className="inline-flex items-center border border-spruce/20 rounded-full overflow-hidden h-[56px] bg-white">
-              <button
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="w-11 h-full flex items-center justify-center text-spruce hover:bg-spruce/5 transition-colors"
-                aria-label="Réduire la quantité"
-              >
-                <Minus className="w-4 h-4" />
-              </button>
-              <span className="w-9 text-center font-semibold text-spruce text-[16px]">{quantity}</span>
-              <button
-                onClick={() => setQuantity(Math.min(10, quantity + 1))}
-                className="w-11 h-full flex items-center justify-center text-spruce hover:bg-spruce/5 transition-colors"
-                aria-label="Augmenter la quantité"
-              >
-                <Plus className="w-4 h-4" />
-              </button>
-            </div>
             )}
 
-            <button
-              ref={mainCtaRef}
-              onClick={handleAddToCart}
-              disabled={!selectedVariant?.availableForSale || adding}
-              aria-label={`Ajouter ${title} au panier`}
-              className={cn(
-                // Le CTA le plus important du site : ombre teintée + retour
-                // physique au clic, comme les CTA du hero.
-                'flex h-[56px] flex-1 items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-white transition-all duration-200 ease-out-expo',
-                selectedVariant?.availableForSale && !adding
-                  ? 'bg-fresh shadow-card hover:bg-fresh-deep hover:shadow-lift active:scale-[0.985]'
-                  : 'cursor-not-allowed bg-ink-mute/40'
-              )}
-            >
-              {adding ? (
-                <svg className="w-5 h-5 animate-spin" viewBox="0 0 24 24" fill="none">
-                  <circle
-                    className="opacity-25"
-                    cx="12"
-                    cy="12"
-                    r="10"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                  />
-                  <path
-                    className="opacity-75"
-                    fill="currentColor"
-                    d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                  />
-                </svg>
-              ) : added ? (
-                <>
-                  <Check className="w-5 h-5" />
-                  Ajouté au panier
-                </>
-              ) : selectedVariant?.availableForSale ? (
-                <>
-                  <ShoppingCart className="w-5 h-5" />
-                  Ajouter au panier
-                </>
-              ) : (
-                'Épuisé'
-              )}
-            </button>
-          </div>
+            {/* Points forts : les 3 premiers éléments de liste de la description
+                Shopify (lib/points-forts). Aucun texte écrit ici. */}
+            {pointsForts.length > 0 && (
+              <ul data-points-forts="" className="mt-4 space-y-1.5">
+                {pointsForts.map((point) => (
+                  <li key={point} className="flex items-center gap-2 text-[15px] leading-snug">
+                    <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    <span className="min-w-0 truncate">{point}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
 
-          {/* Carte cadeau : rien à livrer. Aucune promesse de délai (l'envoi de
-              l'e-mail dépend d'un réglage Shopify) ni liste de moyens de paiement
-              (tous n'acceptent peut-être pas une carte cadeau : non vérifié). */}
-          {carteCadeau && (
-            <ul data-carte-cadeau="" className="saison-reassurance mt-5 space-y-2 text-[13px] text-ink sm:mt-6 sm:space-y-2.5">
-              <li className="flex items-start gap-2.5">
-                <Mail className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-                <span>
-                  <span className="font-semibold">Code reçu par e-mail</span>, à transmettre à qui tu veux
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Store className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-                <span>Utilisable en boutique à Coignières et sur le site</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <CalendarDays className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-                <span>Valable {VALIDITE_CARTE}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Gift className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-                <span>Sans frais de livraison, une carte par commande</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <ShieldCheck className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-                <span>Paiement sécurisé</span>
-              </li>
-            </ul>
-          )}
-
-          {/* Retrait et livraison (28/11/2026), juste sous le bouton : tarifs et
-              seuil de lib/shipping, rien en dur. « Immédiat » seulement si la
-              variante est en stock à Coignières (stock lu en direct), sinon la
-              promesse serait fausse. */}
-          {!carteCadeau && (
-          <ul className="saison-reassurance mt-5 space-y-2 text-[13px] text-ink sm:mt-6 sm:space-y-2.5">
-            <li className="flex items-start gap-2.5">
-              <Store className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-              <span>
-                <span className="font-semibold">Retrait gratuit à Coignières</span>
-                {storeStock !== undefined && storeStock > 0 ? ', immédiat aux heures d\u2019ouverture' : ''}
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <MapPin className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-              <span>
-                Point relais {formatShippingPrice(MONDIAL_RELAY.priceCents)} · Colissimo{' '}
-                {formatShippingPrice(COLISSIMO.priceCents)}
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <Truck className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-              <span>
-                Livraison offerte <span className="font-semibold">{FREE_SHIPPING_LABEL}</span>
-              </span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <RotateCcw className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-              <span>Retour sous 14 jours</span>
-            </li>
-            <li className="flex items-start gap-2.5">
-              <ShieldCheck className="mt-px h-4 w-4 flex-shrink-0 text-spruce" />
-              <span>Paiement sécurisé (CB, Apple Pay, Google Pay, PayPal, Klarna)</span>
-            </li>
-          </ul>
-          )}
-
-          {/* Stock (DA §B.Fiche produit.1 : decision Adam) */}
-          {/* Produits composés (packs, coffrets) : stock du composant le moins
-              disponible pour la variante choisie, calculé par Shopify
-              (cf. getProductInventoryByLocation). Avant le 15/10/2026, bloc
-              masqué : le parent n'a pas de quantité propre à l'emplacement. */}
-          {/* L'ESPACE est réservé dès le 1er rendu (min-h + placeholder) : le
-              stock arrive par fetch client ~1s après — avant, le bloc
-              s'insérait d'un coup et décalait toute la page sous le doigt (CLS). */}
-          {!carteCadeau && productId && activeStore?.shopifyLocationId && (
-            <div className="mt-5 pt-4 sm:mt-6 sm:pt-5 border-t border-spruce/10 min-h-[42px]">
-              {variantStock === null ? (
-                <div className="inline-flex items-center gap-2 text-[13px] font-medium text-ink-mute/50">
-                  <span className="w-2 h-2 bg-spruce/15 rounded-full" />
-                  Disponibilité en boutique…
-                </div>
-              ) : storeStock === undefined ? null : storeStock === 0 ? (
-                <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-terracotta">
-                  <span className="w-2 h-2 bg-terracotta rounded-full" />
-                  Indisponible en boutique
-                </div>
-              ) : showExactStock ? (
-                <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-terracotta">
-                  <span className="w-2 h-2 bg-terracotta rounded-full" />
-                  Plus que {storeStock} en stock à Coignières
-                </div>
-              ) : (
-                <div className="inline-flex items-center gap-2 text-[13px] font-semibold text-spruce">
-                  <span className="w-2 h-2 bg-fresh rounded-full" />
-                  En stock à Coignières
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Réassurance confiance : le vrai différenciant BodyStart (boutique
-              physique depuis 13 ans, « on consomme ce qu'on vend », conseil)
-              posé AU POINT DE DÉCISION. Sur un site de compléments, la confiance
-              est le 1er frein à l'achat — cet atout était sous-exploité ici. */}
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-sage/50 px-4 py-3">
-            <Award className="w-4 h-4 text-fresh flex-shrink-0 mt-0.5" />
-            <div className="text-[12.5px] text-spruce leading-[1.5]">
-              <p>
-                <span className="font-semibold">Une vraie boutique à Coignières depuis 13 ans.</span>{' '}
-                On ne vend que ce qu&apos;on consomme, et on te conseille comme au comptoir.
+            {/* Pack : la galerie dépend des composants, pas de la variante. */}
+            {isBundleMode ? (
+              <BundleSelectorsV2 variants={variants} selectedVariant={selectedVariant} onVariantChange={setSelectedVariant} />
+            ) : choix ? (
+              <ChoixVariante
+                choix={choix}
+                varianteId={selectedVariant.id}
+                libelleFormat={carteCadeau ? 'Montant' : undefined}
+                sansPrix={carteCadeau}
+                onVariante={choisir}
+                onSurvol={(gid) => setSurvol(gid ? varianteDe(gid) : null)}
+              />
+            ) : (
+              <ChoixOptions variantes={variants} selection={selectedVariant} onVariante={choisir} />
+            )}
+            {formatUnique && (
+              <p className="mt-6 text-[15px] leading-tight">
+                Format <strong className="font-[650]">{formatPoids(formatUnique)}</strong>
               </p>
-              {/* Avis PRODUIT (app d'avis) si disponibles, sinon note Google de la
-                  boutique (métachamps Shopify, cf. lib/shopify/google-rating). */}
+            )}
+
+            {/* Épuisé + alerte de retour en stock */}
+            {selectedUnavailable && (
+              <div className="mt-6 border border-ligne p-4">
+                <p className="font-[650]">
+                  {parfumVide && hasOtherAvailableVariant
+                    ? 'Momentanément épuisé dans ce parfum.'
+                    : 'Ce produit est momentanément épuisé.'}
+                </p>
+                {hasOtherAvailableVariant && (
+                  <p className="mt-0.5 text-[15px] text-ink-mute">
+                    {parfumVide ? 'Les autres parfums sont juste au-dessus.' : 'Une autre option est disponible juste au-dessus.'}
+                  </p>
+                )}
+                <StockAlertForm key={selectedVariant.id} variantId={selectedVariant.id} />
+              </div>
+            )}
+
+            {/* Quantité + ajout */}
+            <div className="mt-6 flex flex-wrap gap-1.5">
+              {!carteCadeau && !selectedUnavailable && (
+                <div className="flex items-center justify-between max-[480px]:w-full">
+                  <span className="text-[15px] min-[481px]:sr-only">Quantité</span>
+                  <div className="flex h-[58px] items-center border-[1.5px] border-ligne max-[480px]:h-[47px]">
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="grid h-full w-11 place-items-center"
+                      aria-label="Réduire la quantité"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-7 text-center font-[650] tabular-nums">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() => setQuantity(Math.min(10, quantity + 1))}
+                      className="grid h-full w-11 place-items-center"
+                      aria-label="Augmenter la quantité"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              <button
+                ref={mainCtaRef}
+                type="button"
+                onClick={handleAddToCart}
+                disabled={selectedUnavailable || adding}
+                aria-label={selectedUnavailable ? `${title}, épuisé` : `Ajouter ${title} au panier, ${formatPrice(total)}`}
+                className={cn(
+                  'flex min-h-[58px] flex-1 items-center justify-between gap-3 whitespace-nowrap px-5 text-[17px] font-[650] transition-colors max-[480px]:basis-full',
+                  selectedUnavailable ? 'cursor-not-allowed bg-[#e4e2dd] text-[#6b6863]' : 'survol-achat bg-achat text-white'
+                )}
+              >
+                <span>{selectedUnavailable ? 'Épuisé' : adding ? 'Ajout…' : added ? 'Ajouté au panier' : 'Ajouter au panier'}</span>
+                <span className="tabular-nums">{formatPrice(total)}</span>
+              </button>
+            </div>
+
+            {/* Carte cadeau : rien à livrer. Aucune promesse de délai (l'envoi de
+                l'e-mail dépend d'un réglage Shopify) ni liste de moyens de paiement
+                (tous n'acceptent peut-être pas une carte cadeau : non vérifié). */}
+            {carteCadeau ? (
+              <ul data-carte-cadeau="" className={LISTE}>
+                <li>
+                  <strong className="font-[650]">Code reçu par e-mail</strong>, à transmettre à qui tu veux.
+                </li>
+                <li>Utilisable en boutique à Coignières et sur le site.</li>
+                <li>Valable {VALIDITE_CARTE}.</li>
+                <li>Sans frais de livraison, une carte par commande.</li>
+                <li>Paiement sécurisé.</li>
+              </ul>
+            ) : (
+              /* Retrait, livraison, retour : tarifs et seuil de lib/shipping, retour de
+                 la politique de remboursement. « En stock » et « immédiat » seulement si
+                 Shopify a cette variante à Coignières. */
+              <ul className={LISTE}>
+                {!selectedUnavailable && (
+                  <li>
+                    {stockBoutique !== undefined && stockBoutique > 0 ? (
+                      <>
+                        <strong className="font-[650]">En stock.</strong> Retrait gratuit à Coignières, immédiat aux heures
+                        d&apos;ouverture.
+                      </>
+                    ) : stockBoutique === 0 ? (
+                      'Pas de retrait immédiat : ce choix n\u2019est pas en boutique pour le moment.'
+                    ) : (
+                      'Retrait gratuit à Coignières.'
+                    )}
+                  </li>
+                )}
+                <li>
+                  Point relais {formatShippingPrice(MONDIAL_RELAY.priceCents)}, domicile{' '}
+                  {formatShippingPrice(COLISSIMO.priceCents)}. Offerts {FREE_SHIPPING_LABEL}.
+                </li>
+                <li>14 jours pour changer d&apos;avis, produit non ouvert.</li>
+                {/* Texte figé (composant client), tenu à jour par lib/paiement.test.ts. */}
+                <li>Paiement sécurisé (CB, Apple Pay, Google Pay, PayPal, Klarna)</li>
+              </ul>
+            )}
+
+            {/* Avis réels : ceux du produit (Judge.me) s'il y en a, sinon la note Google de la boutique. */}
+            <p className="border-t border-ligne">
               {rating && rating.reviewCount > 0 ? (
-                <a
-                  href="#avis"
-                  className="-mt-1.5 -mb-3 inline-flex min-h-[44px] items-center gap-1.5 font-semibold underline underline-offset-2 hover:text-fresh-deep transition-colors"
-                >
-                  <Star className="w-3.5 h-3.5 text-mustard fill-current" aria-hidden="true" />
-                  {rating.ratingValue.toLocaleString('fr-FR')}/5 · {rating.reviewCount} avis client{rating.reviewCount > 1 ? 's' : ''}
+                <a href="#avis" className={LIEN_AVIS}>
+                  {rating.ratingValue.toLocaleString('fr-FR')}/5, {rating.reviewCount} avis client{rating.reviewCount > 1 ? 's' : ''}
                 </a>
               ) : (
-              <a
-                href={GOOGLE_LISTING_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="-mt-1.5 -mb-3 inline-flex min-h-[44px] items-center gap-1.5 font-semibold underline underline-offset-2 hover:text-fresh-deep transition-colors"
-              >
-                <Star className="w-3.5 h-3.5 text-mustard fill-current" aria-hidden="true" />
-                {googleRating.value.toLocaleString('fr-FR')}/5 sur Google · {googleRating.count} avis
-              </a>
+                <a href={GOOGLE_LISTING_URL} target="_blank" rel="noopener noreferrer" className={LIEN_AVIS}>
+                  La boutique est notée {googleRating.value.toLocaleString('fr-FR')}/5 sur Google, {googleRating.count} avis
+                </a>
               )}
-            </div>
+            </p>
           </div>
         </div>
+
+        {children && (
+          <div className="min-w-0 max-[900px]:order-3 min-[901px]:col-start-1 min-[901px]:row-start-2">{children}</div>
+        )}
       </div>
 
       {/* A11y : confirmation d'ajout annoncée aux lecteurs d'écran (le
@@ -821,46 +638,33 @@ export default function BuyBoxV2({
         {added ? 'Produit ajouté au panier' : ''}
       </span>
 
-      {/* ─── Sticky buy bar ─── */}
+      {/* ─── Barre d'achat du téléphone ─── (sur ordinateur, la colonne d'achat suit le défilement) */}
       <div
         ref={stickyBarRef}
         className={cn(
-          'fixed bottom-[var(--bandeau-cookies,0px)] left-0 right-0 bg-white/95 backdrop-blur-md border-t border-spruce/10 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] px-4 md:px-6 z-50 transition-transform duration-300 shadow-[0_-4px_20px_rgba(45,90,45,0.06)]',
+          'barre-achat fixed bottom-[var(--bandeau-cookies,0px)] left-0 right-0 z-50 border-t border-ligne bg-white pb-[max(10px,env(safe-area-inset-bottom))] pl-[var(--marge-gauche)] pr-[var(--marge-droite)] pt-2.5 transition-transform duration-300 min-[901px]:hidden',
           isStickyVisible && !isCartOpen ? 'translate-y-0' : 'translate-y-full'
         )}
       >
-        <div className="container flex items-center gap-3 md:gap-4">
-          {/* Choix + prix (28/11/2026). Mobile : la formule ou variante choisie
-              sur une ligne tronquée, le prix dessous. Ordinateur : titre et
-              choix à gauche, prix à droite. min-w-0 : sans lui, un long nom
-              de saveur pousserait le bouton hors de l'écran au lieu d'être
-              coupé par « … ». */}
-          <div className="flex min-w-0 flex-1 flex-col md:flex-row md:items-center md:gap-4">
-            <div className="min-w-0 md:flex-1">
-              <p className="hidden truncate text-[14px] font-semibold text-ink md:block">{title}</p>
-              {choixVariante && !carteCadeau && (
-                <p className="truncate text-[12px] leading-[1.3] text-ink-mute" title={choixVariante}>
-                  {choixVariante}
-                </p>
-              )}
-            </div>
-            {/* Prix visible aussi sur mobile : la barre y est le seul endroit ou
-                prix et CTA sont ensemble au premier ecran. */}
-            <span className="block whitespace-nowrap font-display text-[20px] font-extrabold leading-tight text-spruce tabular-nums md:text-[18px]">
-              {formatPrice(selectedVariant.price)}
-            </span>
-          </div>
+        <div className="flex items-center gap-4">
+          <p className="min-w-0 flex-1 leading-tight">
+            <span className="block text-[17px] font-[650] tabular-nums">{formatPrice(total)}</span>
+            {choixVariante && !carteCadeau && (
+              <span className="mt-0.5 block truncate text-[14px] text-ink-mute" title={choixVariante}>
+                {choixVariante}
+              </span>
+            )}
+          </p>
           <button
+            type="button"
             onClick={handleAddToCart}
-            disabled={!selectedVariant?.availableForSale || adding}
+            disabled={selectedUnavailable || adding}
             className={cn(
-              'shrink-0 h-12 md:h-11 px-6 md:px-7 rounded-full text-white font-semibold text-[15px] md:text-[14px] flex items-center justify-center gap-2 transition-colors',
-              selectedVariant?.availableForSale && !adding
-                ? 'bg-fresh hover:bg-fresh-deep'
-                : 'bg-ink-mute/40 cursor-not-allowed'
+              'min-h-[48px] shrink-0 px-5 text-[16px] font-[650] transition-colors',
+              selectedUnavailable ? 'cursor-not-allowed bg-[#e4e2dd] text-[#6b6863]' : 'survol-achat bg-achat text-white'
             )}
           >
-            {adding ? 'Ajout…' : added ? 'Ajouté ✓' : selectedUnavailable ? 'Épuisé' : 'Ajouter au panier'}
+            {adding ? 'Ajout…' : added ? 'Ajouté' : selectedUnavailable ? 'Épuisé' : 'Ajouter au panier'}
           </button>
         </div>
       </div>

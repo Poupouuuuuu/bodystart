@@ -1,3 +1,4 @@
+import ZonePrincipale from '@/components/layout/ZonePrincipale'
 import { Suspense } from 'react'
 
 // 15 min (19/10/2026, mode saison) : le texte du bandeau suit le metafield
@@ -12,9 +13,8 @@ import VenometteBanner from '@/components/marketing/VenometteBanner'
 import NavigationTracker from '@/components/layout/NavigationTracker'
 import { getCollections } from '@/lib/shopify'
 import { apercuSaison, getSaison } from '@/lib/shopify/saison'
+import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
 import { indexPeriode, periodeServeur } from '@/lib/saison'
-import { decorSaison } from '@/components/saison/decors'
-import AnimationsSaison from '@/components/saison/AnimationsSaison'
 import type { ShopifyCollection } from '@/lib/shopify/types'
 import { organizationJsonLd, storeJsonLd } from '@/lib/jsonld/local'
 
@@ -49,16 +49,12 @@ export default async function NutritionLayout({ children }: { children: React.Re
   }
   // Mode saison : toutes les périodes partent au header, qui recalcule la
   // période active à l'heure pile côté navigateur (le HTML est en cache).
-  const saison = await getSaison()
+  const [saison, carteCadeau] = await Promise.all([getSaison(), carteCadeauPubliee()])
   // Hors production, `?saison=black-week` (cookie) force un thème : null en production.
   const apercu = await apercuSaison()
   const periodeRendue = periodeServeur(saison, new Date(), apercu)
-  const themeServeur = periodeRendue?.theme ?? null
   // Calculé au rendu (ISR 15 min) : les fermetures exceptionnelles passées sortent du JSON-LD.
   const storeLd = storeJsonLd(SITE_URL, new Date())
-  // Déco de saison complète (haut de l'accueil, séparateurs, frise du pied de
-  // page) : son CSS n'est émis que pendant la période (components/saison).
-  const decor = decorSaison(themeServeur)
 
   return (
     <>
@@ -89,14 +85,6 @@ export default async function NutritionLayout({ children }: { children: React.Re
       <VenometteBanner />
       {/* Compteur de navigations internes (bouton Retour des fiches produit) */}
       <NavigationTracker />
-      {/* Déco de saison : CSS du thème et pause des animations hors écran,
-          seulement pendant une période décorée (components/saison). */}
-      {decor && (
-        <>
-          <style>{decor.css}</style>
-          <AnimationsSaison />
-        </>
-      )}
       {/* Header et Footer HORS <Suspense> (08/10/2026) : une frontière Suspense
           autour d'un composant client fait partir son HTML dans un bloc caché,
           révélé par un script. Sans JS (ou si le script échoue), plus de menu
@@ -107,12 +95,13 @@ export default async function NutritionLayout({ children }: { children: React.Re
         rangServeur={indexPeriode(saison, periodeRendue)}
         apercu={apercu}
         previsualisation={process.env.VERCEL_ENV !== 'production'}
+        carteCadeau={carteCadeau}
       />
       <Suspense fallback={null}>
         <CartDrawerLazy />
       </Suspense>
-      <main id="main" className="flex-1">{children}</main>
-      <Footer theme={themeServeur} />
+      <ZonePrincipale className="flex-1">{children}</ZonePrincipale>
+      <Footer carteCadeau={carteCadeau} />
       <BackToTop />
     </>
   )

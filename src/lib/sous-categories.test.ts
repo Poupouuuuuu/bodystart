@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dansSousCategorie, PRIORITE_PROTEINES, sousCategoriesDe, type SousCategorie } from './sous-categories'
 
-// Mêmes pastilles que ProductsPageClient (Protéines).
+// Mêmes familles que SOUS_CATEGORIES.proteines.
 const PROTEINES: SousCategorie[] = [
   { key: 'whey', label: 'Whey', tags: ['whey'] },
   { key: 'isolate', label: 'Isolate', tags: ['isolate'] },

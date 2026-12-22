@@ -1,5 +1,7 @@
+import Link from 'next/link'
 import { MapPin, Navigation, Phone } from 'lucide-react'
 import { BODY_START_STORES } from '@/lib/shopify/types'
+import { resumeFetesActif } from '@/lib/fermetures'
 import { GOOGLE_DIRECTIONS_URL } from '@/lib/store-info'
 import { resumeHoraires, telInternational } from '@/lib/store-hours'
 import StatutBoutique from './StatutBoutique'
@@ -14,9 +16,10 @@ const boutique = BODY_START_STORES.find((s) => s.isActive)
 export default function BoutiqueConseil() {
   if (!boutique) return null
   const tel = telInternational(boutique.phone)
+  const fetes = resumeFetesActif(new Date())
 
   return (
-    <div className="rounded-[20px] bg-white p-5 shadow-card sm:p-6">
+    <div className="rounded-2xl bg-white p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">Notre boutique</p>
         <StatutBoutique hours={boutique.hours} />
@@ -38,6 +41,17 @@ export default function BoutiqueConseil() {
         ))}
         {/* Décision du 02/11/2026 : ouvert les jours fériés aux horaires habituels. */}
         <li>Ouvert les jours fériés</li>
+        {/* Exception des fêtes : même ligne qu'en pied de page, retirée seule le 01/01 au soir. */}
+        {fetes && (
+          <li>
+            <Link
+              href="/stores#horaires-fetes"
+              className="flex min-h-[44px] items-center font-semibold text-ink underline underline-offset-[3px]"
+            >
+              {fetes}
+            </Link>
+          </li>
+        )}
       </ul>
       <div className="mt-5 grid grid-cols-2 gap-3">
         <a

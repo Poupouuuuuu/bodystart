@@ -57,7 +57,7 @@ export default function VenometteBanner() {
   if (!phase) return null
 
   const chip = (
-    <span className="inline-flex items-center rounded-md bg-[#C9A227] text-[#1B2E1B] font-extrabold tracking-wider px-1.5 py-0.5 mx-0.5">
+    <span className="inline-flex items-center bg-white text-ink font-extrabold tracking-wider px-1.5 py-0.5 mx-0.5">
       VENO10
     </span>
   )
@@ -67,7 +67,7 @@ export default function VenometteBanner() {
   const cue = 'underline underline-offset-2 decoration-white/50 font-semibold whitespace-nowrap'
 
   return (
-    <div className="bg-[#2D5A2D] text-white" role="region" aria-label="Opération Venomette">
+    <div className="bg-ink text-white" role="region" aria-label="Opération Venomette">
       <div className="container">
         {phase === 'teaser' && (
           <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className={rowClass}>

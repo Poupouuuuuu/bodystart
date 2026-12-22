@@ -6,16 +6,12 @@ import { wheyLabel } from '@/lib/product-subtitle'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { isBundle } from '@/lib/shopify/bundle'
 import { COFFRETS_CHEMIN, COFFRETS_LIBELLE, coffretsVisibles, estCoffret } from '@/lib/coffrets'
-import BackButton from '@/components/product/v2/BackButton'
-import FilArianeV2 from '@/components/product/v2/FilArianeV2'
 import GuidesFicheV2 from '@/components/product/v2/GuidesFicheV2'
-import BuyBoxV2 from '@/components/product/v2/BuyBoxV2'
-import NutritionTableV2 from '@/components/product/v2/NutritionTableV2'
-import CompositionV2 from '@/components/product/v2/CompositionV2'
-import ProductDescriptionV2 from '@/components/product/v2/ProductDescriptionV2'
-import QuestionProduitV2 from '@/components/product/v2/QuestionProduitV2'
+import BuyBoxV2, { type MesuresVariante } from '@/components/product/v2/BuyBoxV2'
 import ReviewsV2 from '@/components/product/v2/ReviewsV2'
 import CrossSellV2 from '@/components/product/v2/CrossSellV2'
+import ChiffresFiche from '@/components/product/v2/ChiffresFiche'
+import VoletsFiche from '@/components/product/v2/VoletsFiche'
 import PrecautionsEmploiV2 from '@/components/product/v2/PrecautionsEmploiV2'
 import { buildPageMetadata, plainTextFromHtml, truncateAtWord } from '@/lib/seo'
 import { COLISSIMO, MONDIAL_RELAY, HANDLING_DAYS } from '@/lib/shipping'
@@ -27,6 +23,7 @@ import { productSchema } from '@/lib/jsonld/product'
 import { guidesDeFiche, rayonDeFiche } from '@/lib/rayon-fiche'
 import { altProduit } from '@/lib/alt-produit'
 import { pointsForts } from '@/lib/points-forts'
+import { chiffresCles, contenance, doseDeFiche, prixALaDose, prixAuKilo } from '@/lib/dose-fiche'
 import { estCarteCadeau } from '@/lib/carte-cadeau'
 import { cadeauDeFiche, type CadeauFiche } from '@/lib/paliers'
 import { lirePaliers } from '@/lib/paliers/serveur'
@@ -102,6 +99,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: 'Produit' }
   }
 }
+
+/** Types sans prix au kilo ni à la dose. */
+const SANS_MESURE = new Set(['Accessoires', 'Pack', 'Coffret', 'Vêtements'])
 
 // Tags Shopify qui donnent une pastille benefice automatique sur la buy box.
 // Le type de whey (claire, isolat, concentrée) vient de wheyLabel, d'après
@@ -183,11 +183,10 @@ export default async function ProductPage({ params }: Props) {
   // Composants vendus seulement en caisse : nommés dans « Dans ce pack », sans
   // lien (leur fiche n'existe pas sur le site).
   const sansFiche = productIsBundle ? await composantsSansFiche(product.variants.nodes) : []
-  // Coffrets de Noël : sur-titre et retour vers leur page pendant la période
-  // d'affichage (2/11 au 24/12, heure de Paris), vers le catalogue sinon.
+  // Coffrets de Noël : lien vers leur page dans le fil d'Ariane pendant la période
+  // d'affichage (lib/coffrets), rien ensuite.
   const coffret = estCoffret(product)
-  const retourCoffrets = coffretsVisibles(new Date()) ? COFFRETS_CHEMIN : '/products'
-  const surTitre = coffret ? { label: COFFRETS_LIBELLE, href: retourCoffrets } : null
+  const surTitre = coffret && coffretsVisibles(new Date()) ? { label: COFFRETS_LIBELLE, href: COFFRETS_CHEMIN } : null
   // Fil d'Ariane (rayon déduit du type, comme le menu ; Packs pour les packs et
   // les coffrets) et 1 ou 2 guides du rayon choisis d'après les étiquettes
   // (lib/rayon-fiche). Le même rayon sert au BreadcrumbList plus bas.
@@ -200,10 +199,25 @@ export default async function ProductPage({ params }: Props) {
   // bodystart.paliers_cadeaux à la date de la période, rien en dur). Hors
   // production, ?saison=black-week (cookie) montre la mention avant les dates.
   const cadeauFiche = await cadeauBlackWeek(product.variants.nodes)
-  const collectionName = product.collections?.nodes?.[0]?.title ?? null
-  const collectionHandle = product.collections?.nodes?.[0]?.handle ?? null
   const benefits = extractBenefits(product.tags ?? [], product.title)
   const format = extractFormat(product.metafields)
+  // Prix au kilo et à la dose par variante, chiffres clés : lus dans la fiche
+  // Shopify (lib/dose-fiche), absents dès qu'un doute existe. Pas pour les
+  // accessoires (« Shaker 700 ml » est une capacité), les packs ni la carte cadeau.
+  const mesurable = !productIsBundle && !coffret && !carteCadeau && !SANS_MESURE.has(product.productType ?? '')
+  const valeurs = mesurable
+    ? product.metafields?.find((m) => m?.key === 'valeurs_nutritionnelles')?.value
+    : null
+  const dose = mesurable ? doseDeFiche(valeurs, format) : null
+  const mesures: Record<string, MesuresVariante> = {}
+  if (mesurable) {
+    for (const v of product.variants.nodes) {
+      const optionFormat = v.selectedOptions?.find((o) => /^(format|poids|taille|contenance)$/i.test(o.name))?.value ?? null
+      const quantite = contenance(optionFormat, format, product.title)
+      const prix = parseFloat(v.price.amount)
+      mesures[v.id] = { kilo: prixAuKilo(prix, quantite), dose: prixALaDose(prix, quantite, dose) }
+    }
+  }
   // Bloc « Précautions d'emploi » (complément alimentaire) : pas pour les aliments
   // courants (barres, snacks, boissons) ni les accessoires (relecture UE, 25/09/2026).
   const showPrecautions =
@@ -300,92 +314,55 @@ export default async function ProductPage({ params }: Props) {
       {/* GA4 view_item + Meta ViewContent : envoyés par BuyBoxV2, qui connaît
           la variante réellement affichée (dont ?variant= des pubs Meta). */}
 
-      {/* ─── Retour + fil d'Ariane ─── */}
-      <div className="bg-canvas border-b border-spruce/10">
-        <div className="container flex items-center gap-3 py-2 md:py-3">
-          <BackButton fallbackHref={coffret ? retourCoffrets : productIsBundle ? '/packs' : '/products'} />
-          <span aria-hidden="true" className="h-4 w-px flex-shrink-0 bg-spruce/15" />
-          <FilArianeV2 rayon={rayon} titre={product.title} />
-        </div>
+      {/* Sans <Suspense> (08/10/2026) : React sort toute frontière dont le HTML
+          dépasse ~12 Ko dans un bloc caché révélé par un script, même prête. La
+          zone d'achat serait invisible sans JS. */}
+      <BuyBoxV2
+        images={images}
+        variants={product.variants.nodes}
+        title={product.title}
+        handle={product.handle}
+        productType={product.productType}
+        rayon={rayon}
+        activeStore={activeStore}
+        productId={product.id}
+        benefits={benefits}
+        pointsForts={pointsForts(product.descriptionHtml)}
+        format={format}
+        vendor={product.vendor}
+        isBundle={productIsBundle}
+        composantsSansFiche={sansFiche}
+        surTitre={surTitre}
+        photoCoffret={coffret ? (images[0] ?? null) : null}
+        imagePack={productIsBundle && !coffret ? (images[0] ?? null) : null}
+        altImages={altProduit({ title: product.title, vendor: product.vendor, format })}
+        cadeauFiche={cadeauFiche}
+        carteCadeau={carteCadeau}
+        rating={rating}
+        googleRating={googleRating}
+        mesures={mesures}
+      >
+        {!carteCadeau && <ChiffresFiche chiffres={chiffresCles(valeurs, dose)} rayon={rayon} />}
+        <VoletsFiche
+          descriptionHtml={product.descriptionHtml}
+          description={product.description}
+          metafields={product.metafields}
+          sansValeurs={productIsBundle || carteCadeau}
+        />
+      </BuyBoxV2>
+
+      <div className="pb-[clamp(44px,5vw,76px)]">
+        {/* Même sélection qu'avant (lib/merchandising : 3 meilleures ventes de
+            chaque famille qui va avec la fiche). */}
+        {relatedProducts.length > 0 && <CrossSellV2 products={relatedProducts} currentHandle={product.handle} />}
+
+        <GuidesFicheV2 guides={guides} />
+
+        <ReviewsV2 />
+
+        {/* Statique, légal : toujours visible, hors des volets. */}
+        {showPrecautions && <PrecautionsEmploiV2 />}
       </div>
-
-      {/* ─── Buy box : galerie + panneau achat ─── */}
-      <section className="bg-canvas">
-        {/* pt-3 sous sm : la photo commence plus haut, le bouton d'achat tient
-            au premier écran du téléphone (28/11/2026). */}
-        <div className="container pt-2 pb-10 sm:pt-10 md:py-14">
-          {/* Sans <Suspense> (08/10/2026) : React sort toute frontière dont le
-              HTML dépasse ~12 Ko dans un bloc caché révélé par un script, même
-              prête. La zone d'achat (galerie, prix, bouton) était invisible sans
-              JS. Coût mesuré dans la PR : l'hydratation n'est plus découpée. */}
-          <BuyBoxV2
-            images={images}
-            variants={product.variants.nodes}
-            title={product.title}
-            handle={product.handle}
-            productType={product.productType}
-            collectionName={collectionName}
-            collectionHandle={collectionHandle}
-            activeStore={activeStore}
-            productId={product.id}
-            benefits={benefits}
-            pointsForts={pointsForts(product.descriptionHtml)}
-            format={format}
-            vendor={product.vendor}
-            isBundle={productIsBundle}
-            composantsSansFiche={sansFiche}
-            surTitre={surTitre}
-            photoCoffret={coffret ? (images[0] ?? null) : null}
-            imagePack={productIsBundle && !coffret ? (images[0] ?? null) : null}
-            altImages={altProduit({ title: product.title, vendor: product.vendor, format })}
-            cadeauFiche={cadeauFiche}
-            carteCadeau={carteCadeau}
-            rating={rating}
-            googleRating={googleRating}
-          />
-        </div>
-      </section>
-
-      {/* ─── Souvent achetés avec, juste sous la zone d'achat (28/11/2026) ───
-          Avant : en bas de page, après les avis. Même sélection qu'avant
-          (lib/merchandising : 3 meilleures ventes de chaque famille qui va
-          avec la fiche). */}
-      {relatedProducts.length > 0 && (
-        <CrossSellV2 products={relatedProducts} currentHandle={product.handle} />
-      )}
-
-      {/* ─── Description Shopify, sous la zone d'achat (10/10/2026) ───
-          Avant : deux blocs génériques identiques sur toutes les fiches
-          (« Le conseil BodyStart », « Ce qu'on vérifie ») passaient devant,
-          dont une allégation santé non autorisée affichée partout. Aucune
-          allégation dans le code : elles ne viennent que des descriptions
-          Shopify, relues avant publication. */}
-      <ProductDescriptionV2
-        descriptionHtml={product.descriptionHtml}
-        description={product.description}
-      />
-
-      {/* ─── Valeurs nutritionnelles (metafield custom.valeurs_nutritionnelles) ─── */}
-      {/* Masquee pour les bundles : un pack n'a pas de valeurs nutritionnelles
-          propres (elles sont sur chaque composant) → la section "seront ajoutees
-          prochainement" n'a pas de sens sur un pack. */}
-      {!productIsBundle && !carteCadeau && <NutritionTableV2 metafields={product.metafields} />}
-
-      {/* ─── Composition + Allergenes (metafields custom.composition + custom.allergenes) ─── */}
-      <CompositionV2 metafields={product.metafields} />
-
-      {/* ─── Guides du rayon (maillage fiche → guide) ─── */}
-      <GuidesFicheV2 guides={guides} />
-
-      <QuestionProduitV2 />
-
-      {/* ─── Avis ─── */}
-      {/* Sans <Suspense> : composant serveur (note Google), rien à hydrater ;
-          la frontière ne servait qu'à l'envoyer dans un bloc caché sans JS. */}
-      <ReviewsV2 />
-
-      {/* ─── Précautions d'emploi des compléments alimentaires (statique, légal) ─── */}
-      {showPrecautions && <PrecautionsEmploiV2 />}
     </>
   )
 }

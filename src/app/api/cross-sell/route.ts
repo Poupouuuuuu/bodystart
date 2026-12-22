@@ -2,11 +2,12 @@ import { NextResponse } from 'next/server'
 import { getProducts } from '@/lib/shopify'
 import { familyOf, isAutoPromotable } from '@/lib/merchandising'
 import { idNumerique } from '@/lib/paliers'
+import { MARQUE_HORS_ACCUEIL } from '@/lib/vedettes'
 import { lirePaliers } from '@/lib/paliers/serveur'
 import { estCanette, variantesCadeaux } from '@/lib/paliers/suggestion'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 
-// Cross-sell du panier (« Complète ta commande ») — best-sellers publiés en
+// Cross-sell du panier (« Tu peux ajouter ») — best-sellers publiés en
 // ligne. Fetché EN LAZY par le CartDrawer à la 1re ouverture du panier (rien
 // dans le bundle initial ni le layout → CWV préservés). Réponse cachée au CDN.
 //
@@ -15,8 +16,9 @@ import type { ShopifyProduct } from '@/lib/shopify/types'
 // client du tunnel d'achat (pas de « choisir une saveur » qui ferme le panier).
 // Ça écarte aussi de facto tout risque de désync saveur/variante. On balaie
 // large (60 best-sellers) pour avoir assez de candidats mono-variante.
-// Marques exclues des blocs automatiques retirées ; chaque article porte sa
-// famille, le tiroir écarte celles déjà présentes au panier (lib/merchandising).
+// Marques exclues des blocs automatiques et OstroVit (demande de Gestion,
+// 22/12/2026) retirées ; chaque article porte sa famille, le tiroir écarte
+// celles déjà présentes au panier (lib/merchandising).
 //
 // `petits` (28/11/2026) : articles peu chers pour la suggestion « petit ajout »
 // sous les paliers (lib/paliers/suggestion), mêmes règles, sans canette (dans
@@ -31,6 +33,9 @@ const monoVarianteEnStock = (p: ShopifyProduct) => {
   const vs = p.variants?.nodes ?? []
   return vs.length === 1 && vs[0]?.availableForSale === true
 }
+
+const proposable = (p: ShopifyProduct) =>
+  monoVarianteEnStock(p) && isAutoPromotable(p) && p.vendor?.toLowerCase() !== MARQUE_HORS_ACCUEIL.toLowerCase()
 
 const versArticle = (p: ShopifyProduct) => ({
   handle: p.handle,
@@ -52,11 +57,7 @@ export async function GET() {
     ])
 
     const items = nodes
-      .filter((p) => {
-        if (p.productType === 'Pack') return false // pack = alternative, pas un complément
-        if (!isAutoPromotable(p)) return false
-        return monoVarianteEnStock(p)
-      })
+      .filter((p) => p.productType !== 'Pack' && proposable(p)) // pack = alternative, pas un complément
       .map(versArticle)
       .slice(0, 12)
 
@@ -65,7 +66,7 @@ export async function GET() {
       cadeaux && bas
         ? bas.nodes
             .filter((p) => {
-              if (!monoVarianteEnStock(p) || !isAutoPromotable(p)) return false
+              if (!proposable(p)) return false
               const famille = familyOf(p)
               if (famille === 'pack' || estCanette({ title: p.title, family: famille })) return false
               // Coffret = produit composé, comme un pack (ses composants peuvent porter un cadeau).

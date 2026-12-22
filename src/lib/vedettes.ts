@@ -13,6 +13,13 @@ import { familyOf, isAutoPromotable } from './merchandising'
 /** Types Shopify jamais pris en complément (pas ce qu'on vient chercher sur le site). */
 export const TYPES_HORS_COMPLEMENT = ['Boissons', 'Barres protéinées', 'Snacks', 'Accessoires'] as const
 
+/**
+ * Marque jamais mise en avant sur l'accueil par un choix automatique (demande
+ * de Gestion, 22/12/2026) : complément des vedettes, « Les plus vendus » et ses
+ * onglets. Elle reste au catalogue.
+ */
+export const MARQUE_HORS_ACCUEIL = 'OstroVit'
+
 /** Prix minimal d'un produit de complément, en euros. */
 export const PRIX_MIN_COMPLEMENT = 20
 
@@ -54,12 +61,16 @@ const TYPES_EXCLUS = new Set(TYPES_HORS_COMPLEMENT.map(norm))
 
 const enStock = (p: Candidat) => p.availableForSale !== false
 
+/** Marque tenue hors des blocs automatiques de l'accueil. */
+export const horsAccueil = (p: { vendor?: string | null }) => norm(p.vendor) === norm(MARQUE_HORS_ACCUEIL)
+
 /** Un produit peut-il compléter les vedettes ? */
 export function eligibleComplement(p: Candidat): boolean {
   const prix = parseFloat(p.priceRange?.minVariantPrice?.amount ?? '0')
   return (
     enStock(p) &&
     isAutoPromotable(p) &&
+    !horsAccueil(p) &&
     !TYPES_EXCLUS.has(norm(p.productType)) &&
     familyOf(p) !== 'pack' &&
     norm(p.productType) !== 'coffret' &&

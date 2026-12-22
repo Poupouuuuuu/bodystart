@@ -56,9 +56,8 @@ export default function HeroV2() {
               </a>
             </div>
 
-            {/* Le h1 n'est PAS animé (LCP). `display-hero` active l'axe WONK de
-                Fraunces : formes déviantes = caractère artisanal. */}
-            <h1 className="display-hero mb-6 font-display text-[40px] font-extrabold leading-[0.98] tracking-[-0.02em] text-spruce sm:text-[48px] lg:text-[58px] xl:text-[64px]">
+            {/* Le h1 n'est PAS animé (LCP). */}
+            <h1 className="mb-6 font-display text-[40px] font-extrabold leading-[0.98] tracking-[-0.02em] text-spruce sm:text-[48px] lg:text-[58px] xl:text-[64px]">
               Les bons compléments.
               <br />
               <span className="relative inline-block">
@@ -127,7 +126,7 @@ export default function HeroV2() {
               et dégraderait la mesure de vitesse. Seule la carte flottante
               (non-LCP) monte en cascade. */}
           <div className="relative mx-auto w-full max-w-[540px] lg:mx-0">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[28px] bg-white shadow-hero">
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl bg-white shadow-hero">
               <Image
                 src="/assets/devanture.webp"
                 alt="Devanture de la boutique BodyStart Nutrition à Coignières"

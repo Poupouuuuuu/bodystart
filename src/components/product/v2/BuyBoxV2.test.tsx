@@ -8,7 +8,7 @@
  */
 import { createElement } from 'react'
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, cleanup, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { BODY_START_STORES, type ShopifyProductVariant } from '@/lib/shopify/types'
 
 const viewContent = vi.fn()
@@ -59,8 +59,6 @@ function renderFiche(search: string) {
       title: 'YEAAH EAA',
       handle: 'yeaah-eaa',
       productType: 'Acides aminés',
-      collectionName: null,
-      collectionHandle: null,
       vendor: 'Dedicated',
     })
   )
@@ -99,7 +97,7 @@ describe("BuyBoxV2 : variante d'ouverture", () => {
   it('?variant= d’une saveur épuisée : respectée, avec le bandeau épuisé', async () => {
     renderFiche('?variant=53981934813526')
     await waitFor(() => expect(pressedFlavor()).toMatch(/Fruit Punch/))
-    expect(screen.getByText(/momentanément épuisé/)).toBeTruthy()
+    expect(screen.getByText(/momentanément épuisé/i)).toBeTruthy()
     await waitFor(() => expect(viewContent).toHaveBeenCalledTimes(1))
     expect(viewContent.mock.calls[0][0]).toMatchObject({ variantId: 'gid://shopify/ProductVariant/53981934813526' })
   })
@@ -130,15 +128,71 @@ describe('formats affichés à la française (Mutant Mass)', () => {
         title: 'Mutant Mass',
         handle: 'mutant-mass',
         productType: 'Protéines',
-        collectionName: null,
-        collectionHandle: null,
         vendor: 'Mutant',
       })
     )
-    expect(screen.getByRole('button', { name: /^2,27\s+kg$/ })).toBeTruthy()
-    expect(screen.getByRole('button', { name: /^6,8\s+kg$/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^2,27\s+kg/ })).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^6,8\s+kg/ })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /2\.27kg/ })).toBeNull()
     expect(variants[0].title).toBe('Triple Chocolate / 2.27kg')
+  })
+})
+
+describe('choix du parfum et du format (refonte 2027)', () => {
+  const v = (id: string, parfum: string, format: string, prix: string, dispo: boolean, photo: string | null = `${parfum}-${format}`): ShopifyProductVariant => ({
+    ...variant(id, parfum, dispo),
+    title: `${parfum} / ${format}`,
+    price: { amount: prix, currencyCode: 'EUR' },
+    image: photo ? img(photo) : null,
+    selectedOptions: [
+      { name: 'Saveur', value: parfum },
+      { name: 'Format', value: format },
+    ],
+  })
+  const whey = [
+    v('1', 'Chocolat', '500 g', '23.9', false),
+    v('2', 'Chocolat', '1 kg', '44.9', true),
+    v('3', 'Chocolat', '2,25 kg', '89.9', true),
+    v('4', 'Matcha', '500 g', '23.9', true),
+    v('5', 'Matcha', '1 kg', '44.9', false),
+    v('6', 'Matcha', '2,25 kg', '89.9', false),
+    v('7', 'Pistache', '1 kg', '44.9', false),
+  ]
+  const rendre = (search = '') => {
+    window.history.replaceState({}, '', `/products/whey${search}`)
+    return render(
+      createElement(BuyBoxV2, {
+        images: whey.map((x) => x.image!),
+        variants: whey,
+        title: 'Whey',
+        handle: 'whey',
+        productType: 'Protéines',
+        vendor: 'Nutrimuscle',
+        mesures: { [whey[1].id]: { kilo: '44,90 € le kilo', dose: null }, [whey[2].id]: { kilo: '39,96 € le kilo', dose: '75 portions de 30 g' } },
+      })
+    )
+  }
+
+  it('ouvre sur le plus grand format en stock, prix au kilo recalculé avec le format', () => {
+    const { container } = rendre()
+    expect(container.textContent).toContain('39,96 € le kilo')
+    expect(container.textContent).toContain('75 portions de 30 g')
+    fireEvent.click(screen.getByRole('button', { name: /^1\s+kg/ }))
+    expect(container.textContent).toContain('44,90 € le kilo')
+    expect(container.textContent).not.toContain('75 portions de 30 g')
+  })
+
+  it('format épuisé dans ce parfum : « Dispo en Matcha », et le clic y mène', async () => {
+    rendre()
+    const bouton = screen.getByRole('button', { name: /^500\s+g, disponible en Matcha/ })
+    fireEvent.click(bouton)
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Matcha' }).getAttribute('aria-pressed')).toBe('true'))
+  })
+
+  it('parfum épuisé partout : annoncé, et cliquable pour l’alerte de retour en stock', () => {
+    const { container } = rendre()
+    fireEvent.click(screen.getByRole('button', { name: 'Pistache, épuisé' }))
+    expect(container.textContent).toMatch(/momentanément épuisé/i)
   })
 })
 
@@ -212,8 +266,6 @@ describe('carte cadeau', () => {
         title: 'Carte cadeau',
         handle: 'carte-cadeau',
         productType: '',
-        collectionName: null,
-        collectionHandle: null,
         vendor: 'BodyStart Nutrition',
         productId: 'gid://shopify/Product/1',
         // Avec la boutique, comme la vraie fiche : c'est elle qui déclenche la lecture du stock.
@@ -226,7 +278,7 @@ describe('carte cadeau', () => {
   it('choix du montant, sans quantité, livraison, retrait, retour ni stock', () => {
     const texte = rendre(true)
     expect(texte).toContain('Montant')
-    expect(texte).not.toContain('Saveur')
+    expect(texte).not.toContain('Parfum')
     expect(screen.queryByRole('button', { name: 'Augmenter la quantité' })).toBeNull()
     expect(texte).toContain('Code reçu par e-mail')
     expect(texte).toContain('une carte par commande')
@@ -237,7 +289,7 @@ describe('carte cadeau', () => {
 
   it('les autres fiches gardent quantité, livraison et stock', () => {
     const texte = rendre(false)
-    expect(texte).toContain('Saveur')
+    expect(texte).toContain('Format')
     expect(screen.getByRole('button', { name: 'Augmenter la quantité' })).toBeTruthy()
     expect(texte).not.toContain('Code reçu par e-mail')
     expect(fetch).toHaveBeenCalled()

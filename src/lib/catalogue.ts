@@ -12,7 +12,7 @@
 //
 // Pur, sans réseau. Testé dans catalogue.test.ts.
 
-import { availableFirst } from '@/lib/product-order'
+import { familyOf, type Family } from '@/lib/merchandising'
 
 export const PAR_PAGE = 12
 
@@ -22,12 +22,10 @@ export function estPackCatalogue(p: { productType?: string | null }): boolean {
 }
 
 /**
- * Tête de la vue par défaut (demande de Gestion, 28/11/2026) : les vedettes de
- * l'accueil (metafield bodystart.accueil_vedettes, dans son ordre), en stock
- * seulement, puis tout le reste dans l'ordre reçu (meilleures ventes), sans
- * doublon. Une vedette épuisée, absente du catalogue (pack) ou citée deux
- * fois ne prend pas de place en tête. Avant : la Crunch Bar à 2,90 € et une
- * canette ouvraient le catalogue.
+ * Vedettes de Gestion en tête (metafield bodystart.accueil_vedettes, dans son
+ * ordre), en stock seulement, puis tout le reste dans l'ordre reçu, sans
+ * doublon. Sert aux onglets de l'accueil (lib/accueil-rayons). Du 28/11 au
+ * 22/12/2026, elles ouvraient aussi /products ; depuis, voir ordreRecommande.
  */
 export function vedettesDabord<T extends { handle: string; availableForSale?: boolean; carte?: { epuise?: true } | null }>(
   produits: T[],
@@ -45,9 +43,36 @@ export function vedettesDabord<T extends { handle: string; availableForSale?: bo
   return [...tete, ...produits.filter((p) => !pris.has(p.handle))]
 }
 
-/** Ordre de la vue par défaut de /products : meilleures ventes, épuisés en fin de liste. */
-export function ordreCatalogue<T extends { availableForSale?: boolean }>(produits: T[]): T[] {
-  return availableFirst(produits)
+/** Jamais dans les 12 premiers « Recommandés » ; la carte cadeau non plus. */
+const HORS_PREMIERS: Family[] = ['shaker', 'accessoire']
+/** Un seul de chaque dans les 12 premiers, en 11e et 12e : petits prix du comptoir. */
+const UN_SEUL: Family[] = ['collation', 'boisson']
+
+/**
+ * Ordre « Recommandés » : la vue par défaut de /products et de ses pages
+ * (Gestion, 22/12/2026). L'ordre des ventes de Shopify, sauf dans les 12
+ * premiers : une barre et une boisson au plus, en 11e et 12e, ni accessoire ni
+ * carte cadeau. Les ventes comptent en unités : sans cette règle, des articles
+ * offerts (shaker) et des canettes ouvraient la page. Les autres suivent, dans
+ * l'ordre des ventes ; les épuisés ferment la liste. « Les plus vendus », le
+ * deuxième tri, est l'ordre des ventes sans retouche.
+ */
+export function ordreRecommande<
+  T extends {
+    availableForSale?: boolean
+    productType?: string | null
+    tags?: string[] | null
+    isGiftCard?: boolean | null
+    carte?: { epuise?: true } | null
+  },
+>(ventes: T[]): T[] {
+  const epuise = (p: T) => p.availableForSale === false || !!p.carte?.epuise
+  const enStock = ventes.filter((p) => !epuise(p))
+  const famille = new Map(enStock.map((p) => [p, familyOf(p)]))
+  const petits = UN_SEUL.flatMap((f) => enStock.find((p) => famille.get(p) === f) ?? [])
+  const pots = enStock.filter((p) => !p.isGiftCard && ![...HORS_PREMIERS, ...UN_SEUL].includes(famille.get(p)!))
+  const premiers = [...pots.slice(0, PAR_PAGE - petits.length), ...petits]
+  return [...premiers, ...enStock.filter((p) => !premiers.includes(p)), ...ventes.filter(epuise)]
 }
 
 export function nombreDePages(total: number): number {

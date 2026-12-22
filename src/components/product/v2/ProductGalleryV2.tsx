@@ -4,16 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import Image from '@/components/ui/Image'
 import { cn } from '@/lib/utils'
 import type { ShopifyImage } from '@/lib/shopify/types'
-import { ChevronLeft, ChevronRight, X, ZoomIn } from 'lucide-react'
+import { X, ZoomIn } from 'lucide-react'
 import { altImage } from '@/lib/alt-produit'
 
 /**
- * Hauteur de la photo sous sm, partagée avec BundleGalleryV2 (premier écran
- * du téléphone) : ~22 % de la hauteur d'écran, entre 160 et 240 px. En
- * 390×844, le bouton d'achat reste visible au-dessus du bandeau cookies de
- * la 1re visite (~117 px).
+ * Hauteur de la photo, partagée avec BundleGalleryV2 (maquette 2027) : pleine
+ * colonne sur ordinateur, grande photo sur téléphone. Là, le bouton d'achat est
+ * plus bas : la barre fixe donne le prix et l'achat dès le premier écran.
  */
-export const HAUTEUR_MOBILE = 'max-sm:h-[clamp(160px,22svh,240px)]'
+export const HAUTEUR_PHOTO = 'h-[min(106vw,560px)] min-[901px]:h-[min(calc(100dvh-70px),800px)] min-[901px]:min-h-[520px]'
 
 interface ProductGalleryV2Props {
   images: ShopifyImage[]
@@ -25,12 +24,13 @@ interface ProductGalleryV2Props {
   /** Index de l'image affichée au chargement : c'est elle qui est préchargée (LCP). */
   priorityIndex?: number
   onImageChange?: (index: number) => void
+  /** Photo montrée au survol d'un format, sans changer la photo choisie. */
+  apercuIndex?: number | null
+  /** « Photo du format 810 g », « Photo d'un autre parfum ». */
+  mention?: string | null
 }
 
-/**
- * Galerie V2 — palette DA claire + fond vegetal bg-vegetal-800.webp (coherent /products + home).
- * Cf. tech-specs/redesign-v2-direction-artistique.md §B.Fiche produit.1
- */
+/** Galerie de la fiche : grande photo sur fond gris, vignettes posées dessus (style 2027). */
 export default function ProductGalleryV2({
   images,
   title,
@@ -39,6 +39,8 @@ export default function ProductGalleryV2({
   selectedIndex: controlledIndex,
   priorityIndex = 0,
   onImageChange,
+  apercuIndex = null,
+  mention = null,
 }: ProductGalleryV2Props) {
   const [internalIndex, setInternalIndex] = useState(0)
   const [isLightboxOpen, setIsLightboxOpen] = useState(false)
@@ -48,7 +50,8 @@ export default function ProductGalleryV2({
   const [isZoomed, setIsZoomed] = useState(false)
 
   const selectedIndex = controlledIndex ?? internalIndex
-  const currentImage = images[selectedIndex] ?? null
+  const shownIndex = apercuIndex ?? selectedIndex
+  const currentImage = images[shownIndex] ?? null
 
   const handleSelect = (i: number) => {
     setInternalIndex(i)
@@ -113,142 +116,64 @@ export default function ProductGalleryV2({
 
   return (
     <>
-      <div className="flex flex-col gap-5">
-        {/* Image principale avec fond vegetal */}
-        {/* PREMIUM V2 vague 3 : bordure retirée au profit d'une ombre teintée
-            verte (même langage que les cartes produit) et rayon porté à 24px —
-            l'image est le premier vendeur, elle doit avoir la présence du hero
-            plutôt que celle d'un cadre administratif. */}
-        {/* PERF : le fond vegetal etait un background CSS -> decouvert apres le
-            CSS, non preload, et c'est LUI le plus grand element peint (LCP) sur
-            mobile. En <Image priority>, il est preload avec le HTML.
-            `unoptimized` : fichier deja leger (800 px, 20 Ko, flou qui ne
-            perd rien) et MEME URL que le fond des cartes produit plus bas
-            (cross-sell) : un seul telechargement par fiche au lieu de deux
-            (43 + 44 Ko avant le 08/10/2026). */}
-        {/* saison-toile, saison-badge-citrouille : déco du thème pendant une
-            période décorée (components/saison/halloween/styles.ts). */}
-        {/* Téléphone (28/11/2026) : photo réduite (HAUTEUR_MOBILE) pour que
-            nom, prix, choix et bouton d'achat tiennent au premier écran. Sans
-            svh (vieux navigateurs), la hauteur est ignorée et le 4/3 reprend
-            la main. */}
-        <div className={cn('saison-toile group pointer-events-none relative flex aspect-[4/3] sm:aspect-square w-full items-center justify-center overflow-hidden rounded-[24px] bg-sage shadow-card', HAUTEUR_MOBILE)}>
-          <Image
-            src="/bg-vegetal-800.webp"
-            alt=""
-            aria-hidden="true"
-            fill
-            priority
-            unoptimized
-            className="object-cover"
-          />
-          {currentImage ? (
-            // <button> (était un div onClick) : le zoom était inatteignable au
-            // clavier — important pour lire une étiquette de composition.
-            <button
-              type="button"
-              aria-label="Agrandir l'image"
-              className="pointer-events-auto relative h-[85%] w-[85%] cursor-zoom-in motion-safe:animate-float"
-              onClick={() => setIsLightboxOpen(true)}
-              onTouchStart={onTouchStart}
-              onTouchEnd={onTouchEnd}
-            >
+      <div className={cn('relative overflow-hidden bg-sage', HAUTEUR_PHOTO)}>
+        {mention && (
+          <p className="absolute left-[var(--marge-gauche)] top-4 z-10 text-[13.5px] text-ink-mute min-[901px]:top-6">{mention}</p>
+        )}
+        {discountPct && (
+          <span className="absolute right-4 top-4 z-10 bg-ink px-2.5 py-1.5 text-[14px] font-semibold leading-none text-white min-[901px]:right-6 min-[901px]:top-6">
+            -{discountPct}&nbsp;%
+          </span>
+        )}
+
+        {currentImage ? (
+          // <button> (était un div onClick) : le zoom était inatteignable au
+          // clavier, important pour lire une étiquette de composition.
+          <button
+            type="button"
+            aria-label="Agrandir la photo"
+            className="absolute inset-0 cursor-zoom-in focus-visible:-outline-offset-4"
+            onClick={() => setIsLightboxOpen(true)}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          >
+            <span className={cn('absolute left-[14%] top-[11%] w-[72%]', images.length > 1 ? 'h-[68%] min-[901px]:h-[72%]' : 'h-[78%]')}>
               <Image
                 key={currentImage.url}
                 src={currentImage.url}
                 alt={altImage(currentImage, alt)}
                 fill
-                // Une SEULE ombre portée, TEINTÉE verte : le cumul précédent
-                // (drop-shadow-2xl sur le bouton + une ombre noire ici) grisait
-                // le fond végétal sous le produit.
-                className="object-contain [filter:drop-shadow(0_22px_28px_rgba(45,90,45,0.30))] transition-transform duration-500 ease-out-expo group-hover:scale-[1.06]"
-                priority={selectedIndex === priorityIndex}
+                className="object-contain [filter:drop-shadow(0_26px_22px_rgb(var(--color-ombre)/0.15))]"
+                priority={shownIndex === priorityIndex}
                 // `priority` précharge sans priorité réseau haute (Next 15) :
                 // l'image produit est le LCP de la fiche, elle passe devant.
-                fetchPriority={selectedIndex === priorityIndex ? 'high' : undefined}
-                // Téléphone : la photo occupe au plus ~70 % de la largeur
-                // (hauteur réduite) ; une variante plus légère suffit.
-                sizes="(max-width: 639px) 70vw, (max-width: 1024px) 100vw, 50vw"
+                fetchPriority={shownIndex === priorityIndex ? 'high' : undefined}
+                sizes="(max-width: 900px) 72vw, 42vw"
               />
-              <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div className="bg-white/85 backdrop-blur-sm text-spruce p-3 rounded-full shadow-lg">
-                  <ZoomIn className="w-5 h-5" />
-                </div>
-              </div>
-            </button>
-          ) : (
-            <div className="text-spruce/40 text-5xl font-extrabold">BS</div>
-          )}
+            </span>
+            <span aria-hidden="true" className="absolute bottom-4 right-[var(--marge-droite)] grid h-11 w-11 place-items-center bg-white text-ink">
+              <ZoomIn className="h-5 w-5" />
+            </span>
+          </button>
+        ) : (
+          <span className="mot-marque absolute inset-0 grid place-items-center text-[26px] text-ink/25">BODYSTART</span>
+        )}
 
-          {/* Téléphone : flèches et compteur à la place des vignettes (qui
-              prenaient 84 px sous la photo). Le glissé du doigt marche aussi. */}
-          {images.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => handleSelect((selectedIndex - 1 + images.length) % images.length)}
-                aria-label="Image précédente"
-                className="pointer-events-auto absolute left-1 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-spruce sm:hidden"
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 shadow-soft">
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSelect((selectedIndex + 1) % images.length)}
-                aria-label="Image suivante"
-                className="pointer-events-auto absolute right-1 top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full text-spruce sm:hidden"
-              >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/85 shadow-soft">
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </span>
-              </button>
-              <span className="absolute bottom-2.5 right-3 z-20 rounded-full bg-white/85 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-spruce shadow-soft sm:hidden">
-                {selectedIndex + 1}/{images.length}
-              </span>
-            </>
-          )}
-
-          {discountPct && (
-            <div className="absolute top-4 right-4 pointer-events-auto">
-              {/* Étiquette à coins doux, comme sur les cartes produit (vague 2). */}
-              <span className="saison-badge-citrouille inline-flex items-center rounded-lg bg-terracotta px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white shadow-soft">
-                -{discountPct}%
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Vignettes, à partir de sm. Sous sm (28/11/2026) : flèches et
-            compteur sur la photo (avant : une rangée qui défilait au doigt,
-            84 px de plus avant le titre et le prix). */}
         {images.length > 1 && (
-          <div className="hidden gap-2.5 sm:flex sm:flex-wrap sm:pb-1 sm:pt-1">
+          <div className="absolute bottom-4 left-[var(--marge-gauche)] z-10 flex max-w-[calc(100%-var(--marge-gauche)-var(--marge-droite)-56px)] gap-1.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {images.map((img, i) => (
               <button
-                key={i}
+                key={img.url}
                 type="button"
                 onClick={() => handleSelect(i)}
+                aria-pressed={selectedIndex === i}
+                aria-label={`Photo ${i + 1} sur ${images.length}`}
                 className={cn(
-                  // Vignettes : plus de bordure permanente. Au repos, une ombre
-                  // douce ; la sélection se signale par un anneau vert franc et
-                  // un léger grossissement (plus lisible qu'un jeu d'opacités).
-                  'relative h-16 w-16 flex-shrink-0 cursor-pointer overflow-hidden rounded-xl bg-white transition-all duration-200 ease-out-expo sm:h-[72px] sm:w-[72px]',
-                  selectedIndex === i
-                    ? 'ring-2 ring-spruce shadow-card scale-[1.04]'
-                    : 'shadow-soft opacity-80 hover:opacity-100 hover:shadow-card'
+                  'relative h-[58px] w-[48px] shrink-0 border-[1.5px] bg-white transition-colors focus-visible:-outline-offset-4 sm:h-20 sm:w-[66px]',
+                  selectedIndex === i ? 'border-ink' : 'border-transparent hover:border-ligne'
                 )}
-                aria-label={`Voir image ${i + 1}`}
               >
-                <Image
-                  src={img.url}
-                  alt={altImage(img, alt)}
-                  fill
-                  className="object-contain p-2"
-                  sizes="72px"
-                  loading="lazy"
-                />
+                <Image src={img.url} alt="" fill className="object-contain p-1.5" sizes="66px" loading="lazy" />
               </button>
             ))}
           </div>

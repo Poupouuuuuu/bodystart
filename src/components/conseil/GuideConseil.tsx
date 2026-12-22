@@ -214,9 +214,7 @@ export default function GuideConseil({ guide, catalogue }: Props) {
 
   return (
     <div ref={zoneRef} className="container max-w-2xl scroll-mt-24 pb-16 pt-8 md:pb-24 md:pt-14">
-      {/* saison-bandeau : fond du thème pendant une période décorée, rien hors
-          période (components/saison/halloween/styles.ts). */}
-      <div className="saison-bandeau saison-bandeau-haut">
+      <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">
           Conseil gratuit · Coignières
         </p>
@@ -370,7 +368,7 @@ function Choix({
       onClick={onClick}
       aria-pressed={choisi}
       className={cn(
-        'press flex min-h-[60px] w-full items-center gap-4 rounded-[20px] bg-white px-5 py-3.5 text-left shadow-card transition-shadow hover:shadow-lift',
+        'press flex min-h-[60px] w-full items-center gap-4 rounded-2xl bg-white px-5 py-3.5 text-left shadow-card transition-shadow hover:shadow-lift',
         choisi && 'ring-2 ring-fresh'
       )}
     >
@@ -421,7 +419,7 @@ function EcranContraintes({
           <label
             key={o.valeur}
             className={cn(
-              'flex min-h-[60px] cursor-pointer items-center gap-4 rounded-[20px] bg-white px-5 py-3.5 shadow-card transition-shadow hover:shadow-lift',
+              'flex min-h-[60px] cursor-pointer items-center gap-4 rounded-2xl bg-white px-5 py-3.5 shadow-card transition-shadow hover:shadow-lift',
               o.coche && 'ring-2 ring-fresh'
             )}
           >

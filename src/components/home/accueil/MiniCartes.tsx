@@ -28,11 +28,10 @@ export default function MiniCartes({ produits, pastilles }: { produits: ShopifyP
           <li key={p.id}>
             <Link
               href={`/products/${p.handle}`}
-              className="press group flex h-full flex-col rounded-[18px] bg-white p-2 shadow-card"
+              className="press group flex h-full flex-col rounded-2xl bg-white p-2 shadow-card"
             >
               <span
-                className="relative block h-[92px] overflow-hidden rounded-[13px] bg-sage bg-cover bg-bottom sm:h-[120px]"
-                style={{ backgroundImage: "url('/bg-vegetal-800.webp')" }}
+                className="relative block h-[92px] overflow-hidden rounded-2xl bg-sage sm:h-[120px]"
               >
                 {image && (
                   <span className="absolute inset-x-[18%] bottom-[6%] top-[10%]">
@@ -42,7 +41,7 @@ export default function MiniCartes({ produits, pastilles }: { produits: ShopifyP
                       fill
                       sizes="120px"
                       className={cn(
-                        'object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgba(45,90,45,0.3))]',
+                        'object-contain object-bottom [filter:drop-shadow(0_8px_10px_rgb(var(--color-ombre)/0.3))]',
                         p.availableForSale === false && 'opacity-60 saturate-[0.55]'
                       )}
                     />
@@ -52,7 +51,7 @@ export default function MiniCartes({ produits, pastilles }: { produits: ShopifyP
                   <PastilleDatee
                     texte={pastille.texte}
                     fin={pastille.fin}
-                    className="absolute left-1.5 top-1.5 badge-saison rounded-md bg-mustard px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-mustard-ink"
+                    className="absolute left-1.5 top-1.5 badge-saison bg-ink px-1.5 py-0.5 text-[12px] font-semibold text-white"
                   />
                 )}
               </span>

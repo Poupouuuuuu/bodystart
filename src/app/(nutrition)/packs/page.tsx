@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, Package } from 'lucide-react'
 import { getCollectionByHandle } from '@/lib/shopify'
 import PackCardV2 from '@/components/pack/v2/PackCardV2'
+import { availableFirst } from '@/lib/product-order'
 import { buildPageMetadata } from '@/lib/seo'
 
 // 60s — laisse Adam ajuster les packs cote Shopify sans avoir a rebuild.
@@ -17,7 +18,8 @@ export const revalidate = 60
 async function getPacks() {
   try {
     const collection = await getCollectionByHandle('packs', 24)
-    return collection?.products?.nodes ?? []
+    // Épuisés en fin de liste, comme partout.
+    return availableFirst(collection?.products?.nodes ?? [])
   } catch (err) {
     console.error('[PacksPage] fetch collection failed:', err)
     return []
@@ -45,7 +47,7 @@ export default async function PacksPage() {
   return (
     <div className="bg-canvas min-h-screen">
       {/* ─── Hero court (padding-top aligné sur /products : pt-10 md:pt-12) ─── */}
-      <section className="saison-bandeau pt-10 md:pt-12">
+      <section className="pt-10 md:pt-12">
         <div className="container">
           <div className="max-w-3xl">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-4">
@@ -82,7 +84,7 @@ export default async function PacksPage() {
           ) : (
             /* Aucun pack publié : la page reste (liens existants), avec un
                renvoi vers le conseil. Carte V2 : blanche, ombre teintée, sans bordure. */
-            <div className="max-w-xl mx-auto rounded-[20px] bg-white shadow-card p-8 md:p-10 text-center">
+            <div className="max-w-xl mx-auto rounded-2xl bg-white shadow-card p-8 md:p-10 text-center">
               <div className="w-12 h-12 bg-sage rounded-full mx-auto mb-5 flex items-center justify-center">
                 <Package className="w-5 h-5 text-spruce" aria-hidden="true" />
               </div>

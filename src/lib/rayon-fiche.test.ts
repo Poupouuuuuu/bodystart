@@ -8,9 +8,16 @@ describe('rayonDeFiche', () => {
     expect(rayonDeFiche({ productType: 'Brûleur' })).toEqual({ label: 'Brûleurs', href: '/categories/bruleurs' })
     expect(rayonDeFiche({ productType: 'Santé' })).toEqual({ label: 'Santé & bien-être', href: '/categories/sante' })
   })
+  it('menu du 22/12/2026 : boissons et snacks avec les barres, boosters dans Santé', () => {
+    const barres = { label: 'Barres et boissons', href: '/categories/barres-proteinees' }
+    for (const productType of ['Barres protéinées', 'Boissons', 'Snacks']) expect(rayonDeFiche({ productType })).toEqual(barres)
+    expect(rayonDeFiche({ productType: 'Boosters' }).href).toBe('/categories/sante')
+    // Le guide des boosters ne change pas ; une boisson sans étiquette n'hérite pas des guides des barres.
+    expect(guidesDeFiche({ productType: 'Boosters', tags: ['testo'] })).toEqual(['complements-debutant-musculation'])
+    expect(guidesDeFiche({ productType: 'Boissons', tags: ['boisson'] })).toEqual([])
+  })
   it('filtre du catalogue pour les types sans page, packs, repli', () => {
     expect(rayonDeFiche({ productType: 'Accessoires' })).toEqual({ label: 'Accessoires', href: '/products?cat=accessoires' })
-    expect(rayonDeFiche({ productType: 'Snacks' }).href).toBe('/products?cat=snacks')
     expect(rayonDeFiche({ productType: 'Pack' })).toEqual({ label: 'Packs', href: '/packs' })
     expect(rayonDeFiche({ productType: '' })).toEqual({ label: 'Tous les produits', href: '/products' })
   })

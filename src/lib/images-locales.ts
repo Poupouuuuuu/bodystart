@@ -4,6 +4,18 @@
 // Pour ajouter ou remplacer une photo : node scripts/images-tailles.mjs
 
 export const IMAGES_LOCALES: Readonly<Record<string, readonly number[]>> = {
+  '/accueil/devanture-soir.webp': [384, 640, 828, 1080],
+  '/accueil/heros-boutique-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-collagene-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-creatine-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-masse-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/heros-whey-large.webp': [1440, 1920, 2560, 3840],
+  '/accueil/rayon-acides-amines.webp': [384, 640],
+  '/accueil/rayon-barres-boissons.webp': [384, 640],
+  '/accueil/rayon-prise-de-masse.webp': [384, 640],
+  '/accueil/rayon-proteines-large.webp': [384, 640, 828, 1080],
+  '/accueil/rayon-proteines.webp': [384, 640],
+  '/accueil/rayon-sante.webp': [384, 640],
   '/assets/devanture.webp': [384, 640, 828, 1080],
   '/assets/interieur.webp': [384, 640, 828, 1080],
   '/boutique/allee-acides-amines.webp': [384, 640, 828, 1080],

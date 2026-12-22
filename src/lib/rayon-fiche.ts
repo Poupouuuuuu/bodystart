@@ -2,8 +2,8 @@
 //
 // - Fil d'Ariane « Accueil > [Rayon] > [Fiche] » : rayon déduit du type
 //   Shopify, comme le menu. Page catégorie quand elle existe
-//   (lib/categories), sinon le filtre du catalogue (Accessoires, Boissons,
-//   Snacks), ou les packs. Coffrets (tag coffret-noel, ou type Shopify
+//   (lib/categories, Boissons et Snacks avec les barres, Boosters dans
+//   Santé), sinon le filtre du catalogue (Accessoires), ou les packs. Coffrets (tag coffret-noel, ou type Shopify
 //   « Coffret » comme le Pack Gamer, listé dans /packs) : rayon Packs toute
 //   l'année (28/11/2026) ; avant, « Coffrets de Noël » pendant leur période,
 //   le catalogue ensuite, et « Tous les produits » pour le type seul. Le
@@ -13,7 +13,7 @@
 //
 // Pur, sans réseau. Testé dans rayon-fiche.test.ts.
 
-import { CATEGORY_PAGES } from '@/lib/categories'
+import { CATEGORY_PAGES, typesDuRayon } from '@/lib/categories'
 import { estCoffret } from '@/lib/coffrets'
 
 export interface Rayon {
@@ -33,8 +33,6 @@ const norm = (s?: string | null) =>
 /** Types sans page catégorie : filtre du catalogue, comme le menu. */
 const FILTRES_CATALOGUE: Record<string, Rayon> = {
   accessoires: { label: 'Accessoires', href: '/products?cat=accessoires' },
-  boissons: { label: 'Boissons', href: '/products?cat=boissons' },
-  snacks: { label: 'Snacks', href: '/products?cat=snacks' },
 }
 
 const CATALOGUE: Rayon = { label: 'Tous les produits', href: '/products' }
@@ -45,7 +43,7 @@ const TYPES_PACKS = new Set(['pack', 'packs', 'coffret', 'coffrets'])
 export function rayonDeFiche(p: ProduitRayon): Rayon {
   const type = norm(p.productType)
   if (estCoffret(p) || TYPES_PACKS.has(type)) return PACKS
-  const categorie = CATEGORY_PAGES.find((c) => norm(c.productType) === type)
+  const categorie = CATEGORY_PAGES.find((c) => typesDuRayon(c).some((t) => norm(t) === type))
   if (categorie) return { label: categorie.label, href: `/categories/${categorie.slug}` }
   return FILTRES_CATALOGUE[type] ?? CATALOGUE
 }
@@ -74,9 +72,10 @@ export const GUIDES_PAR_ETIQUETTE: { types: string[]; etiquettes: string[]; titr
   { types: ['boissons'], etiquettes: ['energy', 'cafeine', 'preworkout', 'pre-workout'], guides: ['pre-workout-avec-ou-sans-cafeine'] },
 ]
 
-/** Sans étiquette qui parle : les guides du rayon, ou ceux-ci pour les types sans page. */
+/** Sans étiquette qui parle : les guides du rayon, ou ceux-ci pour les types sans page à eux. */
 export const GUIDES_PAR_TYPE: Record<string, string[]> = {
   snacks: ['combien-de-proteines-par-jour'],
+  boosters: ['complements-debutant-musculation'],
   'acides amines': ['complements-debutant-musculation'],
   sante: ['complements-apres-40-ans'],
   proteines: ['combien-de-proteines-par-jour', 'quelle-whey-choisir-debutant'],

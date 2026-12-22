@@ -4,27 +4,43 @@
 
 /* ─── CSS Variables — BodyStart ──────────────────────────── */
 :root {
-  /* ─── REDESIGN V2 (source de verite, cf. tailwind.config.ts) ─── */
+  /* ─── JETONS DE COULEUR, seule source de verite (22/12/2026) ───
+     Canaux R V B sans virgule, lus par tailwind.config.ts : bg-canvas,
+     text-ink, border-spruce/10… Hors Tailwind : rgb(var(--color-spruce) / 0.1).
+     Non branches ici, car sans cette feuille de style : e-mails, page d'erreur
+     globale (app/global-error.tsx) et themeColor (app/layout.tsx). */
   /* Surfaces */
-  --color-canvas: #FAF8F3;       /* fond principal page */
+  --color-canvas: 255 255 255;       /* fond principal page */
   /* card = #FFFFFF (utiliser bg-white) */
+  --color-sage: 239 238 235;         /* gris chaud : fond des photos, aplats discrets */
+  --color-ligne: 217 215 210;        /* filets, contours des cartes */
 
-  /* Verts (jamais en grande surface) */
-  --color-fresh: #3B7A3F;        /* CTA */
-  --color-fresh-deep: #2F6433;   /* hover CTA */
-  --color-spruce: #2D5A2D;       /* titres forts, accents */
-  --color-sage: #EEF4EC;         /* pastilles benefices */
+  /* Vert = action d'achat, rien d'autre : ajouter au panier, reserver, payer,
+     pastille du panier. Tout le reste est noir, blanc ou gris (22/12/2026). */
+  --color-achat: 31 77 20;
+  --color-achat-deep: 20 53 12;
+
+  /* Teinte des ombres (shadow-soft, card, lift, hero et ombres sur mesure) */
+  --color-ombre: 10 10 10;
+
+  /* Anciens verts, passes au noir avec la refonte (noms gardes : des centaines
+     d'usages) : boutons et liens (fresh), leur survol, titres (spruce). */
+  --color-fresh: 10 10 10;
+  --color-fresh-deep: 51 51 48;
+  --color-spruce: 10 10 10;
 
   /* Textes */
-  --color-ink: #2A2A2A;
-  --color-ink-mute: #6B6B66;
+  --color-ink: 10 10 10;
+  --color-ink-mute: 102 100 96;
 
   /* Accents contextuels */
-  --color-mustard: #C9A227;
-  --color-mustard-ink: #5C4A14;
-  /* Assombri #B85C3E → #A44F33 (a11y) : l'ancien tombait à 4,27:1 sur canvas
-     et 4,0:1 sur bg-terracotta/10 — sous le seuil AA 4,5:1 pour du texte 13-14px. */
-  --color-terracotta: #A44F33;
+  /* Etoiles d'avis et ancien jaune : noir. Un badge plein s'ecrit donc
+     bg-ink text-white, jamais bg-mustard text-mustard-ink (noir sur noir). */
+  --color-mustard: 10 10 10;
+  --color-mustard-ink: 10 10 10;
+  /* Rouge : erreurs, stock bas et remises. 6,5:1 sur blanc, 5,5:1 sur
+     bg-terracotta/10 (seuil AA : 4,5:1). */
+  --color-terracotta: 179 38 30;
 
   /* ─── V1 (DEPRECATED, conserve pour pages non-refondues) ─── */
   --color-brand-primary: #2D5A3D;
@@ -36,17 +52,24 @@
   --color-cream-dark: #F0EBE1;
   --color-cream-border: #E2D9CE;
 
-  /* Typographie — PREMIUM V2 : Fraunces (serif variable) en display */
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: var(--font-fraunces), Georgia, serif;
-
   /* Courbe de sortie commune (decel forte, perçue comme physique) */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Marges latérales des pages (.pleine-largeur, .piste) */
+  --marge-gauche: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-left, 0px));
+  --marge-droite: max(clamp(16px, 2.8vw, 40px), env(safe-area-inset-right, 0px));
 
   /* Espacements */
   --section-padding: 5rem 0;
   --container-max: 1200px;
   --container-padding: 1.5rem;
+}
+
+@font-face {
+  font-family: 'Repli titre';
+  src: local('Arial Bold'), local('Arial-BoldMT'), local('Roboto Bold'), local('Liberation Sans Bold');
+  font-weight: 100 900;
+  size-adjust: 74%;
 }
 
 /* ─── Base ───────────────────────────────────────────────── */
@@ -68,7 +91,7 @@
      clavier — aucun halo au clic souris. Outline (≠ ring/box-shadow) : ne
      rentre pas en conflit avec les ombres existantes. */
   :focus-visible {
-    outline: 2px solid #3B7A3F; /* fresh */
+    outline: 2px solid rgb(var(--color-fresh));
     outline-offset: 2px;
   }
 
@@ -92,18 +115,24 @@
      Passage aux tokens V2 → une seule vérité de fond/texte sur tout le site. */
   body {
     @apply bg-canvas text-ink font-sans;
-    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-bold tracking-tight;
-    /* Fraunces est optique : opsz s'ajuste à la taille rendue (les grands
-       titres gagnent des contrastes fins, les petits restent robustes). */
-    font-optical-sizing: auto;
-    /* SOFT arrondit les terminaisons → chaleur. wght n'est PAS piloté ici :
-       il reste géré par font-weight (font-bold/extrabold des composants). */
-    font-variation-settings: 'SOFT' 40;
+    @apply font-display font-semibold;
     text-wrap: pretty;
+  }
+
+  /* Titres de page et de section : Archivo condensé, gras, capitales.
+     `Repli titre` : Arial resserré à la même largeur, pour que l'arrivée de la
+     police ne change pas les coupures de ligne. */
+  h1, h2 {
+    font-family: Archivo, 'Repli titre', sans-serif;
+    font-stretch: 68%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 0.96;
+    text-wrap: balance;
   }
 
   a {
@@ -120,11 +149,11 @@
   }
 
   ::-webkit-scrollbar-track {
-    @apply bg-cream-200;
+    @apply bg-sage;
   }
 
   ::-webkit-scrollbar-thumb {
-    @apply bg-brand-500 rounded-full;
+    @apply bg-ink;
   }
 }
 
@@ -135,16 +164,86 @@
     @apply max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8;
   }
 
+  /* Largeur entière, marges de la maquette (en-tête, pied de page). */
+  .pleine-largeur {
+    padding-left: var(--marge-gauche);
+    padding-right: var(--marge-droite);
+  }
+
+  /* Rangée à faire glisser, posée dans .pleine-largeur : elle va jusqu'aux bords de l'écran. */
+  .piste {
+    @apply flex overflow-x-auto;
+    margin-left: calc(-1 * var(--marge-gauche));
+    margin-right: calc(-1 * var(--marge-droite));
+    padding-left: var(--marge-gauche);
+    padding-right: var(--marge-droite);
+    scroll-padding-left: var(--marge-gauche);
+    scrollbar-width: none;
+  }
+  .piste::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Boutons de la refonte : noir plein par défaut, inversé au survol.
+     `bouton-achat` (avec `survol-achat`) : ajout au panier et paiement seulement. */
+  .bouton {
+    @apply inline-flex min-h-[50px] items-center justify-center border-[1.5px] border-ink bg-ink px-7 text-center text-[16px] font-[650] leading-tight text-white transition-colors duration-200 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .bouton-clair {
+    @apply bg-white text-ink;
+  }
+  .bouton-blanc {
+    @apply border-white bg-white text-ink;
+  }
+  .bouton-contour {
+    @apply border-white bg-transparent text-white;
+  }
+  .bouton-achat {
+    @apply border-achat bg-achat;
+  }
+  @media (hover: hover) {
+    .bouton:not(.bouton-clair, .bouton-blanc, .bouton-contour, .bouton-achat):hover,
+    .bouton-contour:hover {
+      @apply bg-white text-ink;
+    }
+    .bouton-clair:hover {
+      @apply bg-ink text-white;
+    }
+    .bouton-blanc:hover {
+      @apply bg-transparent text-white;
+    }
+  }
+
+  /* Barre du haut de l'accueil : se remplit pendant l'affichage d'une image (DUREE, HerosCarrousel). */
+  .avance {
+    animation: avance 6.5s linear;
+  }
+  @keyframes avance {
+    from {
+      transform: scaleX(0);
+    }
+  }
+
+  /* Onglets et filtres : contour gris, noir plein une fois choisi. */
+  .onglet {
+    @apply min-h-[44px] flex-none border-[1.5px] border-ligne px-[17px] text-[15px] font-[550] transition-colors duration-200 aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-white;
+  }
+  @media (hover: hover) {
+    .onglet:hover {
+      @apply border-ink;
+    }
+  }
+
   .section {
     @apply py-16 md:py-20 lg:py-24;
   }
 
   .section-title {
-    @apply font-display text-3xl md:text-4xl font-black text-gray-900 mb-4;
+    @apply font-display text-3xl md:text-4xl font-black text-ink mb-4;
   }
 
   .section-subtitle {
-    @apply text-gray-500 text-lg max-w-2xl;
+    @apply text-ink-mute text-lg max-w-2xl;
   }
 
   /* Boutons — RE-MAPPÉS sur la palette V2 (2026-08). Ces classes servent encore
@@ -184,7 +283,7 @@
   /* Badges */
   .badge-green {
     @apply inline-flex items-center px-3 py-1 rounded-full text-xs font-bold
-           bg-brand-50 text-brand-500 border border-brand-100;
+           bg-sage text-ink;
   }
 
   .badge-red {
@@ -199,9 +298,9 @@
 
   /* Input */
   .input {
-    @apply w-full px-4 py-3 rounded-2xl border border-cream-300 bg-white
-           text-gray-900 placeholder-gray-400 font-medium
-           focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500
+    @apply w-full px-4 py-3 rounded-2xl border border-ink-mute bg-white
+           text-ink placeholder-ink-mute font-medium
+           focus:outline-none focus:ring-1 focus:ring-ink focus:border-ink
            transition duration-200;
   }
 
@@ -214,26 +313,191 @@
   .section-gray {
     @apply bg-cream-200;
   }
+
+  /* ─── Carte produit (components/product/ProductCardShop) ───
+     Volet des formats : au survol d'une vraie souris, ou `data-ouvert` posé
+     par « + » (doigt, clavier). */
+  .carte-image {
+    left: 11% !important;
+    top: 10% !important;
+    width: 78% !important;
+    height: 76% !important;
+    filter: drop-shadow(0 16px 14px rgb(var(--color-ombre) / 0.12));
+    transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .carte-plus {
+    @apply absolute bottom-2.5 right-2.5 z-10 grid h-[46px] w-[46px] place-items-center bg-achat text-white transition-opacity duration-200;
+  }
+  .carte-volet {
+    @apply invisible absolute inset-x-1 bottom-1 z-20 bg-white p-[9px] md:inset-x-2.5 md:bottom-2.5 md:p-3;
+    transform: translateY(calc(100% + 12px));
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.7, 0.2, 1),
+      visibility 0s 0.28s;
+  }
+  .carte-produit[data-ouvert] .carte-volet {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+  .carte-produit[data-ouvert] .carte-image {
+    transform: translateY(-7%) scale(0.93);
+  }
+  .carte-produit[data-ouvert] .carte-plus {
+    @apply pointer-events-none opacity-0;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .carte-photo:hover .carte-volet {
+      visibility: visible;
+      transform: none;
+      transition-delay: 0s;
+    }
+    .carte-photo:hover .carte-image {
+      transform: translateY(-7%) scale(0.93);
+    }
+    .carte-photo:hover .carte-plus {
+      @apply pointer-events-none opacity-0;
+    }
+  }
+  .carte-format {
+    @apply flex min-h-[46px] items-center justify-between gap-1.5 border-b border-r border-ligne px-2.5 py-1.5 text-left text-[15px] font-[650] leading-tight transition-colors md:block md:min-h-[54px];
+  }
+  .carte-format small {
+    @apply block text-[13px] font-normal text-ink-mute;
+  }
+  .carte-format-active,
+  .carte-format-active small {
+    @apply bg-achat text-white;
+  }
+  .carte-format-ailleurs small {
+    @apply text-ink underline underline-offset-2;
+  }
+  .carte-format-epuise {
+    @apply cursor-not-allowed;
+    color: #757169;
+    background: linear-gradient(to top right, #fff calc(50% - 0.7px), rgb(var(--color-ligne)) 50%, #fff calc(50% + 0.7px));
+  }
+  .carte-achat {
+    @apply flex min-h-[46px] w-full items-center justify-center bg-achat px-3 text-[15px] font-semibold text-white;
+  }
+  @media (hover: hover) {
+    .carte-format:not(:disabled):not(.carte-format-ailleurs):hover,
+    .carte-format:not(:disabled):not(.carte-format-ailleurs):hover small {
+      @apply bg-achat text-white;
+    }
+    .carte-format-ailleurs:hover {
+      @apply bg-sage;
+    }
+  }
+  /* Format épuisé dans tous les parfums, sur la fiche : barré en diagonale. */
+  .fiche-epuise {
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 0.75px),
+      rgb(var(--color-ligne)) calc(50% - 0.75px),
+      rgb(var(--color-ligne)) calc(50% + 0.75px),
+      transparent calc(50% + 0.75px)
+    );
+    @apply cursor-not-allowed;
+  }
+  /* La barre d'achat du téléphone ne recouvre pas la fin du pied de page. */
+  @media (max-width: 900px) {
+    body:has(.barre-achat) footer {
+      padding-bottom: 90px;
+    }
+  }
+  /* Tiroir du panier. Téléphone ou écran bas : tout défile, total et bouton
+     collés en bas (un pied fixe complet prenait 37 % d'un écran de 844 px).
+     Ordinateur, tablette : seuls les articles défilent. */
+  .tiroir {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Au clavier, l'élément atteint ne se cache pas sous le total. */
+    scroll-padding-bottom: 170px;
+  }
+  .tiroir-pied {
+    @apply sticky bottom-0 border-t border-ligne;
+  }
+  .tiroir-articles {
+    flex: 1 0 auto;
+  }
+  .tiroir-rappel {
+    display: block;
+  }
+  @media (min-height: 720px) and (min-width: 640px) {
+    .tiroir {
+      overflow: visible;
+    }
+    .tiroir-articles {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .tiroir-pied {
+      position: static;
+      border-top: 0;
+    }
+    .tiroir-rappel {
+      display: none;
+    }
+  }
+  /* Volets de la fiche (<details>) */
+  .volet-fiche > summary {
+    @apply flex min-h-[62px] cursor-pointer list-none items-center justify-between gap-4 py-4;
+  }
+  .volet-fiche > summary::-webkit-details-marker {
+    display: none;
+  }
+  .volet-fiche > summary::after {
+    content: '+';
+    font-size: 26px;
+    line-height: 1;
+  }
+  .volet-fiche[open] > summary::after {
+    content: '\2212';
+  }
+  .pastille-parfum {
+    @apply grid h-9 w-[31px] place-items-center md:w-[34px];
+  }
+  .pastille-parfum i {
+    @apply relative block h-5 w-5 md:h-[22px] md:w-[22px];
+    box-shadow: inset 0 0 0 1px rgb(var(--color-ombre) / 0.17);
+  }
+  .pastille-parfum[aria-pressed='true'] i {
+    outline: 1.6px solid rgb(var(--color-ink));
+    outline-offset: 2.5px;
+  }
+  .pastille-epuisee i {
+    opacity: 0.55;
+  }
+  .pastille-epuisee i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top right,
+      transparent calc(50% - 1.4px),
+      #fff calc(50% - 1.4px),
+      #fff calc(50% + 1.4px),
+      transparent calc(50% + 1.4px)
+    );
+  }
+
+  /* Survol des boutons d'achat pleins : fond blanc, texte et bord verts. */
+  @media (hover: hover) {
+    .survol-achat:not(:disabled):hover {
+      background-color: #fff;
+      color: rgb(var(--color-achat));
+      box-shadow: inset 0 0 0 1.5px rgb(var(--color-achat));
+    }
+  }
 }
 
-/* ─── PREMIUM V2 — Grain, révélations au scroll, retour physique ─────────
+/* ─── Révélations au scroll, retour physique ─────────
    Ces 3 briques sont ce qui sépare le plus nettement un rendu « en
    construction » d'un rendu abouti : de la texture (le plat = sterile), du
    mouvement à l'arrivée du contenu, et des contrôles qui répondent au doigt. */
-
-/* 1. GRAIN — voile de bruit fixe sur toute la page (~3 %). Casse la platitude
-   du numérique sans salir les couleurs. pointer-events:none → ZÉRO impact
-   fonctionnel ; z-index 70 = au-dessus du header (40), du panier (50) et du
-   bandeau cookies (60) pour un voile homogène. Le SVG est inline (data-URI) :
-   aucune requête réseau. */
-.grain-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.03;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-}
 
 /* 2. RÉVÉLATIONS AU SCROLL — contenu VISIBLE PAR DÉFAUT (08/10/2026).
    Rien n'est masqué tant que <Reveal> n'a pas tourné : sans JS, JS lent ou en
@@ -293,10 +557,22 @@
     @apply transition-all duration-200 ease-out-expo active:scale-[0.975];
   }
 
-  /* Titre de héros : WONK active les formes « déviantes » de Fraunces (le
-     caractère artisanal). Réservé aux très grands titres — illisible en petit. */
-  .display-hero {
-    font-variation-settings: 'SOFT' 40, 'WONK' 1;
+  /* Même dessin que h1 et h2, pour un texte qui n'est pas un titre HTML. */
+  .titre-condense {
+    font-family: Archivo, 'Repli titre', sans-serif;
+    font-stretch: 68%;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    line-height: 0.96;
+  }
+
+  /* Le mot BODYSTART de l'en-tête. */
+  .mot-marque {
+    font-stretch: 118%;
+    font-weight: 900;
+    letter-spacing: 0.015em;
+    line-height: 1;
   }
 
   .scrollbar-hide {

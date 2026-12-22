@@ -6,8 +6,8 @@
 // - format : option Poids, Format, Taille ou Contenance (même liste que le
 //   JSON-LD, lib/jsonld/product) ; sinon le métachamp custom.format réduit à
 //   sa quantité (lib/alt-produit) ; rien s'il est déjà dans le nom ;
-// - parfums : nombre de valeurs de l'option Saveur, Parfum, Goût ou Arôme,
-//   affiché à partir de 2 ;
+// - parfum : écrit sous le nom quand il n'y en a qu'un ; à partir de deux
+//   variantes, parfums et formats se choisissent sur la carte (lib/choix-carte) ;
 // - « Nouveau » : étiquette nouveau ou nouveaute, ou fiche créée dans Shopify
 //   depuis moins de 30 jours. Aucune règle n'existait avant ;
 // - « Plus que X » : seulement pour un produit à une seule variante, avec un
@@ -26,6 +26,7 @@
 import { formatCourt } from '@/lib/alt-produit'
 import { formatPoids } from '@/lib/typo'
 import { periodeActive, type PaliersConfig } from '@/lib/paliers'
+import { construireChoix, type ChoixCarte, type VarianteBrute } from '@/lib/choix-carte'
 
 export const JOURS_NOUVEAU = 30
 export const SEUIL_STOCK_BAS = 5
@@ -42,8 +43,10 @@ export interface OptionCarte {
 export interface ResumeCarte {
   /** « 1 kg », « 500 g ou 1 kg », « 3 formats » ; absent si inconnu ou déjà dans le nom. */
   format?: string
-  /** Nombre de parfums, à partir de 2. */
-  parfums?: number
+  /** Le parfum, quand il n'y en a qu'un. */
+  parfum?: string
+  /** Parfums, formats, prix et photos de chaque variante (lib/choix-carte), à partir de 2. */
+  choix?: ChoixCarte
   nouveau?: true
   /** Toutes les variantes à 0 alors que Shopify les dit vendables (précommande). */
   epuise?: true
@@ -55,13 +58,7 @@ export interface ResumeCarte {
 /** Variante cadeau (gid) → pastille et fin de la période. */
 export type OffresVariantes = Record<string, { libelle: string; fin: string | null }>
 
-interface VariantePrix {
-  id?: string
-  availableForSale: boolean
-  currentlyNotInStock?: boolean | null
-}
-
-const enStock = (v: VariantePrix) => v.availableForSale && v.currentlyNotInStock !== true
+const enStock = (v: VarianteBrute) => v.availableForSale && v.currentlyNotInStock !== true
 
 const euros = (montant: number) =>
   `${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 }).format(montant)}\u00a0€`
@@ -130,9 +127,9 @@ export function formatCarte(
   return court
 }
 
-export function nombreDeParfums(options: OptionCarte[] | null | undefined): number {
-  const option = (options ?? []).find((o) => OPTIONS_PARFUM.has(norm(o.name)))
-  return valeurs(option).length
+export function parfumUnique(options: OptionCarte[] | null | undefined): string | null {
+  const parfums = valeurs((options ?? []).find((o) => OPTIONS_PARFUM.has(norm(o.name))))
+  return parfums.length === 1 ? parfums[0] : null
 }
 
 export function estNouveau(
@@ -154,14 +151,21 @@ export function resumeCarte(
     createdAt?: string | null
     optionsCarte?: OptionCarte[] | null
     formatMeta?: { value?: string | null } | null
-    prixVariantes?: { nodes: VariantePrix[] } | null
+    prixVariantes?: { nodes: VarianteBrute[] } | null
+    featuredImage?: { url: string } | null
   },
   maintenant: Date,
   offres?: OffresVariantes | null
 ): ResumeCarte | null {
   const format = formatCarte(p.title, p.optionsCarte, p.formatMeta?.value)
-  const parfums = nombreDeParfums(p.optionsCarte)
+  const parfum = parfumUnique(p.optionsCarte)
   const variantes = p.prixVariantes?.nodes ?? []
+  const court = formatCourt(p.formatMeta?.value)
+  const choix = construireChoix(variantes, {
+    formatSeul: court ? propre(court) : null,
+    imagePrincipale: p.featuredImage?.url,
+    libelleFormat: propre,
+  })
   // Seulement le cas « vendable mais à 0 » : sinon le produit est déjà
   // availableForSale = false, épuisé pour la carte.
   const epuise = variantes.some((v) => v.availableForSale) && !variantes.some(enStock)
@@ -169,20 +173,13 @@ export function resumeCarte(
   const offre = cadeau?.id ? offres?.[cadeau.id] : undefined
   const resume: ResumeCarte = {
     ...(format ? { format } : {}),
-    ...(parfums >= 2 ? { parfums } : {}),
+    ...(parfum ? { parfum } : {}),
+    ...(choix ? { choix } : {}),
     ...(estNouveau(p, maintenant) ? { nouveau: true as const } : {}),
     ...(epuise ? { epuise: true as const } : {}),
     ...(offre ? { offre: offre.libelle, ...(offre.fin ? { offreFin: offre.fin } : {}) } : {}),
   }
   return Object.keys(resume).length ? resume : null
-}
-
-/** « 1 kg · 6 parfums » ; null s'il n'y a rien à dire. */
-export function ligneDetailsCarte(resume: ResumeCarte | null | undefined): string | null {
-  if (!resume) return null
-  const parfums = resume.parfums ?? 0
-  const parties = [resume.format, parfums >= 2 ? `${parfums} parfums` : null].filter(Boolean)
-  return parties.length ? parties.join(' · ') : null
 }
 
 /**

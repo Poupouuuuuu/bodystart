@@ -28,7 +28,7 @@ export default function DatesLimitesNoel({
       id={id}
       className={cn(
         'bg-sage text-spruce',
-        compact ? 'rounded-xl px-4 py-3' : 'rounded-[20px] p-6 md:p-8',
+        compact ? 'rounded-xl px-4 py-3' : 'rounded-2xl p-6 md:p-8',
         id && 'scroll-mt-28',
         className
       )}

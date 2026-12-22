@@ -1,14 +1,10 @@
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
-import { decorSaison } from '@/components/saison/decors'
-import type { ThemeSaison } from '@/lib/saison'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import { resumeFetesActif } from '@/lib/fermetures'
+import { ACCESSOIRES, LIEN_CARTE_CADEAU, RAYONS_MENU } from '@/lib/menu'
 import {
-  MapPin,
-  Phone,
-  Clock,
   ShieldCheck,
   Truck,
   Store,
@@ -30,8 +26,7 @@ import { FREE_SHIPPING_LABEL, MONDIAL_RELAY, PICKUP_PROMISE, formatShippingPrice
 
 // Footer — copy spec §3.9 et §3.10
 //
-// Note : "Sante & bien-etre" est remonte en 3e position (pas en dernier)
-// pour incarner le positionnement 50/50 sport/sante. cf. spec §3.10.
+// Rayons : même liste et même ordre que le menu (lib/menu).
 //
 // Reseaux sociaux : on ne garde QUE Instagram (lien reel quand disponible).
 // Facebook + TikTok masques tant que les comptes ne sont pas prets (spec §3.10).
@@ -41,21 +36,10 @@ import { FREE_SHIPPING_LABEL, MONDIAL_RELAY, PICKUP_PROMISE, formatShippingPrice
 //   - Colissimo (domicile) : 6,90 €
 // Au-dessus de 85 € : offerte (les deux methodes).
 const FOOTER_LINKS = {
-  boutique: [
-    { label: 'Tous les produits', href: '/products' },
-    { label: 'Packs & Économies', href: '/packs' },
-    // Pages catégories SEO (liens entrants sitewide — cf. src/lib/categories.ts)
-    { label: 'Protéines', href: '/categories/proteines' },
-    { label: 'Créatine', href: '/categories/creatine' },
-    { label: 'Barres protéinées', href: '/categories/barres-proteinees' },
-    { label: 'Pré-workout', href: '/categories/pre-workout' },
-    { label: 'Acides aminés', href: '/categories/acides-amines' },
-    { label: 'Santé & bien-être', href: '/categories/sante' },
-    { label: 'Brûleurs', href: '/categories/bruleurs' },
-  ],
   compte: [
     { label: 'Mon Compte', href: '/account' },
     { label: 'Mes Commandes', href: '/account?tab=orders' },
+    { label: 'Parrainage', href: '/parrainage' },
     { label: 'Guides nutrition', href: '/blog' },
     { label: 'Pourquoi BodyStart ?', href: '/pourquoi-bodystart' },
     { label: 'Livraison & Retours', href: '/livraison' },
@@ -94,177 +78,127 @@ const TRUST_BADGES = [
   },
 ]
 
+const TITRE_COLONNE = 'mb-1 text-[16px] font-bold'
+/** 44 px au doigt, plus serré à la souris. */
+const LIEN = 'flex min-h-[44px] items-center text-ink-mute hover:text-ink lg:min-h-[34px]'
+
 const INSTAGRAM_URL = 'https://www.instagram.com/bodystart_nutrition/'
 
-/** theme : période du mode saison au rendu (frise décorative en tête, lib/saison). */
-export default async function Footer({ theme = null }: { theme?: ThemeSaison | null }) {
+export default async function Footer({
+  carteCadeau = false,
+}: {
+  /** La carte cadeau est publiée : son lien peut s'afficher. */
+  carteCadeau?: boolean
+}) {
+  const boutique = [...RAYONS_MENU, ACCESSOIRES, ...(carteCadeau ? [LIEN_CARTE_CADEAU] : [])]
   const fetes = resumeFetesActif(new Date())
-  const Frise = decorSaison(theme)?.Frise
   const paiement = await getMoyensPaiement()
   const badges = TRUST_BADGES.map((b) => (b.icon === ShieldCheck ? { ...b, sub: paiement.court } : b))
   return (
-    <footer className="bg-white border-t border-spruce/10">
-      {Frise && <Frise />}
-
-      {/* ─── Trust Badges ─── */}
-      <div className="border-b border-spruce/10">
-        <div className="container mx-auto px-4 lg:px-8 py-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            {badges.map(({ icon: Icon, label, sub }) => (
-              <div key={label} className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-full bg-sage flex items-center justify-center flex-shrink-0">
-                  <Icon className="w-5 h-5 text-spruce" />
-                </div>
-                <div>
-                  <p className="text-ink text-sm font-semibold">{label}</p>
-                  <p className="text-ink-mute text-xs">{sub}</p>
-                </div>
+    <footer className="border-t border-ligne bg-white text-[15px]">
+      <div className="pleine-largeur">
+        <ul className="grid grid-cols-2 gap-x-6 gap-y-5 border-b border-ligne py-8 lg:grid-cols-4">
+          {badges.map(({ icon: Icon, label, sub }) => (
+            <li key={label} className="flex items-start gap-3">
+              <Icon className="mt-px h-[22px] w-[22px] flex-shrink-0" strokeWidth={1.7} aria-hidden="true" />
+              <div>
+                <p className="font-semibold leading-snug">{label}</p>
+                <p className="text-[14px] leading-snug text-ink-mute">{sub}</p>
               </div>
-            ))}
+            </li>
+          ))}
+        </ul>
+
+        <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-11 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-8">
+          <div className="col-span-2 lg:col-span-1">
+            {/* Le logo vert, inchangé : ici, sur l'onglet et sur les documents. */}
+            <Link href="/" className="mb-3 inline-flex min-h-[44px] items-center">
+              <Image
+                src="/assets/logos/logo-v2-horizontal.png"
+                alt="BodyStart Nutrition"
+                width={155}
+                height={50}
+                className="h-11 w-auto"
+              />
+            </Link>
+            <p className="max-w-xs leading-relaxed text-ink-mute">
+              Compléments sport et santé, conseillés à Coignières, livrés partout en France.
+            </p>
+            {/* Instagram seul : pas de compte Facebook ni TikTok prêt (spec §3.10). */}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-flex min-h-[44px] items-center gap-2 font-medium underline-offset-[3px] hover:underline"
+            >
+              <InstagramIcon className="h-[22px] w-[22px]" />
+              Instagram
+            </a>
+          </div>
+
+          <div>
+            <h4 className={TITRE_COLONNE}>Boutique</h4>
+            <ul>
+              {boutique.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className={LIEN}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h4 className={TITRE_COLONNE}>Aide</h4>
+            <ul>
+              {FOOTER_LINKS.compte.map((link) => (
+                <li key={link.label}>
+                  <Link href={link.href} className={LIEN}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="col-span-2 lg:col-span-1">
+            <h4 className={TITRE_COLONNE}>Notre boutique</h4>
+            <p className="pt-1.5 leading-relaxed text-ink-mute">
+              8 Rue du Pont des Landes
+              <br />
+              78310 Coignières
+            </p>
+            <a href="tel:+33761847580" className={LIEN}>
+              07 61 84 75 80
+            </a>
+            <p className="leading-relaxed text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
+            {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 01/01 au soir. */}
+            {fetes && (
+              <Link
+                href="/stores#horaires-fetes"
+                className="flex min-h-[44px] items-center font-semibold underline underline-offset-[3px]"
+              >
+                {fetes}
+              </Link>
+            )}
+            <Link href="/complements-alimentaires-coignieres" className={LIEN}>
+              Compléments alimentaires à Coignières
+            </Link>
+            <Link href="/complements-alimentaires-yvelines" className={LIEN}>
+              Compléments alimentaires dans les Yvelines
+            </Link>
           </div>
         </div>
-      </div>
 
-      {/* ─── Contenu Principal ─── */}
-      <div className="pt-14 pb-10">
-        <div className="container mx-auto px-4 lg:px-8">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-2 lg:grid-cols-4 lg:gap-12 mb-12">
-
-            {/* Colonne 1 : Logo & Marque */}
-            <div className="col-span-2 md:col-span-1">
-              {/* Cible de 44 px ; -mt-1 / mb-4 gardent la même place au logo (36 px). */}
-              <Link href="/" className="inline-flex min-h-[44px] items-center -mt-1 mb-4">
-                <Image
-                  src="/assets/logos/logo-v2-horizontal.png"
-                  alt="BodyStart Nutrition"
-                  width={155}
-                  height={50}
-                  className="h-9 w-auto"
-                />
-              </Link>
-              <p className="text-ink-mute text-sm leading-relaxed mb-6 max-w-xs">
-                Compléments sport et santé, conseillés à Coignières, livrés dans le 78.
-              </p>
-              {/* Reseaux sociaux : Instagram visible, Facebook+TikTok masques tant
-                  qu'on n'a pas de comptes prets (spec §3.10). */}
-              <div className="flex gap-2.5">
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Instagram BodyStart"
-                  className="w-11 h-11 rounded-full bg-sage flex items-center justify-center text-ink hover:bg-fresh hover:text-white transition-colors"
-                >
-                  <InstagramIcon className="w-5 h-5" />
-                </a>
-              </div>
-            </div>
-
-            {/* Colonne 2 : Boutique */}
-            <div>
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-5">
-                Boutique
-              </h4>
-              <ul className="space-y-1">
-                {FOOTER_LINKS.boutique.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="flex min-h-[44px] items-center text-sm text-ink-mute hover:text-spruce transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Colonne 3 : Aide */}
-            <div>
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-5">
-                Aide
-              </h4>
-              <ul className="space-y-1">
-                {FOOTER_LINKS.compte.map((link) => (
-                  <li key={link.label}>
-                    <Link
-                      href={link.href}
-                      className="flex min-h-[44px] items-center text-sm text-ink-mute hover:text-spruce transition-colors"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Colonne 4 : Boutique physique */}
-            <div className="col-span-2 lg:col-span-1">
-              <h4 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-5">
-                Notre boutique
-              </h4>
-              <ul className="space-y-4">
-                <li className="flex items-start gap-3 text-sm text-ink-mute">
-                  <MapPin className="w-4 h-4 text-spruce mt-0.5 flex-shrink-0" />
-                  <span>8 Rue du Pont des Landes<br />78310 Coignières</span>
-                </li>
-                <li className="flex items-center gap-3 text-sm text-ink-mute">
-                  <Phone className="w-4 h-4 text-spruce flex-shrink-0" />
-                  <a href="tel:+33761847580" className="inline-flex min-h-[44px] items-center hover:text-spruce transition-colors">
-                    07 61 84 75 80
-                  </a>
-                </li>
-                {/* Liens SEO : cibles de 44 px ; -my-2 garde l'espacement de la liste
-                    (zones jointives sans chevauchement avec space-y-4). */}
-                <li className="text-sm">
-                  <Link href="/complements-alimentaires-coignieres" className="inline-flex min-h-[44px] -my-2 items-center text-ink-mute hover:text-spruce transition-colors">
-                    Compléments alimentaires à Coignières
-                  </Link>
-                </li>
-                <li className="text-sm">
-                  <Link href="/complements-alimentaires-yvelines" className="inline-flex min-h-[44px] -my-2 items-center text-ink-mute hover:text-spruce transition-colors">
-                    Compléments alimentaires dans les Yvelines
-                  </Link>
-                </li>
-                <li className="flex items-start gap-3 text-sm text-ink-mute">
-                  <Clock className="w-4 h-4 text-spruce mt-0.5 flex-shrink-0" />
-                  <span>Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</span>
-                </li>
-                {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 01/01 au soir. */}
-                {fetes && (
-                  <li className="text-sm">
-                    <Link
-                      href="/stores#horaires-fetes"
-                      className="inline-flex min-h-[44px] -my-2 items-center pl-7 font-semibold text-spruce underline underline-offset-2 hover:text-fresh-deep transition-colors"
-                    >
-                      {fetes}
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </div>
-
-          </div>
-
-          {/* ─── Bottom Bar ─── */}
-          <div className="border-t border-spruce/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-xs text-ink-mute">
-              © {new Date().getFullYear()} BodyStart Nutrition. Tous droits réservés.
-            </p>
-            <div className="flex flex-wrap justify-center gap-4 md:gap-6">
-              {FOOTER_LINKS.legal.map((link) => (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-xs text-ink-mute hover:text-spruce transition-colors"
-                >
-                  {link.label}
-                </Link>
-              ))}
-              <CookieSettingsButton className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center text-xs text-ink-mute hover:text-spruce transition-colors" />
-            </div>
-          </div>
-
+        <div className="flex flex-wrap items-center gap-x-6 border-t border-ligne pb-7 pt-3 text-[14px] text-ink-mute">
+          <p className="py-2">© {new Date().getFullYear()} BodyStart Nutrition. Tous droits réservés.</p>
+          {FOOTER_LINKS.legal.map((link) => (
+            <Link key={link.label} href={link.href} className="inline-flex min-h-[44px] items-center hover:text-ink">
+              {link.label}
+            </Link>
+          ))}
+          <CookieSettingsButton className="inline-flex min-h-[44px] items-center hover:text-ink" />
         </div>
       </div>
     </footer>

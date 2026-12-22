@@ -234,7 +234,7 @@ export default function YvelinesLandingPage() {
         </section>
 
         {/* NAP + accès : carte blanche (jamais de vert en grande surface) */}
-        <section className="bg-white rounded-[20px] shadow-card p-8 md:p-10 mb-14">
+        <section className="bg-white rounded-2xl shadow-card p-8 md:p-10 mb-14">
           <h2 className="font-display text-[22px] font-extrabold text-spruce tracking-tight mb-6">
             Venir à la boutique depuis le 78
           </h2>

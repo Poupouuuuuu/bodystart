@@ -51,7 +51,7 @@ export function CitrouilleAllumee({ largeur }: { largeur: number }) {
   return (
     <span className="relative block">
       <Citrouille largeur={largeur} allumee />
-      <span className="hw-lueur absolute -inset-[30%] rounded-full" />
+      <span className="hw-lueur absolute -inset-[30%] rounded-rond" />
     </span>
   )
 }

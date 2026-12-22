@@ -26,14 +26,13 @@ export default function RayonsAccueil({ rayons }: { rayons: RayonAccueil[] }) {
             <li key={r.cle}>
               <Link
                 href={r.href}
-                className="press group flex h-full min-h-[76px] items-center gap-3 overflow-hidden rounded-[18px] bg-white p-2 pr-3 shadow-card transition-shadow duration-300 ease-out-expo hover:shadow-lift md:gap-4 md:p-2.5 md:pr-4"
+                className="press group flex h-full min-h-[76px] items-center gap-3 overflow-hidden rounded-2xl bg-white p-2 pr-3 shadow-card transition-shadow duration-300 ease-out-expo hover:shadow-lift md:gap-4 md:p-2.5 md:pr-4"
               >
                 <span
                   className={cn(
-                    'relative block h-[60px] w-[60px] shrink-0 overflow-hidden rounded-[13px] bg-cover bg-bottom md:h-[72px] md:w-[72px]',
+                    'relative block h-[60px] w-[60px] shrink-0 overflow-hidden rounded-2xl md:h-[72px] md:w-[72px]',
                     r.fondBlanc ? 'bg-white ring-1 ring-spruce/10' : 'bg-sage'
                   )}
-                  style={r.fondBlanc ? undefined : { backgroundImage: "url('/bg-vegetal-800.webp')" }}
                 >
                   {r.image && (
                     <span className={cn('absolute', r.fondBlanc ? 'inset-[4%]' : 'inset-[10%]')}>
@@ -44,7 +43,7 @@ export default function RayonsAccueil({ rayons }: { rayons: RayonAccueil[] }) {
                         sizes="72px"
                         className={cn(
                           'object-contain transition-transform duration-500 ease-out-expo group-hover:scale-[1.07]',
-                          !r.fondBlanc && '[filter:drop-shadow(0_6px_8px_rgba(45,90,45,0.28))]'
+                          !r.fondBlanc && '[filter:drop-shadow(0_6px_8px_rgb(var(--color-ombre)/0.28))]'
                         )}
                       />
                     </span>

@@ -188,7 +188,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
 
   return (
     <div className="container max-w-2xl pb-16 pt-8 md:pb-24 md:pt-14">
-      <div className="saison-bandeau saison-bandeau-haut">
+      <div>
         <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-mustard-ink">{recap}</p>
         <h1
           ref={titreRef}
@@ -241,7 +241,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
           <p className="mt-4 text-[13px] leading-[1.55] text-ink-mute">{MENTION_ALIMENTATION}</p>
 
           {shaker?.choisie && (
-            <label className="mt-4 flex min-h-[44px] cursor-pointer items-start gap-4 rounded-[20px] bg-white p-4 shadow-card sm:p-5">
+            <label className="mt-4 flex min-h-[44px] cursor-pointer items-start gap-4 rounded-2xl bg-white p-4 shadow-card sm:p-5">
               <input
                 type="checkbox"
                 checked={avecShaker}
@@ -266,7 +266,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
             </p>
           )}
 
-          <div ref={ctaRef} className="mt-6 rounded-[20px] bg-white p-5 shadow-card sm:p-6">
+          <div ref={ctaRef} className="mt-6 rounded-2xl bg-white p-5 shadow-card sm:p-6">
             <div className="flex items-baseline justify-between gap-4">
               <span className="text-[15px] font-semibold text-ink">Total</span>
               <span className="font-display text-[26px] font-extrabold tabular-nums text-spruce">{formatCents(totalCents)}</span>
@@ -275,7 +275,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               type="button"
               onClick={reserver}
               disabled={lignesPanier.length === 0 || enCours !== null}
-              className="btn-primary mt-5 min-h-[52px] w-full px-5 text-center"
+              className="btn-primary mt-5 min-h-[52px] bg-achat survol-achat w-full px-5 text-center"
             >
               <Store className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
               {enCours === 'retrait' ? 'Réservation…' : 'Je réserve, retrait immédiat en boutique'}
@@ -309,7 +309,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
         ref={boutiqueRef}
         tabIndex={-1}
         aria-label="Notre boutique"
-        className="mt-10 scroll-mt-24 rounded-[20px] outline-none focus-visible:ring-2 focus-visible:ring-fresh"
+        className="mt-10 scroll-mt-24 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-fresh"
       >
         <BoutiqueConseil />
       </section>
@@ -328,7 +328,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
         </section>
       )}
 
-      <details className="group mt-8 rounded-[20px] bg-white shadow-card">
+      <details className="group mt-8 rounded-2xl bg-white shadow-card">
         <summary className="flex min-h-[56px] cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 [&::-webkit-details-marker]:hidden">
           <span>
             <span className="block text-[16px] font-semibold text-ink">Être rappelé</span>
@@ -361,7 +361,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
         <div
           inert={!barre || isOpen}
           className={cn(
-            'fixed inset-x-0 bottom-[var(--bandeau-cookies,0px)] z-50 border-t border-spruce/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_20px_rgba(45,90,45,0.06)] backdrop-blur-md transition-transform duration-300 md:hidden',
+            'fixed inset-x-0 bottom-[var(--bandeau-cookies,0px)] z-50 border-t border-spruce/10 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_20px_rgb(var(--color-ombre)/0.06)] backdrop-blur-md transition-transform duration-300 md:hidden',
             barre && !isOpen ? 'translate-y-0' : 'translate-y-full'
           )}
         >
@@ -373,7 +373,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               type="button"
               onClick={reserver}
               disabled={lignesPanier.length === 0 || enCours !== null}
-              className="flex h-12 flex-1 items-center justify-center rounded-full bg-fresh px-5 text-[15px] font-semibold text-white transition-colors hover:bg-fresh-deep disabled:opacity-50"
+              className="flex h-12 flex-1 items-center justify-center rounded-full bg-achat px-5 text-[15px] font-semibold text-white survol-achat disabled:opacity-50"
             >
               {enCours === 'retrait' ? 'Réservation…' : 'Je réserve en boutique'}
             </button>

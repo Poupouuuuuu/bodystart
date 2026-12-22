@@ -1,5 +1,9 @@
 import type { Config } from 'tailwindcss'
 
+// Valeurs des jetons : variables CSS de src/styles/globals.css (canaux R V B,
+// pour que les opacités du type `bg-spruce/10` continuent de fonctionner).
+const jeton = (nom: string) => `rgb(var(--color-${nom}) / <alpha-value>)`
+
 const config: Config = {
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -7,33 +11,41 @@ const config: Config = {
     './src/app/**/*.{js,ts,jsx,tsx,mdx}',
   ],
   theme: {
+    // Coins droits partout, `rounded-full` compris. Un vrai rond (point de
+    // statut, pastille de nombre, bouton radio) s'écrit `rounded-rond`.
+    borderRadius: {
+      none: '0', sm: '0', DEFAULT: '0', md: '0', lg: '0', xl: '0', '2xl': '0', '3xl': '0', full: '0',
+      rond: '9999px',
+    },
     extend: {
       colors: {
         // ─── REDESIGN V2 — Palette source de verite ─────────────
         // cf. tech-specs/redesign-v2-direction-artistique.md §A.Palette
-        // Regle : vert JAMAIS en grande surface, surfaces claires dominantes.
+        // Refonte 2027 : noir et blanc, le vert (achat) reserve a l'achat.
         // Utilisation a-la-Tailwind : `bg-canvas`, `text-ink`, `bg-fresh`, etc.
+        // Les valeurs vivent dans src/styles/globals.css (`--color-*`), nulle part ailleurs.
 
         // Surfaces (cream + blanc)
-        canvas:  '#FAF8F3',  // fond principal page
+        canvas:  jeton('canvas'),  // fond principal page
         // 'card' n'est pas defini : utiliser `bg-white` (norme Tailwind)
 
-        // Verts (CTA + titres). JAMAIS de grande surface vert.
-        fresh:   '#3B7A3F',  // boutons / CTA, hover plus fonce
-        'fresh-deep': '#2F6433',  // hover des CTA fresh
-        spruce:  '#2D5A2D',  // titres forts, accents verts
-        sage:    '#EEF4EC',  // pastilles benefices, surfaces vert pale
+        // Boutons et titres : noirs. Le seul vert est celui de l'achat.
+        fresh:   jeton('fresh'),  // boutons, liens
+        'fresh-deep': jeton('fresh-deep'),  // leur survol
+        achat: jeton('achat'),  // boutons d'achat : ajouter, réserver, payer
+        'achat-deep': jeton('achat-deep'),  // hover des boutons d'achat
+        spruce:  jeton('spruce'),  // titres forts
+        sage:    jeton('sage'),  // fond des photos, aplats gris chaud
+        ligne:   jeton('ligne'),  // filets, contours
 
         // Textes
-        ink:     '#2A2A2A',  // texte courant
-        'ink-mute': '#6B6B66',  // texte secondaire (gris doux)
+        ink:     jeton('ink'),  // texte courant
+        'ink-mute': jeton('ink-mute'),  // texte secondaire (gris doux)
 
         // Accents contextuels (badges, alertes — limite a 1-2 elements/section)
-        mustard:     '#C9A227',  // best-seller, medaille
-        'mustard-ink': '#5C4A14',  // texte brun fonce sur fond mustard
-        // Assombri #B85C3E → #A44F33 (a11y sprint 4) : l'ancien tombait sous le
-        // seuil AA 4,5:1 en texte sur canvas / fonds terracotta/10.
-        terracotta:  '#A44F33',  // promo, stock bas, alerte
+        mustard:     jeton('mustard'),  // etoiles d'avis
+        'mustard-ink': jeton('mustard-ink'),
+        terracotta:  jeton('terracotta'),  // promo, stock bas, alerte
 
         // ─── V1 (DEPRECATED, conserve pour pages non-refondues) ──
         // A retirer au fur et a mesure que les pages migrent vers V2.
@@ -58,22 +70,18 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-inter)', 'system-ui', 'sans-serif'],
-        // PREMIUM V2 : Fraunces (serif variable) remplace Montserrat sur les
-        // ~240 usages de `font-display` du site — un seul point de changement.
-        // Repli Georgia (serif) et non system-ui : si la webfont tarde, le
-        // rendu reste un serif, pas un sans-serif (pas de saut de style).
-        display: ['var(--font-fraunces)', 'Georgia', 'Times New Roman', 'serif'],
+        // Une seule famille. `font-display` reste pour les ~240 usages du site ;
+        // le dessin condensé des titres vient de h1 et h2 (styles/globals.css).
+        sans: ['var(--font-archivo)', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        display: ['var(--font-archivo)', 'Helvetica Neue', 'Arial', 'sans-serif'],
       },
       boxShadow: {
-        // Ombres TEINTÉES vert-forêt (spruce #2D5A2D) au lieu du noir neutre :
-        // une ombre noire sur un fond crème « salit » l'image, une ombre teintée
-        // de la couleur d'ambiance se fond dans la page. C'est un des marqueurs
-        // les plus nets entre un rendu générique et un rendu soigné.
-        'soft': '0 1px 2px rgba(45,90,45,0.04), 0 2px 8px rgba(45,90,45,0.04)',
-        'card': '0 2px 4px rgba(45,90,45,0.04), 0 8px 24px -8px rgba(45,90,45,0.10)',
-        'lift': '0 4px 8px rgba(45,90,45,0.05), 0 16px 40px -12px rgba(45,90,45,0.16)',
-        'hero': '0 24px 70px -24px rgba(45,90,45,0.30)',
+        // Style à plat : une carte se détache par un filet, pas par une ombre.
+        // `hero` reste une vraie ombre, pour ce qui flotte au-dessus de la page.
+        'soft': 'none',
+        'card': '0 0 0 1px rgb(var(--color-ligne))',
+        'lift': '0 0 0 1px rgb(var(--color-ink))',
+        'hero': '0 24px 70px -24px rgb(var(--color-ombre) / 0.30)',
       },
       transitionTimingFunction: {
         // Sorties « spring-like » (decel forte) : le mouvement démarre vite et
@@ -86,9 +94,6 @@ const config: Config = {
         // utilisent `md:py-18` qui ne générait RIEN sans ce token — le rythme
         // vertical desktop voulu par la DA (72px) s'applique enfin.
         '18': '4.5rem',
-      },
-      borderRadius: {
-        '2xl': '16px',
       },
       animation: {
         'fade-in': 'fadeIn 0.5s ease-in-out',

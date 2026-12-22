@@ -7,8 +7,8 @@ import Footer from '@/components/layout/Footer'
 import CartDrawerLazy from '@/components/cart/CartDrawerLazy'
 import { getCollections } from '@/lib/shopify'
 import { apercuSaison, getSaison } from '@/lib/shopify/saison'
+import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
 import { indexPeriode, periodeServeur } from '@/lib/saison'
-import { decorSaison } from '@/components/saison/decors'
 import type { ShopifyCollection } from '@/lib/shopify/types'
 
 // Raccourcis vers les rayons les plus demandés : une 404 doit remettre le
@@ -48,22 +48,20 @@ export default async function NotFound() {
   } catch {
     // Shopify indisponible — navigation sans sous-menus
   }
-  const saison = await getSaison()
+  const [saison, carteCadeau] = await Promise.all([getSaison(), carteCadeauPubliee()])
   const apercu = await apercuSaison()
   const periodeRendue = periodeServeur(saison, new Date(), apercu)
-  const theme = periodeRendue?.theme ?? null
-  const decor = decorSaison(theme)
 
   return (
     <>
       {/* Header et Footer hors <Suspense> : visibles sans JS (cf. layout Nutrition). */}
-      {decor && <style>{decor.css}</style>}
       <Header
         collections={collections}
         saison={saison}
         rangServeur={indexPeriode(saison, periodeRendue)}
         apercu={apercu}
         previsualisation={process.env.VERCEL_ENV !== 'production'}
+        carteCadeau={carteCadeau}
       />
       <Suspense fallback={null}>
         <CartDrawerLazy />
@@ -111,17 +109,16 @@ export default async function NotFound() {
               </div>
             </div>
 
-            {/* « 404 » comme élément graphique : Fraunces avec WONK, vert très
-                pâle sur crème. Purement décoratif → aria-hidden. */}
+            {/* « 404 » en très grand, gris pâle. Purement décoratif → aria-hidden. */}
             <div className="order-1 select-none lg:order-2 lg:justify-self-end" aria-hidden="true">
-              <span className="display-hero block font-display text-[120px] font-extrabold leading-[0.85] tracking-tight text-spruce/[0.12] md:text-[200px] lg:text-[240px]">
+              <span className="titre-condense block text-[120px] font-extrabold leading-[0.85] tracking-tight text-spruce/[0.12] md:text-[200px] lg:text-[240px]">
                 404
               </span>
             </div>
           </div>
         </div>
       </main>
-      <Footer theme={theme} />
+      <Footer carteCadeau={carteCadeau} />
     </>
   )
 }

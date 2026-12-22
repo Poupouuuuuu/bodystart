@@ -4,13 +4,15 @@
 // 1. Lien avec ?variant=<ID numérique> (pubs dynamiques Meta, canal Facebook &
 //    Instagram, redirection de la boutique myshopify) : CETTE variante, même
 //    épuisée, pour montrer ce que la pub montrait.
-// 2. Sinon la première variante disponible (avant le 29/09/2026 : toujours la
-//    première, même épuisée ; YEAAH EAA s'ouvrait sur Fruit Punch en rupture
-//    alors que Tropical et Watermelon étaient en stock).
+// 2. Sinon la même variante que sur la carte produit (règle de l'utilisateur du
+//    22/12/2026, lib/choix-carte) : le parfum qui a le plus de formats en stock,
+//    dans son plus grand format en stock. Sans choix lisible, la première
+//    disponible (avant le 29/09/2026 : toujours la première, même épuisée).
 // Les packs gardent leur règle (pickInitialBundleVariant, lib/shopify/bundle) ;
 // seules leurs variantes complètes peuvent être choisies par ?variant=.
 
 import { formatPoids } from '@/lib/typo'
+import { construireChoix, gidVariante, varianteMontree, type VarianteBrute } from '@/lib/choix-carte'
 
 interface VariantLike {
   id: string
@@ -20,6 +22,17 @@ interface VariantLike {
 /** Première variante disponible, sinon la première (undefined si la liste est vide). */
 export function pickDefaultVariant<T extends VariantLike>(variants: T[]): T | undefined {
   return variants.find((v) => v.availableForSale) ?? variants[0]
+}
+
+/** Variante d'ouverture de la fiche, la même que sur la carte (hors packs). */
+export function pickOpeningVariant<T extends VarianteBrute & { id: string }>(
+  variants: T[],
+  imagePrincipale: string | null | undefined
+): T | undefined {
+  const choix = construireChoix(variants, { imagePrincipale })
+  const numero = choix && varianteMontree(choix, 0)
+  const montree = numero ? variants.find((v) => v.id === gidVariante(numero)) : undefined
+  return montree?.availableForSale ? montree : pickDefaultVariant(variants)
 }
 
 /**
@@ -69,8 +82,8 @@ const DEFAULT_TITLE = 'Default Title'
 /**
  * Choix affiché dans la barre d'achat fixe de la fiche (28/11/2026) : les
  * valeurs des options qui changent d'une variante à l'autre (saveur, format,
- * formule d'un pack comme « Jour »), dans l'ordre Shopify, séparées par « · »
- * et poids à la française (« Chocolat · 2,27 kg »). Une option qui a la même
+ * formule d'un pack comme « Jour »), dans l'ordre Shopify, séparées par une
+ * virgule et poids à la française (« Chocolat, 2,27 kg »). Une option qui a la même
  * valeur partout (format unique) n'apprend rien au client : elle est omise.
  * null pour un produit à variante unique. Sans selectedOptions, le titre
  * Shopify « Saveur / Format » sert de repli.
@@ -86,6 +99,6 @@ export function libelleVariante(variante: VariantOptions, variantes: VariantOpti
   } else {
     valeurs = variante.title.split(' / ').filter((t) => t && t !== DEFAULT_TITLE)
   }
-  const libelle = formatPoids(valeurs.map((v) => v.trim()).filter(Boolean).join(' · '))
+  const libelle = formatPoids(valeurs.map((v) => v.trim()).filter(Boolean).join(', '))
   return libelle || null
 }

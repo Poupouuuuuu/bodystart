@@ -40,7 +40,7 @@ export default function StoreCallV2() {
 
           {/* Devanture (photo du 28/11/2026, CDN Shopify) : pour reconnaître la
               boutique en arrivant. Portrait 3:4, chargement différé. */}
-          <div className="relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-[20px] shadow-card lg:max-w-none">
+          <div className="relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-2xl shadow-card lg:max-w-none">
             <Image
               src="https://cdn.shopify.com/s/files/1/1030/7679/0614/files/boutique-facade-enseigne-900x1200.jpg?v=1795830285"
               alt="Devanture de la boutique BodyStart Nutrition au 8 rue du Pont des Landes à Coignières, enseigne allumée au-dessus de la vitrine"

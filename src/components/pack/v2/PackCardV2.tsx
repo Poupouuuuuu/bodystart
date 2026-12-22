@@ -31,7 +31,7 @@ const FRANCO_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS / 100 // euros
  * Cf. tech-specs/redesign-v2-direction-artistique.md §B.Packs
  *
  * Hierarchie visuelle :
- *  - Image du pack sur fond bg-vegetal-800.webp (coherence catalogue/cross-sell).
+ *  - Image du pack sur fond gris (coherence catalogue/cross-sell).
  *  - Titre court, ligne benefice optionnelle (1-2 lignes max, depuis description).
  *  - Nombre de composants ("X produits inclus") deduit du metafield
  *    custom.composition (1 ligne = 1 produit, lignes vides ignorees).
@@ -103,12 +103,12 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
     <Link
       href={`/products/${product.handle}`}
       className={cn(
-        'carte-produit group flex overflow-hidden rounded-[20px] bg-white shadow-card transition-all duration-300 ease-out-expo hover:-translate-y-1.5 hover:shadow-lift',
+        'carte-produit group flex overflow-hidden rounded-2xl bg-white shadow-card transition-all duration-300 ease-out-expo hover:-translate-y-1.5 hover:shadow-lift',
         featured ? 'flex-col md:flex-row' : compact ? 'flex-row sm:flex-col' : 'flex-col'
       )}
     >
       {/* ─── Visuel ─── */}
-      {/* Image du pack sur fond végétal (cf. BundleComposite, partagé avec les
+      {/* Image du pack sur fond gris (cf. BundleComposite, partagé avec les
        * suggestions sous une fiche et la vignette panier). */}
       <div
         className={cn(
@@ -126,7 +126,7 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
             Épuisé
           </span>
         ) : hasSavings && (
-          <div className="absolute top-3 left-3 z-20 bg-mustard text-mustard-ink text-[11px] font-bold px-3 py-1.5 rounded-full shadow-sm">
+          <div className="absolute top-3 left-3 z-20 bg-ink px-2 py-1 text-[13px] font-semibold text-white">
             Économise {formatPrice({ amount: savingsAmount.toFixed(2), currencyCode: currency })}
           </div>
         )}

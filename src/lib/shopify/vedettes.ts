@@ -4,10 +4,11 @@
 // d'affaires sur 60 jours (ShopifyQL, Admin API, relues toutes les 6 heures).
 
 import { unstable_cache } from 'next/cache'
+import { plusVendus } from '@/lib/accueil-rayons'
 import { composerVedettes, lireVedettes } from '@/lib/vedettes'
 import type { ShopifyProduct } from './types'
 import { shopifyAdminFetch, shopifyFetch } from './client'
-import { getFeaturedProducts, withCardPrice } from './index'
+import { getFeaturedProducts, getProducts, withCardPrice } from './index'
 import { GET_PRODUITS_PAR_IDS, requeteProduitsParHandles } from './queries/products'
 
 const GET_VEDETTES = `query Vedettes { shop { metafield(namespace: "bodystart", key: "accueil_vedettes") { value } } }`
@@ -92,6 +93,24 @@ export async function getVedettesAccueil(places: number): Promise<ShopifyProduct
     const vedettes = await produitsParHandles(handles)
     const enStock = vedettes.filter((p) => p && p.availableForSale !== false).length
     return composerVedettes(vedettes, enStock >= places ? [] : await complement(), places)
+  } catch {
+    return []
+  }
+}
+
+/**
+ * « Les plus vendus » de l'accueil (règle dans lib/accueil-rayons), d'après le
+ * classement des ventes de Shopify, caisse comprise : le même que /products.
+ * Pas ShopifyQL : le 22/12/2026, la requête ne répondait pas avec le jeton du
+ * site. Liste vide si Shopify ne répond pas.
+ */
+export async function getPlusVendus(places: number): Promise<ShopifyProduct[]> {
+  try {
+    const [catalogue, vedettes] = await Promise.all([
+      getProducts({ first: 250, sortKey: 'BEST_SELLING' }),
+      handlesVedettes(),
+    ])
+    return plusVendus(catalogue.nodes, vedettes, places)
   } catch {
     return []
   }

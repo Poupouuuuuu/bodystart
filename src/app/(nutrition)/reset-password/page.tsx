@@ -49,7 +49,7 @@ export default async function ResetPasswordPage() {
           </p>
         </div>
 
-        <div className="rounded-[20px] bg-white p-8 shadow-card md:p-10">
+        <div className="rounded-2xl bg-white p-8 shadow-card md:p-10">
           {lien ? (
             <FormulaireNouveauMotDePasse activation={activation} />
           ) : (
