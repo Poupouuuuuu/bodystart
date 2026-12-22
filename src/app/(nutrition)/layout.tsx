@@ -1,3 +1,4 @@
+import ZonePrincipale from '@/components/layout/ZonePrincipale'
 import { Suspense } from 'react'
 
 // 15 min (19/10/2026, mode saison) : le texte du bandeau suit le metafield
@@ -113,7 +114,7 @@ export default async function NutritionLayout({ children }: { children: React.Re
       <Suspense fallback={null}>
         <CartDrawerLazy />
       </Suspense>
-      <main id="main" className="flex-1">{children}</main>
+      <ZonePrincipale className="flex-1">{children}</ZonePrincipale>
       <Footer theme={themeServeur} carteCadeau={carteCadeau} />
       <BackToTop />
     </>
