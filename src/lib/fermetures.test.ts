@@ -8,6 +8,8 @@ import {
   envoiFetesActif,
   estJourFerme,
   horairesFetesActifs,
+  resumeFetesActif,
+  RESUMES_FETES,
   horairesSpeciauxJsonLd,
   joursSpeciauxAVenir,
   periodesAnnonce,
@@ -202,6 +204,16 @@ describe('fêtes 2026 : statut, JSON-LD, dates limites, horaires', () => {
     expect(envoiFetesActif(new Date('2026-12-27T23:00:01Z'))).toBeNull()
     expect(horairesFetesActifs(new Date('2027-01-02T22:59:00Z'))?.lignes).toHaveLength(5)
     expect(horairesFetesActifs(new Date('2027-01-02T23:00:01Z'))).toBeNull()
+  })
+
+  it('pied de page : tous les jours fermés et le 24/12, puis seulement les dates à venir', () => {
+    const lire = (iso: string) => resumeFetesActif(new Date(iso))?.replace(/\u00a0/g, ' ') ?? null
+    expect(lire('2026-12-22T10:00:00Z')).toBe("Fêtes : fermé du 25 au 27/12, le 31/12 et le 01/01 ; le 24/12 jusqu'à 16 h, horaires ici")
+    expect(lire('2026-12-24T14:59:00Z')).toMatch(/le 24\/12 jusqu'à 16 h/)
+    expect(lire('2026-12-24T15:00:01Z')).toBe("Fêtes : fermé jusqu'au 27/12, le 31/12 et le 01/01, horaires ici")
+    expect(lire('2026-12-28T10:00:00Z')).toBe('Fêtes : fermé le 31/12 et le 01/01, horaires ici')
+    expect(lire('2027-01-02T09:00:00Z')).toBeNull()
+    for (const r of RESUMES_FETES) expect(r.texte).not.toMatch(/[–—]/)
   })
 })
 

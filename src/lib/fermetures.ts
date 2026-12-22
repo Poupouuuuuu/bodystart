@@ -123,6 +123,25 @@ export const HORAIRES_FETES = {
 }
 
 /**
+ * Résumé des fêtes du pied de page (lien vers /stores#horaires-fetes) : chaque
+ * phrase ne cite que les dates encore à venir. Planning du 02/12/2026.
+ */
+export const RESUMES_FETES: { jusqua: string; texte: string }[] = [
+  {
+    jusqua: '2026-12-24T14:59:59.000Z', // 24/12 à 16 h
+    texte: `Fêtes${NBSP}: fermé du 25 au 27/12, le 31/12 et le 01/01${NBSP}; le 24/12 jusqu'à 16${NBSP}h, horaires ici`,
+  },
+  {
+    jusqua: '2026-12-27T22:59:59.000Z', // 27/12, 23 h 59 59
+    texte: `Fêtes${NBSP}: fermé jusqu'au 27/12, le 31/12 et le 01/01, horaires ici`,
+  },
+  {
+    jusqua: '2027-01-01T22:59:59.000Z', // 01/01, 23 h 59 59
+    texte: `Fêtes${NBSP}: fermé le 31/12 et le 01/01, horaires ici`,
+  },
+]
+
+/**
  * Couleurs sobres du bandeau d'annonce : fond sage, texte et liseré spruce
  * (design system : jamais de bandeau vert plein). Contraste 7,2:1.
  */
@@ -201,6 +220,11 @@ export function envoiFetesActif(now: Date): string | null {
 /** Horaires des fêtes à afficher à `now`, ou null après le 02/01 au soir. */
 export function horairesFetesActifs(now: Date): typeof HORAIRES_FETES | null {
   return now.getTime() <= Date.parse(HORAIRES_FETES.jusqua) + 999 ? HORAIRES_FETES : null
+}
+
+/** Phrase des fêtes du pied de page à `now`, ou null une fois le 01/01 passé. */
+export function resumeFetesActif(now: Date): string | null {
+  return RESUMES_FETES.find((r) => now.getTime() <= Date.parse(r.jusqua) + 999)?.texte ?? null
 }
 
 /**
