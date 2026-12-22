@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
       referredByCode,
       source: 'online',
     })
-    // Réponse unique, sans dire pourquoi (texte affiché : EnrollmentBlock).
+    // Réponse unique, sans dire pourquoi (texte affiché : ActiverCagnotte).
     if (!result) return NextResponse.json({ error: 'phone_refused' }, { status: 409 })
 
     // Le code BS-XXXXX retourné doit être UTILISABLE au checkout : on crée le
