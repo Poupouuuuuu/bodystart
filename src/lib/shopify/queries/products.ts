@@ -8,6 +8,8 @@ export const PRODUCT_CARD_FRAGMENT = `
     tags
     vendor
     productType
+    # Carte cadeau : hors blocs automatiques, choix du montant sur la fiche (lib/carte-cadeau).
+    isGiftCard
     availableForSale
     # createdAt : sert au tri client « Nouveautés » de /products (le fetch
     # serveur est en BEST_SELLING, l'ordre de création n'y est plus implicite)
@@ -152,6 +154,7 @@ export const GET_PRODUCT_BY_HANDLE = `
       tags
       vendor
       productType
+      isGiftCard
       seo {
         title
         description
@@ -282,6 +285,7 @@ const CHAMPS_CARTE_ACCUEIL = `
         tags
         vendor
         productType
+        isGiftCard
         availableForSale
         # Pastille « Nouveau », format et parfums des cartes (cf. PRODUCT_CARD_FRAGMENT).
         createdAt

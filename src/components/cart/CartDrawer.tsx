@@ -28,6 +28,7 @@ import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import SuggestionPalier from './SuggestionPalier'
 import { choisirSuggestion } from '@/lib/paliers/suggestion'
+import { PHRASE_CODE_CARTE, estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import TitrePanierVide from '@/components/saison/PanierVideSaison'
 import { gaBeginCheckout } from '@/lib/analytics'
 
@@ -139,6 +140,27 @@ export default function CartDrawer() {
     setIsClickAndCollect(cartClickAndCollect)
   }, [cartClickAndCollect])
 
+  // Panier de cartes cadeaux seulement : rien à livrer ni à retirer (code
+  // envoyé par e-mail). Le choix livraison / retrait et le point relais sont
+  // masqués, et ce qui était déjà choisi est retiré de la commande : sinon la
+  // boutique recevrait une carte marquée « retrait » ou « point relais ».
+  const carteSeule = panierCarteSeule(cart)
+  const modeAEffacer = carteSeule && (cartClickAndCollect || !!relayPickup)
+  useEffect(() => {
+    if (!modeAEffacer) return
+    setCartAttributes(
+      [
+        { key: '__click_and_collect', value: 'false' },
+        { key: 'pickup_location_id', value: '' },
+      ],
+      { remove: RELAY_ATTRIBUTE_KEYS }
+    ).catch(() => {
+      /* message déjà affiché par setCartAttributes ; le paiement reste possible */
+    })
+    // setCartAttributes change à chaque panier : seul le passage à « à effacer » compte.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modeAEffacer])
+
   // Paliers cadeaux (métachamp bodystart.paliers_cadeaux) : barre de
   // progression + lignes cadeaux tenues à jour. Masqué si /api/paliers échoue.
   const cadeaux = useCadeaux({ retraitBoutique: isClickAndCollect })
@@ -235,7 +257,8 @@ export default function CartDrawer() {
   const items = cart?.lines?.nodes ?? []
   const isEmpty = items.length === 0
 
-  const subtotalAmount = parseFloat(cart?.cost?.subtotalAmount?.amount ?? '0')
+  // Livraison offerte : cartes cadeaux hors du compte, comme chez Shopify.
+  const subtotalAmount = sousTotalHorsCarte(cart)
   const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotalAmount)
   const freeShippingProgress = Math.min(100, (subtotalAmount / FREE_SHIPPING_THRESHOLD) * 100)
   const hasFreeShipping = subtotalAmount >= FREE_SHIPPING_THRESHOLD
@@ -246,7 +269,7 @@ export default function CartDrawer() {
   // alourdir le tiroir. Recalculé quand le panier change → un produit ajouté
   // via le cross-sell disparaît aussitôt de la liste.
   const cartHandles = new Set(items.map((i) => i.merchandise.product.handle))
-  const takenFamilies = new Set<Family>(items.map((i) => familyOf(i.merchandise.product)))
+  const takenFamilies = new Set<Family>(items.filter((i) => !estLigneCarte(i)).map((i) => familyOf(i.merchandise.product)))
   // Jamais à plein prix un cadeau d'un palier atteint (créatine de la Black Week, 21/11/2026).
   const cadeauxAtteints = new Set(
     cadeaux.etat.etats
@@ -403,7 +426,7 @@ export default function CartDrawer() {
             {/* ─── Zone scrollable (flex-1 min-h-0) : barre livraison + articles + cagnotte ─── */}
             <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
               {/* Paliers cadeaux (dont la livraison offerte) ; à défaut, l'ancienne barre livraison seule */}
-              {cadeaux.visible ? (
+              {carteSeule ? null : cadeaux.visible ? (
                 <PaliersCadeaux etat={cadeaux.etat} onAjouter={cadeaux.ajouterCadeau}>
                   {suggestion && (
                     <SuggestionPalier
@@ -604,6 +627,8 @@ export default function CartDrawer() {
                           </label>
                         )}
                       </div>
+                    ) : estLigneCarte(item) ? (
+                      <p className="pt-3 text-[12px] font-medium text-ink-mute">Une carte cadeau par commande</p>
                     ) : (
                     <div className="pt-3">
                       {/* Quantité pill */}
@@ -653,7 +678,7 @@ export default function CartDrawer() {
               {cart && (
                 <div className="px-5 pb-6 sm:px-8">
                   {/* ─── Toggle Livraison / Click & Collect ─── */}
-                  {activeStore && (
+                  {activeStore && !carteSeule && (
                     <div className="flex bg-white p-1 rounded-xl mb-4 border border-spruce/10">
                 {/* disabled pendant la mutation : un double-tap rapide lançait
                     deux mises à jour d'attributs entrelacées */}
@@ -688,7 +713,7 @@ export default function CartDrawer() {
             )}
 
             {/* Dates limites de Noël (lib/fermetures) : sous le choix livraison / retrait, retirées seules. */}
-            <DatesLimitesNoel compact lignes={datesLimitesActives(new Date())} className="mb-4" />
+            {!carteSeule && <DatesLimitesNoel compact lignes={datesLimitesActives(new Date())} className="mb-4" />}
 
             {/* Point relais Mondial Relay (livraison uniquement, FACULTATIF).
                 Au-dessus du sous-total depuis le 16/10/2026 : plus bas, sous la
@@ -696,7 +721,7 @@ export default function CartDrawer() {
                 commande Mondial Relay du site (#1954) est partie sans relais.
                 Rappel sous le bouton de paiement tant qu'aucun relais n'est
                 choisi (RAPPEL_RELAIS_ID). */}
-            {!isClickAndCollect && (
+            {!isClickAndCollect && !carteSeule && (
               <div id={RAPPEL_RELAIS_ID} className="scroll-mt-4">
                 <RelayPickupBlock />
               </div>
@@ -714,7 +739,7 @@ export default function CartDrawer() {
               <div className="flex justify-between text-[13px] text-ink-mute font-medium">
                 <span>Livraison</span>
                 <span className="font-semibold text-ink">
-                  {isClickAndCollect ? 'Gratuit' : 'Calculée à l\'étape suivante'}
+                  {carteSeule ? 'Par e-mail' : isClickAndCollect ? 'Gratuit' : 'Calculée à l\'étape suivante'}
                 </span>
               </div>
               {/* Remises (cagnotte LY-, code parrain…) — visible AUSSI sur
@@ -877,10 +902,16 @@ export default function CartDrawer() {
                 }}
                 className="press flex h-14 w-full items-center justify-center rounded-full bg-fresh text-[14px] font-semibold text-white shadow-card hover:bg-fresh-deep hover:shadow-lift"
               >
-                {isClickAndCollect ? 'Valider le retrait' : 'Paiement sécurisé'}
+                {isClickAndCollect && !carteSeule ? 'Valider le retrait' : 'Paiement sécurisé'}
               </a>
+              {/* Aucun champ de code sur le site : une carte se tape au paiement
+                  Shopify. Masquée sur un panier de carte seule (une carte cadeau
+                  n'en paie pas une autre). */}
+              {!carteSeule && (
+                <p className="-my-1 text-center text-[12px] font-medium text-ink-mute">{PHRASE_CODE_CARTE}</p>
+              )}
               {/* Rappel du point relais (facultatif, ne bloque jamais le paiement) */}
-              {!isClickAndCollect && !relayPickup && (
+              {!isClickAndCollect && !relayPickup && !carteSeule && (
                 <p className="-my-1.5 text-center text-[12px] font-medium text-ink-mute">
                   Livraison en point relais ?{' '}
                   <button
@@ -898,9 +929,11 @@ export default function CartDrawer() {
                 <span className="inline-flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-spruce" /> Paiement sécurisé
                 </span>
-                <span className="inline-flex items-center gap-1">
-                  <RotateCcw className="w-3.5 h-3.5 text-spruce" /> Retour sous 14 j
-                </span>
+                {!carteSeule && (
+                  <span className="inline-flex items-center gap-1">
+                    <RotateCcw className="w-3.5 h-3.5 text-spruce" /> Retour sous 14 j
+                  </span>
+                )}
                 <span className="inline-flex items-center gap-1">
                   <Store className="w-3.5 h-3.5 text-spruce" /> Boutique à Coignières
                 </span>

@@ -17,8 +17,8 @@
  *   - ajout rapide, bouton à part (aucun lien imbriqué) : une variante →
  *     ajout direct (le tiroir panier s'ouvre) ; plusieurs → feuille de choix
  *     chargée au premier appui (next/dynamic) ; pack ou coffret à plusieurs
- *     variantes → la fiche, seule à savoir composer un pack ; épuisé → la
- *     fiche (alerte de retour).
+ *     variantes → la fiche, seule à savoir composer un pack ; carte cadeau →
+ *     la fiche (choix du montant) ; épuisé → la fiche (alerte de retour).
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -32,6 +32,7 @@ import { productSubtitle } from '@/lib/product-subtitle'
 import { cardPriceOf } from '@/lib/product-price'
 import { altImage, altProduit } from '@/lib/alt-produit'
 import { ligneDetailsCarte, stockBasCarte } from '@/lib/carte-produit'
+import { estCarteCadeau } from '@/lib/carte-cadeau'
 import { chargerProduitAjout } from '@/components/product/ajout-rapide/donnees'
 
 // Chargée au premier appui sur « Choisir » : rien dans le JS initial.
@@ -107,7 +108,9 @@ export function ProductCardShop({
   const plusieurs = variantes.length > 1
   // Pack à plusieurs variantes : la fiche (formules, composants) ; un pack à
   // une seule variante s'ajoute comme sur sa fiche.
-  const versLaFiche = soldOut || (plusieurs && estCompose(product)) || (!plusieurs && !variant?.availableForSale)
+  // Carte cadeau : le montant se choisit sur sa fiche (la feuille parle de parfum, de stock et de livraison).
+  const carteCadeau = estCarteCadeau(product)
+  const versLaFiche = soldOut || carteCadeau || (plusieurs && estCompose(product)) || (!plusieurs && !variant?.availableForSale)
 
   // Vrai libellé de catégorie (collection, sinon productType, sinon rien).
   const categoryLabel = product.collections?.nodes?.[0]?.title ?? product.productType ?? null
@@ -313,11 +316,13 @@ export function ProductCardShop({
               aria-label={
                 soldOut || !variant?.availableForSale
                   ? `${product.title} épuisé : voir la fiche pour être prévenu du retour`
-                  : `Composer ${product.title} sur sa fiche`
+                  : carteCadeau
+                    ? `Choisir le montant de ${product.title}`
+                    : `Composer ${product.title} sur sa fiche`
               }
               className="press inline-flex h-11 w-full items-center justify-center rounded-full border border-spruce/20 text-[14px] font-semibold text-spruce transition-colors hover:border-spruce/50 hover:bg-spruce/5"
             >
-              {soldOut || !variant?.availableForSale ? 'M’alerter' : 'Composer'}
+              {soldOut || !variant?.availableForSale ? 'M’alerter' : carteCadeau ? 'Choisir' : 'Composer'}
             </Link>
           ) : (
             <button

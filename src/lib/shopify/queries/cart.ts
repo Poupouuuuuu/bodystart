@@ -32,6 +32,7 @@ const CART_FRAGMENT = `
               handle
               title
               productType
+              isGiftCard
               tags
               featuredImage {
                 url

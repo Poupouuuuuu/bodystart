@@ -70,6 +70,8 @@ export interface ShopifyProduct {
   tags: string[]
   vendor: string
   productType: string
+  /** Carte cadeau Shopify (lib/carte-cadeau). Absent des listes quand c'est faux. */
+  isGiftCard?: boolean
   // Agrégat Storefront : true si AU MOINS une variante est disponible.
   // false = toutes les variantes épuisées → badge « Épuisé » sur les cartes.
   availableForSale?: boolean
@@ -154,6 +156,8 @@ export interface CartItem {
       /** Famille du produit (suggestions du panier, cf. lib/merchandising). */
       productType?: string
       tags?: string[]
+      /** Carte cadeau Shopify : une par commande, hors livraison (lib/carte-cadeau). */
+      isGiftCard?: boolean
       featuredImage: ShopifyImage | null
     }
     price: ShopifyMoney

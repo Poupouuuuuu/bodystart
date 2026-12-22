@@ -49,6 +49,9 @@ describe('composerVedettes', () => {
     ]
     expect(handles(composerVedettes([p('a')], complement, 3))).toEqual(['a', 'gainer', 'omega'])
   })
+  it('carte cadeau : pas dans le complément, même bien vendue en caisse', () => {
+    expect(eligibleComplement({ ...p('carte', { type: '', prix: 25 }), isGiftCard: true })).toBe(false)
+  })
   it('seuil de prix inclus à 20 €', () => {
     expect(eligibleComplement(p('x', { prix: 20 }))).toBe(true)
     expect(eligibleComplement(p('x', { prix: 19.99 }))).toBe(false)

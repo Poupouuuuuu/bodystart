@@ -8,18 +8,21 @@ import { createElement } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, waitFor, act } from '@testing-library/react'
 
-const { getCart, updateCartAttributes, createCart, addToCart, toastMock } = vi.hoisted(() => ({
+const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock } = vi.hoisted(() => ({
   getCart: vi.fn(),
   updateCartAttributes: vi.fn(),
   createCart: vi.fn(),
   addToCart: vi.fn(),
+  updateCartLine: vi.fn(),
+  removeFromCart: vi.fn(),
+  gaAddToCart: vi.fn(),
   toastMock: { success: vi.fn(), error: vi.fn(), info: vi.fn() },
 }))
 vi.mock('@/lib/shopify', () => ({
   createCart: (...a: unknown[]) => createCart(...a),
   addToCart: (...a: unknown[]) => addToCart(...a),
-  updateCartLine: vi.fn(),
-  removeFromCart: vi.fn(),
+  updateCartLine: (...a: unknown[]) => updateCartLine(...a),
+  removeFromCart: (...a: unknown[]) => removeFromCart(...a),
   getCart: (...a: unknown[]) => getCart(...a),
   updateCartAttributes: (...a: unknown[]) => updateCartAttributes(...a),
   updateCartDiscountCodes: vi.fn(),
@@ -28,7 +31,7 @@ vi.mock('@/lib/shopify', () => ({
 vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => ({ customer: null }) }))
 vi.mock('@/lib/shopify/customer', () => ({ getStoredToken: () => null }))
 vi.mock('@/lib/toast', () => ({ toast: toastMock }))
-vi.mock('@/lib/analytics', () => ({ gaAddToCart: vi.fn() }))
+vi.mock('@/lib/analytics', () => ({ gaAddToCart: (...a: unknown[]) => gaAddToCart(...a) }))
 vi.mock('@/lib/meta-pixel', () => ({ metaAddToCart: vi.fn() }))
 
 import { CartProvider, useCartContext } from './CartContext'
@@ -53,6 +56,9 @@ beforeEach(() => {
   getCart.mockReset()
   createCart.mockReset()
   addToCart.mockReset()
+  updateCartLine.mockReset()
+  removeFromCart.mockReset()
+  gaAddToCart.mockReset()
   Object.values(toastMock).forEach((f) => f.mockReset())
   updateCartAttributes.mockReset().mockImplementation(async (_id: string, attrs: { key: string; value: string }[]) => cart(attrs))
 })
@@ -185,5 +191,104 @@ describe('addItem : on ne perd jamais le panier du client', () => {
     expect(createCart).not.toHaveBeenCalled()
     expect(toastMock.success).not.toHaveBeenCalled()
     expect(toastMock.error).toHaveBeenCalledWith("Cet article n'est plus disponible à la vente.", expect.anything())
+  })
+})
+
+describe('carte cadeau : une seule par commande', () => {
+  const C25 = 'gid://shopify/ProductVariant/25'
+  const C100 = 'gid://shopify/ProductVariant/100'
+  type Ligne = { id: string; m: string; prix: string; quantity?: number; carte?: boolean }
+  const panier = (lignes: Ligne[]) => ({
+    ...cart([]),
+    lines: {
+      nodes: lignes.map((l) => ({
+        id: l.id,
+        quantity: l.quantity ?? 1,
+        merchandise: {
+          id: l.m,
+          title: l.prix,
+          product: { id: 'p', handle: 'p', title: 'P', isGiftCard: l.carte ?? true },
+          price: { amount: l.prix, currencyCode: 'EUR' },
+        },
+      })),
+    },
+  })
+  const ouvrir = async (initial: unknown) => {
+    getCart.mockResolvedValue(initial)
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1'))
+  }
+  const ajouter = async (id: string) => {
+    let ok: boolean | undefined
+    await act(async () => {
+      ok = await ctx!.addItem(id, 1)
+    })
+    return ok
+  }
+
+  it('un autre montant remplace la carte du panier, et on le dit', async () => {
+    await ouvrir(panier([{ id: 'L1', m: C100, prix: '100' }]))
+    addToCart.mockResolvedValue({
+      cart: panier([{ id: 'L1', m: C100, prix: '100' }, { id: 'L2', m: C25, prix: '25' }]),
+      userErrors: [],
+      warnings: [],
+    })
+    removeFromCart.mockResolvedValue(panier([{ id: 'L2', m: C25, prix: '25' }]))
+    expect(await ajouter(C25)).toBe(true)
+    expect(removeFromCart).toHaveBeenCalledWith('gid://shopify/Cart/1', ['L1'])
+    expect(updateCartLine).not.toHaveBeenCalled()
+    expect(ctx!.cart?.lines.nodes.map((l) => l.merchandise.id)).toEqual([C25])
+    expect(toastMock.info).toHaveBeenCalledWith(
+      'Une seule carte cadeau par commande\u00a0: la nouvelle remplace l’ancienne.',
+      expect.anything()
+    )
+  })
+
+  it('la même carte ajoutée deux fois reste à 1, sans nouvel ajout compté', async () => {
+    await ouvrir(panier([{ id: 'L1', m: C25, prix: '25' }]))
+    addToCart.mockResolvedValue({ cart: panier([{ id: 'L1', m: C25, prix: '25', quantity: 2 }]), userErrors: [], warnings: [] })
+    updateCartLine.mockResolvedValue({ cart: panier([{ id: 'L1', m: C25, prix: '25' }]), userErrors: [] })
+    expect(await ajouter(C25)).toBe(true)
+    expect(updateCartLine).toHaveBeenCalledWith('gid://shopify/Cart/1', [{ id: 'L1', quantity: 1 }])
+    expect(ctx!.cart?.lines.nodes[0].quantity).toBe(1)
+    expect(gaAddToCart).not.toHaveBeenCalled()
+    expect(toastMock.info).toHaveBeenCalledWith(
+      'Cette carte cadeau est déjà dans ton panier (une seule par commande).',
+      expect.anything()
+    )
+  })
+
+  it('un produit ajouté à côté de la carte : rien n’est retiré', async () => {
+    await ouvrir(panier([{ id: 'L1', m: C25, prix: '25' }]))
+    addToCart.mockResolvedValue({
+      cart: panier([{ id: 'L1', m: C25, prix: '25' }, { id: 'L2', m: V, prix: '30', carte: false }]),
+      userErrors: [],
+      warnings: [],
+    })
+    expect(await ajouter(V)).toBe(true)
+    expect(removeFromCart).not.toHaveBeenCalled()
+    expect(updateCartLine).not.toHaveBeenCalled()
+    expect(ctx!.cart?.lines.nodes).toHaveLength(2)
+    expect(gaAddToCart).toHaveBeenCalledTimes(1)
+  })
+
+  it('retrait en échec : le panier de Shopify est gardé tel quel, rien n’est annoncé comme remplacé', async () => {
+    await ouvrir(panier([{ id: 'L1', m: C100, prix: '100' }]))
+    addToCart.mockResolvedValue({
+      cart: panier([{ id: 'L1', m: C100, prix: '100' }, { id: 'L2', m: C25, prix: '25' }]),
+      userErrors: [],
+      warnings: [],
+    })
+    removeFromCart.mockRejectedValue(new TypeError('Failed to fetch'))
+    expect(await ajouter(C25)).toBe(true)
+    expect(ctx!.cart?.lines.nodes).toHaveLength(2)
+    expect(toastMock.info).not.toHaveBeenCalled()
+  })
+
+  it('deux cartes déjà là à l’ouverture (autre onglet) : la plus chère est gardée', async () => {
+    removeFromCart.mockResolvedValue(panier([{ id: 'L1', m: C100, prix: '100' }]))
+    await ouvrir(panier([{ id: 'L1', m: C100, prix: '100' }, { id: 'L2', m: C25, prix: '25' }]))
+    await waitFor(() => expect(ctx!.cart?.lines.nodes).toHaveLength(1))
+    expect(removeFromCart).toHaveBeenCalledWith('gid://shopify/Cart/1', ['L2'])
   })
 })

@@ -11,6 +11,7 @@ import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
 import { CADEAU_ATTR, type ActionCadeau } from '@/lib/paliers'
 import { bilanAjout, issueErreurLevee, MESSAGES_PANIER, type BilanAjout } from '@/lib/panier-ajout'
+import { MESSAGES_CARTE_CADEAU, planUneCarte } from '@/lib/carte-cadeau'
 
 const CART_ID_KEY = 'body-start-cart-id'
 
@@ -40,6 +41,31 @@ function oublierIdPanier(id: string) {
 }
 
 type LignesAjout = { merchandiseId: string; quantity: number }[]
+
+/** Carte cadeau ajoutée alors qu'il y en avait une : remplacée, ou la même (déjà là). */
+type IssueCarte = 'remplacee' | 'dejaLa' | null
+
+/**
+ * Une seule carte cadeau par commande (lib/carte-cadeau) : retire les autres et
+ * ramène la quantité à 1. En échec, le panier est rendu tel quel : il reste
+ * juste, seulement avec une carte de trop, corrigée au prochain chargement.
+ */
+async function garderUneCarte(cart: ShopifyCart, ajoutes: string[] = []): Promise<{ cart: ShopifyCart; carte: IssueCarte }> {
+  const plan = planUneCarte(cart, ajoutes)
+  if (!plan) return { cart, carte: null }
+  let courant = cart
+  try {
+    if (plan.retirer.length > 0) courant = await removeFromCart(courant.id, plan.retirer)
+    if (plan.ramenerA1) {
+      const { cart: maj } = await updateCartLine(courant.id, [{ id: plan.ramenerA1, quantity: 1 }])
+      if (maj) courant = maj
+    }
+  } catch (err) {
+    console.warn('[cart] une seule carte cadeau, correction en échec :', err)
+    return { cart: courant, carte: null }
+  }
+  return { cart: courant, carte: plan.retirer.length > 0 ? 'remplacee' : 'dejaLa' }
+}
 
 /** GA4 add_to_cart et Meta AddToCart par ligne (chacun no-op sans son consentement). */
 function suivreAjout(cart: ShopifyCart, lines: LignesAjout) {
@@ -190,6 +216,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
           if (ajoutLanceRef.current) return
           if (c) {
             setCart(c)
+            // Plusieurs cartes cadeaux (autre onglet, correction coupée) : une seule gardée.
+            if (planUneCarte(c)) {
+              void garderUneCarte(c).then((r) => {
+                if (!ajoutLanceRef.current) setCart(r.cart)
+              })
+            }
             if (shouldReopen && (c.totalQuantity ?? 0) > 0) setIsOpen(true)
           } else {
             // Shopify ne connaît plus ce panier (expiré, payé ou supprimé).
@@ -241,7 +273,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
    * erreur passagère, lève sans toucher au panier ni à son identifiant.
    */
   const ajouterLignes = useCallback((lines: LignesAjout) => {
-    const run = async (): Promise<{ cart: ShopifyCart | null; bilan: BilanAjout; recree: boolean }> => {
+    const run = async (): Promise<{ cart: ShopifyCart | null; bilan: BilanAjout; recree: boolean; carte: IssueCarte }> => {
       ajoutLanceRef.current = true
       const avant = cartRef.current
       // Identifiant stocké même si le panier n'est pas encore chargé (4G
@@ -255,6 +287,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
         }
         return bilanAjout({ avant: base, apres: r.cart, demandes: lines, userErrors: r.userErrors, warnings: r.warnings })
       }
+      // Après le bilan (qui compte ce que Shopify a ajouté) : une seule carte cadeau gardée.
+      const finir = async (panier: ShopifyCart | null) => {
+        if (!panier) return { cart: null, carte: null }
+        const r = await garderUneCarte(panier, lines.map((l) => l.merchandiseId))
+        cartRef.current = r.cart
+        return r
+      }
 
       if (cartId) {
         let r: ResultatAjoutPanier
@@ -265,7 +304,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           r = { cart: null, userErrors: [{ field: ['cartId'], message: 'identifiant illisible' }], warnings: [] }
         }
         const bilan = appliquer(r, avant)
-        if (bilan.type !== 'panier-disparu') return { cart: r.cart, bilan, recree: false }
+        if (bilan.type !== 'panier-disparu') return { ...(await finir(r.cart)), bilan, recree: false }
         // Shopify ne connaît plus ce panier : on en ouvre un nouveau.
         oublierIdPanier(cartId)
         cartRef.current = null
@@ -275,7 +314,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       const r = await createCart(lines)
       const bilan = appliquer(r, null)
       return {
-        cart: r.cart,
+        ...(await finir(r.cart)),
         bilan: bilan.type === 'panier-disparu' ? { type: 'rien', message: MESSAGES_PANIER.refuseGenerique } : bilan,
         recree: Boolean(cartId),
       }
@@ -289,16 +328,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setIsLoading(true)
     try {
       const lines = [{ merchandiseId, quantity }]
-      const { cart: updatedCart, bilan, recree } = await ajouterLignes(lines)
+      const { cart: updatedCart, bilan, recree, carte } = await ajouterLignes(lines)
       if (updatedCart) setCart(updatedCart)
       if (!updatedCart || bilan.type === 'rien' || bilan.type === 'panier-disparu') {
         // false → les CTA n'affichent PAS « Ajouté ✓ ».
         toast.error(bilan.type === 'rien' ? bilan.message : MESSAGES_PANIER.refuseGenerique, { duration: 6000 })
         return false
       }
-      suivreAjout(updatedCart, lines)
+      // Carte cadeau déjà au panier : rien de plus acheté, rien à compter.
+      if (carte !== 'dejaLa') suivreAjout(updatedCart, lines)
       setIsOpen(true)
       if (bilan.type === 'partiel') toast.info(bilan.message, { icon: '⚠️', duration: 6000 })
+      else if (carte) toast.info(MESSAGES_CARTE_CADEAU[carte], { duration: 6000 })
       else if (recree) toast.success(MESSAGES_PANIER.panierRecree, { duration: 6000 })
       else toast.success('Produit ajouté au panier !')
       return true
