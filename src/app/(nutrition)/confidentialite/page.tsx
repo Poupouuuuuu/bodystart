@@ -99,7 +99,8 @@ export default function ConfidentialitePage() {
                 Si vous adhérez à la cagnotte, nous traitons votre numéro de téléphone, votre adresse e-mail si vous utilisez l&apos;espace client,
                 l&apos;historique de vos achats en boutique et en ligne, ainsi que le solde et les mouvements de votre cagnotte. Ces données servent
                 seulement à gérer votre cagnotte et votre niveau. Elles sont conservées tant que votre compte est actif, puis 3 ans après votre
-                dernier achat, et hébergées par nos prestataires (Shopify, Supabase, Vercel).
+                dernier achat&nbsp;; passé ce délai, votre nom, votre numéro et votre adresse e-mail sont effacés et seuls des montants anonymes
+                restent. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
               </p>
             </section>
           )}
