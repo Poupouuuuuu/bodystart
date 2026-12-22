@@ -111,6 +111,7 @@ export async function GET() {
     customer: {
       id: session.customer.id,
       firstName: session.customer.firstName,
+      phone: session.customer.phone,
       referralCode: session.customer.referralCode,
       loyaltyBalanceCents: session.customer.loyaltyBalanceCents,
       hasFirstPurchase: session.customer.hasFirstPurchase,

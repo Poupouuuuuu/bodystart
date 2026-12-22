@@ -3,6 +3,8 @@
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, type ResultatAjoutPanier } from '@/lib/shopify'
 import { useCustomer } from '@/context/CustomerContext'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
+import { lierPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
 import { RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type RelayPickup } from '@/lib/mondialRelay'
@@ -160,11 +162,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // Shopify ne peut pas lui envoyer de relance « panier abandonné » (seule
   // la relance « paiement abandonné », après saisie de l'email, marchait).
   // Idempotent : on ne rappelle l'API que si l'email du panier diffère.
-  const { customer } = useCustomer()
+  const { customer, lien } = useCustomer()
   const linkedRef = useRef<string>('')
+  // Connexion par code : le site rattache le panier côté serveur, le jeton
+  // n'est pas lisible ici. Un échec ne change rien au panier.
+  useEffect(() => {
+    if (!CONNEXION_PAR_CODE || !cart?.id || !lien) return
+    const key = `${cart.id}|${lien}`
+    if (linkedRef.current === key) return
+    linkedRef.current = key
+    lierPanier(cart.id, lien)
+      .then((c) => {
+        if (c && cartRef.current?.id === c.id) setCart(c)
+      })
+      .catch((err) => console.warn('[cart] non rattaché :', err))
+  }, [cart?.id, lien])
   useEffect(() => {
     const email = customer?.email
-    if (!cart?.id || !email) return
+    if (CONNEXION_PAR_CODE || !cart?.id || !email) return
     if (cart.buyerIdentity?.email === email) return
     const key = `${cart.id}|${email}`
     if (linkedRef.current === key) return

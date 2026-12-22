@@ -56,7 +56,9 @@ function buildContentSecurityPolicy() {
     'base-uri': ["'self'"],
     'object-src': ["'none'"],
     'frame-ancestors': ["'none'"],
-    'form-action': ["'self'"],
+    // shopify.com : la connexion par code envoie le formulaire de /login vers
+    // Shopify (le navigateur contrôle aussi la redirection).
+    'form-action': ["'self'", 'https://shopify.com'],
     'script-src': [
       "'self'",
       "'unsafe-inline'",

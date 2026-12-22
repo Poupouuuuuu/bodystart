@@ -25,7 +25,7 @@ export default function CarteCagnotte({
 }) {
   const active = etat.kind === 'enrolled'
   const solde = active ? etat.customer.loyaltyBalanceCents : 0
-  const numero = active ? numeroMasque(telephone) : null
+  const numero = active ? numeroMasque(etat.customer.phone ?? telephone) : null
   const reste = SEUIL_CENTS - solde
   return (
     <section

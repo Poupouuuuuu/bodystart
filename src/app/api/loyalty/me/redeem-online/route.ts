@@ -11,6 +11,7 @@
  */
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import { estApercu, refusApercu } from '@/lib/apercu'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
 import { executeRedeem } from '@/lib/loyalty/redeem-online-core'
@@ -42,6 +43,7 @@ const BodySchema = z.object({
 })
 
 export async function POST(req: NextRequest) {
+  if (estApercu()) return refusApercu()
   const session = await resolveLoyaltyForSession()
   if (session.state === 'logged_out') {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })

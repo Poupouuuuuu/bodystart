@@ -1,8 +1,10 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import { ArrowLeft } from 'lucide-react'
 import Image from '@/components/ui/Image'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { COOKIE_LIEN_COMPTE, lireLienCompte } from '@/lib/lien-compte'
 import { MESSAGES_COMPTE } from '@/lib/erreurs-compte'
 import FormulaireNouveauMotDePasse from './FormulaireNouveauMotDePasse'
@@ -21,6 +23,7 @@ export const metadata: Metadata = {
 }
 
 export default async function ResetPasswordPage() {
+  if (CONNEXION_PAR_CODE) redirect('/login')
   const lien = lireLienCompte((await cookies()).get(COOKIE_LIEN_COMPTE)?.value)
   const activation = lien?.type === 'activate'
 
