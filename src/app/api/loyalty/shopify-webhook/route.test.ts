@@ -22,7 +22,8 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
   },
 }))
 const essai = vi.hoisted(() => vi.fn(async () => false))
-vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai }))
+const dejaEssai = vi.hoisted(() => vi.fn(async () => false))
+vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai, commandeDEssai: dejaEssai }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: m.from }) }))
 vi.mock('@/lib/loyalty/finalize', () => ({ finalizeOrderLoyalty: m.finalize }))
@@ -187,6 +188,13 @@ describe('essai en caisse, cagnotte fermée', () => {
   it('vente de la fiche d’essai : nouveau moteur sans reprise des membres, l’ancien n’est pas appelé', async () => {
     essai.mockResolvedValueOnce(true)
     expect((await appeler(COMMANDE)).status).toBe(200)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
+    expect(m.finalize).not.toHaveBeenCalled()
+  })
+
+  it('vente déjà traitée par l’essai, renvoyée alors que l’étiquette n’est plus lisible : jamais l’ancien moteur en plus', async () => {
+    dejaEssai.mockResolvedValueOnce(true)
+    await appeler(COMMANDE)
     expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
     expect(m.finalize).not.toHaveBeenCalled()
   })

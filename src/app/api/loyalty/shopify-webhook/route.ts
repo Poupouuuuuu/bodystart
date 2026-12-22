@@ -38,7 +38,7 @@ import { spendAmbassadorCagnotte } from '@/lib/loyalty/ambassador-redemption'
 import { finalizeOrderLoyalty } from '@/lib/loyalty/finalize'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterCommandePayee } from '@/lib/fidelite/commande-payee'
-import { venteDEssai } from '@/lib/fidelite/essai'
+import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
 import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import {
@@ -214,7 +214,8 @@ export async function POST(req: Request) {
 
   // ─── Carte de fidélité : nouvelle cagnotte, seulement si elle est ouverte ───
   // Fermée : seulement pour la fiche d'essai (étiquette cagnotte-essai).
-  const essai = await venteDEssai(ambPayload)
+  // Vente renvoyée par Shopify : si l'essai l'a déjà traitée, elle y reste, même sans étiquette lisible.
+  const essai = (await venteDEssai(ambPayload)) || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
   if (moteurActif() || essai) {
     try {
       const moteur = await traiterCommandePayee(supabase, ambPayload, undefined, essai)

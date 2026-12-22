@@ -35,7 +35,7 @@ export async function venteDEssai(commande: { customer?: { id?: string | number 
   }
 }
 
-/** Commande déjà passée dans la nouvelle cagnotte pendant l'essai : ses remboursements la suivent. */
+/** Commande déjà passée dans la nouvelle cagnotte pendant l'essai : ses renvois et ses remboursements la suivent. */
 export async function commandeDEssai(base: () => SupabaseClient, orderRef: string): Promise<boolean> {
   if (!possible()) return false
   const { data, error } = await base().from('loyalty_order_outcomes').select('order_ref').eq('order_ref', orderRef).maybeSingle()
