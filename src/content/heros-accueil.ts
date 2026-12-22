@@ -14,10 +14,17 @@ import { GOOGLE_DIRECTIONS_URL, STORE } from '@/lib/store-info'
  * 62 % de la largeur et tient entre 7 % et 68 % de la hauteur : le cadrage est
  * le même pour toutes.
  *
- * La première n'a pas de dates : elle porte le H1, avec la requête visée
- * (« Compléments alimentaires et nutrition sportive à Coignières »), quel que
- * soit le titre. Contrôlé par heros-accueil.test.ts.
+ * Une image dont le produit est épuisé se cache seule (`stock`), et la suivante
+ * prend sa place. « Viens nous voir » n'a ni stock ni dates : il reste toujours
+ * une image. Contrôlé par heros-accueil.test.ts.
  */
+
+/**
+ * Fin du H1, sous le titre de la première image affichée, quelle qu'elle soit :
+ * la requête visée, mot pour mot.
+ */
+export const H1_ACCUEIL = 'Compléments alimentaires et nutrition sportive à Coignières.'
+
 export interface DiapoAccueil {
   cle: string
   large: string
@@ -25,13 +32,16 @@ export interface DiapoAccueil {
   alt: string
   /** Une ligne par entrée. */
   titre: string[]
-  /** Fin du H1, première image seulement. */
-  h1?: string
   texte: string
   /** Ajoute la ligne « Fêtes » de lib/fermetures, quand il y en a une. */
   fetes?: boolean
   /** Un ou deux boutons, le premier en blanc. */
   boutons: { label: string; href: string }[]
+  /**
+   * Ce qui doit être en vente pour montrer l'image : une fiche (au moins un
+   * parfum ou un format), ou une fiche au moins portant cette étiquette.
+   */
+  stock?: { fiche: string } | { etiquette: string }
   /** Heure de Paris, bornes incluses : « 2027-01-04 » ou « 2027-01-04 18:00 ». */
   du?: string
   au?: string
@@ -46,12 +56,12 @@ export const DIAPOS: DiapoAccueil[] = [
     telephone: '/accueil/heros-whey-tel.webp',
     alt: 'Pot de whey Protimuscle chocolat posé sur une pierre noire, avec du chocolat et du cacao',
     titre: ['Whey.', 'Créatine.', 'Gainers.'],
-    h1: 'Compléments alimentaires et nutrition sportive à Coignières.',
     texte: 'Retrait en boutique ou livraison.',
     boutons: [
       { label: 'Voir les produits', href: '/products' },
       { label: 'Aide-moi à choisir', href: '/conseil' },
     ],
+    stock: { fiche: 'whey-native-protimuscle' },
   },
   {
     cle: 'creatine',
@@ -62,6 +72,7 @@ export const DIAPOS: DiapoAccueil[] = [
     // Vérifié dans Shopify le 22/12/2026 : 130 pots en 90 jours, 24 pour la suivante.
     texte: 'Notre créatine la plus vendue : 500 g, 100 doses.',
     boutons: [{ label: 'Voir la créatine', href: '/products/dedicated-nutrition-micronized-creatine-monohydrate' }],
+    stock: { fiche: 'dedicated-nutrition-micronized-creatine-monohydrate' },
   },
   {
     cle: 'masse',
@@ -71,6 +82,7 @@ export const DIAPOS: DiapoAccueil[] = [
     titre: ['Prise', 'de masse.'],
     texte: 'Des gainers de 2,27 à 6,8 kg, pour ceux qui ont du mal à prendre du poids.',
     boutons: [{ label: 'Voir les gainers', href: '/products?cat=proteines&tag=gainer' }],
+    stock: { etiquette: 'gainer' },
   },
   {
     cle: 'collagene',
@@ -78,8 +90,10 @@ export const DIAPOS: DiapoAccueil[] = [
     telephone: '/accueil/heros-collagene-tel.webp',
     alt: 'Pot de collagène Osavi cerise-fraise posé sur une ardoise, avec des fraises',
     titre: ['Collagène.'],
-    texte: '20 g de collagène type I et III par dose. Cerise-fraise ou pomme.',
+    // Sans les parfums : le stock est bas, la phrase deviendrait fausse.
+    texte: '20 g de collagène type I et III par dose.',
     boutons: [{ label: 'Voir le collagène', href: '/products/collagene-hydrolyse-osavi-type-i-iii-poudre-660-g' }],
+    stock: { fiche: 'collagene-hydrolyse-osavi-type-i-iii-poudre-660-g' },
   },
   {
     cle: 'boutique',
@@ -112,4 +126,20 @@ function minuteDeParis(now: Date): string {
 export function diaposVisibles(now: Date, diapos: DiapoAccueil[] = DIAPOS): DiapoAccueil[] {
   const t = minuteDeParis(now)
   return diapos.filter((d) => (!d.du || t.slice(0, d.du.length) >= d.du) && (!d.au || t.slice(0, d.au.length) <= d.au))
+}
+
+type Fiche = { handle: string; tags: string[]; availableForSale?: boolean }
+
+/**
+ * Retire les images dont le produit est épuisé ou n'est plus sur le site. Sans
+ * catalogue (Shopify indisponible), on ne sait pas : elles restent toutes.
+ */
+export function diaposEnStock(diapos: DiapoAccueil[], catalogue: Fiche[]): DiapoAccueil[] {
+  if (catalogue.length === 0) return diapos
+  return diapos.filter(({ stock }) => {
+    if (!stock) return true
+    return catalogue.some(
+      (p) => p.availableForSale !== false && ('fiche' in stock ? p.handle === stock.fiche : p.tags.includes(stock.etiquette))
+    )
+  })
 }

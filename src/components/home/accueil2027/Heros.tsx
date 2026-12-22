@@ -1,6 +1,7 @@
-import { diaposVisibles } from '@/content/heros-accueil'
+import { diaposEnStock, diaposVisibles, H1_ACCUEIL } from '@/content/heros-accueil'
 import { resumeFetesActif } from '@/lib/fermetures'
 import { varianteLocale } from '@/lib/images'
+import type { ShopifyProduct } from '@/lib/shopify/types'
 import { frenchSpacing } from '@/lib/typo'
 import HerosCarrousel, { type DiapoRendue } from './HerosCarrousel'
 
@@ -19,14 +20,14 @@ import HerosCarrousel, { type DiapoRendue } from './HerosCarrousel'
 // un `sizes` au contenu inconnu d'un navigateur est ignoré en entier.
 const SIZES = 'max(100vw, min(256vh, 2496px))'
 
-export default function Heros() {
+export default function Heros({ catalogue }: { catalogue: ShopifyProduct[] }) {
   const maintenant = new Date()
   const fetes = resumeFetesActif(maintenant)
-  const diapos: DiapoRendue[] = diaposVisibles(maintenant).map((d) => ({
+  const diapos: DiapoRendue[] = diaposEnStock(diaposVisibles(maintenant), catalogue).map((d, i) => ({
     cle: d.cle,
     alt: d.alt,
     titre: d.titre,
-    h1: d.h1,
+    h1: i === 0 ? H1_ACCUEIL : undefined,
     texte: frenchSpacing(d.texte),
     fetes: d.fetes ? fetes : null,
     boutons: d.boutons,

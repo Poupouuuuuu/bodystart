@@ -1,16 +1,40 @@
 import { existsSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { IMAGES_LOCALES } from '@/lib/images-locales'
-import { DIAPOS, diaposVisibles, type DiapoAccueil } from './heros-accueil'
+import { DIAPOS, diaposEnStock, diaposVisibles, H1_ACCUEIL, type DiapoAccueil } from './heros-accueil'
 
 describe('images du haut de l’accueil', () => {
-  it('une à six images, la première sans dates et avec la requête visée dans le H1', () => {
+  it('une à six images, dont une toujours affichée, et la requête visée pour le H1', () => {
     expect(DIAPOS.length).toBeGreaterThan(0)
     expect(DIAPOS.length).toBeLessThanOrEqual(6)
-    expect(DIAPOS[0].du ?? DIAPOS[0].au).toBeUndefined()
-    expect(DIAPOS[0].h1).toBe('Compléments alimentaires et nutrition sportive à Coignières.')
-    expect(DIAPOS.slice(1).every((d) => d.h1 === undefined)).toBe(true)
+    expect(DIAPOS.filter((d) => !d.stock && !d.du && !d.au).map((d) => d.cle)).toContain('boutique')
+    expect(H1_ACCUEIL).toBe('Compléments alimentaires et nutrition sportive à Coignières.')
     expect(new Set(DIAPOS.map((d) => d.cle)).size).toBe(DIAPOS.length)
+  })
+
+  it('un bouton vers une fiche : l’image dépend du stock de cette fiche', () => {
+    for (const d of DIAPOS) {
+      const fiche = d.boutons.find((b) => b.href.startsWith('/products/'))?.href.slice('/products/'.length)
+      if (fiche) expect(d.stock, d.cle).toEqual({ fiche })
+    }
+  })
+
+  it('produit épuisé ou retiré : son image se cache, la boutique reste', () => {
+    const fiche = (handle: string, tags: string[] = [], availableForSale = true) => ({ handle, tags, availableForSale })
+    const plein = [
+      fiche('whey-native-protimuscle'),
+      fiche('dedicated-nutrition-micronized-creatine-monohydrate'),
+      fiche('mutant-mass', ['gainer'], false),
+      fiche('game-changer-mass-gainer-3-kg', ['gainer']),
+      fiche('collagene-hydrolyse-osavi-type-i-iii-poudre-660-g'),
+    ]
+    const cles = (c: typeof plein) => diaposEnStock(DIAPOS, c).map((d) => d.cle)
+    expect(cles(plein)).toEqual(['whey', 'creatine', 'masse', 'collagene', 'boutique'])
+    expect(cles(plein.map((p) => (p.handle.startsWith('whey') ? { ...p, availableForSale: false } : p)))[0]).toBe('creatine')
+    expect(cles(plein.slice(0, 3))).toEqual(['whey', 'creatine', 'boutique'])
+    expect(cles(plein.map((p) => ({ ...p, availableForSale: false })))).toEqual(['boutique'])
+    // Shopify indisponible : on ne cache rien.
+    expect(cles([])).toHaveLength(DIAPOS.length)
   })
 
   it('fichiers présents, tailles générées, textes complets et sans tiret long', () => {

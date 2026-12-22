@@ -10,6 +10,7 @@ import CoffretsNoelV3 from '@/components/home/v3/CoffretsNoelV3'
 import VuSurInstagramV3 from '@/components/home/v3/VuSurInstagramV3'
 import { getCoffrets, getProductByHandle } from '@/lib/shopify'
 import { carteCadeauPubliee } from '@/lib/shopify/carte-publiee'
+import { catalogueDuSite } from '@/lib/shopify/recherche'
 import { getPlusVendus } from '@/lib/shopify/vedettes'
 import { PAR_ONGLET } from '@/lib/accueil-rayons'
 import { coffretsVisibles, dateCoffrets } from '@/lib/coffrets'
@@ -71,15 +72,16 @@ export default async function HomePage({
 }) {
   // Produits rendus avec la page, SANS <Suspense> (en ISR, le streaming les
   // enverrait dans un bloc caché, invisible sans JS).
-  const [coffrets, produits, offres, montants] = await Promise.all([
+  const [coffrets, produits, offres, montants, catalogue] = await Promise.all([
     coffretsDuMoment(searchParams),
     getPlusVendus(PAR_ONGLET),
     offresDesCartes(),
     montantsCarteCadeau(),
+    catalogueDuSite().catch(() => []),
   ])
   return (
     <>
-      <Heros />
+      <Heros catalogue={catalogue} />
       {produits.length > 0 && <Ventes produits={produits} pastilles={pastillesDesProduits(offres, produits)} />}
       {/* Du 2/11 au 24/12 seulement. */}
       {coffrets.length > 0 && <CoffretsNoelV3 coffrets={coffrets} />}
