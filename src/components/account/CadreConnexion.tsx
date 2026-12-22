@@ -22,7 +22,7 @@ export default function CadreConnexion({ titre, children }: { titre: string; chi
             <br />
             ta cagnotte.
           </h1>
-          <p className="mt-3 max-w-[30ch] text-[17px] min-[901px]:text-[19px]">Le même compte sur le site et au comptoir.</p>
+          <p className="mt-3 max-w-[34ch] text-[17px] min-[901px]:text-[19px]">Tes commandes, tes adresses et ta cagnotte au même endroit.</p>
         </div>
       </div>
       <div className="flex flex-col justify-center py-4 min-[901px]:px-[clamp(20px,4vw,64px)] min-[901px]:py-10">

@@ -61,7 +61,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
       <h2 id="titre-cagnotte" className="text-[clamp(32px,3.8vw,50px)]">
         Active ta cagnotte
       </h2>
-      <p>Ton numéro de téléphone devient ta carte, sur le site et au comptoir.</p>
+      <p>Ton numéro de téléphone sert à retrouver ta cagnotte.</p>
       <div>
         <label htmlFor="cagnotte-tel" className="mb-2 block text-[15px] font-semibold">
           Ton numéro de mobile

@@ -11,7 +11,8 @@ const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), c
 /**
  * La carte noire : le solde à gauche (ou l'activation), les règles à droite.
  * La colonne de droite accueillera les niveaux quand la nouvelle cagnotte
- * ouvrira : rien ne les annonce avant (décision de Gestion, 22/12/2026).
+ * ouvrira : rien ne les annonce avant, et rien ne promet la cagnotte au
+ * comptoir (décision de Gestion, 22/12/2026).
  */
 export default function CarteCagnotte({
   etat,
@@ -101,7 +102,6 @@ export default function CarteCagnotte({
             </div>
           ))}
         </dl>
-        <p className="text-[15px] text-[#c9c7c2]">En boutique, donne ton numéro de téléphone. Ta carte, c&apos;est lui.</p>
       </div>
     </section>
   )

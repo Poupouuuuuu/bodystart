@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
 import CadreConnexion, { CHAMP_COMPTE, LIBELLE_COMPTE } from '@/components/account/CadreConnexion'
 import { useCustomer } from '@/context/CustomerContext'
-import { MESSAGES_COMPTE, messagesErreursInscription } from '@/lib/erreurs-compte'
+import { MESSAGES_COMPTE, MOT_DE_PASSE_MIN, messagesErreursInscription } from '@/lib/erreurs-compte'
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -34,8 +34,8 @@ export default function RegisterPage() {
     if (!emailRegex.test(form.email)) {
       validationErrors.push('Entre une adresse email valide.')
     }
-    if (form.password.length < 5) {
-      validationErrors.push('Le mot de passe doit contenir au moins 5 caractères.')
+    if (form.password.length < MOT_DE_PASSE_MIN) {
+      validationErrors.push(MESSAGES_COMPTE.motDePasseCourt)
     }
     if (validationErrors.length > 0) {
       setErrors(validationErrors)
@@ -108,14 +108,14 @@ export default function RegisterPage() {
         {champ('email', 'E-mail', { type: 'email', autoComplete: 'email', placeholder: 'toi@exemple.fr' })}
         <div>
           <label htmlFor="password" className={LIBELLE_COMPTE}>
-            Mot de passe <span className="font-normal text-ink-mute">(5 caractères au moins)</span>
+            Mot de passe <span className="font-normal text-ink-mute">({MOT_DE_PASSE_MIN} caractères au moins)</span>
           </label>
           <div className="relative">
             <input
               id="password"
               type={showPwd ? 'text' : 'password'}
               required
-              minLength={5}
+              minLength={MOT_DE_PASSE_MIN}
               autoComplete="new-password"
               className={`${CHAMP_COMPTE} pr-14`}
               value={form.password}

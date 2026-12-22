@@ -35,6 +35,8 @@ describe('carte de la cagnotte', () => {
   it('aucun taux ni niveau de la future cagnotte', () => {
     carte(enrolled(2850))
     expect(texte()).not.toMatch(/\b[345] %|niveau|31 décembre|bienvenue/i)
+    // La cagnotte n'est pas encore ouverte au comptoir.
+    expect(texte()).not.toMatch(/boutique|comptoir/i)
   })
 
   describe('activation', () => {

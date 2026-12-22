@@ -122,7 +122,6 @@ export default function LoginPage() {
         {[
           ['Tes commandes', 'Suivi et rachat en un clic'],
           ['Ta cagnotte', 'Utilisable dès 20\u00a0€'],
-          ['En boutique', 'Ton numéro suffit'],
         ].map(([quoi, texte]) => (
           <div key={quoi} className="flex justify-between gap-3.5 border-b border-ligne py-[13px] last:border-b-0">
             <dt>{quoi}</dt>
