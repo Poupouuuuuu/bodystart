@@ -34,7 +34,7 @@ interface Ligne {
 }
 type Action = 'valider' | 'refuser' | 'pause' | 'reprendre' | 'arreter'
 const ACTIONS: Record<Statut, [Action, string][]> = {
-  demande: [['valider', 'Valider et prévenir'], ['refuser', 'Refuser et effacer']],
+  demande: [['valider', 'Valider et prévenir'], ['refuser', 'Refuser et prévenir']],
   valide: [['valider', "Renvoyer l'e-mail"], ['arreter', 'Arrêter']],
   actif: [['pause', 'Mettre en pause'], ['arreter', 'Arrêter']],
   pause: [['reprendre', 'Relancer le code'], ['arreter', 'Arrêter']],
@@ -57,12 +57,12 @@ export default function PartenairesEquipe() {
   }, [])
   useEffect(() => void charger(), [charger])
 
-  async function envoyer(corps: object, cle: string): Promise<boolean> {
+  async function envoyer(corps: object, cle: string, sansEmail = 'Fiche validée, mais l’e-mail n’est pas parti. Renvoie-le.'): Promise<boolean> {
     setEnCours(cle)
     const res = await fetch(CHEMIN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corps) }).catch(() => null)
     const r = (await res?.json().catch(() => null)) as { error?: string; emailParti?: boolean } | null
     if (!res?.ok) toast.error(ERREURS[r?.error ?? ''] ?? 'Ça n’a pas marché. Réessaie dans un instant.')
-    else if (r?.emailParti === false) toast.error('Fiche validée, mais l’e-mail n’est pas parti. Renvoie-le.')
+    else if (r?.emailParti === false) toast.error(sansEmail)
     else toast.success('C’est fait')
     await charger()
     setEnCours(null)
@@ -73,7 +73,7 @@ export default function PartenairesEquipe() {
   function agir(l: Ligne, action: Action) {
     const cle = `${l.id}:${action}`
     if ((action === 'refuser' || action === 'arreter') && aConfirmer !== cle) return setAConfirmer(cle)
-    void envoyer({ action, id: l.id, ...(action === 'valider' && codes[l.id] ? { code: codes[l.id] } : {}) }, cle)
+    void envoyer({ action, id: l.id, ...(action === 'valider' && codes[l.id] ? { code: codes[l.id] } : {}) }, cle, action === 'refuser' ? `Demande effacée, mais l’e-mail n’est pas parti. Écris à ${l.email}.` : undefined)
   }
 
   async function creer(e: React.FormEvent<HTMLFormElement>) {

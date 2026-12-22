@@ -76,8 +76,8 @@ export async function POST(req: NextRequest) {
       return issue === 'creee' ? repondre({ ok: true }) : repondre({ error: 'email_connu' }, 409)
     }
     if (c.action === 'valider') return repondre({ ok: true, emailParti: await valider(client, c.id, c.code ? normaliserCode(c.code) : undefined) })
-    if (c.action === 'refuser') await refuser(client, c.id)
-    else if (c.action === 'reprendre') await reprendre(client, c.id)
+    if (c.action === 'refuser') return repondre({ ok: true, emailParti: await refuser(client, c.id) })
+    if (c.action === 'reprendre') await reprendre(client, c.id)
     else await suspendre(client, c.id, c.action === 'pause' ? 'pause' : 'arrete')
     return repondre({ ok: true })
   } catch (err) {

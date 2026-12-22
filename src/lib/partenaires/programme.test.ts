@@ -6,7 +6,7 @@ vi.mock('./emails', async (reel) => ({ ...(await reel<typeof import('./emails')>
 vi.mock('./ouverture', () => ({ get PARTENAIRES_OUVERTS() { return m.ouvert } }))
 vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: vi.fn(async () => 0) }))
 vi.mock('@/lib/fidelite/transactions-commande', () => ({ lireTransactionsCommande: vi.fn(async () => []) }))
-import { accepter, exportAnnuel, valider } from './programme'
+import { accepter, exportAnnuel, refuser, valider } from './programme'
 import { crediterVente, reprendreVente } from './ventes'
 
 const FICHE = { id: 'p1', statut: 'valide', prenom: 'Test', email: 't@exemple.invalid', code: 'CLUB', taux_min_bp: 500, correction_cents: 0, customer_id: null, shopify_discount_id: null }
@@ -16,9 +16,9 @@ function base(lignes: Record<string, unknown>, rpc: Record<string, unknown> = {}
   const client = {
     from: (t: string) => {
       const r: Record<string, unknown> = {}
-      for (const f of ['select', 'eq', 'in', 'limit', 'update', 'insert']) r[f] = () => r
+      for (const f of ['select', 'eq', 'in', 'limit', 'update', 'insert', 'delete']) r[f] = () => r
       r.maybeSingle = async () => ({ data: lignes[t] ?? null, error: null })
-      r.then = (ok: (v: unknown) => unknown) => ok({ data: [{ id: 'p1' }], error: null })
+      r.then = (ok: (v: unknown) => unknown) => ok({ data: [{ id: 'p1', prenom: 'Test', email: 't@exemple.invalid' }], error: null })
       return r
     },
     rpc: async (f: string, a: Record<string, unknown>) => (appels.push([f, a]), rpc[f] instanceof Error ? { data: null, error: rpc[f] } : { data: rpc[f], error: null }),
@@ -63,6 +63,13 @@ it('validation : dit si l’e-mail n’est pas parti', async () => {
   expect(await valider(base({ partenaires: { ...FICHE, statut: 'demande' } }).client, 'p1', 'CLUBX')).toBe(false)
   expect(m.envoyer.mock.calls[0][0].subject).toBe('Ton code BodyStart est prêt : CLUBX')
   await expect(valider(base({ partenaires: FICHE }).client, 'p1', 'CLUB10')).rejects.toThrow('code_refuse')
+})
+
+it('refus : la personne est prévenue, et l’équipe sait si l’e-mail n’est pas parti', async () => {
+  expect(await refuser(base({}).client, 'p1')).toBe(true)
+  expect(m.envoyer.mock.calls[0][0]).toMatchObject({ to: 't@exemple.invalid', subject: 'Ta demande de partenariat BodyStart' })
+  m.envoyer.mockResolvedValue(false)
+  expect(await refuser(base({}).client, 'p1')).toBe(false)
 })
 
 describe('vente avec un code partenaire', () => {

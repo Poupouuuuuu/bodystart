@@ -44,6 +44,18 @@ export const codeEnPause = (p: { prenom: string; email: string; code: string }):
 Ton code ${p.code} n'a servi à aucun achat depuis 6 mois : on le met en pause. Ta commission déjà gagnée reste dans ta cagnotte, valable jusqu'à sa date. Tu veux le relancer ? Réponds à ce mail ou passe en boutique, on le réactive.${SIGNATURE}`,
 })
 
+export const demandeRefusee = (p: { prenom: string; email: string }): Courrier => ({
+  to: p.email,
+  subject: 'Ta demande de partenariat BodyStart',
+  text: `Salut ${p.prenom},
+
+Merci pour ta demande de partenariat. On ne peut pas y donner suite pour le moment : on démarre le programme avec un petit nombre de coachs, de clubs et de salles proches de la boutique.
+
+Tes informations sont effacées dans le mois. Tu peux refaire une demande plus tard sur bodystart-nutrition.fr/partenaires.
+
+Si tu t'entraînes près de Coignières, passe nous voir au comptoir, du lundi au samedi de 11 h à 19 h.${SIGNATURE}`,
+})
+
 export const copieAccord = (p: { email: string; code: string }, texte: string): Courrier => ({
   to: p.email,
   subject: `Ton accord de partenariat BodyStart, code ${p.code}`,

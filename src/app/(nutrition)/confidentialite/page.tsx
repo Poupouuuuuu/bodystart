@@ -110,12 +110,12 @@ export default function ConfidentialitePage() {
             <section className="bg-white rounded-2xl border border-spruce/10 p-8">
               <h2 className="text-xl md:text-2xl text-spruce mb-4">Programme partenaires</h2>
               <p className="text-ink leading-relaxed text-base">
-                Si vous demandez un code partenaire, nous traitons votre prénom, votre activité, votre compte ou site, votre ville, votre adresse e-mail et
-                votre numéro de téléphone. Si vous acceptez l&apos;accord de partenariat, nous y ajoutons votre nom ou raison sociale, votre adresse postale,
-                votre pays de résidence fiscale, votre numéro SIRET si vous en avez un, le texte accepté, ainsi que les ventes de votre code et vos
-                commissions. Ces données servent uniquement à créer et à suivre votre code, et à remplir nos obligations comptables et fiscales. Une demande
-                refusée est effacée. L&apos;accord et les commissions sont conservés pendant la durée exigée par la loi. Vous ne voyez jamais le nom des
-                clients qui utilisent votre code. Ces données sont hébergées par nos prestataires (Shopify, Supabase, Vercel, Resend).
+                Si vous demandez à devenir partenaire, nous traitons votre prénom, votre activité, votre adresse e-mail, votre téléphone, votre compte
+                Instagram ou votre site et votre ville. Une fois votre code activé, nous traitons aussi votre adresse postale, votre pays de résidence
+                fiscale, votre numéro SIRET s&apos;il y en a un, l&apos;accord que vous avez accepté et le relevé de vos commissions. Ces données servent à
+                gérer votre code, à calculer et verser vos commissions, et à faire les déclarations fiscales prévues par la loi. L&apos;accord et le relevé
+                des commissions sont conservés 10 ans après la fin du partenariat, comme les pièces comptables. Une demande refusée est effacée dans le mois
+                qui suit le refus. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
               </p>
             </section>
           )}

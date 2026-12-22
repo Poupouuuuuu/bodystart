@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { synchroniserBons } from '@/lib/fidelite/bons'
 import { texteAccord, VERSION_ACCORD, type ChampsAccord } from './accord'
 import { basculerCode, codeLibre, creerCode } from './codes-shopify'
-import { codeEnPause, codePret, copieAccord, demandeRecue, envoyer } from './emails'
+import { codeEnPause, codePret, copieAccord, demandeRecue, demandeRefusee, envoyer } from './emails'
 import { palierSuivant, PAUSE_MOIS, refusCode, tauxPour, type Genre, type Statut } from './regles'
 
 export type Refus = 'code_pris' | 'code_refuse' | 'introuvable' | 'cagnotte'
@@ -82,11 +82,12 @@ export async function valider(client: SupabaseClient, id: string, code?: string)
   return envoyer(codePret({ ...f, code: choisi }))
 }
 
-/** Demande refusée : effacée, on ne garde rien de la personne. */
-export async function refuser(client: SupabaseClient, id: string): Promise<void> {
-  const { data, error } = await client.from('partenaires').delete().eq('id', id).eq('statut', 'demande').select('id')
+/** Demande refusée : effacée tout de suite, puis la personne est prévenue. Vrai si l'e-mail est parti. */
+export async function refuser(client: SupabaseClient, id: string): Promise<boolean> {
+  const { data, error } = await client.from('partenaires').delete().eq('id', id).eq('statut', 'demande').select('prenom, email')
   exiger('refus', error)
   if (!data?.length) throw new RefusPartenaire('introuvable')
+  return envoyer(demandeRefusee(data[0] as { prenom: string; email: string }))
 }
 
 export async function suspendre(client: SupabaseClient, id: string, statut: 'pause' | 'arrete'): Promise<void> {

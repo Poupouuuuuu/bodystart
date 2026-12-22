@@ -57,10 +57,9 @@ export default function PagePartenaires() {
       ]}
     >
       <section aria-labelledby="titre-regles" className="pleine-largeur">
-        <h2 id="titre-regles" className="mb-2 text-[clamp(27px,3vw,42px)]">
+        <h2 id="titre-regles" className="mb-5 text-[clamp(27px,3vw,42px)]">
           Les règles du jeu
         </h2>
-        <p className="mb-5 text-ink-mute">Les mêmes pour tous les partenaires.</p>
         <dl className="grid gap-x-[clamp(24px,4vw,64px)] border-t border-ligne min-[901px]:grid-cols-2">
           {REGLES.map(([t, d]) => (
             <div key={t} className="border-b border-ligne py-4">
