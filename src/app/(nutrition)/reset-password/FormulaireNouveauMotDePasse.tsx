@@ -92,7 +92,7 @@ export default function FormulaireNouveauMotDePasse({ activation }: { activation
           onChange={(e) => setMotDePasse(e.target.value)}
         />
         <p id="regles-mot-de-passe" className="mt-2 text-[12px] text-ink-mute">
-          5 à 40 caractères, sans espace au début ni à la fin.
+          {MOT_DE_PASSE_MIN} à 40 caractères, sans espace au début ni à la fin.
         </p>
       </div>
       <div>
