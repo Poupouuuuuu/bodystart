@@ -17,7 +17,7 @@ describe('rayonDeFiche', () => {
     expect(guidesDeFiche({ productType: 'Boissons', tags: ['boisson'] })).toEqual([])
   })
   it('filtre du catalogue pour les types sans page, packs, repli', () => {
-    expect(rayonDeFiche({ productType: 'Accessoires' })).toEqual({ label: 'Accessoires', href: '/products?cat=accessoires' })
+    expect(rayonDeFiche({ productType: 'Accessoires' })).toEqual({ label: 'Accessoires', href: '/categories/accessoires' })
     expect(rayonDeFiche({ productType: 'Pack' })).toEqual({ label: 'Packs', href: '/packs' })
     expect(rayonDeFiche({ productType: '' })).toEqual({ label: 'Tous les produits', href: '/products' })
   })

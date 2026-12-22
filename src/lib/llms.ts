@@ -170,7 +170,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
     }
     const autres = products.filter((p) => !used.has(p.handle))
     if (autres.length) {
-      out.push('### Boissons, snacks et accessoires', '')
+      out.push('### Autres produits : boissons et snacks', '')
       for (const p of autres) out.push(productLine(p, site))
       out.push('')
     }

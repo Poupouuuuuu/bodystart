@@ -24,11 +24,12 @@ describe('menu des rayons (validé le 22/12/2026)', () => {
   })
 
   it('aucun lien mort : chaque /categories du menu existe, et chaque page de rayon est au menu', () => {
-    for (const { href } of [...RAYONS_MENU, ...RAYONS_VISIBLES]) {
+    for (const { href } of [...RAYONS_MENU, ...RAYONS_VISIBLES, ACCESSOIRES]) {
       const slug = href.match(/^\/categories\/(.+)$/)?.[1]
       if (slug) expect(getCategoryPage(slug), href).toBeDefined()
     }
-    for (const c of CATEGORY_PAGES) expect(adresses.has(`/categories/${c.slug}`), c.slug).toBe(true)
+    const toutes = new Set([...adresses, ACCESSOIRES.href])
+    for (const c of CATEGORY_PAGES) expect(toutes.has(`/categories/${c.slug}`), c.slug).toBe(true)
   })
 
   it('chaque type de produit vendu sur le site a un rayon au menu', () => {
