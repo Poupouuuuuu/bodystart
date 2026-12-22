@@ -7,6 +7,7 @@ import {
   FREE_SHIPPING_THRESHOLD_CENTS,
   formatShippingPrice,
 } from '@/lib/shipping'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { CONTACT_EMAIL } from '@/lib/store-info'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
@@ -39,11 +40,21 @@ function faqItems(paiement: MoyensPaiement) {
     {
       category: 'Compte & Paiement',
       questions: [
-        { q: 'Comment créer un compte ?', a: 'Touche l\'icône compte en haut à droite puis "Créer un compte". Renseigne ton email et un mot de passe. C\'est gratuit et rapide.' },
+        {
+          q: 'Comment créer un compte ?',
+          a: CONNEXION_PAR_CODE
+            ? "Touche l'icône compte en haut à droite et entre ton e-mail. Tu reçois un code, tu le tapes, et ton compte est prêt. C'est gratuit, sans mot de passe."
+            : 'Touche l\'icône compte en haut à droite puis "Créer un compte". Renseigne ton email et un mot de passe. C\'est gratuit et rapide.',
+        },
         { q: 'Quels modes de paiement acceptez-vous ?', a: `Sur le site, tu paies ${paiement.phrase}. Le paiement se fait sur la page sécurisée de Shopify, en connexion chiffrée. En boutique\u00a0: carte bancaire et espèces.` },
         { q: 'Comment utiliser une carte cadeau\u00a0?', a: `Sur le site, tu taperas son code à l\u2019étape du paiement. En boutique à Coignières, présente le code en caisse. Si ton achat coûte moins que la carte, le reste te sert une prochaine fois. Ta carte est valable ${VALIDITE_CARTE}.` },
-        { q: 'J\'ai oublié mon mot de passe, que faire ?', a: 'Clique sur "Mot de passe oublié ?" sur la page de connexion. Tu recevras un email de réinitialisation dans quelques minutes.' },
-        { q: 'Comment modifier mon adresse de livraison ?', a: 'Connecte-toi à ton espace client, va dans "Mon profil" ou "Mes adresses" pour modifier tes informations.' },
+        CONNEXION_PAR_CODE
+          ? {
+              q: 'Je ne reçois pas mon code de connexion, que faire ?',
+              a: "Vérifie l'adresse que tu as tapée et tes courriers indésirables. Toujours rien ? Demande un nouveau code, ou appelle-nous au 07 61 84 75 80.",
+            }
+          : { q: 'J\'ai oublié mon mot de passe, que faire ?', a: 'Clique sur "Mot de passe oublié ?" sur la page de connexion. Tu recevras un email de réinitialisation dans quelques minutes.' },
+        { q: 'Comment modifier mon adresse de livraison ?', a: 'Connecte-toi à ton espace client, puis ouvre "Mes adresses".' },
       ],
     },
     {

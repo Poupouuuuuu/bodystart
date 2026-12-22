@@ -50,13 +50,14 @@ function Ligne({ ligne }: { ligne: LigneCommande }) {
   const [alerte, setAlerte] = useState(false)
   const paye = payeLigne(ligne)
   const v = ligne.variant
+  const photo = v?.image ?? ligne.photo
   const rendu = ligne.currentQuantity === 0
   const choix = [choixLigne(ligne), ligne.quantity > 1 ? `x\u00a0${ligne.quantity}` : ''].filter(Boolean).join(', ')
   return (
     <li className="border-t border-ligne py-3.5 first:border-t-0">
       <div className="grid grid-cols-[76px_minmax(0,1fr)] items-center gap-x-[18px] gap-y-3 min-[521px]:grid-cols-[92px_minmax(0,1fr)_auto]">
         <span className="relative block h-[92px] overflow-hidden rounded-carte bg-sage min-[521px]:h-[106px]">
-          {v?.image && <Image src={v.image.url} alt="" fill sizes="92px" className="object-contain p-2" />}
+          {photo && <Image src={photo.url} alt="" fill sizes="92px" className="object-contain p-2" />}
         </span>
         <div>
           <p className="font-[650] leading-[1.3]">

@@ -1,8 +1,9 @@
 // Espace client : ce qu'une commande et un mouvement de cagnotte disent au
 // client. Pur, sans réseau. Testé dans compte.test.ts.
 //
-// Ce que Shopify ne donne pas ici : la livraison du colis et « prête en
-// boutique ». On n'affiche donc jamais « livrée » ni « prête ».
+// La livraison (« livrée ») et « prête en boutique » ne sont lisibles qu'avec
+// la connexion par code (lib/connexion-code). Avec un mot de passe, Shopify ne
+// les donne pas : on ne les affiche jamais sans l'état reçu.
 
 import { formatPoids } from './typo'
 
@@ -25,6 +26,9 @@ export interface LigneCommande {
     price: Montant
     product?: { handle: string; isGiftCard?: boolean } | null
   } | null
+  /** Produit retiré du site : photo et parfum de l'achat (connexion par code). */
+  photo?: { url: string; altText: string | null; width: number; height: number } | null
+  choix?: string | null
 }
 
 export interface CommandeCompte {
@@ -41,6 +45,9 @@ export interface CommandeCompte {
   shippingDiscountAllocations?: { allocatedAmount: Montant }[]
   shippingAddress?: { city: string | null } | null
   customAttributes?: { key: string; value: string | null }[]
+  /** Connexion par code : retrait et livraison donnés par Shopify. */
+  retrait?: boolean
+  livree?: boolean
   successfulFulfillments?: { trackingCompany: string | null; trackingInfo: { number: string | null; url: string | null }[] }[] | null
   lineItems: { nodes: LigneCommande[] }
 }
@@ -48,13 +55,13 @@ export interface CommandeCompte {
 const cents = (m?: Montant | null) => (m ? Math.round(parseFloat(m.amount) * 100) : 0)
 const somme = (l?: { allocatedAmount: Montant }[]) => (l ?? []).reduce((s, a) => s + cents(a.allocatedAmount), 0)
 
-/** Retrait choisi dans le panier (attribut posé par le tiroir). */
-export const estRetrait = (c: Pick<CommandeCompte, 'customAttributes'>) =>
-  (c.customAttributes ?? []).some((a) => a.key === '__click_and_collect' && a.value === 'true')
+/** Retrait : dit par Shopify, sinon choisi dans le panier (attribut posé par le tiroir). */
+export const estRetrait = (c: Pick<CommandeCompte, 'customAttributes' | 'retrait'>) =>
+  c.retrait ?? (c.customAttributes ?? []).some((a) => a.key === '__click_and_collect' && a.value === 'true')
 
 const annulee = (c: CommandeCompte) => !!c.canceledAt || c.financialStatus === 'VOIDED'
 const enAttente = (c: CommandeCompte) => ['PENDING', 'AUTHORIZED', 'PARTIALLY_PAID'].includes(c.financialStatus)
-const PREPARATION = ['UNFULFILLED', 'PENDING_FULFILLMENT', 'OPEN', 'IN_PROGRESS', 'SCHEDULED', 'ON_HOLD']
+const PREPARATION = ['UNFULFILLED', 'PENDING_FULFILLMENT', 'OPEN', 'IN_PROGRESS', 'SCHEDULED', 'ON_HOLD', 'READY_FOR_DELIVERY']
 
 /** « En préparation », « Expédiée », « Remboursée »… Jamais un code Shopify brut. */
 export function statutCommande(c: CommandeCompte): string {
@@ -64,6 +71,8 @@ export function statutCommande(c: CommandeCompte): string {
   const partiel = c.financialStatus === 'PARTIALLY_REFUNDED' ? ', remboursée en partie' : ''
   if (c.fulfillmentStatus === 'RESTOCKED') return `Retournée${partiel}`
   if (PREPARATION.includes(c.fulfillmentStatus)) return `En préparation${partiel}`
+  if (c.fulfillmentStatus === 'READY_FOR_PICKUP') return `Prête en boutique${partiel}`
+  if (c.livree && c.fulfillmentStatus === 'FULFILLED') return `Livrée${partiel}`
   const retrait = estRetrait(c)
   if (c.fulfillmentStatus === 'PARTIALLY_FULFILLED') return `${retrait ? 'Remise en partie' : 'Expédiée en partie'}${partiel}`
   if (c.fulfillmentStatus === 'FULFILLED') {
@@ -97,6 +106,15 @@ export function suiviCommande(c: CommandeCompte, now: Date): Suivi | null {
       colis: [],
     }
   }
+  if (c.fulfillmentStatus === 'READY_FOR_PICKUP') {
+    return {
+      titre: 'Ta commande est prête',
+      detail: `${quoi}, à retirer à Coignières`,
+      etapes: etapes(1, ['Payée', 'Prête', 'Remise en boutique']),
+      colis: [],
+    }
+  }
+  if (c.livree) return null
   const expediee = ['FULFILLED', 'PARTIALLY_FULFILLED'].includes(c.fulfillmentStatus)
   const age = (now.getTime() - new Date(c.processedAt).getTime()) / 86_400_000
   // Shopify ne dit pas si le colis est arrivé : au-delà, la commande reste dans les achats.
@@ -120,7 +138,7 @@ export function payeLigne(l: LigneCommande): number {
 
 /** Parfum et format : « Chocolat, 2,25 kg ». */
 export function choixLigne(l: LigneCommande): string {
-  const t = l.variant?.title
+  const t = l.variant?.title ?? l.choix
   return !t || t === 'Default Title' ? '' : formatPoids(t.split(' / ').join(', '))
 }
 

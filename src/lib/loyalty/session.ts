@@ -10,6 +10,9 @@
  * d'enrolment (demander le telephone E.164).
  */
 import { cookies } from 'next/headers'
+import { estApercu } from '@/lib/apercu'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
+import { clientParCode } from '@/lib/connexion-code/session'
 import { getCustomer } from '@/lib/shopify/customer-server'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { getLoyaltyAdminClient } from './supabase-admin'
@@ -63,16 +66,14 @@ function rowToCustomer(row: {
   }
 }
 
-export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
-  // 1. Lit le cookie Shopify (cookies() est async depuis Next 15)
-  const cookieStore = await cookies()
-  const tokenCookie = cookieStore.get(SHOPIFY_TOKEN_COOKIE)
-  if (!tokenCookie?.value) {
-    return { state: 'logged_out' }
-  }
+async function clientParMotDePasse() {
+  const jeton = (await cookies()).get(SHOPIFY_TOKEN_COOKIE)?.value
+  return jeton ? getCustomer(jeton) : null
+}
 
-  // 2. Resout le customer Shopify
-  const shopifyCustomer = await getCustomer(tokenCookie.value)
+export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
+  // 1 et 2. Le client Shopify de la session
+  const shopifyCustomer = CONNEXION_PAR_CODE ? await clientParCode() : await clientParMotDePasse()
   if (!shopifyCustomer) {
     return { state: 'logged_out' }
   }
@@ -127,7 +128,7 @@ export async function resolveLoyaltyForSession(): Promise<ResolveResult> {
   }
 
   // 5. Auto-upgrade : on lie shopify_customer_id pour stabiliser
-  if (!byEmail.data.shopify_customer_id) {
+  if (!byEmail.data.shopify_customer_id && !estApercu()) {
     try {
       await admin
         .from('loyalty_customers')

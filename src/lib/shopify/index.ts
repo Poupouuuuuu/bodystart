@@ -264,7 +264,7 @@ export async function removeFromCart(cartId: string, lineIds: string[]) {
 
 export async function updateCartBuyerIdentity(
   cartId: string,
-  buyerIdentity: { customerAccessToken?: string; email?: string }
+  buyerIdentity: { customerAccessToken?: string | null; email?: string | null }
 ) {
   const data = await shopifyFetch<{
     cartBuyerIdentityUpdate: { cart: ShopifyCart | null; userErrors: { field: string[] | null; message: string }[] }

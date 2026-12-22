@@ -4,8 +4,10 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
+import ConnexionParCode from '@/components/account/ConnexionParCode'
 import CadreConnexion, { CHAMP_COMPTE, LIBELLE_COMPTE } from '@/components/account/CadreConnexion'
 import { useCustomer } from '@/context/CustomerContext'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { MESSAGES_COMPTE, messageErreurConnexion } from '@/lib/erreurs-compte'
 
 /** Page demandée avant la connexion (?redirect=), chemin du site seulement. */
@@ -15,6 +17,10 @@ function destination(): string {
 }
 
 export default function LoginPage() {
+  return CONNEXION_PAR_CODE ? <ConnexionParCode /> : <ConnexionParMotDePasse />
+}
+
+function ConnexionParMotDePasse() {
   const router = useRouter()
   const { login } = useCustomer()
   const [form, setForm] = useState({ email: '', password: '' })

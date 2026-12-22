@@ -4,11 +4,17 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
+import ConnexionParCode from '@/components/account/ConnexionParCode'
 import CadreConnexion, { CHAMP_COMPTE, LIBELLE_COMPTE } from '@/components/account/CadreConnexion'
 import { useCustomer } from '@/context/CustomerContext'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { MESSAGES_COMPTE, MOT_DE_PASSE_MIN, messagesErreursInscription } from '@/lib/erreurs-compte'
 
 export default function RegisterPage() {
+  return CONNEXION_PAR_CODE ? <ConnexionParCode inscription /> : <InscriptionParMotDePasse />
+}
+
+function InscriptionParMotDePasse() {
   const router = useRouter()
   const { register } = useCustomer()
 

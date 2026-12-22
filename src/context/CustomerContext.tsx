@@ -17,9 +17,13 @@ import {
   type CustomerError,
   type AddressInput,
 } from '@/lib/shopify/customer'
+import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
+import { adresseParDefaut, creerAdresse, lireMoi, modifierAdresse, seDeconnecter, supprimerAdresse } from '@/lib/connexion-code/navigateur'
 
 interface CustomerContextType {
   customer: Customer | null
+  /** Connexion par code : change avec la session, pour rattacher le panier (CartContext). */
+  lien: string | null
   isLoading: boolean
   isLoggedIn: boolean
   login: (email: string, password: string) => Promise<{ errors: CustomerError[] }>
@@ -41,9 +45,23 @@ const CustomerContext = createContext<CustomerContextType | null>(null)
 
 export function CustomerProvider({ children }: { children: ReactNode }) {
   const [customer, setCustomer] = useState<Customer | null>(null)
+  const [lien, setLien] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
 
   const refreshCustomer = useCallback(async () => {
+    if (CONNEXION_PAR_CODE) {
+      try {
+        const moi = await lireMoi()
+        setCustomer(moi?.customer ?? null)
+        setLien(moi?.lien ?? null)
+      } catch (err) {
+        console.warn('[compte]', err)
+        setCustomer(null)
+      } finally {
+        setIsLoading(false)
+      }
+      return
+    }
     const token = getStoredToken()
     if (!token || isTokenExpired()) {
       clearStoredToken()
@@ -84,12 +102,21 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = async () => {
+    if (CONNEXION_PAR_CODE) return seDeconnecter()
     const token = getStoredToken()
     if (token) await logoutCustomer(token)
     setCustomer(null)
   }
 
+  /** Carnet d'adresses avec la connexion par code. */
+  const enregistrer = async (demande: Promise<{ errors: CustomerError[] }>) => {
+    const { errors } = await demande
+    if (errors.length === 0) await refreshCustomer()
+    return { errors }
+  }
+
   const addAddress = async (address: AddressInput) => {
+    if (CONNEXION_PAR_CODE) return enregistrer(creerAdresse(address))
     const token = getStoredToken()
     if (!token) return { errors: [{ code: 'TOKEN', field: [], message: 'Non connecté' }] }
     const { errors } = await createAddress(token, address)
@@ -98,6 +125,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   }
 
   const editAddress = async (id: string, address: AddressInput) => {
+    if (CONNEXION_PAR_CODE) return enregistrer(modifierAdresse(id, address))
     const token = getStoredToken()
     if (!token) return { errors: [{ code: 'TOKEN', field: [], message: 'Non connecté' }] }
     const { errors } = await updateAddress(token, id, address)
@@ -106,6 +134,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   }
 
   const removeAddress = async (id: string) => {
+    if (CONNEXION_PAR_CODE) return enregistrer(supprimerAdresse(id))
     const token = getStoredToken()
     if (!token) return { errors: [{ code: 'TOKEN', field: [], message: 'Non connecté' }] }
     const { errors } = await deleteAddress(token, id)
@@ -114,6 +143,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   }
 
   const makeDefaultAddress = async (id: string) => {
+    if (CONNEXION_PAR_CODE) return enregistrer(adresseParDefaut(id))
     const token = getStoredToken()
     if (!token) return { errors: [{ code: 'TOKEN', field: [], message: 'Non connecté' }] }
     const { errors } = await setDefaultAddress(token, id)
@@ -124,6 +154,7 @@ export function CustomerProvider({ children }: { children: ReactNode }) {
   return (
     <CustomerContext.Provider value={{
       customer,
+      lien,
       isLoading,
       isLoggedIn: !!customer,
       login,
