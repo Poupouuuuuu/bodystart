@@ -3,7 +3,7 @@
 // - Fil d'Ariane « Accueil > [Rayon] > [Fiche] » : rayon déduit du type
 //   Shopify, comme le menu. Page catégorie quand elle existe
 //   (lib/categories, Boissons et Snacks avec les barres, Boosters dans
-//   Santé), sinon le filtre du catalogue (Accessoires), ou les packs. Coffrets (tag coffret-noel, ou type Shopify
+//   Santé), ou les packs, sinon tout le catalogue. Coffrets (tag coffret-noel, ou type Shopify
 //   « Coffret » comme le Pack Gamer, listé dans /packs) : rayon Packs toute
 //   l'année (28/11/2026) ; avant, « Coffrets de Noël » pendant leur période,
 //   le catalogue ensuite, et « Tous les produits » pour le type seul. Le
@@ -30,11 +30,6 @@ interface ProduitRayon {
 const norm = (s?: string | null) =>
   (s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
-/** Types sans page catégorie : filtre du catalogue, comme le menu. */
-const FILTRES_CATALOGUE: Record<string, Rayon> = {
-  accessoires: { label: 'Accessoires', href: '/products?cat=accessoires' },
-}
-
 const CATALOGUE: Rayon = { label: 'Tous les produits', href: '/products' }
 const PACKS: Rayon = { label: 'Packs', href: '/packs' }
 const TYPES_PACKS = new Set(['pack', 'packs', 'coffret', 'coffrets'])
@@ -45,7 +40,7 @@ export function rayonDeFiche(p: ProduitRayon): Rayon {
   if (estCoffret(p) || TYPES_PACKS.has(type)) return PACKS
   const categorie = CATEGORY_PAGES.find((c) => typesDuRayon(c).some((t) => norm(t) === type))
   if (categorie) return { label: categorie.label, href: `/categories/${categorie.slug}` }
-  return FILTRES_CATALOGUE[type] ?? CATALOGUE
+  return CATALOGUE
 }
 
 /**

@@ -47,7 +47,7 @@ describe('llms.txt', () => {
 
   it('produits rangés sous leur catégorie, le reste à part', () => {
     expect(txt.indexOf('### Protéines')).toBeLessThan(txt.lastIndexOf('whey-native-protimuscle): dès'))
-    expect(txt.indexOf('### Boissons, snacks et accessoires')).toBeLessThan(txt.lastIndexOf('/products/shaker'))
+    expect(txt.indexOf('### Accessoires')).toBeLessThan(txt.lastIndexOf('/products/shaker'))
   })
 
   it('nouveautés : la plus récente en premier', () => {

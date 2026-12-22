@@ -75,8 +75,8 @@ const CATALOGUE = [
 ]
 
 describe('RAYONS_LISTE', () => {
-  it('mêmes clés et mêmes types que les pages de rayon, plus les accessoires', () => {
-    expect(RAYONS_LISTE.filter((r) => r.cle !== 'accessoires').map((r) => [r.cle, r.types]).sort()).toEqual(
+  it('mêmes clés et mêmes types que les pages de rayon', () => {
+    expect(RAYONS_LISTE.map((r) => [r.cle, r.types]).sort()).toEqual(
       CATEGORY_PAGES.map((c) => [c.slug, typesDuRayon(c)]).sort()
     )
   })

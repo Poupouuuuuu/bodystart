@@ -31,11 +31,8 @@ export const RAYONS_VISIBLES: LienMenu[] = [
   { label: 'Packs', href: '/packs' },
 ]
 
-/**
- * Shakers, sac, textile : pas de page de rayon, le filtre du catalogue. Gardé
- * en petit dans le menu, sinon ces produits ne seraient dans aucun rayon.
- */
-export const ACCESSOIRES: LienMenu = { label: 'Shakers et accessoires', href: '/products?cat=accessoires' }
+/** Shakers, sac, textile : en petit dans le menu, hors de la liste des rayons de compléments. */
+export const ACCESSOIRES: LienMenu = { label: 'Shakers et accessoires', href: '/categories/accessoires' }
 
 export const LIEN_CARTE_CADEAU: LienMenu = {
   label: 'Carte cadeau',

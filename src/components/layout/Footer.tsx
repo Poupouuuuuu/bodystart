@@ -139,7 +139,7 @@ export default async function Footer({
           </div>
 
           <div>
-            <h4 className={TITRE_COLONNE}>Boutique</h4>
+            <h3 className={TITRE_COLONNE}>Boutique</h3>
             <ul>
               {boutique.map((link) => (
                 <li key={link.label}>
@@ -152,7 +152,7 @@ export default async function Footer({
           </div>
 
           <div>
-            <h4 className={TITRE_COLONNE}>Aide</h4>
+            <h3 className={TITRE_COLONNE}>Aide</h3>
             <ul>
               {FOOTER_LINKS.compte.map((link) => (
                 <li key={link.label}>
@@ -165,7 +165,7 @@ export default async function Footer({
           </div>
 
           <div className="col-span-2 lg:col-span-1">
-            <h4 className={TITRE_COLONNE}>Notre boutique</h4>
+            <h3 className={TITRE_COLONNE}>Notre boutique</h3>
             <p className="pt-1.5 leading-relaxed text-ink-mute">
               8 Rue du Pont des Landes
               <br />

@@ -20,7 +20,9 @@ export function poserSession(c: Magasin, j: Jetons): void {
   // Une minute de marge : le jeton n'expire jamais en cours de requête.
   c.set(ACCES, j.acces, { ...secret, maxAge: Math.max(60, j.duree - 60) })
   if (j.renouvellement) c.set(RENOUVELLEMENT, j.renouvellement, { ...secret, maxAge: TRENTE_JOURS })
-  if (j.identite) c.set(IDENTITE, j.identite, { ...secret, maxAge: TRENTE_JOURS })
+  // Shopify ne le redonne pas au renouvellement : on prolonge celui de la connexion, la déconnexion en a besoin.
+  const identite = j.identite ?? c.get(IDENTITE)?.value
+  if (identite) c.set(IDENTITE, identite, { ...secret, maxAge: TRENTE_JOURS })
   c.set(COOKIE_CONNECTE, '1', { ...base, maxAge: j.renouvellement || c.get(RENOUVELLEMENT) ? TRENTE_JOURS : j.duree })
 }
 
