@@ -539,7 +539,7 @@ function ProfilePanel({ customer }: { customer: NonNullable<ReturnType<typeof us
           credentials: 'include',
           body: JSON.stringify({ phone: form.phone }),
         })
-        if (res.status === 409) toast.error('Ce numéro est déjà associé à une autre cagnotte.')
+        if (res.status === 409) toast.error("On ne peut pas changer le numéro de ta cagnotte en ligne. Passe nous voir en boutique, on s'en occupe.")
       } catch {
         // non bloquant
       }
