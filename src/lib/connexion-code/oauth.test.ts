@@ -84,7 +84,7 @@ describe('jetons', () => {
   it('distingue un refus (déconnecter) d’une panne (garder la session)', async () => {
     appel.mockResolvedValue(reponse({ error: 'invalid_grant' }, 400))
     await expect(renouveler('r1', SITE)).rejects.toBeInstanceOf(RefusShopify)
-    for (const status of [429, 503]) {
+    for (const status of [403, 429, 503]) {
       appel.mockResolvedValue(reponse({}, status))
       await expect(renouveler(`r${status}`, SITE)).rejects.not.toBeInstanceOf(RefusShopify)
     }

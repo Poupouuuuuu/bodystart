@@ -89,8 +89,9 @@ async function demanderJetons(corps: Record<string, string>, origine: string): P
     body: new URLSearchParams({ client_id: CLIENT_CONNEXION, ...corps }).toString(),
     cache: 'no-store',
   })
-  // 4xx : le code ou le jeton ne vaut plus rien. Autre : panne, on ne déconnecte personne.
-  if (res.status >= 400 && res.status < 500 && res.status !== 429) throw new RefusShopify(`jetons refusés (${res.status})`)
+  // 400 ou 401 : le code ou le jeton ne vaut plus rien. Autre (403, 429, 5xx) :
+  // panne ou blocage passager, on ne déconnecte personne.
+  if (res.status === 400 || res.status === 401) throw new RefusShopify(`jetons refusés (${res.status})`)
   if (!res.ok) throw new Error(`jetons indisponibles (${res.status})`)
   const j = (await res.json()) as { access_token?: string; refresh_token?: string; id_token?: string; expires_in?: number }
   if (!j.access_token) throw new Error('réponse sans jeton')
