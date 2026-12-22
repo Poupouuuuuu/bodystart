@@ -4,7 +4,7 @@
 // site > Customer Account API. Il est public (visible dans l'adresse de
 // connexion). VIDE : le site garde la connexion par mot de passe. C'est aussi
 // le retour en arrière : le vider suffit.
-const IDENTIFIANT = '55d97b28-87a0-4b9f-9d5d-9f88da7d71bf'
+const IDENTIFIANT = ''
 
 export const CLIENT_CONNEXION = process.env.NEXT_PUBLIC_CONNEXION_CODE_CLIENT || IDENTIFIANT
 export const CONNEXION_PAR_CODE = CLIENT_CONNEXION !== ''
