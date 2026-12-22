@@ -66,8 +66,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (products.some(isPackProduct)) {
     packRoutes = [{ url: `${BASE_URL}/packs`, priority: 0.85, changeFrequency: 'weekly' }]
   }
-  // /coffrets-noel : ouverte du 2/11 au 24/12 avec au moins un coffret publié,
-  // 404 sinon (cf. coffrets-noel/page.tsx).
+  // /coffrets-noel : ouverte du 2/11 au 24/12 16 h avec au moins un coffret publié,
+  // renvoi vers /packs sinon (cf. coffrets-noel/page.tsx).
   if (coffretsVisibles(new Date()) && products.some(estCoffret)) {
     packRoutes.push({ url: `${BASE_URL}${COFFRETS_CHEMIN}`, priority: 0.85, changeFrequency: 'daily' })
   }

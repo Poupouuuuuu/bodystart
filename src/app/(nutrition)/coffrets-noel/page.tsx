@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { notFound } from 'next/navigation'
+import { redirect } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import PackCardV2 from '@/components/pack/v2/PackCardV2'
 import { getCoffrets } from '@/lib/shopify'
@@ -10,8 +10,9 @@ import { COFFRETS_CHEMIN, coffretsVisibles, dateCoffrets } from '@/lib/coffrets'
 // 5 min : un coffret publié ou épuisé dans Shopify apparaît vite.
 export const revalidate = 300
 
-// Ouverte du 2/11 au 24/12 (heure de Paris) et seulement si un coffret est
-// publié sur le site ; 404 sinon (lib/coffrets). Hors production,
+// Ouverte du 2/11 au 24/12 16 h (heure de Paris) et seulement si un coffret est
+// publié sur le site ; sinon renvoi temporaire vers /packs (lib/coffrets) :
+// l'adresse circule (bio Instagram, e-mails) et resservira en novembre. Hors production,
 // ?coffrets_date=2026-11-10 force la date : la page devient alors dynamique.
 // En production, searchParams n'est jamais lu, la page reste en ISR.
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> }
@@ -39,7 +40,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default async function CoffretsNoelPage({ searchParams }: Props) {
   const coffrets = await ouverte(searchParams)
-  if (coffrets.length === 0) notFound()
+  if (coffrets.length === 0) redirect('/packs')
 
   return (
     <div className="bg-canvas min-h-screen">

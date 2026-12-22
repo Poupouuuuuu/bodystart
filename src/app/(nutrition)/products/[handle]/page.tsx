@@ -184,11 +184,9 @@ export default async function ProductPage({ params }: Props) {
   // lien (leur fiche n'existe pas sur le site).
   const sansFiche = productIsBundle ? await composantsSansFiche(product.variants.nodes) : []
   // Coffrets de Noël : lien vers leur page dans le fil d'Ariane pendant la période
-  // d'affichage (2/11 au 24/12, heure de Paris), vers le catalogue sinon.
+  // d'affichage (lib/coffrets), rien ensuite.
   const coffret = estCoffret(product)
-  const surTitre = coffret
-    ? { label: COFFRETS_LIBELLE, href: coffretsVisibles(new Date()) ? COFFRETS_CHEMIN : '/products' }
-    : null
+  const surTitre = coffret && coffretsVisibles(new Date()) ? { label: COFFRETS_LIBELLE, href: COFFRETS_CHEMIN } : null
   // Fil d'Ariane (rayon déduit du type, comme le menu ; Packs pour les packs et
   // les coffrets) et 1 ou 2 guides du rayon choisis d'après les étiquettes
   // (lib/rayon-fiche). Le même rayon sert au BreadcrumbList plus bas.

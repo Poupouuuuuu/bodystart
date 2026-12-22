@@ -6,9 +6,11 @@ describe('coffretsVisibles (heure de Paris)', () => {
     expect(coffretsVisibles(new Date('2026-11-01T22:59:59Z'))).toBe(false)
     expect(coffretsVisibles(new Date('2026-11-01T23:00:00Z'))).toBe(true)
   })
-  it('ferme après le 24 décembre 23:59 heure de Paris', () => {
-    expect(coffretsVisibles(new Date('2026-12-24T22:59:59Z'))).toBe(true)
-    expect(coffretsVisibles(new Date('2026-12-24T23:00:00Z'))).toBe(false)
+  it('ferme le 24 décembre à 16 h heure de Paris, pas avant', () => {
+    expect(coffretsVisibles(new Date('2026-12-23T23:30:00Z'))).toBe(true)
+    expect(coffretsVisibles(new Date('2026-12-24T14:59:59Z'))).toBe(true)
+    expect(coffretsVisibles(new Date('2026-12-24T15:00:00Z'))).toBe(false)
+    expect(coffretsVisibles(new Date('2026-12-28T10:00:00Z'))).toBe(false)
   })
   it('revient chaque année, rien en dehors', () => {
     expect(coffretsVisibles(new Date('2027-11-15T12:00:00Z'))).toBe(true)

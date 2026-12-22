@@ -44,7 +44,7 @@ export const metadata: Metadata = {
 // placeholder "BS" sur les produits ajoutés/imagés après le dernier déploiement.
 export const revalidate = 3600
 
-// Coffrets de Noël : du 2/11 au 24/12, heure de Paris (lib/coffrets). Hors
+// Coffrets de Noël : du 2/11 au 24/12 16 h, heure de Paris (lib/coffrets). Hors
 // production, ?coffrets_date=2026-11-10 force la date (la page devient alors
 // dynamique) ; en production searchParams n'est jamais lu, la home reste en ISR.
 async function coffretsDuMoment(searchParams: Promise<Record<string, string | string[] | undefined>>) {

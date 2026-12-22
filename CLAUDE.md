@@ -29,7 +29,7 @@ src/
 │   │   ├── account/        # Espace client (protégé par middleware + error.tsx + loading.tsx)
 │   │   │   └── coaching/   # Dashboard coaching, programmes/[id], suivi de progression
 │   │   ├── stores/         # Boutique physique
-│   │   ├── coffrets-noel/  # Coffrets de Noël (tag coffret-noel), du 2/11 au 24/12 heure de Paris, 404 sinon (lib/coffrets.ts)
+│   │   ├── coffrets-noel/  # Coffrets de Noël (tag coffret-noel), du 2/11 au 24/12 16 h heure de Paris, renvoi vers /packs sinon (lib/coffrets.ts)
 │   │   └── ...             # Pages légales, auth, etc.
 │   ├── (coaching)/         # Route group Coaching (pages publiques : home, programmes, tarifs)
 │   └── api/
@@ -262,7 +262,7 @@ Tout est dans `.claude/` (hooks, skills, agents) et documenté dans `.claude/hoo
 - **Cartes produit (refonte 2027)** : `ProductCardShop` partout. Nom = ce qui précède « - » dans le titre Shopify (`lib/nom-carte`) ; titre complet dans le H1 de la fiche, le `alt` et l'`aria-label`. Ligne grise : marque, parfum, format s'il n'y en a qu'un. Pastilles sur la photo, en noir et blanc, deux au plus : offre, remise, « Plus que X », « Nouveau » (« Best-seller » et « Santé » retirées).
 - **Fenêtre « -5 % »** (22/12/2026, `lib/newsletter-popup`) : à partir de la 2e page vue (8 s), ou après 45 s sur la 1re ; jamais sur une fiche, /conseil, /jeu, ni panier ouvert.
 - **Cartes de pack** (19/10/2026) : image principale du pack (PNG détouré, proportions réelles) sur le fond gris des photos ; même règle en tête de la galerie de la fiche pack (`BundleGalleryV2`, vignettes « Dans ce pack » inchangées) ; la pile des pots composants n'est plus qu'un repli sans image (`BundleComposite`).
-- **Coffrets de Noël** (15/10/2026) : tag `coffret-noel`, page `/coffrets-noel` et bloc de l'accueil du 2/11 au 24/12 (heure de Paris, chaque année), sur-titre « Coffrets de Noël » sur la fiche. Hors production, `?coffrets_date=2026-11-10` force la date (page alors dynamique ; en production `searchParams` n'est pas lu, l'accueil reste en ISR). Statut UNLISTED inutilisable pour eux : il retire aussi le produit de la caisse (POS).
+- **Coffrets de Noël** (15/10/2026) : tag `coffret-noel`, page `/coffrets-noel`, bloc de l'accueil et lien « Coffrets de Noël » des fiches du 2/11 au 24/12 16 h (heure de Paris, chaque année) ; ensuite la page renvoie vers `/packs` (renvoi temporaire). `/packs` ne montre que la collection Shopify `packs` : y ajouter un coffret pour l'y vendre. Hors production, `?coffrets_date=2026-11-10` force la date (page alors dynamique ; en production `searchParams` n'est pas lu, l'accueil reste en ISR). Statut UNLISTED inutilisable pour eux : il retire aussi le produit de la caisse (POS).
 - La newsletter est connectée à `/api/newsletter` (Resend contacts + email de bienvenue avec code promo)
 - L'API `/api/contact` échappe le HTML des champs saisis (en plus de la limite par IP ci-dessous)
 - **Upstash Redis, état réel** :
