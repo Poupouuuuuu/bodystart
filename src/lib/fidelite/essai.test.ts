@@ -16,7 +16,7 @@ const base = (r: object) => () => ({ from: () => ({ select: () => ({ eq: () => (
 
 beforeEach(() => {
   vi.stubEnv('VERCEL_ENV', 'production')
-  admin.mockReset().mockResolvedValue({ customer: { tags: ['vip', 'cagnotte-essai'], defaultAddress: { phone: '+33639980001' } } })
+  admin.mockReset().mockResolvedValue({ customer: { tags: ['vip', 'cagnotte-essai'] } })
   vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 afterEach(() => {
@@ -27,40 +27,34 @@ afterEach(() => {
 
 describe('vente d’essai', () => {
   it('seulement la fiche étiquetée', async () => {
-    expect(await venteDEssai(vente)).toMatchObject(vente)
+    expect(await venteDEssai(vente)).toBe(true)
     expect(admin.mock.calls[0][1]).toEqual({ id: 'gid://shopify/Customer/42' })
+    // Forfait Basic : un champ personnel ferait refuser toute la lecture.
+    expect(admin.mock.calls[0][0]).not.toMatch(/phone|address|email|name/i)
     for (const tags of [[], ['cagnotte-5'], ['cagnotte-essai-2']]) {
-      admin.mockResolvedValue({ customer: { tags, defaultAddress: null } })
-      expect(await venteDEssai(vente)).toBeNull()
+      admin.mockResolvedValue({ customer: { tags } })
+      expect(await venteDEssai(vente)).toBe(false)
     }
   })
 
-  it('numéro absent de la vente : celui de l’adresse de la fiche ; présent : inchangé', async () => {
-    expect((await venteDEssai(vente))?.customer?.default_address?.phone).toBe('+33639980001')
-    const avec = { customer: { id: 42, phone: '+33600000001' } }
-    expect(await venteDEssai(avec)).toBe(avec)
-    const adresse = { customer: { id: 42, default_address: { phone: '+33600000002' } } }
-    expect(await venteDEssai(adresse)).toBe(adresse)
-  })
-
   it('sans client, hors production ou cagnotte ouverte : non, sans rien demander à Shopify', async () => {
-    expect(await venteDEssai({ customer: null })).toBeNull()
+    expect(await venteDEssai({ customer: null })).toBe(false)
     vi.stubEnv('VERCEL_ENV', 'preview')
-    expect(await venteDEssai(vente)).toBeNull()
+    expect(await venteDEssai(vente)).toBe(false)
     vi.stubEnv('VERCEL_ENV', 'production')
     etat.ouverte = true
-    expect(await venteDEssai(vente)).toBeNull()
+    expect(await venteDEssai(vente)).toBe(false)
     expect(admin).not.toHaveBeenCalled()
   })
 
   it('Shopify en panne ou trop lent : ancien moteur', async () => {
     admin.mockRejectedValue(new Error('panne'))
-    expect(await venteDEssai(vente)).toBeNull()
+    expect(await venteDEssai(vente)).toBe(false)
     vi.useFakeTimers()
     admin.mockReturnValue(new Promise(() => {}))
     const r = venteDEssai(vente)
     await vi.advanceTimersByTimeAsync(4000)
-    expect(await r).toBeNull()
+    expect(await r).toBe(false)
   })
 })
 

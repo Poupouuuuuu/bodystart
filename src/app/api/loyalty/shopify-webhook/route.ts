@@ -39,6 +39,7 @@ import { finalizeOrderLoyalty } from '@/lib/loyalty/finalize'
 import { moteurActif } from '@/lib/fidelite/moteur'
 import { traiterCommandePayee } from '@/lib/fidelite/commande-payee'
 import { commandeDEssai, venteDEssai } from '@/lib/fidelite/essai'
+import { noterAlerte, noterRefus, presence, texteErreur } from '@/lib/fidelite/journal'
 import { upsertLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
 import { ensureReferralCodeShopify } from '@/lib/loyalty/referral-shopify'
 import {
@@ -180,6 +181,7 @@ export async function POST(req: Request) {
       req.headers.get('x-shopify-shop-domain'),
       req.headers.get('x-shopify-topic')
     )
+    noterRefus('paiement')
     return NextResponse.json({ error: 'invalid_hmac' }, { status: 401 })
   }
 
@@ -215,21 +217,25 @@ export async function POST(req: Request) {
   // ─── Carte de fidélité : nouvelle cagnotte, seulement si elle est ouverte ───
   // Fermée : seulement pour la fiche d'essai (étiquette cagnotte-essai).
   // Vente renvoyée par Shopify : si l'essai l'a déjà traitée, elle y reste, même sans étiquette lisible.
-  const venteEssai = await venteDEssai(ambPayload)
-  const essai = !!venteEssai || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
+  const essai = (await venteDEssai(ambPayload)) || (await commandeDEssai(() => supabase, parsed.shopifyOrderId))
+  const alerte = { commande: parsed.shopifyOrderId, ...presence(ambPayload), essai }
   if (moteurActif() || essai) {
     try {
-      const moteur = await traiterCommandePayee(supabase, venteEssai ?? ambPayload, undefined, essai)
+      const moteur = await traiterCommandePayee(supabase, ambPayload, undefined, essai)
+      noterAlerte('paiement', { ...alerte, resultat: moteur.issue })
       return NextResponse.json({ ok: true, moteur, ambassador: ambassadorResult, ambassador_spend: ambassadorSpendResult })
     } catch (err) {
       // 500 : Shopify réessaie ; un crédit déjà fait n'est pas refait (order_ref unique).
       console.error('[loyalty webhook] moteur fidélité error:', err)
+      noterAlerte('paiement', { ...alerte, resultat: texteErreur(err) })
       return NextResponse.json(
         { error: 'moteur_failed', detail: err instanceof Error ? err.message : 'unknown' },
         { status: 500 }
       )
     }
   }
+
+  noterAlerte('paiement', { ...alerte, resultat: 'ancien moteur' })
 
   if (!parsed.phoneE164) {
     await supabase

@@ -30,6 +30,14 @@ export function normalizeToE164(input: string, defaultCountry: 'FR' = 'FR'): str
 }
 
 /**
+ * Cagnotte née en caisse : au forfait Shopify Basic, le site ne reçoit pas le
+ * téléphone du client, seulement l'identifiant de sa fiche. La colonne phone,
+ * obligatoire et unique, porte alors « fiche:<identifiant> ».
+ */
+export const PREFIXE_FICHE = 'fiche:'
+export const numeroDeFiche = (idShopify: string) => `${PREFIXE_FICHE}${idShopify}`
+
+/**
  * Indique si une chaine est deja en E.164 valide (sans tentative de parsing
  * national). Utile pour les inputs serveur qui doivent etre stricts.
  */

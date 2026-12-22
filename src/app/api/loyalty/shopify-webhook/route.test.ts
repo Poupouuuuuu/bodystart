@@ -21,9 +21,11 @@ vi.mock('@/lib/fidelite/ouverture', () => ({
     return process.env.FIDELITE_MOTEUR === 'actif'
   },
 }))
-const essai = vi.hoisted(() => vi.fn(async (): Promise<unknown> => null))
+const essai = vi.hoisted(() => vi.fn(async () => false))
 const dejaEssai = vi.hoisted(() => vi.fn(async () => false))
 vi.mock('@/lib/fidelite/essai', () => ({ venteDEssai: essai, commandeDEssai: dejaEssai }))
+const note = vi.hoisted(() => vi.fn())
+vi.mock('@/lib/fidelite/journal', async (vrai) => ({ ...(await vrai<typeof import('@/lib/fidelite/journal')>()), noterAlerte: note }))
 vi.mock('@/lib/loyalty/verify-hmac', () => ({ verifyShopifyHmac: () => true }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: m.from }) }))
 vi.mock('@/lib/loyalty/finalize', () => ({ finalizeOrderLoyalty: m.finalize }))
@@ -186,10 +188,9 @@ describe('POST /api/loyalty/shopify-webhook, moteur de la carte actif (productio
 
 describe('essai en caisse, cagnotte fermée', () => {
   it('vente de la fiche d’essai : nouveau moteur sans reprise des membres, l’ancien n’est pas appelé', async () => {
-    const completee = { ...COMMANDE, complete: true }
-    essai.mockResolvedValueOnce(completee)
+    essai.mockResolvedValueOnce(true)
     expect((await appeler(COMMANDE)).status).toBe(200)
-    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), completee, undefined, true)
+    expect(m.traiter).toHaveBeenCalledWith(expect.anything(), COMMANDE, undefined, true)
     expect(m.finalize).not.toHaveBeenCalled()
   })
 
