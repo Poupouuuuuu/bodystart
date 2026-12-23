@@ -22,6 +22,7 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
         { type: 'p', text: "C'est un shaker de calories. Les gainers qu'on vend contiennent 2 à 3,5 fois plus de glucides que de protéines :" },
         {
           type: 'table',
+          serre: true,
           headers: ['Gainer', 'Dose', 'Calories', 'Protéines', 'Glucides (dont sucres)'],
           rows: [
             ['Metabolic Mass, DY Nutrition', '150 g', '592 kcal', '42 g', '99 g (7,5 g)'],
@@ -56,7 +57,7 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
         {
           type: 'comparatif',
           id: 'gainers',
-          headers: ['Gainer', 'Format', 'Prix', 'Doses', 'Prix par dose', 'Prix pour 1 000 kcal'],
+          headers: ['Gainer', 'Format', 'Prix', 'Doses', 'Prix par dose', 'Prix pour 1\u00a0000\u00a0kcal'],
           pour: 1000,
           produits: [
             { handle: 'metabolic-mass-gainer-6-kg', nom: 'Metabolic Mass', format: '6 kg', doses: { nombre: 40 }, apport: 592 },

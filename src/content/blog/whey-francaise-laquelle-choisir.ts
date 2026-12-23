@@ -24,6 +24,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
       blocks: [
         {
           type: 'table',
+          serre: true,
           headers: ['Ce qui est écrit', 'Ce que ça garantit', 'Ce que ça ne dit pas'],
           rows: [
             ['Marque française', 'La société qui conçoit et vend est en France', "Où la poudre est fabriquée, d'où vient le lait"],
@@ -55,25 +56,23 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
       blocks: [
         {
           type: 'table',
-          headers: ['Produit', 'Marque', "Ce qu'il y a dedans", 'Protéines par dose de 30 g', 'Pour qui'],
+          serre: true,
+          headers: ['Produit', "Ce qu'il y a dedans", 'Protéines par dose de 30 g', 'Pour qui'],
           rows: [
             [
-              '[Whey Native Protimuscle](/products/whey-native-protimuscle)',
-              'Nutrimuscle',
+              '[Whey Native Protimuscle](/products/whey-native-protimuscle), Nutrimuscle',
               'Isolat de protéines de lait (riche en caséine) + whey native',
               '23,1 g (Chocolat)',
               'Collation, petit-déjeuner, ou après la séance si tu ne manges pas derrière',
             ],
             [
-              '[Native Iso Blend](/products/native-iso-blend)',
-              'Nutrimuscle',
+              '[Native Iso Blend](/products/native-iso-blend), Nutrimuscle',
               'Isolat de whey native + isolat de protéines de lait, à parts égales',
               '23,9 g (Chocolat)',
               'Tu veux plus de protéines par dose, avec une partie lente (caséine)',
             ],
             [
-              '[Iso Zero 100% Whey](/products/iso-zero-100-whey)',
-              'Eric Favre',
+              '[Iso Zero 100% Whey](/products/iso-zero-100-whey), Eric Favre',
               'Whey seule (isolat + concentré), 0,7 g de sucres par dose',
               '25,4 g',
               'Après la séance, digestion légère',

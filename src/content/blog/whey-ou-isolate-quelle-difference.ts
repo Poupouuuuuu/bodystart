@@ -24,6 +24,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           type: 'table',
+          serre: true,
           headers: ['Critère', 'Whey concentrée', 'Isolate'],
           rows: [
             ['Protéines', '70 à 80 %', '80 à 90 %'],
@@ -44,6 +45,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           type: 'table',
+          serre: true,
           headers: ['Produit', "Ce qu'il y a dedans", 'Protéines par dose', 'Pour 100 g'],
           rows: [
             ['[Isolate Zero, PER4M](/products/isolate-zero-per4m-whey-isolate)', '100 % isolat de whey', '26 à 27 g pour 30 g, selon la saveur', '86 à 89 g'],

@@ -24,6 +24,7 @@ export const cremeDeRizMusculation: BlogArticle = {
         { type: 'p', text: "Ce qu'elle apporte, pour 100 g (étiquettes des fabricants) :" },
         {
           type: 'table',
+          serre: true,
           headers: ['Crème de riz', 'Calories', 'Glucides (dont sucres)', 'Protéines', 'Lipides', 'Fibres', 'Sel'],
           rows: [
             ['Nutrimuscle, neutre (riz complet)', '364 kcal', '73,3 g (0,31 g)', '7,9 g', '3,5 g', '3,8 g', 'non indiqué'],
@@ -63,12 +64,12 @@ export const cremeDeRizMusculation: BlogArticle = {
         {
           type: 'comparatif',
           id: 'riz',
-          headers: ['Crème de riz', 'Format', 'Prix', "Portion de l'étiquette", 'Portions', 'Prix par portion', 'Prix pour 30 g de glucides'],
+          headers: ['Crème de riz', 'Format', 'Prix', "Portion de l'étiquette", 'Portions', 'Prix par portion', 'Prix pour 30\u00a0g de glucides'],
           pour: 30,
           produits: [
-            { handle: 'creme-de-riz-bio', nom: 'Crème de riz Nutrimuscle', format: '1,7 kg', portion: '40 g', doses: { nombre: 42 }, apport: 29.3 },
-            { handle: 'cream-of-rice-creme-de-riz-2-kg', nom: 'Cream of Rice Trained by JP', format: '2 kg', portion: '25 g', doses: { nombre: 80 }, apport: 19.3 },
-            { handle: 'cream-of-rice-per4m-creme-de-riz-2-kg', nom: 'Cream of Rice PER4M', format: '2 kg', portion: '30 g', doses: { nombre: 66 }, apport: 23 },
+            { handle: 'creme-de-riz-bio', nom: 'Nutrimuscle', format: '1,7 kg', portion: '40 g', doses: { nombre: 42 }, apport: 29.3 },
+            { handle: 'cream-of-rice-creme-de-riz-2-kg', nom: 'Trained by JP', format: '2 kg', portion: '25 g', doses: { nombre: 80 }, apport: 19.3 },
+            { handle: 'cream-of-rice-per4m-creme-de-riz-2-kg', nom: 'PER4M', format: '2 kg', portion: '30 g', doses: { nombre: 66 }, apport: 23 },
           ],
         },
         { type: 'note', text: 'Prix du jour. Les saveurs en stock sont sur chaque fiche.' },

@@ -64,7 +64,8 @@ function tableau(b: Comparatif, etats: Etats): ArticleBlock {
     if (!lignes.length) return [[nom, p.format ?? '', etat === 'inconnu' ? 'prix sur la fiche' : BIENTOT, ...portion, '', '', '']]
     return lignes.map((l) => [nom, l.format, euros(l.prix), ...portion, String(Math.round(l.doses)), euros(l.parDose), euros(l.reference)])
   })
-  return { type: 'table', headers: b.headers, rows }
+  // La portion est cachée sur téléphone : le nombre de portions et les prix suffisent.
+  return { type: 'table', headers: b.headers, rows, serre: true, ...(avecPortion && { masqueTel: 3 }) }
 }
 
 const CONDITION = /\{\{(moinscher|enstock|epuise):([^}]+)\}\}([\s\S]*?)\{\{fin\}\}/g

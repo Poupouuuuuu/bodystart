@@ -20,7 +20,8 @@ export type ArticleBlock =
   | { type: 'h3'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'steps'; items: string[] }
-  | { type: 'table'; headers: string[]; rows: string[][] }
+  /** `serre` : tient sur un téléphone sans défiler ; `masqueTel` : colonne cachée sur téléphone. */
+  | { type: 'table'; headers: string[]; rows: string[][]; serre?: boolean; masqueTel?: number }
   /**
    * Comparatif de prix calculé au rendu (lib/blog-produits). En-têtes : nom,
    * format, prix, (portion), doses, prix par dose, prix pour `pour`.
