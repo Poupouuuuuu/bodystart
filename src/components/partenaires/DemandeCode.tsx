@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { fixe } from '@/components/marketing/PageProgramme'
 import { GENRES, normaliserCode } from '@/lib/partenaires/regles'
-import { Case, Champ, CHAMP } from './champs'
+import { Case, Champ } from './champs'
 
 const PANNE = "Ta demande n'est pas partie. Réessaie, ou appelle-nous au 07 61 84 75 80."
 
@@ -31,7 +31,8 @@ export default function DemandeCode() {
 
   if (etat === 'recue') {
     return (
-      <p role="status" className="max-w-[56ch] text-[18px]">
+      // Bien plus court que le formulaire : sans ce défilement, le téléphone montre le pied de page.
+      <p role="status" ref={(p) => p?.scrollIntoView({ block: 'center' })} className="max-w-[56ch] text-[18px]">
         C&apos;est noté, ta demande est bien arrivée. On te répond par e-mail.
       </p>
     )
@@ -40,25 +41,22 @@ export default function DemandeCode() {
     <form onSubmit={envoyer} className="max-w-[760px]">
       <div className="grid gap-x-5 gap-y-4 min-[701px]:grid-cols-2">
         <Champ id="prenom" label="Prénom" required maxLength={60} autoComplete="given-name" />
-        <div>
-          <label htmlFor="genre" className="mb-2 block text-[15px] font-semibold">
-            Tu es
-          </label>
-          <select id="genre" name="genre" required defaultValue="" className={CHAMP}>
-            <option value="" disabled>
-              Choisis
-            </option>
+        <fieldset>
+          <legend className="mb-2 block text-[15px] font-semibold">Tu es</legend>
+          <div className="flex flex-wrap gap-2">
             {Object.entries(GENRES).map(([v, t]) => (
-              <option key={v} value={v}>
+              <label
+                key={v}
+                className="flex min-h-[54px] cursor-pointer items-center rounded-bouton border border-ink-mute bg-white px-4 text-[16px] has-[:checked]:border-ink has-[:checked]:bg-ink has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+              >
+                <input type="radio" name="genre" value={v} required className="sr-only" />
                 {t}
-              </option>
+              </label>
             ))}
-          </select>
-        </div>
-        <Champ id="compte" label="Compte Instagram ou site" maxLength={120} autoCapitalize="none" />
-        <Champ id="ville" label="Ville" maxLength={80} autoComplete="address-level2" />
+          </div>
+        </fieldset>
         <Champ id="email" label="E-mail" type="email" required maxLength={160} autoComplete="email" />
-        <Champ id="telephone" label="Téléphone mobile (pour ta cagnotte)" type="tel" required maxLength={32} autoComplete="tel" />
+        <Champ id="telephone" label="Mobile (pour ta cagnotte)" type="tel" required maxLength={32} autoComplete="tel" />
         <Champ
           id="code"
           label="Le code que tu veux"
@@ -72,7 +70,14 @@ export default function DemandeCode() {
           aide={fixe('Des lettres et des chiffres, sans espace. Exemple : ton prénom ou le nom de ton club.')}
         />
       </div>
-      <div className="mt-5 grid gap-2">
+      <details className="mt-4">
+        <summary className="inline-flex min-h-[44px] cursor-pointer items-center underline underline-offset-[3px]">Ajouter ton Instagram ou ta ville (facultatif)</summary>
+        <div className="mt-2 grid gap-x-5 gap-y-4 min-[701px]:grid-cols-2">
+          <Champ id="compte" label="Compte Instagram ou site" maxLength={120} autoCapitalize="none" />
+          <Champ id="ville" label="Ville" maxLength={80} autoComplete="address-level2" />
+        </div>
+      </details>
+      <div className="mt-3 grid gap-2">
         <Case id="majeur" aide="Programme réservé aux majeurs">
           J&apos;ai 18 ans ou plus
         </Case>

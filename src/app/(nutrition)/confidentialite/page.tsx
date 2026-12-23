@@ -111,8 +111,8 @@ export default function ConfidentialitePage() {
               <h2 className="text-xl md:text-2xl text-spruce mb-4">Programme partenaires</h2>
               <p className="text-ink leading-relaxed text-base">
                 Si vous demandez à devenir partenaire, nous traitons votre prénom, votre activité, votre adresse e-mail, votre téléphone, votre compte
-                Instagram ou votre site et votre ville. Une fois votre code activé, nous traitons aussi votre adresse postale, votre pays de résidence
-                fiscale, votre numéro SIRET s&apos;il y en a un, l&apos;accord que vous avez accepté et le relevé de vos commissions. Ces données servent à
+                Instagram ou votre site et votre ville, si vous les donnez. Une fois votre code activé, nous traitons aussi votre nom, votre pays de résidence
+                fiscale, votre adresse postale et votre numéro SIRET si vous les donnez, l&apos;accord que vous avez accepté et le relevé de vos commissions. Ces données servent à
                 gérer votre code, à calculer et verser vos commissions, et à faire les déclarations fiscales prévues par la loi. Vos
                 coordonnées (nom, e-mail, téléphone, réseaux sociaux) sont conservées tant que vous êtes partenaire, puis archivées pendant 5 ans après la fin
                 du partenariat (délai de prescription, article L110-4 du Code de commerce) avant d&apos;être supprimées. L&apos;accord que vous avez accepté,

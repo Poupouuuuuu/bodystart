@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowLeft, Cookie, Lock, BarChart3, Megaphone } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import { buildPageMetadata } from '@/lib/seo'
 import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
 import { CONTACT_EMAIL } from '@/lib/store-info'
@@ -20,7 +21,7 @@ const cookieTypes = [
     icon: Lock,
     description:
       'Indispensables au fonctionnement du site (panier, session, préférences de base). Ils ne peuvent pas être désactivés.',
-    examples: `body-start-cart-id, ${CONNEXION_PAR_CODE ? 'bs-compte et bs-connecte (connexion)' : 'body-start-customer-token'}, body-start-cookie-consent (votre choix)`,
+    examples: `body-start-cart-id, ${CONNEXION_PAR_CODE ? 'bs-compte et bs-connecte (connexion)' : 'body-start-customer-token'}, body-start-cookie-consent (votre choix)${PARTENAIRES_OUVERTS ? ', bs-code-lien (30 jours au plus : le code de réduction du lien que vous avez suivi, pour le poser dans votre panier)' : ''}`,
   },
   {
     name: "Mesure d'audience",

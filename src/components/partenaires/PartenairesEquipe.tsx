@@ -44,6 +44,8 @@ const ACTIONS: Record<Statut, [Action, string][]> = {
 /** Partenaires, réservé à l'équipe : demandes à valider, suivi, export annuel. */
 export default function PartenairesEquipe() {
   const [lignes, setLignes] = useState<Ligne[] | null>(null)
+  /** Codes dont il manque l'adresse complète, au-delà de 200 € de commission dans l'année. */
+  const [aDemander, setADemander] = useState<string[]>([])
   const [panne, setPanne] = useState(false)
   const [codes, setCodes] = useState<Record<string, string>>({})
   const [enCours, setEnCours] = useState<string | null>(null)
@@ -52,7 +54,11 @@ export default function PartenairesEquipe() {
 
   const charger = useCallback(async () => {
     const res = await fetch(CHEMIN, { cache: 'no-store' }).catch(() => null)
-    if (res?.ok) setLignes((await res.json()).partenaires)
+    if (res?.ok) {
+      const r = (await res.json()) as { partenaires: Ligne[]; aDemander?: string[] }
+      setLignes(r.partenaires)
+      setADemander(r.aDemander ?? [])
+    }
     setPanne(!res?.ok)
   }, [])
   useEffect(() => void charger(), [charger])
@@ -122,6 +128,7 @@ export default function PartenairesEquipe() {
                 {l.correction_cents > 0 && `${eur(l.correction_cents)} à verser à l'accord.`}
               </p>
             )}
+            {aDemander.includes(l.code) && <p className="mt-1 text-[15px] font-[650]">Plus de 200&nbsp;€ de commission cette année : demander ses coordonnées complètes.</p>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {l.statut === 'demande' && (
                 <input

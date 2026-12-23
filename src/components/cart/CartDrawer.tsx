@@ -15,6 +15,7 @@ import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/shipping'
 import { attributsReception, lireReception, LIVRAISON_ATTRIBUTE_KEYS, type Reception } from '@/lib/mondialRelay'
 import { familyOf, type Family } from '@/lib/merchandising'
 import { CagnotteCartWidget } from './CagnotteCartWidget'
+import CodeLienPanier from './CodeLienPanier'
 import AjoutsPanier from './AjoutsPanier'
 import JaugePanier, { JaugeLivraison } from './JaugePanier'
 import LignePanier from './LignePanier'
@@ -507,6 +508,7 @@ export default function CartDrawer() {
                       Code promo ou carte cadeau <b className="font-semibold text-ink">Au paiement</b>
                     </p>
                   )}
+                  <CodeLienPanier />
                   {/* Remises (cagnotte, code parrain…) : le client voit ce qui est déduit, pas seulement un total qui change. */}
                   {remisesCommande > 0 && (
                     <p className="flex justify-between py-1">

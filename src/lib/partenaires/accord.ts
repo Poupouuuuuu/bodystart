@@ -5,7 +5,8 @@ export const VERSION_ACCORD = 1
 export interface ChampsAccord {
   /** Nom et prénom, ou raison sociale. */
   nom: string
-  adresse: string
+  /** Facultative : demandée plus tard, à partir de 200 € de commission dans l'année. */
+  adresse: string | null
   /** Pays de résidence fiscale. */
   pays: string
   siret: string | null
@@ -22,7 +23,7 @@ export function accord(c: ChampsAccord & { email: string; code: string }): Secti
       titre: '1. Les parties',
       lignes: [
         'BODYSTART NUTRITION, SASU au capital de 500 €, RCS Versailles 909 197 469, 8 rue du Pont des Landes, 78310 Coignières, France. Adresse électronique : contact@bodystart-nutrition.fr. Résidence fiscale : France. Représentée par son président. Ci-après « BodyStart ».',
-        `${c.nom}, ${c.adresse}, ${c.email}, résidence fiscale : ${c.pays}.${c.siret ? ` Numéro SIRET : ${c.siret}.` : ''} Le Partenaire déclare avoir 18 ans ou plus. Ci-après « le Partenaire ».`,
+        `${[c.nom, c.adresse, c.email].filter(Boolean).join(', ')}, résidence fiscale : ${c.pays}.${c.siret ? ` Numéro SIRET : ${c.siret}.` : ''} Le Partenaire déclare avoir 18 ans ou plus. Ci-après « le Partenaire ».`,
       ],
     },
     {

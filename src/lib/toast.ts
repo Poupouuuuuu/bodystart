@@ -8,6 +8,8 @@
 // API conservée : `toast.success(msg)` / `toast.error(msg)` (mêmes appels
 // qu'avant, simplement asynchrones — personne ne lisait la valeur de retour).
 
+import { createElement } from 'react'
+
 export const TOAST_WAKE_EVENT = 'bs:toast'
 
 type ToastLib = typeof import('react-hot-toast')['default']
@@ -27,13 +29,37 @@ export interface ToastOpts {
   duration?: number
   icon?: string
   id?: string
+  /** Un bouton dans le message ; l'appuyer ferme le message. */
+  action?: { libelle: string; faire: () => void }
 }
 
-async function show(kind: 'success' | 'error' | 'info', message: string, opts?: ToastOpts): Promise<void> {
+async function show(kind: 'success' | 'error' | 'info', message: string, { action, ...opts }: ToastOpts = {}): Promise<void> {
   wake()
   try {
     const t = await load()
-    if (kind === 'info') t(message, opts)
+    if (action) {
+      t(
+        (x) =>
+          createElement(
+            'span',
+            { className: 'flex items-center gap-3' },
+            message,
+            createElement(
+              'button',
+              {
+                type: 'button',
+                className: 'min-h-[44px] flex-shrink-0 font-semibold underline underline-offset-[3px]',
+                onClick: () => {
+                  t.dismiss(x.id)
+                  action.faire()
+                },
+              },
+              action.libelle
+            )
+          ),
+        opts
+      )
+    } else if (kind === 'info') t(message, opts)
     else t[kind](message, opts)
   } catch {
     // Bibliothèque indisponible (réseau) : on ne bloque jamais l'action métier.
@@ -45,4 +71,6 @@ export const toast = {
   error: (message: string, opts?: ToastOpts) => show('error', message, opts),
   /** Toast neutre (ex. avec `{ icon: '⚠️' }`). */
   info: (message: string, opts?: ToastOpts) => show('info', message, opts),
+  /** Ferme un message, seulement si la bibliothèque est déjà là. */
+  fermer: (id: string) => void libPromise?.then((t) => t.dismiss(id)).catch(() => {}),
 }
