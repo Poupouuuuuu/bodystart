@@ -25,8 +25,13 @@ export function palierSuivant(total3MoisCents: number, minimumBp = 0): { tauxBp:
   return p ? { tauxBp: p.tauxBp, manqueCents: p.desCents - total3MoisCents } : null
 }
 
-/** Codes du site et de la boutique : jamais donnés à un partenaire. */
-const RESERVES = /^(BS|BON|LY|AMB|COACH-|DIAMANT|ROUE|BIENVENUE|BODYSTART|PROCHE|MERCI)\d*/
+/**
+ * Codes du site et de la boutique : jamais donnés à un partenaire. Le mot seul
+ * ou suivi de chiffres (BON5, DIAMANT27), pas un prénom qui commence pareil
+ * (BONNIE, AMBRE, LYDIA) : les codes BS-, LY- et AMB- ont un tiret, qu'un code de
+ * partenaire n'a jamais.
+ */
+const RESERVES = /^(?:(?:BON|DIAMANT|ROUE|BIENVENUE|PROCHE|MERCI|CREA|NOEL|BLACK)\d*|BODYSTART.*)$/
 
 export const normaliserCode = (brut: string): string =>
   (brut ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 15)
@@ -34,7 +39,7 @@ export const normaliserCode = (brut: string): string =>
 /** Pourquoi ce code ne convient pas, ou null. Un code qui finit par 10 ferait croire à une remise de 10 %. */
 export function refusCode(code: string): string | null {
   if (!/^[A-Z0-9]{3,15}$/.test(code)) return '3 à 15 lettres ou chiffres.'
-  if (RESERVES.test(code)) return 'Ce début de code est réservé à la boutique.'
+  if (RESERVES.test(code)) return 'Ce code est réservé à la boutique.'
   if (/\D(10|15|20|25|30|50)$/.test(code)) return 'Pas de nombre à la fin : on le lirait comme une remise.'
   return null
 }

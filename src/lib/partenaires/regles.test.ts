@@ -22,8 +22,8 @@ describe('taux du partenaire', () => {
 
 describe('code demandé', () => {
   it('mis en forme', () => expect(normaliserCode(' Élodie coach! ')).toBe('ELODIECOACH'))
-  it.each(['NOLHAN', 'CLUB78', 'JADE'])('%s : accepté', (c) => expect(refusCode(c)).toBeNull())
-  it.each(['AB', 'NOLHAN10', 'JADE20', 'BON5', 'BSCLUB', 'DIAMANT27', 'LYNA'])('%s : refusé', (c) => expect(refusCode(c)).not.toBeNull())
+  it.each(['NOLHAN', 'CLUB78', 'JADE', 'LYNA', 'LYDIA', 'AMBRE', 'BONNIE', 'BLACKY', 'NOELLE', 'COACHVIBE'])('%s : accepté', (c) => expect(refusCode(c)).toBeNull())
+  it.each(['AB', 'NOLHAN10', 'JADE20', 'BON', 'BON5', 'DIAMANT27', 'BIENVENUE5', 'CREA', 'NOEL26', 'BLACK', 'BODYSTART', 'BODYSTARTCLUB'])('%s : refusé', (c) => expect(refusCode(c)).not.toBeNull())
 })
 
 describe('accord', () => {

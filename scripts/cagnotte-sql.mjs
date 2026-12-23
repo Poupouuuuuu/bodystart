@@ -62,16 +62,16 @@ select case when bool_and(ok) then 'OK, ' else 'PROBLÈME, ' end || count(*) fil
 `
 }
 
-/** Programme partenaires (00028 et 00029) : à coller après installer.sql, avant d'ouvrir le programme. */
+/** Programme partenaires (00028 à 00030) : à coller après installer.sql, avant d'ouvrir le programme. */
 export function assemblerPartenaires() {
-  const fichiers = ['00028_partenaires_2026_12_22.sql', '00029_partenaires_conservation_2026_12_22.sql']
+  const fichiers = ['00028_partenaires_2026_12_22.sql', '00029_partenaires_conservation_2026_12_22.sql', '00030_partenaires_export_2026_12_23.sql']
   const corps = fichiers.map((f) => `-- >>> ${f}\n${readFileSync(DOSSIER + f, 'utf8').trim()}\n`).join('\n')
   if (corps.includes('$installation$')) throw new Error('balise réservée')
   return `-- ============================================================
 -- PARTENAIRES BODYSTART : installation dans la base du site.
 --
 -- À coller EN ENTIER dans l'éditeur SQL de Supabase, puis « Run ».
--- Résultat attendu, en bas : « OK, 5 sur 5 ».
+-- Résultat attendu, en bas : « OK, 6 sur 6 ».
 --
 -- Ce fichier ajoute trois tables, vides. Aucune donnée n'est effacée ni
 -- modifiée. Il ne change rien au site tant que le programme n'est pas ouvert.
@@ -106,7 +106,8 @@ with controles(ok) as (values
     from unnest(array['partenaires', 'partenaire_accords', 'partenaire_ventes']) t, unnest(array['select', 'insert', 'update']) d)),
   ((select not coalesce(bool_or(has_table_privilege(r, 'public.' || t, 'select')), true)
     from unnest(array['anon', 'authenticated']) r, unnest(array['partenaires', 'partenaire_accords', 'partenaire_ventes']) t)),
-  ((select pg_get_constraintdef(oid) like '%partner%' from pg_constraint where conname = 'loyalty_lots_source_check'))
+  ((select pg_get_constraintdef(oid) like '%partner%' from pg_constraint where conname = 'loyalty_lots_source_check')),
+  ((select count(*) = 1 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'partenaire_export' and prosrc like '%personnes%'))
 )
 select case when bool_and(ok) then 'OK, ' else 'PROBLÈME, ' end || count(*) filter (where ok) || ' sur ' || count(*) as controle from controles;
 `
