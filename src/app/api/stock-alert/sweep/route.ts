@@ -1,8 +1,10 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { disponibiliteEnLigne } from '@/lib/shopify/disponibilite'
 import { isAuthorizedCron, selectBackInStockVariantIds } from '@/lib/stock-alerts/core'
-import { MAX_BATCH, sendAlerts, type AlertRow } from '@/lib/stock-alerts/notify'
+import { publierBilan } from '@/lib/stock-alerts/bilan'
+import { COLONNES, MAX_BATCH, sendAlerts, type AlertRow } from '@/lib/stock-alerts/notify'
 
 // ============================================================
 // GET /api/stock-alert/sweep — cron Vercel quotidien (vercel.json)
@@ -28,8 +30,14 @@ export async function GET(req: Request) {
   if (!isAuthorizedCron(req.headers.get('authorization'), process.env.CRON_SECRET)) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
-
   const supabase = getLoyaltyAdminClient()
+  const reponse = await rattraper(supabase)
+  // Après les envois du jour, et même si l'un d'eux a échoué (lib/stock-alerts/bilan).
+  await publierBilan(supabase)
+  return reponse
+}
+
+async function rattraper(supabase: SupabaseClient): Promise<NextResponse> {
   const { data: pending, error: pendingError } = await supabase
     .from('stock_alerts')
     .select('id, variant_id')
@@ -60,7 +68,7 @@ export async function GET(req: Request) {
     .update({ notified_at: new Date().toISOString() })
     .in('variant_id', back)
     .is('notified_at', null)
-    .select('id, email, product_handle, product_title, variant_title')
+    .select(COLONNES)
     .limit(MAX_BATCH)
   if (claimError) {
     console.error('[stock-alert/sweep] claim', claimError)
