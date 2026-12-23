@@ -1,11 +1,10 @@
 import type { BlogArticle } from '@/lib/blog'
 
 // Texte de Digital relu par Gestion (22/12/2026). Compositions et protéines des
-// étiquettes, reprises sur nos fiches. Origine Nutrimuscle, relevée par Gestion
-// le 22/12/2026 sur le site de la marque : société française, usine en
-// Belgique, lait transformé par Ingredia (Hauts-de-France). Ne jamais écrire
-// « fabriqué en France ». Question posée à la marque le 23/12 : si sa réponse
-// contredit le paragraphe, le corriger. Origine de l'Iso Zero : non vérifiée.
+// étiquettes, reprises sur nos fiches. Origine Nutrimuscle : société française,
+// lait transformé par Ingredia (Hauts-de-France), d'après le site de la marque.
+// Lieu de fabrication : n'affirmer aucun pays tant que la marque ne l'a pas
+// confirmé. Origine de l'Iso Zero : non vérifiée.
 export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
   slug: 'whey-francaise-laquelle-choisir',
   title: 'Whey française : laquelle choisir, et comment vérifier ce que dit le pot',
@@ -82,7 +81,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
         { type: 'note', text: 'Valeurs des étiquettes des fabricants, reprises sur nos fiches.' },
         {
           type: 'p',
-          text: "**Et l'origine ?** Prenons Nutrimuscle. D'après le site de la marque, la société est française, ses protéines sont mélangées dans son usine en Belgique, et le lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Marque française, fabrication belge, lait passé par une coopérative française : c'est exactement pour ça qu'il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
+          text: "**Et l'origine ?** Prenons Nutrimuscle. La société est française et, d'après son site, son lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Pour le lieu de fabrication, c'est ce qui est écrit sur le pot qui compte. Marque, usine, lait : voilà pourquoi il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
         },
       ],
     },
