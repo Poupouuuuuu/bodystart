@@ -6,12 +6,13 @@ import { estApercu, refusApercu } from '@/lib/apercu'
 import { requireAdmin } from '@/lib/loyalty/admin'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
-import { demander, exportAnnuel, refuser, RefusPartenaire, reprendre, suspendre, valider } from '@/lib/partenaires/programme'
+import { coordonneesADemander, demander, exportAnnuel, refuser, RefusPartenaire, reprendre, suspendre, valider } from '@/lib/partenaires/programme'
 import { GENRES, normaliserCode, type Genre } from '@/lib/partenaires/regles'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
 
+const anneeDeParis = () => Number(new Date().toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', year: 'numeric' }))
 const repondre = (corps: object, status = 200) => NextResponse.json(corps, { status, headers: { 'Cache-Control': 'private, no-store' } })
 
 async function garde(): Promise<NextResponse | null> {
@@ -31,9 +32,10 @@ export async function GET(req: NextRequest) {
         headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="partenaires-${annee}.csv"`, 'Cache-Control': 'private, no-store' },
       })
     }
-    const { data, error } = await getLoyaltyAdminClient().rpc('partenaire_liste')
+    const client = getLoyaltyAdminClient()
+    const [{ data, error }, aDemander] = await Promise.all([client.rpc('partenaire_liste'), coordonneesADemander(client, anneeDeParis())])
     if (error) throw new Error(error.message)
-    return repondre({ partenaires: data ?? [] })
+    return repondre({ partenaires: data ?? [], aDemander })
   } catch (err) {
     console.error('[admin/partenaires]', err)
     return repondre({ error: 'indisponible' }, 500)

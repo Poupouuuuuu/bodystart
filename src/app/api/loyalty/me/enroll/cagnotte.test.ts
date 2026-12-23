@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn() }))
+const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn(), permis: vi.fn() }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/fidelite/ouverture', () => ({ CAGNOTTE_OUVERTE: true }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: m.adherer }))
@@ -13,6 +13,7 @@ vi.mock('@/lib/loyalty/session', () => ({
 vi.mock('@/lib/loyalty/limite-numero', () => ({ numeroAutorise: async () => true }))
 vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer }))
 vi.mock('@/lib/loyalty/referral-shopify', () => ({ ensureReferralCodeShopify: m.codeBs }))
+vi.mock('@/lib/partenaires/programme', () => ({ parrainPermis: m.permis }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({
   getLoyaltyAdminClient: () => ({ from: () => ({ select: () => ({ eq: () => ({ maybeSingle: m.parrain }) }) }) }),
 }))
@@ -25,6 +26,7 @@ beforeEach(() => {
   for (const f of Object.values(m)) f.mockReset()
   m.creer.mockResolvedValue({ id: 'c', email: null, referralCode: 'BS-ABCDE', loyaltyBalanceCents: 0 })
   m.parrain.mockResolvedValue({ data: null })
+  m.permis.mockImplementation(async (_: unknown, code: string | null) => code)
 })
 
 describe('activation, cagnotte ouverte', () => {
