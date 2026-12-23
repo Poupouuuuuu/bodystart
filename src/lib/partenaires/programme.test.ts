@@ -6,7 +6,8 @@ vi.mock('./emails', async (reel) => ({ ...(await reel<typeof import('./emails')>
 vi.mock('./ouverture', () => ({ get PARTENAIRES_OUVERTS() { return m.ouvert } }))
 vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: vi.fn(async () => 0) }))
 vi.mock('@/lib/fidelite/transactions-commande', () => ({ lireTransactionsCommande: vi.fn(async () => []) }))
-import { accepter, exportAnnuel, refuser, valider } from './programme'
+import { texteAccord } from './accord'
+import { accepter, coordonneesADemander, exportAnnuel, refuser, valider } from './programme'
 import { crediterVente, reprendreVente } from './ventes'
 
 const FICHE = { id: 'p1', statut: 'valide', prenom: 'Test', email: 't@exemple.invalid', code: 'CLUB', taux_min_bp: 500, correction_cents: 0, customer_id: null, shopify_discount_id: null }
@@ -100,4 +101,17 @@ describe('vente avec un code partenaire', () => {
 it('export : une formule saisie par un partenaire reste du texte', async () => {
   const ligne = { code: 'CLUB', nom: '=1+1', adresse: 'rue "A"', pays: 'France', siret: null, ventes: 2, credite_cents: 1095, utilise_cents: 500 }
   expect(await exportAnnuel(base({}, { partenaire_export: [ligne] }).client, 2027)).toContain(`2027;CLUB;"'=1+1";"rue ""A""";"France";"";2;10,95;5,00`)
+})
+
+it('accord sans adresse ni entreprise : le texte reste juste, sans trou', () => {
+  const texte = texteAccord({ nom: 'Alex Exemple', adresse: null, pays: 'France', siret: null, email: 'a@exemple.invalid', code: 'ALEX' }, new Date('2027-01-05T10:00:00Z'))
+  expect(texte).toContain('- Alex Exemple, a@exemple.invalid, résidence fiscale : France. Le Partenaire')
+  expect(texte).not.toMatch(/null|undefined|SIRET|, ,/)
+})
+
+it('coordonnées à demander : plus de 200 € dans l’année et pas d’adresse, sur chaque code de la personne', async () => {
+  const l = (code: string, credite_cents: number, adresse: string | null = null) => ({ code, credite_cents, adresse })
+  const { client, appels } = base({}, { partenaire_export: [l('A', 20_000), l('B + C', 20_001), l('D', 90_000, '1 rue des Essais')] })
+  expect(await coordonneesADemander(client, 2027)).toEqual(['B', 'C'])
+  expect(appels).toEqual([['partenaire_export', { p_annee: 2027 }]])
 })

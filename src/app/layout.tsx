@@ -8,6 +8,8 @@ import { getSiteUrl } from '@/lib/site-url'
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics'
 import MetaPixel from '@/components/analytics/MetaPixel'
 import ReferralCapture from '@/components/marketing/ReferralCapture'
+import CodeDuLien from '@/components/partenaires/CodeDuLien'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 // CookieBanner + NewsletterPopup : lazy client-only. Next 15 interdit
 // dynamic(ssr:false) dans un Server Component → isolés dans ce wrapper client.
 import DeferredWidgets from '@/components/ui/DeferredWidgets'
@@ -129,6 +131,7 @@ export default function RootLayout({
           <CartProvider>
             {children}
             <ReferralCapture />
+            {PARTENAIRES_OUVERTS && <CodeDuLien />}
             <GoogleAnalytics />
             <MetaPixel />
             <DeferredWidgets />
