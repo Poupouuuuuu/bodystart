@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { formatPrice } from '@/lib/utils'
 import { COLISSIMO, MONDIAL_RELAY, formatShippingPrice } from '@/lib/shipping'
 import { BODY_START_STORES } from '@/lib/shopify/types'
-import { delaiRetrait } from '@/lib/panier-affichage'
+import { delaiRetrait, rappelModeAuPaiement } from '@/lib/panier-affichage'
 import type { Reception } from '@/lib/mondialRelay'
 import RelaisPanier from './RelaisPanier'
 
@@ -58,6 +58,8 @@ export default function ReceptionPanier({
   onChoisir: (reception: Reception) => void
 }) {
   const delai = useDelaiRetrait()
+  // Le même rappel, plus précis, est alors juste au-dessus de « Commander ».
+  const consigne = !rappelModeAuPaiement(reception, portOffert)
   const [carte, setCarte] = useState(false)
   // Au clavier, les flèches passent d'un choix à l'autre : la carte ne s'ouvre
   // alors pas toute seule, le lien « Choisir sur la carte » le fait.
@@ -91,8 +93,8 @@ export default function ReceptionPanier({
             <span className={reception === mode ? 'text-ink' : undefined}>{libelle}</span>
             <b className="ml-auto text-right font-semibold text-ink">{prix}</b>
           </label>
-          {reception === mode && mode === 'relais' && <RelaisPanier ouverte={carte} onOuvrir={setCarte} />}
-          {reception === mode && mode === 'domicile' && (
+          {reception === mode && mode === 'relais' && <RelaisPanier ouverte={carte} onOuvrir={setCarte} consigne={consigne} />}
+          {reception === mode && mode === 'domicile' && consigne && (
             <p className="pb-2 pl-7 text-[13.5px] leading-snug">Au paiement, choisis la livraison Colissimo.</p>
           )}
         </div>

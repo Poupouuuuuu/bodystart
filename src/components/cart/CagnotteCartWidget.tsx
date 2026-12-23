@@ -62,16 +62,21 @@ export function CagnotteCartWidget() {
     return null
   }
 
+  // Une carte cadeau ne rapporte pas de cagnotte : rien à promettre.
+  if (CAGNOTTE_OUVERTE && (state.kind === 'logged_out' || state.kind === 'not_enrolled') && panierCarteSeule(cart)) return null
+
   // Cas A' : invité — le moment le plus chaud du parcours était le seul
   // endroit où le programme fidélité n'existait pas. Bandeau discret + lien
   // connexion (closeCart : sinon la navigation se fait DERRIÈRE le drawer).
   if (state.kind === 'logged_out') {
     return (
       <p className={CADRE}>
-        {CAGNOTTE_OUVERTE ? '3\u00a0% de cet achat vont dans ta cagnotte.' : 'Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.'}{' '}
+        {/* Sans compte, l'achat n'est pas crédité (CGV 13.1) : on le dit avant de payer (commande #2409). */}
+        {CAGNOTTE_OUVERTE ? 'Pour gagner 3\u00a0% sur cet achat,' : 'Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.'}{' '}
         <Link href={CAGNOTTE_OUVERTE ? '/login?redirect=/account' : '/login?redirect=/account%3Ftab%3Dreferral'} onClick={closeCart} className={`${LIEN} py-3`}>
-          Connecte-toi
+          {CAGNOTTE_OUVERTE ? 'connecte-toi et active ta cagnotte' : 'Connecte-toi'}
         </Link>
+        {CAGNOTTE_OUVERTE && ' avant de payer.'}
       </p>
     )
   }

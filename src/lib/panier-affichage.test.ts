@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, delaiRetrait, nomPalier } from './panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, delaiRetrait, nomPalier, rappelModeAuPaiement } from './panier-affichage'
 import type { Family } from './merchandising'
 import { BODY_START_STORES } from './shopify/types'
 
@@ -80,4 +80,13 @@ describe('creatineDuPanier', () => {
 it('offreUnShaker : seulement un palier dont le cadeau est un shaker', () => {
   const p = (type: 'cadeau' | 'livraison', libelle: string) => ({ type, libelle })
   expect([p('cadeau', 'Shaker offert'), p('cadeau', 'Crunch Bar offerte'), p('livraison', 'Livraison offerte'), null].map(offreUnShaker)).toEqual([true, false, false, false])
+})
+
+describe('rappelModeAuPaiement', () => {
+  const lu = (...a: Parameters<typeof rappelModeAuPaiement>) => rappelModeAuPaiement(...a)?.replace(/\u00a0/g, ' ') ?? null
+  it('seulement quand Shopify coche un autre mode que celui du panier', () => {
+    expect(lu('relais', true)).toBe('Au paiement, coche Point relais (Mondial Relay) : Colissimo est coché d’avance.')
+    expect(lu('domicile', false)).toBe('Au paiement, coche Domicile (Colissimo) : le point relais est coché d’avance.')
+    for (const [mode, offert] of [['relais', false], ['domicile', true], ['retrait', true], ['retrait', false], [null, true], [null, false]] as const) expect(lu(mode, offert)).toBeNull()
+  })
 })
