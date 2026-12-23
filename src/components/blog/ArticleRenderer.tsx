@@ -83,7 +83,7 @@ function Block({ block }: { block: ArticleBlock }) {
       return null
     case 'table': {
       // Comparatif de prix : les colonnes qui comptent sont à droite, elles doivent se voir sans défiler.
-      const cellule = block.serre ? 'px-1 py-2.5 first:pl-3 last:pr-2.5 sm:px-4 sm:py-3' : 'px-4 py-3'
+      const cellule = block.serre ? 'px-1 py-2.5 first:pl-2 last:pr-1.5 sm:px-4 sm:py-3' : 'px-4 py-3'
       const cache = (i: number) => (block.masqueTel === i ? 'max-sm:hidden' : '')
       return (
         <div className="overflow-x-auto mb-6 rounded-xl border border-spruce/10">
