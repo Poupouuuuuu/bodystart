@@ -203,16 +203,27 @@ export function rattrapable(c: CommandeModifiee, maintenant = new Date()): boole
 }
 
 /**
+ * #2398 et #2401 : la cagnotte a été annoncée à ces deux clients en caisse juste
+ * avant l'ouverture (demande de l'utilisateur, 23/12/2026). Leur vente compte ;
+ * aucune autre vente d'avant l'ouverture. Créditée à la prochaine modification
+ * de la commande dans Shopify, une seule fois.
+ */
+const VENTES_ANNONCEES = new Set(['8548498604374', '8550699893078'])
+
+/**
  * Vente passée sans client, associée ensuite à une fiche dans Shopify : créditée comme si le client avait été là, au taux du jour de
  * la vente. Null si rien à rattraper. Jamais deux fois : l'issue d'une vente
  * créditée n'est pas reprise, et la base refuse une référence déjà vue.
- * Une vente inconnue ici (avant l'ouverture) n'est pas rattrapée.
+ * Une vente inconnue ici (avant l'ouverture) n'est pas rattrapée, sauf les
+ * deux de VENTES_ANNONCEES.
  */
 export async function rattraperCommande(client: SupabaseClient, commande: CommandeModifiee, essai = false): Promise<ResultatCommande | null> {
   if (!rattrapable(commande)) return null
   const { data, error } = await client.from('loyalty_order_outcomes').select('outcome').eq('order_ref', String(commande.id)).maybeSingle()
   if (error) throw new Error(`Suivi de la commande ${commande.id} : ${error.message}`)
   const issue = (data as { outcome: string } | null)?.outcome
-  if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai) return null
+  if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai && !VENTES_ANNONCEES.has(String(commande.id))) {
+    return null
+  }
   return traiterCommandePayee(client, commande, undefined, essai, true)
 }
