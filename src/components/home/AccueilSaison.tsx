@@ -3,7 +3,6 @@ import MeilleuresVentes from '@/components/home/accueil/MeilleuresVentes'
 import RayonsAccueil from '@/components/home/accueil/RayonsAccueil'
 import BarreConfiance from '@/components/home/accueil/BarreConfiance'
 import TrouveTonProduit from '@/components/home/accueil/TrouveTonProduit'
-import BandeauParrainageV2 from '@/components/home/v2/BandeauParrainageV2'
 import BoutiqueGalleryV2 from '@/components/home/v2/BoutiqueGalleryV2'
 import StoreCallV2 from '@/components/home/v2/StoreCallV2'
 import CoffretsNoelV3 from '@/components/home/v3/CoffretsNoelV3'
@@ -154,11 +153,6 @@ export default async function AccueilSaison({
       {/* 6. Le blog : nos guides (maillage, audit SEO du 10/10/2026) */}
       <Reveal>
         <NosGuidesV3 />
-      </Reveal>
-
-      {/* 7. Parrainage (programme fidélité) */}
-      <Reveal>
-        <BandeauParrainageV2 />
       </Reveal>
     </>
   )

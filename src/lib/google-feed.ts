@@ -7,11 +7,22 @@
  * l'Admin additionne les dépôts). Règles anti-suspension :
  *   - aucun item sans prix, sans image ou sans lien ;
  *   - prix = prix Shopify (le même que la fiche produit → concordance) ;
- *   - exclusion des produits taggés `exclu-google`, des non-publiés
- *     online store (onlineStoreUrl null) et des fiches retirées du site
- *     (absentes de l'API Storefront : leur lien redirige, 03/11/2026).
+ *   - seul critère de présence : publié sur BodyStart Site (lu par l'API
+ *     Storefront, comme le plan du site), moins l'étiquette `exclu-google`. Le
+ *     canal Online Store ne compte plus : six produits en vente en étaient
+ *     absents (23/12/2026).
+ *   - jamais un produit de la réserve (vendu au comptoir, avec conseil) : le
+ *     métachamp seo.hidden le marque, quel que soit son canal.
+ *   - jamais une marque de MARQUES_HORS_GOOGLE, qui reste en vente sur le site.
+ *   - coffrets de Noël : seulement pendant leur période (lib/coffrets).
+ *
+ * Deux flux, une seule liste : google-feed.xml (tous les articles) et
+ * google-stock-boutique.xml (ceux en stock à Coignières, pour les fiches
+ * locales gratuites). Mêmes g:id.
  */
 
+import { titreGoogle, type OptionVariante } from './titre-google'
+import { coffretsVisibles, estCoffret } from './coffrets'
 import { variantesVisibles } from './variantes-masquees'
 
 // ─── Types (sous-ensemble Admin API utilisé) ───
@@ -30,6 +41,9 @@ export interface FeedVariant {
   /** Metafield bodystart.masquer_site : masquée si true et non achetable (lib/variantes-masquees). */
   masque?: { value: string } | null
   image: { url: string } | null
+  selectedOptions?: OptionVariante[]
+  /** Vendable aux emplacements des ventes en ligne : aujourd'hui Coignières seule (lib/shopify/stock-boutique). */
+  sellableOnlineQuantity?: number | null
 }
 
 export interface FeedProduct {
@@ -40,19 +54,25 @@ export interface FeedProduct {
   vendor: string | null
   productType: string | null
   tags: string[]
-  onlineStoreUrl: string | null
+  /** Métachamp custom.format. */
+  format?: { value: string } | null
+  /** Métachamp seo.hidden : « 1 » sur tout produit de la réserve. */
+  reserve?: { value: string } | null
   /**
    * Publié sur le canal du site (au moins une variante lue par l'API
-   * Storefront). false = fiche retirée du site : son URL redirige (métachamp
-   * bodystart.redirections_produits) ou répond 404, Merchant la refuserait.
+   * Storefront). Sinon : fiche retirée, ou produit du comptoir seul. Son URL
+   * redirige ou répond 404, Merchant la refuserait.
    */
-  publieSurLeSite?: boolean
+  publieSurLeSite: boolean
   featuredImage: { url: string } | null
   images: { nodes: { url: string }[] }
   variants: { nodes: FeedVariant[] }
 }
 
 export const EXCLUDE_TAG = 'exclu-google'
+
+/** Marques vendues sur le site mais pas montrées dans Google (décision de Gestion, 23/12/2026). Nom exact du fournisseur Shopify. */
+export const MARQUES_HORS_GOOGLE = ['OstroVit']
 
 // IDs relevés dans la taxonomie OFFICIELLE Google le 2026-08-05
 // (google.com/basepages/producttype/taxonomy-with-ids.en-US.txt) :
@@ -140,30 +160,40 @@ export function numericId(gid: string): string {
 
 // ─── Construction du flux ───
 
+/** Code du magasin, écrit exactement comme dans la fiche Google (sensible à la casse). */
+export const CODE_MAGASIN = 'COIGNIERES'
+
 export interface FeedItemCounters {
   items: number
   skippedNoImage: number
   skippedHidden: number // variantes masquées sur le site (lib/variantes-masquees)
   skippedNoPrice: number
-  skippedProducts: number // exclu-google / non publié (online store ou site) / sans handle
+  skippedProducts: number // non publié sur le site, réserve, marque ou étiquette exclue, coffret hors période
 }
 
 export function buildGoogleFeedXml(
   products: FeedProduct[],
-  siteUrl: string
-): { xml: string; counters: FeedItemCounters } {
+  siteUrl: string,
+  maintenant = new Date()
+): { xml: string; stock: string; counters: FeedItemCounters } {
   const base = siteUrl.replace(/\/+$/, '')
   const counters: FeedItemCounters = { items: 0, skippedNoImage: 0, skippedHidden: 0, skippedNoPrice: 0, skippedProducts: 0 }
   const items: string[] = []
+  const enBoutique: string[] = []
 
   for (const p of products) {
-    // Exclusions produit (le filtre query-side existe aussi ; ceinture+bretelles)
-    if (!p.handle || !p.onlineStoreUrl || p.publieSurLeSite === false || p.tags.includes(EXCLUDE_TAG)) {
+    const exclu =
+      !p.publieSurLeSite ||
+      Number(p.reserve?.value) > 0 ||
+      p.tags.includes(EXCLUDE_TAG) ||
+      MARQUES_HORS_GOOGLE.includes(p.vendor?.trim() ?? '') ||
+      (estCoffret(p) && !coffretsVisibles(maintenant))
+    if (!p.handle || exclu) {
       counters.skippedProducts++
       continue
     }
 
-    const link = `${base}/products/${encodeURIComponent(p.handle)}`
+    const fiche = `${base}/products/${encodeURIComponent(p.handle)}`
     const brand = p.vendor?.trim() || 'BodyStart'
     const description = (htmlToText(p.descriptionHtml ?? '') || p.title).slice(0, 5000)
     const groupId = numericId(p.id)
@@ -171,9 +201,7 @@ export function buildGoogleFeedXml(
       ...(p.featuredImage ? [p.featuredImage.url] : []),
       ...p.images.nodes.map((i) => i.url),
     ].filter((u, i, arr) => u.startsWith('https://') && arr.indexOf(u) === i)
-    // Calculé sur toutes les variantes : masquer un format ne change rien aux
-    // items qui restent (même item_group_id, même titre).
-    const multiVariant = p.variants.nodes.length > 1
+    const photosDeVariantes = new Set(p.variants.nodes.map((v) => v.image?.url).filter(Boolean))
     const visibles = variantesVisibles(p.variants.nodes)
     counters.skippedHidden += p.variants.nodes.length - visibles.length
 
@@ -192,15 +220,22 @@ export function buildGoogleFeedXml(
         continue
       }
 
-      const additional = productImages.filter((u) => u !== mainImage).slice(0, 10)
-      const title =
-        multiVariant && v.title && v.title !== 'Default Title' ? `${p.title} - ${v.title}` : p.title
+      // Jamais la photo d'un autre parfum : le Blood Orange montrait le Cola.
+      const additional = productImages.filter((u) => u !== mainImage && !photosDeVariantes.has(u)).slice(0, 10)
+      const title = titreGoogle(p, v.selectedOptions ?? [])
+      // La fiche s'ouvre sur cette variante : bon prix, bonne photo, bon stock.
+      const link = `${fiche}?variant=${numericId(v.id)}`
       const sku = v.sku?.trim() || null
       const gtin = isValidGtin(v.barcode) ? v.barcode.trim() : null
       const inStock = v.availableForSale === true
 
+      const id = `<g:id>${escapeXml(sku ?? numericId(v.id))}</g:id>`
+      if (inStock && (v.sellableOnlineQuantity ?? 0) > 0) {
+        enBoutique.push(`    <item>${id}<g:store_code>${CODE_MAGASIN}</g:store_code><g:availability>in_stock</g:availability></item>`)
+      }
+
       const fields = [
-        `<g:id>${escapeXml(sku ?? numericId(v.id))}</g:id>`,
+        id,
         `<g:item_group_id>${escapeXml(groupId)}</g:item_group_id>`,
         `<title>${cdata(title)}</title>`,
         `<g:description>${cdata(description)}</g:description>`,
@@ -230,15 +265,21 @@ export function buildGoogleFeedXml(
     }
   }
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>
+  const rss = (titre: string, description: string, lignes: string[]) => `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
   <channel>
-    <title>BodyStart Nutrition</title>
+    <title>${titre}</title>
     <link>${escapeXml(base)}</link>
-    <description>Compléments alimentaires sport et santé. BodyStart Nutrition, Coignières (78). Whey, créatine, vitamines, accompagnement en boutique.</description>
-${items.join('\n')}
+    <description>${description}</description>
+${lignes.join('\n')}
   </channel>
 </rss>
 `
-  return { xml, counters }
+  return {
+    xml: rss('BodyStart Nutrition', 'Compléments alimentaires sport et santé. BodyStart Nutrition, Coignières (78). Whey, créatine, vitamines, accompagnement en boutique.', items),
+    // Ni prix (le même qu'en ligne), ni pickup_method, ni pickup_sla : Google ne
+    // dit pas que « same day » suit les horaires de la fiche (23/12/2026).
+    stock: rss('BodyStart Nutrition, stock de Coignières', 'Articles du site en stock dans la boutique de Coignières (78).', enBoutique),
+    counters,
+  }
 }

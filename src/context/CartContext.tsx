@@ -14,6 +14,8 @@ import { toast } from '@/lib/toast'
 import { CADEAU_ATTR, type ActionCadeau } from '@/lib/paliers'
 import { bilanAjout, issueErreurLevee, MESSAGES_PANIER, type BilanAjout } from '@/lib/panier-ajout'
 import { MESSAGES_CARTE_CADEAU, planUneCarte } from '@/lib/carte-cadeau'
+import { attributsOrigine, avecOrigine, noterArrivee, type Attribut } from '@/lib/origine-visite'
+import { CONSENT_EVENT } from '@/lib/consent'
 
 const CART_ID_KEY = 'body-start-cart-id'
 
@@ -41,6 +43,9 @@ function oublierIdPanier(id: string) {
     /* navigation privée */
   }
 }
+
+/** Attributs du panier sans le point relais : le Click & Collect et les autres restent. */
+const sansRelais = (attributs: Attribut[]) => attributs.filter((a) => !RELAY_ATTRIBUTE_KEYS.includes(a.key))
 
 type LignesAjout = { merchandiseId: string; quantity: number }[]
 
@@ -326,7 +331,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         setCart(null)
       }
 
-      const r = await createCart(lines)
+      const r = await createCart(lines, attributsOrigine())
       const bilan = appliquer(r, null)
       return {
         ...(await finir(r.cart)),
@@ -338,6 +343,45 @@ export function CartProvider({ children }: { children: ReactNode }) {
     ajoutQueueRef.current = chained.catch(() => undefined)
     return chained
   }, [])
+
+  // cartAttributesUpdate remplace TOUS les attributs : une écriture à la fois,
+  // calculée sur le dernier panier connu. Sans file, l'origine de la visite et
+  // le choix Livraison / Retrait pourraient s'effacer l'un l'autre.
+  const attributsQueueRef = useRef<Promise<unknown>>(Promise.resolve())
+  const ecrireAttributs = useCallback((calcul: (actuels: Attribut[]) => Attribut[] | null): Promise<ShopifyCart | null> => {
+    const run = async () => {
+      const courant = cartRef.current
+      if (!courant) return null
+      const nouveaux = calcul((courant.attributes ?? []).filter((a): a is Attribut => a.value != null).map(({ key, value }) => ({ key, value })))
+      if (!nouveaux) return null
+      const maj = await updateCartAttributes(courant.id, nouveaux)
+      if (maj && cartRef.current?.id === maj.id) cartRef.current = { ...cartRef.current, attributes: maj.attributes }
+      return maj
+    }
+    const chained = attributsQueueRef.current.then(run, run)
+    attributsQueueRef.current = chained.catch(() => undefined)
+    return chained
+  }, [])
+
+  // Origine de la visite (lib/origine-visite) : gardée avec l'accord seulement,
+  // retirée du panier si l'accord est retiré. Silencieux, et ne touche qu'aux
+  // attributs : une réponse en retard ne doit pas changer les lignes affichées.
+  const suivreOrigine = useCallback(() => {
+    const origine = attributsOrigine()
+    ecrireAttributs((actuels) => avecOrigine(actuels, origine))
+      .then((maj) => {
+        if (maj) setCart((c) => (c?.id === maj.id ? { ...c, attributes: maj.attributes } : c))
+      })
+      .catch((err) => console.warn('[cart] origine non jointe :', err))
+  }, [ecrireAttributs])
+  useEffect(() => {
+    noterArrivee()
+    suivreOrigine()
+  }, [cart?.id, suivreOrigine])
+  useEffect(() => {
+    window.addEventListener(CONSENT_EVENT, suivreOrigine)
+    return () => window.removeEventListener(CONSENT_EVENT, suivreOrigine)
+  }, [suivreOrigine])
 
   const addItem = useCallback(async (merchandiseId: string, quantity = 1) => {
     setIsLoading(true)
@@ -386,17 +430,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const attributes = options?.attributes ?? []
       if (attributes.length > 0) {
-        const nouvelles = new Set(attributes.map((a) => a.key))
-        const conservees = (updatedCart.attributes ?? [])
-          .filter(
-            (a) =>
-              a.value != null &&
-              !nouvelles.has(a.key) &&
-              !(options?.clearRelay && RELAY_ATTRIBUTE_KEYS.includes(a.key))
-          )
-          .map((a) => ({ key: a.key, value: a.value as string }))
+        const retirees = new Set([...attributes.map((a) => a.key), ...(options?.clearRelay ? RELAY_ATTRIBUTE_KEYS : [])])
         try {
-          updatedCart = await updateCartAttributes(updatedCart.id, [...conservees, ...attributes])
+          updatedCart = (await ecrireAttributs((actuels) => [...actuels.filter((a) => !retirees.has(a.key)), ...attributes])) ?? updatedCart
           setCart(updatedCart)
         } catch {
           // Les produits sont bien au panier : on le dit, et le client règle
@@ -419,7 +455,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [ajouterLignes])
+  }, [ajouterLignes, ecrireAttributs])
 
   // Mise à jour quantité — sérialisée, sans gel global (le drawer gère son
   // propre état par ligne). Détecte le plafonnement stock (Shopify renvoie la
@@ -526,20 +562,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     attributes: { key: string; value: string }[],
     options?: { remove?: string[] }
   ) => {
-    const current = cartRef.current ?? cart
-    if (!current) return
+    if (!cartRef.current) return
     setIsLoading(true)
     try {
-      // cartAttributesUpdate remplace TOUS les attributs : on garde ceux du
-      // panier (source=guide-conseil, objectif, budget…) sauf ceux qu'on
-      // remplace ou qu'on retire. Avant : la bascule Livraison/Retrait les
-      // effaçait tous.
+      // On garde les attributs du panier (source=guide-conseil, objectif,
+      // budget…) sauf ceux qu'on remplace ou qu'on retire. Avant : la bascule
+      // Livraison/Retrait les effaçait tous.
       const replaced = new Set([...attributes.map((a) => a.key), ...(options?.remove ?? [])])
-      const kept = (current.attributes ?? [])
-        .filter((a) => a.value != null && !replaced.has(a.key))
-        .map((a) => ({ key: a.key, value: a.value as string }))
-      const updatedCart = await updateCartAttributes(current.id, [...kept, ...attributes])
-      setCart(updatedCart)
+      setCart(await ecrireAttributs((actuels) => [...actuels.filter((a) => !replaced.has(a.key)), ...attributes]))
     } catch (err) {
       toast.error('Erreur lors de la mise à jour')
       // Re-throw : le toggle Livraison/Retrait doit pouvoir REVENIR en
@@ -549,7 +579,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     } finally {
       setIsLoading(false)
     }
-  }, [cart])
+  }, [ecrireAttributs])
 
   // Remplace l'integralite des codes promos du cart par la liste fournie
   // (cartDiscountCodesUpdate ecrase, n'ajoute pas). Pour ajouter sans
@@ -593,45 +623,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   // sans état React). L'adresse de livraison du cart n'est jamais touchée.
   const relayPickup = useMemo(() => readRelayPickup(cart?.attributes), [cart])
 
-  // Attributs hors point relais (en préservant leurs valeurs non nulles),
-  // pour merger sans écraser le Click & Collect ni d'autres attributs.
-  const attributesWithoutRelay = useCallback(
-    (): { key: string; value: string }[] =>
-      (cart?.attributes ?? [])
-        .filter((a) => !RELAY_ATTRIBUTE_KEYS.includes(a.key) && a.value != null)
-        .map((a) => ({ key: a.key, value: a.value as string })),
-    [cart]
-  )
-
   const selectRelayPickup = useCallback(async (shop: ParcelShop) => {
     if (!cart) return
     setIsLoading(true)
     try {
-      // cartAttributesUpdate remplace TOUS les attributs : on merge.
-      const updated = await updateCartAttributes(cart.id, [
-        ...attributesWithoutRelay(),
-        ...buildRelayAttributes(shop),
-      ])
-      setCart(updated)
+      setCart(await ecrireAttributs((actuels) => [...sansRelais(actuels), ...buildRelayAttributes(shop)]))
     } catch {
       toast.error('Impossible d\'enregistrer le point relais. Réessaie dans un instant.')
     } finally {
       setIsLoading(false)
     }
-  }, [cart, attributesWithoutRelay])
+  }, [cart, ecrireAttributs])
 
   const clearRelayPickup = useCallback(async () => {
     if (!cart) return
     setIsLoading(true)
     try {
-      const updated = await updateCartAttributes(cart.id, attributesWithoutRelay())
-      setCart(updated)
+      setCart(await ecrireAttributs(sansRelais))
     } catch {
       /* silencieux : le retrait du relais ne doit jamais bloquer le panier */
     } finally {
       setIsLoading(false)
     }
-  }, [cart, attributesWithoutRelay])
+  }, [cart, ecrireAttributs])
 
   return (
     <CartContext.Provider value={{

@@ -28,7 +28,8 @@ const cookieTypes = [
     icon: BarChart3,
     description:
       "Nous aident à comprendre comment vous utilisez le site afin d'en améliorer les performances.",
-    examples: 'Google Analytics 4, activé uniquement avec votre consentement',
+    examples:
+      'Google Analytics 4, et bs-origine (30 jours au plus) : le site ou la campagne qui vous a amené chez nous et la première page vue, joints à votre commande. Activés uniquement avec votre consentement',
   },
   {
     name: 'Publicité',

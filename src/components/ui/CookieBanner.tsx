@@ -154,7 +154,7 @@ export default function CookieBanner() {
             />
             <CategoryRow
               label="Mesure d'audience"
-              desc="Google Analytics : pages vues et parcours, sans pub"
+              desc="Google Analytics : pages vues et parcours, sans pub. Et le site qui t'a amené, joint à ta commande"
               checked={preferences.analytics}
               onChange={(v) => setPreferences((p) => ({ ...p, analytics: v }))}
             />

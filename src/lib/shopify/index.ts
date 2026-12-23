@@ -212,11 +212,12 @@ export interface ResultatAjoutPanier {
 }
 
 export async function createCart(
-  lines?: { merchandiseId: string; quantity: number }[]
+  lines?: { merchandiseId: string; quantity: number }[],
+  attributes: { key: string; value: string }[] = []
 ): Promise<ResultatAjoutPanier> {
   const data = await shopifyFetch<{
     cartCreate: { cart: ShopifyCart | null; userErrors?: CartUserError[]; warnings?: CartWarning[] }
-  }>(CREATE_CART, { lines: lines ?? [] })
+  }>(CREATE_CART, { lines: lines ?? [], attributes })
   return {
     cart: data.cartCreate.cart,
     userErrors: data.cartCreate.userErrors ?? [],

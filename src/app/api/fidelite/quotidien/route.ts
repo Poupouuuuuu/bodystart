@@ -3,7 +3,7 @@ import { acheteursRecents, synchroniserBons, synchroniserDiamant } from '@/lib/f
 import { jourDeParis } from '@/lib/fidelite/dates'
 import { retirerAnciennesAlertes } from '@/lib/fidelite/anciennes-alertes'
 import { relierAnciens } from '@/lib/fidelite/fiches'
-import { noterAlerte } from '@/lib/fidelite/journal'
+import { noterAlerte, texteErreur } from '@/lib/fidelite/journal'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
@@ -11,8 +11,9 @@ import { mettreEnPause, purger } from '@/lib/partenaires/programme'
 import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 
 // ============================================================
-// GET /api/fidelite/quotidien : cron Vercel quotidien (vercel.json), 23 h 15 UTC
-// (00 h 15 à Paris en hiver, juste après la fin de validité du 1er janvier).
+// GET /api/fidelite/quotidien : cron Vercel quotidien (vercel.json), 23 h 15 UTC,
+// donc après minuit à Paris. L'heure n'est pas garantie : le premier passage,
+// le 23/12/2026, est parti à 1 h 03.
 // ============================================================
 // 1. Expiration des lots de cagnotte arrivés à échéance (chaque opération le
 //    fait aussi pour son client ; le cron tient les soldes affichés à jour).
@@ -42,7 +43,11 @@ export async function GET(req: Request) {
   // Shopify, pour que la caisse les reconnaisse dès l'ouverture.
   if (process.env.VERCEL_ENV !== 'production') return NextResponse.json({ ok: true, actif: false })
   const supabase = getLoyaltyAdminClient()
-  const anciens = await relierAnciens(supabase).catch((err) => (console.error('[fidelite/quotidien] anciens membres :', err), null))
+  const anciens = await relierAnciens(supabase).catch((err) => {
+    console.error('[fidelite/quotidien] anciens membres :', err)
+    noterAlerte('anciens', { resultat: texteErreur(err) })
+    return null
+  })
   await retirerAnciennesAlertes().catch((err) => console.error('[fidelite/quotidien] anciennes alertes :', err))
   if (anciens) noterAlerte('anciens', { resultat: `${anciens.vus} vus, ${anciens.relies} reliés, ${anciens.fini ? 'fini' : 'à suivre'}` })
   if (!moteurActif()) return NextResponse.json({ ok: true, actif: false, anciens })
