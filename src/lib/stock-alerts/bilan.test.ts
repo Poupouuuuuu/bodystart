@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ admin: vi.fn(), set: vi.fn(), mget: vi.fn() }))
+const m = vi.hoisted(() => {
+  process.env.UPSTASH_REDIS_REST_URL = 'https://redis.exemple.invalid'
+  return { admin: vi.fn(), set: vi.fn(), mget: vi.fn() }
+})
+vi.mock('@upstash/redis', () => ({ Redis: { fromEnv: () => ({ set: m.set, mget: m.mget }) } }))
 vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: m.admin }))
 vi.mock('next/server', () => ({ after: (f: () => void) => f() }))
 import { calculerBilan, noterWebhook, publierBilan } from './bilan'
@@ -42,5 +46,15 @@ describe('bilan des alertes', () => {
     await publierBilan(base([]))
     noterWebhook('recue')
     expect(m.admin).not.toHaveBeenCalled()
+  })
+  it('preuve que l’alerte de Shopify arrive : une écriture par jour, refus compris', async () => {
+    m.set.mockResolvedValueOnce('OK').mockResolvedValue(null)
+    m.mget.mockResolvedValue(['2026-12-23T13:00:00Z', null])
+    noterWebhook('recue')
+    await vi.waitFor(() => expect(m.admin).toHaveBeenCalledTimes(2))
+    expect(m.admin.mock.calls[1][1].metafields[0]).toMatchObject({ key: 'alertes_stock_webhook', value: JSON.stringify({ derniereRecue: '2026-12-23T13:00:00Z', derniereRefusee: null }) })
+    noterWebhook('recue')
+    await vi.waitFor(() => expect(m.set).toHaveBeenCalledTimes(2))
+    expect(m.admin).toHaveBeenCalledTimes(2)
   })
 })

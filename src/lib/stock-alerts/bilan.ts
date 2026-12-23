@@ -74,21 +74,16 @@ export async function publierBilan(client: SupabaseClient): Promise<void> {
   }
 }
 
-type Magasin = { set: (cle: string, valeur: string, options: { nx: true; ex: number }) => Promise<unknown>; mget: (...cles: string[]) => Promise<unknown[]> }
-let magasin: Magasin | null = null
-if (process.env.UPSTASH_REDIS_REST_URL && !process.env.UPSTASH_REDIS_REST_URL.includes('xxx')) {
-  const { Redis } = require('@upstash/redis')
-  magasin = Redis.fromEnv()
-}
+const configure = !!process.env.UPSTASH_REDIS_REST_URL && !process.env.UPSTASH_REDIS_REST_URL.includes('xxx')
 const CLE = { recue: 'alertes-stock:recue', refusee: 'alertes-stock:refusee' }
 const JOUR_S = 24 * 60 * 60
 
 /** Une alerte de stock est arrivée de Shopify, ou sa signature a été refusée. Après la réponse, une écriture par jour. */
 export function noterWebhook(etat: keyof typeof CLE): void {
-  if (process.env.VERCEL_ENV !== 'production' || !magasin) return
-  const redis = magasin
+  if (process.env.VERCEL_ENV !== 'production' || !configure) return
   const run = async () => {
     try {
+      const redis = (await import('@upstash/redis')).Redis.fromEnv()
       if (!(await redis.set(CLE[etat], new Date().toISOString(), { nx: true, ex: JOUR_S }))) return
       const [recue, refusee] = await redis.mget(CLE.recue, CLE.refusee)
       await ecrire('alertes_stock_webhook', { derniereRecue: recue ?? null, derniereRefusee: refusee ?? null })
