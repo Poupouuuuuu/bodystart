@@ -31,6 +31,45 @@ export const RELAY_ID_ATTRIBUTE_KEY = 'Point relais Mondial Relay'
 export const RELAY_ADDRESS_ATTRIBUTE_KEY = 'Point relais (adresse)'
 export const RELAY_ATTRIBUTE_KEYS = [RELAY_ID_ATTRIBUTE_KEY, RELAY_ADDRESS_ATTRIBUTE_KEY]
 
+/**
+ * Livraison choisie dans le panier (23/12/2026) : « point relais » ou
+ * « domicile ». Absente : pas encore choisi, ou retrait en boutique
+ * (`__click_and_collect`). Recopiée sur la commande : « point relais » sans
+ * numéro de point = la boutique prend le plus proche de l'adresse.
+ */
+export const RECEPTION_ATTRIBUTE_KEY = '_reception'
+/** À retirer quand la commande n'est plus livrée (retrait, carte cadeau seule). */
+export const LIVRAISON_ATTRIBUTE_KEYS = [...RELAY_ATTRIBUTE_KEYS, RECEPTION_ATTRIBUTE_KEY]
+
+export type Reception = 'retrait' | 'relais' | 'domicile'
+
+/** Choix enregistré dans le panier ; null tant que le client n'a rien choisi. */
+export function lireReception(attributes: { key: string; value: string | null }[] | null | undefined): Reception | null {
+  const lire = (cle: string) => attributes?.find((a) => a.key === cle)?.value
+  if (lire('__click_and_collect') === 'true') return 'retrait'
+  // Paniers d'avant le 23/12/2026 : un point relais, sans cette clé.
+  if (lire(RECEPTION_ATTRIBUTE_KEY) === 'point relais' || lire(RELAY_ID_ATTRIBUTE_KEY)) return 'relais'
+  return lire(RECEPTION_ATTRIBUTE_KEY) === 'domicile' ? 'domicile' : null
+}
+
+/** Attributs d'un choix : à poser, et à retirer du panier. */
+export function attributsReception(mode: Reception, idBoutique: string): { poser: { key: string; value: string }[]; retirer: string[] } {
+  if (mode === 'retrait') {
+    return {
+      poser: [{ key: '__click_and_collect', value: 'true' }, { key: 'pickup_location_id', value: idBoutique }],
+      retirer: LIVRAISON_ATTRIBUTE_KEYS,
+    }
+  }
+  return {
+    poser: [
+      { key: '__click_and_collect', value: 'false' },
+      { key: 'pickup_location_id', value: '' },
+      { key: RECEPTION_ATTRIBUTE_KEY, value: mode === 'relais' ? 'point relais' : 'domicile' },
+    ],
+    retirer: mode === 'domicile' ? RELAY_ATTRIBUTE_KEYS : [],
+  }
+}
+
 export interface ParcelShop {
   id: string
   name: string
