@@ -181,6 +181,8 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Lien court de la bio Instagram (Gestion, 23/12/2026) : temporaire, pour pouvoir le changer.
+      { source: '/insta', destination: '/?utm_source=instagram&utm_medium=bio&utm_campaign=profil', permanent: false },
       // Sous-domaine MTA-STS (politique de chiffrement des e-mails reçus,
       // public/.well-known/mta-sts.txt) : il ne sert que ce fichier, tout le
       // reste renvoie au site principal (pas de doublon du site).
