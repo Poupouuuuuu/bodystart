@@ -14,12 +14,12 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { after } from 'next/server'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { gidToNumericId, isValidVariantGid } from './core'
+import { displayVariantTitle, gidToNumericId, isValidVariantGid } from './core'
 
 export interface Bilan {
   le: string
-  /** Numéro de variante → personnes qui attendent. */
-  attente: Record<string, number>
+  /** Les plus attendues d'abord. Titres du jour de l'inscription. */
+  attente: { id: string; produit: string; variante: string | null; personnes: number }[]
   attenteTotal: number
   emailsEnvoyes: number
   dernierEnvoi: string | null
@@ -28,29 +28,36 @@ export interface Bilan {
 const PAGE = 1000
 
 /** Lignes en attente, page par page : Supabase en rend 1000 au plus. */
-async function lireAttente(client: SupabaseClient): Promise<string[]> {
-  const ids: string[] = []
+type LigneAttente = { variant_id: string; product_title: string; variant_title: string | null }
+async function lireAttente(client: SupabaseClient): Promise<LigneAttente[]> {
+  const lignes: LigneAttente[] = []
   for (let debut = 0; ; debut += PAGE) {
-    const { data, error } = await client.from('stock_alerts').select('variant_id').is('notified_at', null).order('id').range(debut, debut + PAGE - 1)
+    const { data, error } = await client.from('stock_alerts').select('variant_id, product_title, variant_title').is('notified_at', null).order('id').range(debut, debut + PAGE - 1)
     if (error) throw new Error(error.message)
-    ids.push(...((data ?? []) as { variant_id: string }[]).map((l) => l.variant_id))
-    if ((data ?? []).length < PAGE) return ids
+    lignes.push(...((data ?? []) as LigneAttente[]))
+    if ((data ?? []).length < PAGE) return lignes
   }
 }
 
 export async function calculerBilan(client: SupabaseClient, maintenant = new Date()): Promise<Bilan> {
-  const [ids, envoyes, dernier] = await Promise.all([
+  const [lignes, envoyes, dernier] = await Promise.all([
     lireAttente(client),
     client.from('stock_alerts').select('id', { count: 'exact', head: true }).not('notified_at', 'is', null),
     client.from('stock_alerts').select('notified_at').not('notified_at', 'is', null).order('notified_at', { ascending: false }).limit(1).maybeSingle(),
   ])
   for (const r of [envoyes, dernier]) if (r.error) throw new Error(r.error.message)
-  const attente: Record<string, number> = {}
-  for (const id of ids) if (isValidVariantGid(id)) attente[gidToNumericId(id)] = (attente[gidToNumericId(id)] ?? 0) + 1
+  const parVariante = new Map<string, Bilan['attente'][number]>()
+  for (const l of lignes) {
+    if (!isValidVariantGid(l.variant_id)) continue
+    const id = gidToNumericId(l.variant_id)
+    const v = parVariante.get(id) ?? { id, produit: l.product_title, variante: displayVariantTitle(l.variant_title), personnes: 0 }
+    v.personnes++
+    parVariante.set(id, v)
+  }
   return {
     le: maintenant.toISOString(),
-    attente,
-    attenteTotal: ids.length,
+    attente: [...parVariante.values()].sort((a, b) => b.personnes - a.personnes || a.produit.localeCompare(b.produit, 'fr')),
+    attenteTotal: lignes.length,
     emailsEnvoyes: envoyes.count ?? 0,
     dernierEnvoi: (dernier.data as { notified_at: string } | null)?.notified_at ?? null,
   }
