@@ -106,8 +106,15 @@ export interface BackInStockEmailInput {
   productTitle: string
   variantTitle: string | null
   productHandle: string
+  /** gid de la variante attendue : la fiche s'ouvre sur son parfum, son format et son prix. */
+  variantId?: string | null
+  /** Stock vendable en ligne à l'envoi ; null s'il n'a pas pu être lu. */
+  stock?: number | null
   siteUrl: string
 }
+
+/** « Il n'y en a pas beaucoup » : seulement quand c'est vrai (Digital, 23/12/2026). */
+export const STOCK_RARE = 5
 
 export interface BackInStockEmail {
   subject: string
@@ -126,13 +133,14 @@ export function displayVariantTitle(variantTitle: string | null | undefined): st
 export function buildBackInStockEmail(input: BackInStockEmailInput): BackInStockEmail {
   const variant = displayVariantTitle(input.variantTitle)
   const name = variant ? `${input.productTitle} (${variant})` : input.productTitle
-  const url = `${input.siteUrl.replace(/\/$/, '')}/products/${input.productHandle}`
+  const url = `${input.siteUrl.replace(/\/$/, '')}/products/${input.productHandle}${isValidVariantGid(input.variantId) ? `?variant=${gidToNumericId(input.variantId)}` : ''}`
+  const rare = typeof input.stock === 'number' && input.stock > 0 && input.stock <= STOCK_RARE
   const safeName = escapeHtml(name)
   const subject = `De retour en stock : ${name}`
 
   const text = [
     `Bonne nouvelle : ${name} est de retour sur bodystart-nutrition.fr.`,
-    `Il n'y en a pas beaucoup, alors ne traîne pas : ${url}`,
+    rare ? `Il n'y en a pas beaucoup, alors ne traîne pas : ${url}` : `Le voir : ${url}`,
     '',
     'Retrait gratuit en boutique à Coignières ou livraison partout en France (offerte dès 85 €).',
     '',
@@ -141,19 +149,18 @@ export function buildBackInStockEmail(input: BackInStockEmailInput): BackInStock
   ].join('\n')
 
   const html = `
-<div style="margin:0;padding:0;background:#FAF8F3;font-family:Inter,Arial,Helvetica,sans-serif;color:#2A2A2A;">
+<div style="margin:0;padding:0;background:#F4F2EE;font-family:Archivo,Arial,Helvetica,sans-serif;color:#171614;">
   <div style="max-width:560px;margin:0 auto;padding:32px 20px;">
-    <p style="margin:0 0 24px;text-align:center;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#6B6B66;">BodyStart Nutrition</p>
-    <div style="background:#FFFFFF;border-radius:20px;padding:32px 28px;">
-      <h1 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:26px;line-height:1.15;color:#2D5A2D;">C&#39;est de retour&nbsp;!</h1>
+    <p style="margin:0 0 24px;font-size:18px;font-weight:800;letter-spacing:.5px;color:#171614;">BODYSTART</p>
+    <div style="background:#FFFFFF;border-radius:16px;padding:28px 24px;">
+      <h1 style="margin:0 0 16px;font-size:28px;line-height:1.1;font-weight:800;color:#171614;">C&#39;est de retour&nbsp;!</h1>
       <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Bonne nouvelle&nbsp;: <strong>${safeName}</strong> est de nouveau disponible sur bodystart-nutrition.fr.</p>
-      <p style="margin:0 0 24px;font-size:16px;line-height:1.6;">Il n&#39;y en a pas beaucoup, alors ne traîne pas.</p>
-      <p style="margin:0 0 28px;text-align:center;">
-        <a href="${url}" style="display:inline-block;background:#3B7A3F;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:14px 28px;border-radius:999px;">Voir le produit</a>
+${rare ? '      <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Il n&#39;y en a pas beaucoup, alors ne traîne pas.</p>\n' : ''}      <p style="margin:24px 0 28px;">
+        <a href="${url}" style="display:inline-block;background:#1F4D14;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:16px 28px;border-radius:12px;">Voir le produit</a>
       </p>
-      <p style="margin:0;font-size:13px;line-height:1.6;color:#6B6B66;">Retrait gratuit en boutique à Coignières ou livraison partout en France (offerte dès 85&nbsp;€).</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#66635D;">Retrait gratuit en boutique à Coignières ou livraison partout en France (offerte dès 85&nbsp;€).</p>
     </div>
-    <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#6B6B66;text-align:center;">
+    <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#66635D;">
       Tu reçois cet email parce que tu as demandé à être prévenu du retour de ce produit. C&#39;est une alerte unique, pas une newsletter.<br>
       BodyStart Nutrition · 8 rue du Pont des Landes, 78310 Coignières · 07 61 84 75 80
     </p>
