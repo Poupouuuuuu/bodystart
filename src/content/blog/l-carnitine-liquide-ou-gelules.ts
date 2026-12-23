@@ -4,6 +4,8 @@ import type { BlogArticle } from '@/lib/blog'
 // allégations de santé. La L-carnitine n'en a AUCUNE d'autorisée dans l'UE :
 // ne rien écrire sur son rôle dans le corps (graisses, énergie) ni sur le poids.
 // Seule allégation du texte : la vitamine C de la DY XL. Prix au rendu.
+// 2 000 mg par jour : notre conseil, aucun texte officiel relu (Digital, 23/12/2026).
+// Applied : la marque affiche un label, pas des tests lot par lot.
 export const lCarnitineLiquideOuGelules: BlogArticle = {
   slug: 'l-carnitine-liquide-ou-gelules',
   title: 'L-carnitine : liquide ou gélules, comment la prendre',
@@ -11,7 +13,7 @@ export const lCarnitineLiquideOuGelules: BlogArticle = {
   metaDescription:
     "L-carnitine liquide ou en gélules : ce qu'elle est, ce qu'on peut en attendre, la bonne dose et quand la prendre. Nos 2 carnitines comparées.",
   excerpt:
-    "La L-carnitine est une molécule que ton corps fabrique lui-même et qu'on trouve surtout dans la viande. En complément, elle existe en liquide ou en gélules ; on la prend en général avant la séance, sans dépasser 2 000 mg de carnitine par jour.",
+    "La L-carnitine est une molécule que ton corps fabrique lui-même et qu'on trouve surtout dans la viande. En complément, elle existe en liquide ou en gélules ; on la prend en général avant la séance, et on te conseille de ne pas dépasser 2 000 mg de carnitine par jour.",
   excerptSuite: 'On ne peut lui prêter aucun effet sur le poids.',
   datePublished: '2026-12-23',
   dateModified: '2026-12-23',
@@ -72,7 +74,7 @@ export const lCarnitineLiquideOuGelules: BlogArticle = {
           type: 'list',
           items: [
             "**Liquide (DY XL)** : se boit pur ou dans un peu d'eau, aucun comprimé à avaler, et la vitamine C contribue à réduire la fatigue. L'étiquette indique 25 ml ; on conseille 20 ml pour rester sous 2 000 mg de carnitine par jour.",
-            '**Gélules (Applied 1500)** : rien à doser, sans goût, faciles à emporter. La marque annonce des tests contre les substances interdites (programme « Tested for Athletes »). Si tu es un sportif contrôlé, demande le certificat du lot avant d\'en prendre.',
+            '**Gélules (Applied 1500)** : rien à doser, sans goût, faciles à emporter. La marque annonce le label « Tested for Athletes ». Si tu es un sportif contrôlé, vérifie le numéro de lot auprès de la marque avant d\'en prendre.',
           ],
         },
       ],
@@ -84,7 +86,7 @@ export const lCarnitineLiquideOuGelules: BlogArticle = {
           type: 'list',
           items: [
             "**Moment** : environ 30 minutes avant la séance les jours d'entraînement ; le matin les jours de repos.",
-            '**Dose** : celle de la fiche, sans dépasser **2 000 mg de carnitine par jour** (le maximum retenu en France).',
+            "**Dose** : celle de la fiche. On te conseille de ne pas dépasser **2 000 mg de carnitine par jour**, et jamais plus que la dose indiquée sur l'étiquette.",
             "**Durée** : en cure de quelques semaines, en même temps qu'une alimentation et un entraînement adaptés.",
           ],
         },

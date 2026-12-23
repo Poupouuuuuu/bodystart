@@ -96,7 +96,7 @@ it('JSON-LD : les mots de l’écran, sans gras ni lien', () => {
 describe('allégations de santé refusées (règlement 1924/2006, relecture du 23/12/2026)', () => {
   it('L-carnitine : rien sur son rôle dans le corps, ni antidopage garanti', () => {
     const t = JSON.stringify(guide('l-carnitine-liquide-ou-gelules'))
-    expect(t).not.toMatch(/mitochondr|transport des graisses|toute seule|antidopage|brûle les|méfie-toi/i)
+    expect(t).not.toMatch(/mitochondr|transport des graisses|toute seule|antidopage|brûle les|méfie-toi|maximum retenu|chaque lot|substances interdites/i)
   })
   it('clear whey : rien sur la récupération ni sur un effet de la leucine', () => {
     const t = JSON.stringify(guide('clear-whey-c-est-quoi'))
