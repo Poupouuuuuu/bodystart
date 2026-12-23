@@ -150,5 +150,5 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     { slug: 'whey-isolate', label: 'Whey isolate' },
     { slug: 'proteines', label: 'Protéines' },
   ],
-  related: ['whey-francaise-laquelle-choisir', 'quand-prendre-sa-whey', 'combien-de-proteines-par-jour'],
+  related: ['clear-whey-c-est-quoi', 'whey-francaise-laquelle-choisir', 'quand-prendre-sa-whey', 'combien-de-proteines-par-jour'],
 }

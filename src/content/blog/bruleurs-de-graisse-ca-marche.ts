@@ -150,5 +150,5 @@ export const bruleursDeGraisseCaMarche: BlogArticle = {
     { handle: 'cla-dy-90-softgels', label: 'CLA (DY Nutrition)' },
   ],
   categories: [{ slug: 'bruleurs', label: 'Brûleurs' }],
-  related: ['comment-faire-une-seche', 'combien-de-proteines-par-jour', 'complements-debutant-musculation'],
+  related: ['l-carnitine-liquide-ou-gelules', 'comment-faire-une-seche', 'combien-de-proteines-par-jour', 'complements-debutant-musculation'],
 }

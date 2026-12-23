@@ -21,6 +21,13 @@ const G: Etats = { 'metabolic-mass-gainer-6-kg': pot([6000, 79.9]), 'game-change
 const Z: Etats = { 'creme-de-riz-bio': pot([null, 25.9]), 'cream-of-rice-creme-de-riz-2-kg': pot([2000, 26.9]), 'cream-of-rice-per4m-creme-de-riz-2-kg': pot([2000, 26.9]) }
 
 describe('comparatifs calculés', () => {
+  it('sans quantité de référence : prix par dose seulement, sans dernière colonne', () => {
+    const etats: Etats = { 'liquid-l-carnitine-xl-1-litre': pot([null, 34.9]), 'l-carnitine-1500-120-gelules': pot([null, 27.9]), 'pack-seche-parfaite': pot([null, 87.9]) }
+    expect(lignes(section(guide('l-carnitine-liquide-ou-gelules'), /Liquide ou gélules/, etats)).slice(-2).map((r) => r.slice(1))).toEqual([
+      ['1 litre', '34,90 €', '50', '0,70 €'],
+      ['120 gélules', '27,90 €', '60', '0,47 €'],
+    ])
+  })
   it('gainers : les chiffres de contrôle de Digital, un format par ligne', () => {
     expect(lignes(section(GAINER, /comparés/, G)).map((r) => r.slice(1))).toEqual([
       ['6 kg', '79,90 €', '40', '2,00 €', '3,37 €'],
@@ -84,4 +91,15 @@ it('lecture Shopify : un prix par format en stock, le plus bas ; absent ; en pan
 
 it('JSON-LD : les mots de l’écran, sans gras ni lien', () => {
   expect(texteSimple('**Voir** [Whey française](/blog/x).')).toBe('Voir Whey française.')
+})
+
+describe('allégations de santé refusées (règlement 1924/2006, relecture du 23/12/2026)', () => {
+  it('L-carnitine : rien sur son rôle dans le corps, ni antidopage garanti', () => {
+    const t = JSON.stringify(guide('l-carnitine-liquide-ou-gelules'))
+    expect(t).not.toMatch(/mitochondr|transport des graisses|toute seule|antidopage|brûle les|méfie-toi|maximum retenu|chaque lot|substances interdites/i)
+  })
+  it('clear whey : rien sur la récupération ni sur un effet de la leucine', () => {
+    const t = JSON.stringify(guide('clear-whey-c-est-quoi'))
+    expect(t).not.toMatch(/récupération|leucine, l'acide|efficace/i)
+  })
 })

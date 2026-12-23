@@ -85,6 +85,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'combien-de-proteines-par-jour', label: 'Combien de protéines par jour pour prendre du muscle ?' },
       { slug: 'quelle-whey-choisir-debutant', label: 'Quelle whey choisir quand on débute ?' },
       { slug: 'whey-francaise-laquelle-choisir', label: 'Whey française : laquelle choisir ?' },
+      { slug: 'clear-whey-c-est-quoi', label: "Clear whey : c'est quoi, pour qui ?" },
     ],
   },
   {
@@ -275,6 +276,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     guides: [
       { slug: 'comment-faire-une-seche', label: 'Comment faire une sèche : le guide complet' },
       { slug: 'bruleurs-de-graisse-ca-marche', label: 'Brûleurs de graisse : est-ce que ça marche ?' },
+      { slug: 'l-carnitine-liquide-ou-gelules', label: 'L-carnitine : liquide ou gélules ?' },
       { slug: 'combien-de-proteines-par-jour', label: 'Combien de protéines par jour ?' },
     ],
   },

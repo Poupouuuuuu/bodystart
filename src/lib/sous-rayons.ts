@@ -132,6 +132,7 @@ export const SOUS_RAYONS: SousRayon[] = [
       { q: 'Quand la boire ?', a: 'Après la séance ou en collation, comme une whey.' },
     ],
     guides: [
+      { slug: 'clear-whey-c-est-quoi', label: "Clear whey : c'est quoi, laquelle choisir ?" },
       { slug: 'whey-ou-isolate-quelle-difference', label: 'Whey ou isolate : quelle différence ?' },
       { slug: 'quand-prendre-sa-whey', label: 'Quand prendre sa whey ?' },
     ],
