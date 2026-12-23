@@ -9,9 +9,10 @@ vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: m.admin }))
 vi.mock('next/server', () => ({ after: (f: () => void) => f() }))
 import { calculerBilan, noterWebhook, publierBilan } from './bilan'
 
-const V = (n: number) => ({ variant_id: `gid://shopify/ProductVariant/${n}` })
+const V = (n: number, variant_title = 'Vanille / 1 kg') => ({ variant_id: `gid://shopify/ProductVariant/${n}`, product_title: `Produit ${n}`, variant_title })
+type L = ReturnType<typeof V>
 /** Base de poche : `attente` lignes en attente, rendues page par page. */
-function base(attente: { variant_id: string }[], envoyes = 3, dernier: string | null = '2026-12-20T08:00:00Z') {
+function base(attente: L[], envoyes = 3, dernier: string | null = '2026-12-20T08:00:00Z') {
   return {
     from: () => ({
       select: (_: string, o?: { head?: boolean }) => ({
@@ -29,9 +30,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllEnvs())
 
 describe('bilan des alertes', () => {
-  it('compte par variante, au-delà de 1000 lignes, sans aucun e-mail', async () => {
-    const b = await calculerBilan(base([...Array(1200).fill(V(7)), V(8), V(8), { variant_id: 'illisible' }]), new Date('2026-12-24T07:00:00Z'))
-    expect(b).toEqual({ le: '2026-12-24T07:00:00.000Z', attente: { 7: 1200, 8: 2 }, attenteTotal: 1203, emailsEnvoyes: 3, dernierEnvoi: '2026-12-20T08:00:00Z' })
+  it('compte par variante avec ses titres, au-delà de 1000 lignes, la plus attendue d’abord', async () => {
+    const b = await calculerBilan(base([V(8, 'Default Title'), V(8, 'Default Title'), ...Array(1200).fill(V(7)), { ...V(9), variant_id: 'illisible' }]), new Date('2026-12-24T07:00:00Z'))
+    expect(b).toEqual({ le: '2026-12-24T07:00:00.000Z', attente: [{ id: '7', produit: 'Produit 7', variante: 'Vanille / 1 kg', personnes: 1200 }, { id: '8', produit: 'Produit 8', variante: null, personnes: 2 }], attenteTotal: 1203, emailsEnvoyes: 3, dernierEnvoi: '2026-12-20T08:00:00Z' })
   })
   it('écrit dans la boutique en production seulement, et ne lève jamais', async () => {
     await publierBilan(base([V(7)]))
