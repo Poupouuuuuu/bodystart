@@ -11,7 +11,7 @@ import { bonsEnRetard, ouvrir } from './moteur'
  * Date de fin des 2 678 codes BS- (31/03/2027). À passer à true après l'accord
  * de Gestion sur le comptage de `planCodesBs`, en journée.
  */
-export const DATER_CODES_BS = false
+export const DATER_CODES_BS = true
 
 const EN_PARALLELE = 4
 /** Une fiche étiquetée coûte environ 20 points Shopify, sur 100 par seconde : on en laisse la moitié aux ventes. */

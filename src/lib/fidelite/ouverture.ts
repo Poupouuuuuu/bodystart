@@ -1,7 +1,7 @@
-// Interrupteur de la nouvelle cagnotte (règle du 22/12/2026). Éteinte : le site,
-// l'ancien moteur et les textes ne changent pas. L'allumer demande l'accord
-// écrit de l'utilisateur, l'essai en caisse et la base installée
-// (supabase/cagnotte/installer.sql). La variable ne sert qu'aux essais locaux.
-const OUVERTE = false
+// Interrupteur de la nouvelle cagnotte (règle du 22/12/2026), ouverte sur
+// l'accord écrit de l'utilisateur. L'éteindre d'urgence : false,
+// et Gestion coupe BON5, BON10 et BON20 dans Shopify au même moment. Une vente
+// faite pendant la coupure n'est pas créditée.
+const OUVERTE = true
 
 export const CAGNOTTE_OUVERTE = OUVERTE || process.env.NEXT_PUBLIC_CAGNOTTE_OUVERTE === '1'

@@ -6,7 +6,7 @@ vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: m.admin }))
 vi.mock('./moteur', () => ({ ouvrir: m.ouvrir, bonsEnRetard: m.retard }))
 vi.mock('./bons', () => ({ synchroniserBons: m.bons }))
 import { retirerAnciennesAlertes } from './anciennes-alertes'
-import { DATER_CODES_BS, pageCodesBs, reprendreBons } from './reprise'
+import { pageCodesBs, reprendreBons } from './reprise'
 
 const sansBon = vi.fn()
 const db = {
@@ -53,10 +53,9 @@ describe('bons des anciens membres à l’ouverture', () => {
 })
 
 describe('codes BS-', () => {
-  it('par défaut : compte seulement, n’écrit rien, ne rend ni titre ni e-mail', async () => {
-    expect(DATER_CODES_BS).toBe(false)
+  it('sans l’accord : compte seulement, n’écrit rien, ne rend ni titre ni e-mail', async () => {
     m.admin.mockResolvedValue(page([remise(1, 'BS-AAAAA'), remise(2, 'BS-BBBBB', { endsAt: '2027-03-31T21:59:59Z' }), remise(3, 'BON5', { title: 'Cagnotte' })], 'suite1'))
-    const r = await pageCodesBs(null)
+    const r = await pageCodesBs(null, false)
     expect(r).toMatchObject({ aDater: 1, dejaDates: 1, anomalies: [], aRegarder: [], dates: 0, suite: 'suite1' })
     expect(m.admin).toHaveBeenCalledTimes(1)
     expect(JSON.stringify(r)).not.toMatch(/exemple|Parrainage/)
