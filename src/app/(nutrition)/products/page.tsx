@@ -10,8 +10,9 @@ export const revalidate = 60
 
 export const metadata: Metadata = buildPageMetadata({
   path: '/products',
-  title: 'Tous les produits',
-  description: 'Découvrez toute la gamme BodyStart Nutrition : protéines, vitamines, créatine, BCAA et plus.',
+  title: 'Whey, créatine, gainers : tous nos produits',
+  description:
+    'Whey, isolate, créatine, gainers, EAA et vitamines : DY Nutrition, PER4M, Nutrimuscle, Dedicated. Retrait immédiat à Coignières ou livraison en France.',
 })
 
 export default async function ProductsPage() {

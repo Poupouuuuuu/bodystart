@@ -16,7 +16,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/complements-alimentaires-coignieres',
   title: 'Boutique de compléments alimentaires à Coignières (78)',
   description:
-    'Whey, créatine, vitamines : une vraie boutique de compléments à Coignières, ouverte du lundi au samedi. Conseil gratuit, Click & Collect, à 10 min de Maurepas et Élancourt.',
+    'Whey, créatine, vitamines : une vraie boutique de compléments à Coignières, ouverte du lundi au samedi. Conseil gratuit, retrait immédiat, à 10 min de Maurepas et Élancourt.',
 })
 
 // FAQ locale VISIBLE ci-dessous — reprise mot pour mot dans le schema FAQPage.

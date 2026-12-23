@@ -121,7 +121,7 @@ describe('pages de famille', () => {
     ]
     const s = getSousRayon('gainers')!
     expect(descriptionSousRayon(s, nomsEnStock(produits, s))).toBe(
-      'Gainers en stock à Coignières : Mutant Mass, Metabolic Mass. Protéines, calories et prix par dose comparés. Click & Collect gratuit.'
+      'Gainers en stock à Coignières : Mutant Mass, Metabolic Mass. Protéines, calories et prix par dose comparés. Retrait immédiat.'
     )
   })
 

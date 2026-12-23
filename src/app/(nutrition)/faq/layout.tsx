@@ -7,7 +7,7 @@ import { buildPageMetadata } from '@/lib/seo'
 export const metadata: Metadata = buildPageMetadata({
   path: '/faq',
   title: 'Questions fréquentes',
-  description: 'Réponses aux questions sur les commandes, la livraison, le Click & Collect, les retours et le programme parrainage BodyStart.',
+  description: 'Réponses aux questions sur les commandes, la livraison, le retrait immédiat, les retours et le programme parrainage BodyStart.',
 })
 
 export default function FaqLayout({ children }: { children: React.ReactNode }) {

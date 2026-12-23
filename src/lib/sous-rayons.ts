@@ -57,7 +57,7 @@ export const SOUS_RAYONS: SousRayon[] = [
     metaDescription: {
       avecNoms: 'Gainers en stock à Coignières : ',
       debut: 'Gainers à Coignières.',
-      fin: 'Protéines, calories et prix par dose comparés. Click & Collect gratuit.',
+      fin: 'Protéines, calories et prix par dose comparés. Retrait immédiat.',
     },
     nomsCourts: {
       'metabolic-mass-gainer-6-kg': 'Metabolic Mass',
@@ -104,7 +104,7 @@ export const SOUS_RAYONS: SousRayon[] = [
     metaTitle: 'Clear whey : protéine claire et fruitée | BodyStart',
     metaDescription: {
       debut: 'Clear whey à Coignières : une protéine qui se boit comme un jus, légère et fruitée.',
-      fin: 'Protéines par dose et prix comparés. Click & Collect gratuit.',
+      fin: 'Protéines par dose et prix comparés. Retrait immédiat.',
     },
     h1: 'Clear whey, la protéine qui se boit comme un jus',
     definition:
@@ -145,7 +145,7 @@ export const SOUS_RAYONS: SousRayon[] = [
     metaDescription: {
       avecNoms: 'Whey isolate en stock à Coignières : ',
       debut: 'Whey isolate à Coignières.',
-      fin: 'Protéines et prix pour 30 g comparés. Click & Collect gratuit.',
+      fin: 'Protéines et prix pour 30 g comparés. Retrait immédiat.',
     },
     nomsCourts: {
       'iso-zero-100-whey': 'Iso Zero',
@@ -197,7 +197,7 @@ const MAX_DESCRIPTION = 155
  */
 export function descriptionSousRayon(s: SousRayon, nomsEnStock: string[], comparable = true): string {
   const { avecNoms, debut } = s.metaDescription
-  const fin = comparable ? s.metaDescription.fin : 'Conseil et Click & Collect gratuits.'
+  const fin = comparable ? s.metaDescription.fin : 'Conseil gratuit, retrait immédiat.'
   if (avecNoms) {
     for (let n = nomsEnStock.length; n > 0; n--) {
       const texte = `${avecNoms}${nomsEnStock.slice(0, n).join(', ')}. ${fin}`

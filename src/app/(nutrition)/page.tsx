@@ -29,16 +29,16 @@ import { buildPageMetadata } from '@/lib/seo'
 export const metadata: Metadata = {
   ...buildPageMetadata({
     path: '/',
-    title: 'Compléments alimentaires Coignières (ex-BodyFit) | BodyStart',
+    title: 'Whey, créatine, compléments à Coignières (ex-BodyFit) | BodyStart',
     description:
-      'BodyStart Nutrition, anciennement BodyFit Coignières : compléments sport et santé (78). Conseil gratuit en boutique, Click & Collect gratuit.',
+      'Protéines, whey, isolate, créatine, gainers et vitamines : boutique à Coignières (ex-BodyFit), conseil au comptoir, retrait immédiat, livraison en France.',
   }),
-  // <title> exact (60 caractères, audit SEO du 10/10/2026 : l'ancien en
-  // faisait 79, coupé dans Google), bypass du template. « ex-BodyFit » gardé
+  // <title> exact (65 caractères, whey et créatine en tête depuis le 23/12/2026,
+  // demande de Gestion), bypass du template. « ex-BodyFit » gardé
   // (demande d'Adam du 25/09/2026 ; « bodyfit coignières » : 62 impressions,
   // 7 clics en 90 jours, position 3,6), choisi avec Claude Gestion.
   title: {
-    absolute: 'Compléments alimentaires Coignières (ex-BodyFit) | BodyStart',
+    absolute: 'Whey, créatine, compléments à Coignières (ex-BodyFit) | BodyStart',
   },
 }
 
