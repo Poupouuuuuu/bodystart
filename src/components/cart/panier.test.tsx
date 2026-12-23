@@ -183,8 +183,8 @@ describe('ReceptionPanier', () => {
   it('rappel sous le total', () => {
     const lu = (r: Reception | null, offert = false) => rappelReception(r, offert).replace(/\u00a0/g, ' ')
     expect([lu(null), lu('relais'), lu('domicile'), lu('retrait'), lu(null, true), lu('relais', true)]).toEqual([
-      'Livraison en plus : 4,90 € ou 6,90 €', 'Point relais en plus : 4,90 €', 'Domicile en plus : 6,90 €',
-      'Retrait gratuit à Coignières', 'Livraison offerte', 'Point relais offert',
+      'Choisis : retrait gratuit ou livraison dès 4,90 €', 'Point relais en plus : 4,90 €', 'Domicile en plus : 6,90 €',
+      'Retrait gratuit à Coignières', 'Choisis : retrait gratuit ou livraison offerte', 'Point relais offert',
     ])
   })
 })

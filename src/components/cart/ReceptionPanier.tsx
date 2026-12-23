@@ -18,9 +18,10 @@ const boutique = BODY_START_STORES.find((s) => s.isActive)
 /** Coût de la réception, rappelé sous le total sur téléphone (le choix est plus haut dans le défilement). */
 export function rappelReception(reception: Reception | null, portOffert: boolean): string {
   if (reception === 'retrait') return 'Retrait gratuit à Coignières'
-  if (portOffert) return reception === 'relais' ? 'Point relais offert' : reception === 'domicile' ? 'Domicile offert' : 'Livraison offerte'
-  if (reception) return `${reception === 'relais' ? 'Point relais' : 'Domicile'} en plus\u00a0: ${PRIX[reception]}`
-  return `Livraison en plus\u00a0: ${PRIX.relais} ou ${PRIX.domicile}`
+  // Pas encore choisi : la ligne invite à le faire, un toucher y mène.
+  if (!reception) return `Choisis\u00a0: retrait gratuit ou livraison ${portOffert ? 'offerte' : `dès ${PRIX.relais}`}`
+  const nom = reception === 'relais' ? 'Point relais' : 'Domicile'
+  return portOffert ? `${nom} offert` : `${nom} en plus\u00a0: ${PRIX[reception]}`
 }
 
 function useDelaiRetrait() {
