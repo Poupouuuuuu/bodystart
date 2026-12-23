@@ -3,7 +3,8 @@
 // ============================================================
 // 1. Lien avec ?variant=<ID numérique> (pubs dynamiques Meta, canal Facebook &
 //    Instagram, redirection de la boutique myshopify) : CETTE variante, même
-//    épuisée, pour montrer ce que la pub montrait.
+//    épuisée, pour montrer ce que la pub montrait. Rendue par le serveur
+//    (/products/[handle]/v/[variante]), et relue dans le navigateur en secours.
 // 2. Sinon la même variante que sur la carte produit (règle de l'utilisateur du
 //    22/12/2026, lib/choix-carte) : le parfum qui a le plus de formats en stock,
 //    dans son plus grand format en stock. Sans choix lisible, la première
@@ -54,6 +55,20 @@ export function variantFromSearch<T extends { id: string }>(
   if (!wanted || !/^\d+$/.test(wanted)) return undefined
   // GID Shopify : gid://shopify/ProductVariant/<ID numérique>
   return variants.find((v) => v.id.split('/').pop() === wanted)
+}
+
+/**
+ * Numéros des variantes en vente dont le prix n'est pas celui de la variante
+ * d'ouverture : pour elles, ouvrir la fiche sans tenir compte du lien
+ * afficherait un prix faux. Hors packs (un seul prix par pack).
+ */
+export function variantesAutrePrix(p: {
+  featuredImage?: { url: string } | null
+  variants: { nodes: (VarianteBrute & { id: string; price: { amount: string } })[] }
+}): string[] {
+  const variantes = p.variants.nodes
+  const prix = pickOpeningVariant(variantes, p.featuredImage?.url)?.price.amount
+  return variantes.filter((v) => v.availableForSale && Number(v.price.amount) !== Number(prix)).map((v) => v.id.split('/').pop()!)
 }
 
 /**
