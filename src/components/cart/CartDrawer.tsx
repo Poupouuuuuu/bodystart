@@ -23,8 +23,8 @@ import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { choisirAjouts } from '@/lib/panier-affichage'
-import { choisirSuggestion } from '@/lib/paliers/suggestion'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker } from '@/lib/panier-affichage'
+import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
 
@@ -47,7 +47,7 @@ type CrossSellItem = {
 }
 
 /** Réponse de /api/cross-sell : best-sellers, petits articles et variantes cadeaux (null = inconnues). */
-type CrossSellData = { items: CrossSellItem[]; petits: CrossSellItem[]; cadeaux: Set<string> | null }
+type CrossSellData = { items: CrossSellItem[]; creatine: CrossSellItem | null; petits: CrossSellItem[]; cadeaux: Set<string> | null }
 
 export default function CartDrawer() {
   const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, relayPickup } = useCart()
@@ -68,6 +68,7 @@ export default function CartDrawer() {
         if (!Array.isArray(j?.items)) return
         setCrossSellData({
           items: j.items as CrossSellItem[],
+          creatine: (j.creatine as CrossSellItem | null) ?? null,
           petits: Array.isArray(j.petits) ? (j.petits as CrossSellItem[]) : [],
           cadeaux: Array.isArray(j.cadeaux) ? new Set(j.cadeaux as string[]) : null,
         })
@@ -278,11 +279,20 @@ export default function CartDrawer() {
           baseCadeau: cadeaux.baseCadeau,
         })
       : null
+  // Une protéine ou un gainer sans créatine : la créatine d'abord, avec le palier qu'elle fait atteindre.
+  const creatine = carteSeule ? null : creatineDuPanier(crossSellData?.creatine, famillesPanier, cadeauxAtteints)
+  const palierCreatine = creatine && cadeaux.visible ? palierFranchi(creatine, cadeaux.etat.etats, cadeaux.baseCadeau, remisesCommande) : null
+  const accroche = palierCreatine && accrochePalier(palierCreatine)
+  // Shaker offert, déjà gagné ou grâce à l'article proposé : pas de shaker payant à côté.
+  const shakerOffert =
+    cadeaux.etat.etats.some((e) => e.atteint && e.variantesDispo.length > 0 && offreUnShaker(e.palier)) ||
+    offreUnShaker(palierCreatine) ||
+    (!!suggestion?.suffit && offreUnShaker(suggestion.palier.palier))
   const ajouts = choisirAjouts({
     articles: crossSellData?.items ?? [],
-    premier: suggestion?.article,
+    premiers: [creatine, suggestion?.article],
     handlesPanier,
-    famillesPanier,
+    famillesPanier: shakerOffert ? new Set<Family>([...famillesPanier, 'shaker']) : famillesPanier,
     cadeauxAtteints,
   })
 
@@ -467,7 +477,10 @@ export default function CartDrawer() {
 
               <AjoutsPanier
                 articles={ajouts}
-                palier={suggestion?.suffit ? { handle: suggestion.article.handle, montant: suggestion.palier.palier.montant } : null}
+                mentions={{
+                  ...(suggestion?.suffit && { [suggestion.article.handle]: `et tu atteins ${suggestion.palier.palier.montant}\u00a0€` }),
+                  ...(creatine && accroche && { [creatine.handle]: `avec ${accroche}` }),
+                }}
                 enAjout={addingCross}
                 onAjouter={addCrossSell}
                 onOuvrirFiche={closeCart}

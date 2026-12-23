@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { familyOf, isAutoPromotable, pickComplements } from './merchandising'
+import { CREATINE_EN_PREMIER, WHEY_EN_PREMIER, familyOf, isAutoPromotable, pickComplements } from './merchandising'
 
 // Types et marques réels du catalogue (08/10/2026).
 const p = (handle: string, productType: string, vendor = 'DY Nutrition', tags: string[] = [], availableForSale = true) => ({
@@ -113,5 +113,31 @@ describe('carte cadeau', () => {
     const carte = { ...p('carte-cadeau', 'Créatine'), isGiftCard: true }
     const out = pickComplements(p('whey', 'Protéines'), [carte, p('creatine', 'Créatine')], 4, 1).map((x) => x.handle)
     expect(out).toEqual(['creatine'])
+  })
+})
+
+describe('créatine et whey en premier (Gestion, 22/12/2026)', () => {
+  const dedicated = (dispo = true) => p(CREATINE_EN_PREMIER, 'Créatine', 'Dedicated', [], dispo)
+  const creatines = [p('creatine-per4m', 'Créatine', 'PER4M'), p('creatine-dy', 'Créatine')]
+  const fiches = ['whey-native-protimuscle', 'isolate-zero', 'clear-whey', 'native-iso-blend', 'tri-source'].map((h) => p(h, 'Protéines'))
+
+  it('la Dedicated en tête sous chaque whey, isolate, clear et gainer, même si une autre se vend mieux', () => {
+    for (const f of [...fiches, p('mutant-mass', 'Protéines', 'Mutant', ['gainer'])]) expect(pickComplements(f, [...creatines, dedicated(), ...POOL], 4, 3)[0].handle).toBe(CREATINE_EN_PREMIER)
+  })
+  it('épuisée : la créatine suivante en stock', () => {
+    expect(pickComplements(fiches[0], [dedicated(false), ...creatines], 4, 3)[0].handle).toBe('creatine-per4m')
+  })
+  it('sous une créatine : la Whey Native Protimuscle d’abord, même si une autre se vend mieux ; épuisée, une autre whey', () => {
+    const native = (dispo = true) => p(WHEY_EN_PREMIER.handle, 'Protéines', 'Nutrimuscle', ['whey'], dispo)
+    const clear = p('clear-whey-isolate-500-g', 'Protéines', 'Allnutrition', ['whey'])
+    for (const c of ['a', 'b', 'c']) {
+      expect(pickComplements(p(c, 'Créatine'), [clear, native()], 4, 3)[0].handle).toBe(WHEY_EN_PREMIER.handle)
+      expect(pickComplements(p(c, 'Créatine'), [clear, native(false)], 4, 3)[0].handle).toBe(clear.handle)
+    }
+  })
+  it('sous une créatine : une whey en premier, pas une autre protéine', () => {
+    const pool = [p('proteine-oeuf', 'Protéines'), p('iso-french-vegan', 'Protéines', 'PER4M', ['vegan']), p('whey-native-protimuscle', 'Protéines', 'Nutrimuscle', ['whey']), p('shaker', 'Accessoires', 'Skill Nutrition', ['shaker'])]
+    for (const c of ['a', 'b', 'c', 'd']) expect(pickComplements(p(c, 'Créatine'), pool, 4, 3)[0].handle).toBe('whey-native-protimuscle')
+    expect(pickComplements(p('a', 'Créatine'), pool.slice(0, 2), 4, 3)[0].productType).toBe('Protéines')
   })
 })

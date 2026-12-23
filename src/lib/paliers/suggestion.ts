@@ -84,6 +84,26 @@ function suggerable(a: ArticleSuggerable, panier: ReadonlySet<string>, cadeaux: 
   )
 }
 
+/**
+ * Palier le plus haut que cet article fait atteindre, ou null. Rien avec une
+ * remise au panier (un code en pourcentage réduirait aussi l'article, l'annonce
+ * pourrait être fausse), ni pour un cadeau retiré, refusé ou en rupture.
+ */
+export function palierFranchi(
+  article: ArticleSuggerable,
+  etats: EtatPalier[],
+  baseCadeau: (palier: Palier) => ReadonlySet<string> | null,
+  remises: number
+): Palier | null {
+  if (remises > 0) return null
+  const franchis = etats.filter((e) => {
+    if (e.atteint || e.reste <= 0 || e.reste > prix(article) + 0.005) return false
+    if (e.palier.type === 'livraison') return true
+    return !e.refuse && !e.nonAccorde && e.variantesDispo.length > 0 && !!article.productId && !!baseCadeau(e.palier)?.has(article.productId)
+  })
+  return franchis.sort((a, b) => b.palier.montant - a.palier.montant)[0]?.palier ?? null
+}
+
 export function choisirSuggestion<T extends ArticleSuggerable>({
   etats,
   candidats,

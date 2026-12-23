@@ -14,18 +14,18 @@ export interface ArticleAjout {
 
 /**
  * « Tu peux ajouter » : deux articles en stock, sans choix à faire (une seule
- * déclinaison), choisis par lib/panier-affichage. `palier` : montant que le
- * premier fait atteindre (lib/paliers/suggestion).
+ * déclinaison), choisis par lib/panier-affichage. `mentions` : ce que l'article
+ * fait atteindre, par handle (« avec la livraison offerte », lib/paliers/suggestion).
  */
 export default function AjoutsPanier<T extends ArticleAjout>({
   articles,
-  palier,
+  mentions,
   enAjout,
   onAjouter,
   onOuvrirFiche,
 }: {
   articles: T[]
-  palier: { handle: string; montant: number } | null
+  mentions: Readonly<Record<string, string>>
   enAjout: string | null
   onAjouter: (article: T) => void
   onOuvrirFiche: () => void
@@ -54,7 +54,7 @@ export default function AjoutsPanier<T extends ArticleAjout>({
               </Link>
               <p className="mt-0.5 text-[14px] text-ink-mute">
                 {formatPrice({ amount: a.price, currencyCode: a.currency })}
-                {palier?.handle === a.handle && `, et tu atteins ${palier.montant}\u00a0€`}
+                {mentions[a.handle] && `, ${mentions[a.handle]}`}
               </p>
             </div>
             <button
