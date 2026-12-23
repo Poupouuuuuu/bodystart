@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('POST /api/caisse', () => {
   it('ajouté : le gain seulement, compté une fois', async () => {
     expect(await envoyer()).toEqual([200, { gainCents: 104, bonusCents: 300 }])
-    expect(m.ajouter).toHaveBeenCalledWith('base', { prenom: 'Ana', e164: '+33639980001', cents: 3490 }, true)
+    expect(m.ajouter).toHaveBeenCalledWith('base', { prenom: 'Ana', e164: '+33639980001', cents: 3490 }, { permis: true })
     expect(m.compter).toHaveBeenCalledTimes(1)
     m.compter.mockRejectedValue(new Error('panne'))
     expect((await envoyer())[0]).toBe(200)

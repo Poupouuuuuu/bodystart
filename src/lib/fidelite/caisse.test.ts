@@ -22,7 +22,7 @@ const client = {
       ? { select: () => ({ in: async () => ({ data: m.suivi, error: null }) }) }
       : { update: (o: object) => ({ eq: () => ({ is: async () => (m.relie(o), { error: null }) }) }) },
 } as unknown as SupabaseClient
-const ajouter = (o: object = {}, permis = true) => ajouterAchat(client, { prenom: 'Ana', e164: '+33639980001', cents: 3321, ...o }, permis, MAINTENANT)
+const ajouter = (o: object = {}, permis = true, pauses: number[] = []) => ajouterAchat(client, { prenom: 'Ana', e164: '+33639980001', cents: 3321, ...o }, { permis, maintenant: MAINTENANT, pauses })
 const credite = { issue: 'credite', orderRef: '1', gainCents: 99, bonusCents: 300 }
 const creations = () => m.shopify.mock.calls.filter(([q]) => String(q).includes('customerCreate'))
 
@@ -105,6 +105,25 @@ describe('ajouter un achat payé au comptoir', () => {
     m.crediter.mockResolvedValueOnce({ issue: 'deja_traite' })
     expect(await ajouter()).toMatchObject({ issue: 'ajoute', ventesPossibles: 2 })
     expect(m.crediter.mock.calls.map((c) => c[1].id)).toEqual(['2', '1'])
+  })
+
+  it('client plus rapide que la caisse : la vente est attendue, puis créditée une fois', async () => {
+    ventes = []
+    setTimeout(() => (ventes = [vente(1)]), 15)
+    expect((await ajouter({}, true, [10, 10, 10, 10])).issue).toBe('ajoute')
+    expect(m.crediter).toHaveBeenCalledTimes(1)
+    // Numéro donné en caisse à l'instant : la vente a son client, l'alerte arrive.
+    ventes = [vente(1, { customer: { id: 'gid://shopify/Customer/3' } })]
+    setTimeout(() => {
+      m.suivi = [{ order_ref: '1', outcome: 'credited', customer_id: 'x' }]
+      m.cagnotte.mockResolvedValue({ id: 'x', shopify_customer_id: 'gid://shopify/Customer/3', shopify_caisse_id: null })
+    }, 15)
+    expect(await ajouter({}, true, [10, 10, 10, 10])).toEqual({ issue: 'deja' })
+    // Jamais trouvée : la recherche s'arrête.
+    ventes = []
+    m.shopify.mockClear()
+    expect(await ajouter({}, true, [1, 1])).toEqual({ issue: 'introuvable' })
+    expect(m.shopify).toHaveBeenCalledTimes(3)
   })
 
   it('limite atteinte, cagnotte bloquée, numéro refusé par Shopify : rien de crédité', async () => {

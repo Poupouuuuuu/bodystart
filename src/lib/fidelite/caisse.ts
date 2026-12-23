@@ -4,7 +4,8 @@
 // (traiterCommandePayee) : mêmes calculs, mêmes remboursements. Côté serveur.
 //
 //   - Ventes en caisse des 30 dernières minutes, payées, sans client, de ce
-//     montant exact. Plusieurs : la plus récente d'abord.
+//     montant exact. Plusieurs : la plus récente d'abord. Aucune : on attend un
+//     peu, le client est parfois plus rapide que la caisse.
 //   - Une vente ne compte qu'une fois : la base refuse une référence déjà vue,
 //     même si l'équipe ajoute ensuite le client à la vente dans Shopify.
 //   - Le numéro n'est pas vérifié : la réponse ne dit jamais s'il est connu.
@@ -19,6 +20,8 @@ import { cagnotteParTelephone, ficheParTelephone } from './fiches'
 import { bonDuCode } from './regles'
 
 export const FENETRE_MINUTES = 30
+/** L'équipe encaisse sur le terminal de la banque, puis valide la vente : 15 secondes d'attente en tout. */
+const PAUSES_MS = [3000, 3000, 3000, 3000, 3000]
 
 type Argent = { shopMoney: { amount: string } }
 type Vente = {
@@ -120,13 +123,9 @@ async function membreDe(client: SupabaseClient, connue: Cagnotte | null, prenom:
   return connue.id
 }
 
-/** `permis` : ce numéro peut encore ajouter un achat aujourd'hui (caisse-limites). Lu après « déjà ajouté », pour qu'un double envoi garde la bonne réponse. */
-export async function ajouterAchat(
-  client: SupabaseClient,
-  e: { prenom: string; e164: string; cents: number },
-  permis = true,
-  maintenant = new Date()
-): Promise<Ajout> {
+type Recherche = { issue: 'coupee' | 'introuvable' | 'deja' } | { issue: 'trouvee'; libres: Vente[]; connue: Cagnotte | null }
+
+async function chercher(client: SupabaseClient, e: { e164: string; cents: number }, maintenant: Date): Promise<Recherche> {
   const { shop, orders } = await shopifyAdminFetch<{ shop: { metafield: { value: string } | null }; orders: { nodes: Vente[] } }>(VENTES)
   if (estCoupee(shop.metafield?.value)) return { issue: 'coupee' }
 
@@ -151,16 +150,32 @@ export async function ajouterAchat(
   const prises = new Set(suivi.filter((s) => s.outcome !== 'pos_no_customer').map((s) => s.order_ref))
   // Un bon ne sert qu'avec un client : une telle vente se règle au comptoir.
   const libres = ventes.filter((v) => !v.customer && !prises.has(ref(v.id)) && !v.discountCodes.some((c) => bonDuCode(c)))
-  if (libres.length === 0) return { issue: 'introuvable' }
+  return libres.length ? { issue: 'trouvee', libres, connue } : { issue: 'introuvable' }
+}
+
+/** `permis` : ce numéro peut encore ajouter un achat aujourd'hui (caisse-limites). Lu après « déjà ajouté », pour qu'un double envoi garde la bonne réponse. */
+export async function ajouterAchat(
+  client: SupabaseClient,
+  e: { prenom: string; e164: string; cents: number },
+  { permis = true, maintenant = new Date(), pauses = PAUSES_MS }: { permis?: boolean; maintenant?: Date; pauses?: readonly number[] } = {}
+): Promise<Ajout> {
+  let r = await chercher(client, e, maintenant)
+  for (const pause of pauses) {
+    if (r.issue !== 'introuvable') break
+    await new Promise((suite) => setTimeout(suite, pause))
+    r = await chercher(client, e, maintenant)
+  }
+  if (r.issue !== 'trouvee') return { issue: r.issue }
   if (!permis) return { issue: 'limite' }
 
+  const { libres, connue } = r
   const membre = await membreDe(client, connue, e.prenom, e.e164)
   if (!membre) return { issue: 'numero_refuse' }
   for (const v of libres) {
-    const r = await traiterCommandePayee(client, await commandeDe(v), undefined, false, true, membre)
-    if (r.issue === 'credite') return { issue: 'ajoute', commande: r.orderRef, gainCents: r.gainCents ?? 0, bonusCents: r.bonusCents, ventesPossibles: libres.length }
+    const c = await traiterCommandePayee(client, await commandeDe(v), undefined, false, true, membre)
+    if (c.issue === 'credite') return { issue: 'ajoute', commande: c.orderRef, gainCents: c.gainCents ?? 0, bonusCents: c.bonusCents, ventesPossibles: libres.length }
     // Prise à l'instant par quelqu'un d'autre : la suivante au même montant.
-    if (r.issue !== 'deja_traite') break
+    if (c.issue !== 'deja_traite') break
   }
   return { issue: 'introuvable' }
 }

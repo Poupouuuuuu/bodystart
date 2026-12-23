@@ -12,6 +12,8 @@ import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
+// La recherche attend la vente jusqu'à 15 secondes.
+export const maxDuration = 30
 
 const Corps = z.object({
   prenom: z.string().trim().regex(/^\p{L}[\p{L}\p{M}'’ .-]{0,39}$/u),
@@ -37,7 +39,7 @@ export async function POST(req: NextRequest) {
       return reponse({ error: 'trop_d_essais' }, 429)
     }
     const permis = await ajoutPermis(e164)
-    const r = await ajouterAchat(getLoyaltyAdminClient(), { prenom: corps.data.prenom, e164, cents: enCents(corps.data.montant) }, permis)
+    const r = await ajouterAchat(getLoyaltyAdminClient(), { prenom: corps.data.prenom, e164, cents: enCents(corps.data.montant) }, { permis })
     switch (r.issue) {
       case 'ajoute':
         await compterAjout(e164).catch((err) => console.error('[caisse] compteur', err))
