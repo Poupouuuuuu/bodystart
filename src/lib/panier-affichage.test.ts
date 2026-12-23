@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accrochePalier, choisirAjouts, delaiRetrait, nomPalier } from './panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, delaiRetrait, nomPalier } from './panier-affichage'
 import type { Family } from './merchandising'
 import { BODY_START_STORES } from './shopify/types'
 
@@ -57,6 +57,22 @@ describe('choisirAjouts', () => {
     expect(handles({ articles: [a('whey', 'proteine', null), ...articles] })).toEqual(['creatine', 'shaker'])
   })
   it('l’article qui fait atteindre le palier passe en premier, sans doublon', () => {
-    expect(handles({ premier: articles[1] })).toEqual(['shaker', 'creatine'])
+    expect(handles({ premiers: [articles[1]] })).toEqual(['shaker', 'creatine'])
+    expect(handles({ premiers: [articles[0], articles[2]] })).toEqual(['creatine', 'omega'])
+    expect(handles({ premiers: [articles[0], articles[0], null] })).toEqual(['creatine', 'shaker'])
+  })
+})
+
+describe('creatineDuPanier', () => {
+  const c = { variantId: 'v-creatine' }
+  const rien = new Set<string>()
+  it('une protéine ou un gainer, sans créatine', () => {
+    expect(creatineDuPanier(c, new Set<Family>(['proteine']), rien)).toBe(c)
+    expect(creatineDuPanier(c, new Set<Family>(['gainer', 'shaker']), rien)).toBe(c)
+    for (const f of [['proteine', 'creatine'], ['pack'], ['collation'], []] as Family[][]) expect(creatineDuPanier(c, new Set(f), rien)).toBeNull()
+  })
+  it('jamais si elle est le cadeau d’un palier atteint, ni si aucune n’est en stock', () => {
+    expect(creatineDuPanier(c, new Set<Family>(['proteine']), new Set(['v-creatine']))).toBeNull()
+    expect(creatineDuPanier(null, new Set<Family>(['proteine']), rien)).toBeNull()
   })
 })

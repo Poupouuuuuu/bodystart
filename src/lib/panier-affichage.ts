@@ -37,6 +37,19 @@ export function delaiRetrait(hours: PlageHoraire[], now: Date): string {
   return reprise ? `Gratuit, ${reprise.replace(/^à /, 'dès ')}` : 'Gratuit'
 }
 
+/**
+ * Créatine à proposer d'abord (Gestion, 22/12/2026) : une protéine ou un gainer
+ * au panier, sans créatine. null si elle est le cadeau d'un palier atteint.
+ */
+export function creatineDuPanier<T extends { variantId: string | null }>(
+  creatine: T | null | undefined,
+  famillesPanier: ReadonlySet<Family>,
+  cadeauxAtteints: ReadonlySet<string>
+): T | null {
+  if (!creatine?.variantId || cadeauxAtteints.has(creatine.variantId) || famillesPanier.has('creatine')) return null
+  return famillesPanier.has('proteine') || famillesPanier.has('gainer') ? creatine : null
+}
+
 /** Nombre d'articles proposés sous « Tu peux ajouter ». */
 export const MAX_AJOUTS = 2
 
@@ -48,23 +61,28 @@ export const MAX_AJOUTS = 2
  */
 export function choisirAjouts<T extends { handle: string; variantId: string | null; family?: Family }>({
   articles,
-  premier = null,
+  premiers = [],
   handlesPanier,
   famillesPanier,
   cadeauxAtteints,
 }: {
   articles: T[]
-  premier?: T | null
+  /** À montrer d'abord, dans l'ordre : créatine sous une protéine, puis l'article du palier. */
+  premiers?: (T | null | undefined)[]
   handlesPanier: ReadonlySet<string>
   famillesPanier: ReadonlySet<Family>
   cadeauxAtteints: ReadonlySet<string>
 }): T[] {
-  const ajouts: T[] = premier ? [premier] : []
+  const ajouts: T[] = []
   const familles = new Set(famillesPanier)
-  if (premier?.family) familles.add(premier.family)
+  for (const p of premiers) {
+    if (!p || ajouts.some((a) => a.handle === p.handle) || ajouts.length >= MAX_AJOUTS) continue
+    ajouts.push(p)
+    if (p.family) familles.add(p.family)
+  }
   for (const a of articles) {
     if (ajouts.length >= MAX_AJOUTS) break
-    if (!a.variantId || a.handle === premier?.handle || handlesPanier.has(a.handle)) continue
+    if (!a.variantId || ajouts.some((x) => x.handle === a.handle) || handlesPanier.has(a.handle)) continue
     if (cadeauxAtteints.has(a.variantId) || (a.family && familles.has(a.family))) continue
     if (a.family) familles.add(a.family)
     ajouts.push(a)
