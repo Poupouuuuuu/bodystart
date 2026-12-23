@@ -24,9 +24,10 @@ export type ArticleBlock =
   | { type: 'table'; headers: string[]; rows: string[][]; serre?: boolean; masqueTel?: number }
   /**
    * Comparatif de prix calculé au rendu (lib/blog-produits). En-têtes : nom,
-   * format, prix, (portion), doses, prix par dose, prix pour `pour`.
+   * format, prix, (portion), doses, prix par dose, prix pour `pour` (sans
+   * `pour`, pas de dernière colonne).
    */
-  | { type: 'comparatif'; id: string; headers: string[]; pour: number; produits: ProduitCompare[] }
+  | { type: 'comparatif'; id: string; headers: string[]; pour?: number; produits: ProduitCompare[] }
   /** Petit texte sous un tableau. */
   | { type: 'note'; text: string }
 
@@ -40,7 +41,7 @@ export interface ProduitCompare {
   /** Nombre de doses de l'étiquette, ou poids d'une dose (nombre = format ÷ poids). */
   doses: { nombre: number } | { grammes: number }
   /** Ce qu'une dose apporte (kcal, g de glucides), dans l'unité de `pour`. */
-  apport: number
+  apport?: number
 }
 
 export interface ArticleSection {

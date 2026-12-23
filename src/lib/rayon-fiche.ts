@@ -54,8 +54,12 @@ export const GUIDES_PAR_ETIQUETTE: { types: string[]; etiquettes: string[]; titr
   { types: ['proteines'], etiquettes: ['oeuf'], guides: ['combien-de-proteines-par-jour'] },
   // Mix avant isolate : un mélange qui porte encore l'étiquette isolate n'a pas le guide whey ou isolate.
   { types: ['proteines'], etiquettes: ['mix'], guides: ['quelle-whey-choisir-debutant', 'combien-de-proteines-par-jour'] },
-  { types: ['proteines'], etiquettes: ['isolate', 'clear whey', 'clear-whey'], guides: ['whey-ou-isolate-quelle-difference', 'quand-prendre-sa-whey'] },
+  { types: ['proteines'], etiquettes: ['clear whey', 'clear-whey'], guides: ['clear-whey-c-est-quoi', 'whey-ou-isolate-quelle-difference'] },
+  { types: ['proteines'], etiquettes: ['isolate'], guides: ['whey-ou-isolate-quelle-difference', 'quand-prendre-sa-whey'] },
   { types: ['proteines'], etiquettes: ['whey'], guides: ['quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'] },
+  { types: ['bruleur'], etiquettes: ['carnitine', 'l-carnitine'], guides: ['l-carnitine-liquide-ou-gelules', 'comment-faire-une-seche'] },
+  // Seul pack avec un guide : le Pack Sèche parfaite, qui contient de la carnitine.
+  { types: ['pack'], etiquettes: [], titre: /carnitine/i, guides: ['l-carnitine-liquide-ou-gelules', 'comment-faire-une-seche'] },
   { types: ['glucides'], etiquettes: ['creme-de-riz'], titre: /cr[eè]me de riz|cream of rice/i, guides: ['creme-de-riz-musculation', 'prise-de-masse-complements-et-organisation'] },
   { types: ['acides amines'], etiquettes: ['eaa', 'bcaa'], guides: ['eaa-ou-bcaa-lequel-prendre'] },
   { types: ['acides amines'], etiquettes: ['citrulline', 'arginine', 'beta-alanine', 'pump'], guides: ['pre-workout-avec-ou-sans-cafeine'] },

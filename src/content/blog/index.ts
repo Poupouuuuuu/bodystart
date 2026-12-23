@@ -20,11 +20,15 @@ import { magnesiumBienfaitsQuelleFormeChoisir } from './magnesium-bienfaits-quel
 import { multivitaminesUtileCommentChoisir } from './multivitamines-utile-comment-choisir'
 import { commentFaireUneSeche } from './comment-faire-une-seche'
 import { wheyFrancaiseLaquelleChoisir } from './whey-francaise-laquelle-choisir'
+import { clearWheyCEstQuoi } from './clear-whey-c-est-quoi'
+import { lCarnitineLiquideOuGelules } from './l-carnitine-liquide-ou-gelules'
 import { cremeDeRizMusculation } from './creme-de-riz-musculation'
 import { nutritionSportiveMaurepasOuAcheter } from './nutrition-sportive-maurepas-ou-acheter'
 
 /** Tous les articles publiés (l'ordre d'affichage est géré par date). */
 export const BLOG_ARTICLES: BlogArticle[] = [
+  clearWheyCEstQuoi,
+  lCarnitineLiquideOuGelules,
   cremeDeRizMusculation,
   nutritionSportiveMaurepasOuAcheter,
   wheyFrancaiseLaquelleChoisir,

@@ -201,6 +201,7 @@ export const combienDeProteinesParJour: BlogArticle = {
     }
   ],
   "related": [
+    "clear-whey-c-est-quoi",
     "whey-ou-isolate-quelle-difference",
     "prise-de-masse-complements-et-organisation",
     "comment-faire-une-seche"

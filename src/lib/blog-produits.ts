@@ -29,13 +29,14 @@ export interface Ligne {
 
 const RUPTURE = 'en rupture'
 const LIEN_PRODUIT = /\]\(\/products\/([a-z0-9-]+)\)/
-const euros = (n: number) => formatPrice({ amount: n.toFixed(2), currencyCode: 'EUR' })
+/** Même arrondi que la fiche (lib/dose-fiche) : 27,90 € ÷ 60 = 0,47 €, pas 0,46. */
+const euros = (n: number) => formatPrice({ amount: (Math.round(n * 100 + 1e-6) / 100).toFixed(2), currencyCode: 'EUR' })
 const poids = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg` : `${g} g`)
 
 const enStock = (e: EtatProduit | undefined) => typeof e === 'object' && e.formats.length > 0
 
 /** Lignes d'un produit du comparatif, une par format en stock, du plus grand au plus petit. */
-function lignesDe(p: ProduitCompare, etat: EtatProduit | undefined, pour: number) {
+function lignesDe(p: ProduitCompare, etat: EtatProduit | undefined, pour = 1) {
   if (typeof etat !== 'object') return []
   return [...etat.formats]
     .sort((a, b) => (b.grammes ?? 0) - (a.grammes ?? 0))
@@ -43,7 +44,7 @@ function lignesDe(p: ProduitCompare, etat: EtatProduit | undefined, pour: number
       const doses = 'nombre' in p.doses ? p.doses.nombre : grammes ? grammes / p.doses.grammes : null
       if (!doses) return []
       const parDose = prix / doses
-      return [{ handle: p.handle, format: p.format ?? (grammes ? poids(grammes) : ''), prix, doses, parDose, reference: (parDose / p.apport) * pour }]
+      return [{ handle: p.handle, format: p.format ?? (grammes ? poids(grammes) : ''), prix, doses, parDose, reference: (parDose / (p.apport ?? 1)) * pour }]
     })
 }
 
@@ -64,8 +65,9 @@ function tableau(b: Comparatif, etats: Etats): ArticleBlock {
     if (!lignes.length) return [[nom, p.format ?? '', etat === 'inconnu' ? 'prix sur la fiche' : RUPTURE, ...portion, '', '', '']]
     return lignes.map((l) => [nom, l.format, euros(l.prix), ...portion, String(Math.round(l.doses)), euros(l.parDose), euros(l.reference)])
   })
-  // La portion est cachée sur téléphone : le nombre de portions et les prix suffisent.
-  return { type: 'table', headers: b.headers, rows, serre: true, ...(avecPortion && { masqueTel: 3 }) }
+  // Sans `pour`, la dernière colonne tombe. La portion est cachée sur téléphone :
+  // le nombre de portions et les prix suffisent.
+  return { type: 'table', headers: b.headers, rows: b.pour ? rows : rows.map((r) => r.slice(0, -1)), serre: true, ...(avecPortion && { masqueTel: 3 }) }
 }
 
 const CONDITION = /\{\{(moinscher|enstock|epuise):([^}]+)\}\}([\s\S]*?)\{\{fin\}\}/g

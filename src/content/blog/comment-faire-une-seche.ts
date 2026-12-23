@@ -200,5 +200,5 @@ export const commentFaireUneSeche: BlogArticle = {
     { slug: 'bruleurs', label: 'Brûleurs' },
     { slug: 'proteines', label: 'Protéines' },
   ],
-  related: ['bruleurs-de-graisse-ca-marche', 'combien-de-proteines-par-jour', 'whey-ou-isolate-quelle-difference'],
+  related: ['l-carnitine-liquide-ou-gelules', 'bruleurs-de-graisse-ca-marche', 'combien-de-proteines-par-jour', 'whey-ou-isolate-quelle-difference'],
 }
