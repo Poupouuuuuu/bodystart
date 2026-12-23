@@ -41,6 +41,8 @@ const PAR_LOT = 50
 const PAGE = 1000
 /** Écritures en même temps. Une par une, le premier passage (23/12/2026) n'a relié que 900 membres en 40 s. */
 const EN_PARALLELE = 10
+/** Au plus un lot par seconde : la moitié du débit Shopify (100 points par seconde) reste aux ventes. */
+const RYTHME_MS = 1000
 
 /**
  * Anciens membres, connus par leur numéro : note la fiche Shopify qui le porte,
@@ -52,6 +54,7 @@ export async function relierAnciens(client: SupabaseClient, echeance = Date.now(
   let apres = '00000000-0000-0000-0000-000000000000'
   let vus = 0
   let relies = 0
+  let debut = 0
   for (;;) {
     const { data, error } = await client
       .from('loyalty_customers')
@@ -66,6 +69,8 @@ export async function relierAnciens(client: SupabaseClient, echeance = Date.now(
     const membres = (data ?? []) as { id: string; phone: string }[]
     for (let i = 0; i < membres.length; i += PAR_LOT) {
       if (Date.now() > echeance) return { vus, relies, fini: false }
+      if (vus > 0) await new Promise((r) => setTimeout(r, debut + RYTHME_MS - Date.now()))
+      debut = Date.now()
       const lot = membres.slice(i, i + PAR_LOT)
       const fiches = await shopifyAdminFetch<Record<string, { id: string } | null>>(
         `query FichesParTelephone(${lot.map((_, k) => `$t${k}: String!`).join(', ')}) { ${lot

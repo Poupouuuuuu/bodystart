@@ -8,7 +8,10 @@ vi.mock('./bons', () => ({ synchroniserBons: m.bons }))
 import { retirerAnciennesAlertes } from './anciennes-alertes'
 import { DATER_CODES_BS, pageCodesBs, reprendreBons } from './reprise'
 
-const db = {} as SupabaseClient
+const sansBon = vi.fn()
+const db = {
+  from: () => ({ update: (o: object) => ({ eq: (c: string, v: number) => ({ lt: async (c2: string, v2: number) => (sansBon(o, c, v, c2, v2), { error: null }) }) }) }),
+} as unknown as SupabaseClient
 const loin = () => Date.now() + 60_000
 const remise = (n: number, code: string, o: object = {}) => ({
   id: `gid://shopify/DiscountNode/${n}`,
@@ -26,10 +29,19 @@ beforeEach(() => {
 })
 
 describe('bons des anciens membres à l’ouverture', () => {
-  it('reprend les soldes une fois, puis étiquette jusqu’à ce qu’il n’en reste plus', async () => {
+  it('reprend les soldes une fois, puis étiquette jusqu’à ce qu’il n’en reste plus, sans dépasser le rythme', async () => {
+    vi.useFakeTimers()
+    const attentes = vi.spyOn(globalThis, 'setTimeout')
     m.retard.mockResolvedValueOnce(['a', 'b', 'c', 'd', 'e']).mockResolvedValueOnce(['f']).mockResolvedValue([])
-    expect(await reprendreBons(db, loin())).toEqual({ etiquettes: 6, fini: true })
+    const r = reprendreBons(db, loin())
+    await vi.runAllTimersAsync()
+    expect(await r).toEqual({ etiquettes: 6, fini: true })
     expect(m.ouvrir).toHaveBeenCalledTimes(1)
+    expect(attentes.mock.calls.map((c) => c[1])).toEqual([1600, 1600, 1600])
+    // Sous 5 € : noté en base d'un coup, aucune demande à Shopify.
+    expect(sansBon.mock.calls).toEqual([[{ bon_max_cents: 0 }, 'bon_max_cents', -1, 'loyalty_balance_cents', 500]])
+    attentes.mockRestore()
+    vi.useRealTimers()
   })
 
   it('échéance dépassée ou Shopify qui refuse tout : s’arrête, à rappeler', async () => {

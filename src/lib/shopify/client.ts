@@ -37,6 +37,9 @@ interface GraphQLResponse<T> {
   errors?: Array<{ message: string; extensions?: Record<string, unknown> }>
 }
 
+/** Limite de débit de Shopify atteinte : la demande n'a pas été exécutée, on peut la refaire telle quelle, écriture comprise. */
+class DebitDepasse extends Error {}
+
 async function graphqlRequest<T>(
   url: string,
   headers: Record<string, string>,
@@ -60,7 +63,8 @@ async function graphqlRequest<T>(
     throw new Error(`Shopify GraphQL HTTP ${res.status}${payload?.errors ? ': ' + payload.errors.map((e) => e.message).join(' | ') : ''}`)
   }
   if (payload?.errors?.length) {
-    throw new Error(`Shopify GraphQL: ${payload.errors.map((e) => e.message).join(' | ')}`)
+    const message = `Shopify GraphQL: ${payload.errors.map((e) => e.message).join(' | ')}`
+    throw payload.errors.some((e) => e.extensions?.code === 'THROTTLED') ? new DebitDepasse(message) : new Error(message)
   }
   if (!payload || payload.data === undefined) {
     throw new Error('Shopify GraphQL: réponse sans données')
@@ -88,6 +92,9 @@ export async function shopifyFetch<T>(
 }
 
 // ─── Admin API (server-only, inventory/locations) ────────────
+/** Attentes avant de refaire une demande refusée par la limite de débit. */
+const ATTENTES_MS = [1000, 2000]
+
 export async function shopifyAdminFetch<T>(
   query: string,
   variables?: Record<string, unknown>,
@@ -96,15 +103,21 @@ export async function shopifyAdminFetch<T>(
   if (!adminAccessToken || !domain) {
     throw new Error('[Shopify Admin] SHOPIFY_ADMIN_API_ACCESS_TOKEN non configuré.')
   }
-  try {
-    return await graphqlRequest<T>(
-      adminUrl(options?.apiVersion),
-      { 'X-Shopify-Access-Token': adminAccessToken },
-      query,
-      variables
-    )
-  } catch (error) {
-    console.error('[Shopify Admin] Erreur API:', error)
-    throw error
+  for (let essai = 0; ; essai++) {
+    try {
+      return await graphqlRequest<T>(
+        adminUrl(options?.apiVersion),
+        { 'X-Shopify-Access-Token': adminAccessToken },
+        query,
+        variables
+      )
+    } catch (error) {
+      if (error instanceof DebitDepasse && essai < ATTENTES_MS.length) {
+        await new Promise((r) => setTimeout(r, ATTENTES_MS[essai]))
+        continue
+      }
+      console.error('[Shopify Admin] Erreur API:', error)
+      throw error
+    }
   }
 }
