@@ -8,6 +8,7 @@
 // mises en avant (lib/merchandising), hors pré-workout, brûleurs
 // (la réserve) et hors packs. Pur : testé sans réseau.
 
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { BLOG_ARTICLES } from '@/content/blog'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { descriptionSousRayon, SOUS_RAYONS } from '@/lib/sous-rayons'
@@ -115,7 +116,12 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
     `- [La boutique de ${STORE.locality}](${site}/stores): adresse, horaires, itinéraire, Click & Collect.`,
     `- [Compléments alimentaires à ${STORE.locality}](${site}/complements-alimentaires-coignieres): whey, créatine et vitamines près de Coignières, Maurepas, Élancourt et Plaisir.`,
     `- [Compléments alimentaires dans les Yvelines](${site}/complements-alimentaires-yvelines): trajet et livraison depuis 12 villes du 78 (Saint-Quentin-en-Yvelines, Rambouillet, Plaisir…), Click & Collect.`,
-    `- [Parrainage](${site}/parrainage): ton filleul a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de ses achats en cagnotte, à vie.`,
+    ...(CAGNOTTE_OUVERTE
+      ? [
+          `- [Cagnotte](${site}/cagnotte): 3 % de chaque achat, en boutique ou en ligne, 4 % dès 300 € d'achats dans l'année et 5 % dès 600 €. À utiliser en bons de 5, 10 ou 20 €. 3 € offerts au premier achat.`,
+          `- [Parrainage](${site}/parrainage): 5 € pour ton filleul et 5 € pour toi, en cagnotte, à son premier achat de 60 € ou plus.`,
+        ]
+      : [`- [Parrainage](${site}/parrainage): ton filleul a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de ses achats en cagnotte, à vie.`]),
     `- [Livraison](${site}/livraison): ${MONDIAL_RELAY.label} ${centsLabel(MONDIAL_RELAY.priceCents)}, ${COLISSIMO.label} ${centsLabel(COLISSIMO.priceCents)}, livraison locale ${centsLabel(LIVRAISON_LOCALE.priceCents)}, ${CLICK_AND_COLLECT.label} gratuit, offerte dès ${centsLabel(FREE_SHIPPING_THRESHOLD_CENTS)}.`,
     `- [FAQ](${site}/faq): commande, retrait en boutique, paiement, produits.`,
     `- [À propos](${site}/about): qui est BodyStart, reprise de BodyFit Coignières.`,
