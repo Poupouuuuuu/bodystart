@@ -9,9 +9,9 @@ import type { BlogArticle } from '@/lib/blog'
 export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
   slug: 'whey-francaise-laquelle-choisir',
   title: 'Whey française : laquelle choisir, et comment vérifier ce que dit le pot',
-  metaTitle: 'Whey française : laquelle choisir, ce que dit le pot',
+  metaTitle: 'Whey française : laquelle choisir ? 3 wheys comparées',
   metaDescription:
-    "Marque française, fabriqué en France, lait français : 3 promesses différentes. Ce qu'on vérifie sur le pot, et nos wheys en rayon à Coignières (78).",
+    "Marque française, fabriquée en France ou lait français : ce n'est pas pareil. On compare Protimuscle, Native Iso Blend et Iso Zero, en rayon à Coignières.",
   excerpt:
     'Une « whey française », ça peut vouloir dire trois choses : une marque française, une poudre fabriquée en France ou du lait collecté en France. Les trois sont rarement réunies sur le même pot.',
   excerptSuite:

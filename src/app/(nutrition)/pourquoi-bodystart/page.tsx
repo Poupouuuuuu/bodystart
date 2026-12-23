@@ -26,7 +26,7 @@ export const metadata: Metadata = buildPageMetadata({
   path: '/pourquoi-bodystart',
   title: 'Pourquoi BodyStart ? 13 ans de conseil à Coignières',
   description:
-    "13 ans de conseil en nutrition sportive à Coignières (78). Marques sélectionnées, produits testés en boutique, Click & Collect gratuit, ouvert du lundi au samedi.",
+    "13 ans de conseil en nutrition sportive à Coignières (78). Marques sélectionnées, produits testés en boutique, retrait immédiat, ouvert du lundi au samedi.",
 })
 
 // Date FIGÉE (convention du projet : maintenir manuellement à chaque édition).

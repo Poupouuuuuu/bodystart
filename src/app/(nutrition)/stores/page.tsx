@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     path: '/stores',
     title: 'Boutique BodyStart, anciennement BodyFit Coignières (78)',
     description:
-      'Protéines, créatine et compléments à Coignières (78310), anciennement BodyFit Coignières. Conseil gratuit, ouvert du lundi au samedi, Click & Collect.',
+      'Protéines, créatine et compléments à Coignières (78310), anciennement BodyFit Coignières. Conseil gratuit, ouvert du lundi au samedi, retrait immédiat.',
   }),
   // Title exact demandé (bypass du template '%s | BodyStart' du root layout).
   // « anciennement BodyFit Coignières » : capte les recherches sur l'ancien nom (demande Adam, 25/09/2026).

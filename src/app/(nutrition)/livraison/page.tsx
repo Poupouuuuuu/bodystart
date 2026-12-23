@@ -25,7 +25,7 @@ const LOCAL_PRICE = formatShippingPrice(LIVRAISON_LOCALE.priceCents)
 export const metadata: Metadata = buildPageMetadata({
   path: '/livraison',
   title: 'Livraison & Retours',
-  description: `Click & Collect gratuit. Mondial Relay ${MR_PRICE} et Colissimo ${COLIS_PRICE}, offerts dès ${FRANCO}. Livraison locale le soir même autour de Coignières\u00a0: ${LOCAL_PRICE}.`,
+  description: `Retrait immédiat gratuit. Mondial Relay ${MR_PRICE} et Colissimo ${COLIS_PRICE}, offerts dès ${FRANCO}. Livraison locale le soir même autour de Coignières\u00a0: ${LOCAL_PRICE}.`,
 })
 
 // La section retours affiche la « Politique de remboursement » de Shopify :
