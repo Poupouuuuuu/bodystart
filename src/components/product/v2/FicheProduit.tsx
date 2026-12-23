@@ -1,7 +1,7 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getProductByHandle, getProducts } from '@/lib/shopify'
-import { pickComplements } from '@/lib/merchandising'
+import { familyOf, pickComplements } from '@/lib/merchandising'
 import { wheyLabel } from '@/lib/product-subtitle'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { isBundle } from '@/lib/shopify/bundle'
@@ -331,7 +331,7 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
       <div className="pb-[clamp(44px,5vw,76px)]">
         {/* Même sélection qu'avant (lib/merchandising : 3 meilleures ventes de
             chaque famille qui va avec la fiche). */}
-        {relatedProducts.length > 0 && <CrossSellV2 products={relatedProducts} currentHandle={product.handle} />}
+        {relatedProducts.length > 0 && <CrossSellV2 products={relatedProducts} currentHandle={product.handle} sousCreatine={familyOf(product) === 'creatine'} />}
 
         <GuidesFicheV2 guides={guides} />
 

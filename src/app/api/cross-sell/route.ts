@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { getProducts } from '@/lib/shopify'
-import { familyOf, isAutoPromotable } from '@/lib/merchandising'
+import { creatineAProposer, familyOf, isAutoPromotable } from '@/lib/merchandising'
 import { idNumerique } from '@/lib/paliers'
 import { MARQUE_HORS_ACCUEIL } from '@/lib/vedettes'
 import { lirePaliers } from '@/lib/paliers/serveur'
@@ -19,6 +19,9 @@ import type { ShopifyProduct } from '@/lib/shopify/types'
 // Marques exclues des blocs automatiques et OstroVit (demande de Gestion,
 // 22/12/2026) retirées ; chaque article porte sa famille, le tiroir écarte
 // celles déjà présentes au panier (lib/merchandising).
+//
+// `creatine` (23/12/2026) : proposée d'abord quand une protéine ou un gainer est
+// au panier sans créatine (lib/panier-affichage, creatineDuPanier).
 //
 // `petits` (28/11/2026) : articles peu chers pour la suggestion « petit ajout »
 // sous les paliers (lib/paliers/suggestion), mêmes règles, sans canette (dans
@@ -51,7 +54,7 @@ const versArticle = (p: ShopifyProduct) => ({
 export async function GET() {
   try {
     const [{ nodes }, bas, paliers] = await Promise.all([
-      getProducts({ first: 60, sortKey: 'BEST_SELLING' }),
+      getProducts({ first: 100, sortKey: 'BEST_SELLING' }),
       getProducts({ first: 80, sortKey: 'PRICE', query: 'available_for_sale:true' }).catch(() => null),
       lirePaliers().catch(() => null),
     ])
@@ -60,6 +63,8 @@ export async function GET() {
       .filter((p) => p.productType !== 'Pack' && proposable(p)) // pack = alternative, pas un complément
       .map(versArticle)
       .slice(0, 12)
+
+    const creatine = creatineAProposer(nodes.filter((p) => familyOf(p) === 'creatine' && proposable(p)))
 
     const cadeaux = paliers ? variantesCadeaux(paliers.periodes, new Date()) : null
     const petits =
@@ -80,7 +85,7 @@ export async function GET() {
         : []
 
     return NextResponse.json(
-      { items, petits, cadeaux: cadeaux ? [...cadeaux] : null },
+      { items, creatine: creatine ? versArticle(creatine) : null, petits, cadeaux: cadeaux ? [...cadeaux] : null },
       // Cache au CDN (s-maxage) mais PAS dans le navigateur (max-age=0) : le
       // client récupère toujours une liste fraîche (best-sellers / stock à jour)
       // sans re-taper Shopify à chaque fois — le CDN sert sa copie 5 min.
@@ -88,6 +93,6 @@ export async function GET() {
     )
   } catch {
     // Shopify indisponible / pas de clés → section masquée côté front.
-    return NextResponse.json({ items: [], petits: [], cadeaux: null })
+    return NextResponse.json({ items: [], creatine: null, petits: [], cadeaux: null })
   }
 }

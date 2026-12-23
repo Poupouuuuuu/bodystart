@@ -6,6 +6,7 @@ import {
   parfumEnStock,
   photoDe,
   prixAffiches,
+  varianteDuFormat,
   varianteMontree,
   type VarianteBrute,
 } from './choix-carte'
@@ -152,5 +153,14 @@ describe('pas de choix sur la carte', () => {
     const trois = (i: number) => v(i, { Saveur: `s${i}`, Format: '1 kg', Lot: '1' }, 10)
     expect(construireChoix([trois(1), trois(2)])).toBeNull()
     expect(construireChoix([v(1, { Saveur: 'A' }, 10), { ...v(2, { Saveur: 'B' }, 10), id: undefined }])).toBeNull()
+  })
+})
+
+describe('varianteDuFormat', () => {
+  it('le premier parfum en stock dans ce format, espaces ignorés ; sinon rien', () => {
+    expect(['4', '6']).toContain(varianteDuFormat(ISO, '1,8 kg'))
+    expect(varianteDuFormat(ISO, '1,8kg')).toBe(varianteDuFormat(ISO, '1,8 kg'))
+    expect(['1', '3']).toContain(varianteDuFormat(ISO, '900 g'))
+    expect(varianteDuFormat(ISO, '5 kg')).toBeNull()
   })
 })

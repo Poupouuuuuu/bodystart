@@ -2,13 +2,15 @@ import { ProductCardShop } from '@/components/product/ProductCardShop'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 import { cn } from '@/lib/utils'
 import { availableFirst } from '@/lib/product-order'
+import { varianteDuFormat } from '@/lib/choix-carte'
+import { WHEY_EN_PREMIER } from '@/lib/merchandising'
 
 /**
  * « À prendre avec » : la carte du catalogue, avec ses formats et ses prix.
  * Sélection inchangée (lib/merchandising, pickComplements), produits en stock
- * d'abord. Le rappel de livraison offerte est dans le panier.
+ * d'abord. Sous une créatine, la whey conseillée s'ouvre en 1 kg. Le rappel de livraison offerte est dans le panier.
  */
-export default function CrossSellV2({ products, currentHandle }: { products: ShopifyProduct[]; currentHandle: string }) {
+export default function CrossSellV2({ products, currentHandle, sousCreatine = false }: { products: ShopifyProduct[]; currentHandle: string; sousCreatine?: boolean }) {
   const items = availableFirst(products.filter((p) => p.handle !== currentHandle)).slice(0, 4)
   if (items.length === 0) return null
   return (
@@ -27,7 +29,7 @@ export default function CrossSellV2({ products, currentHandle }: { products: Sho
         )}
       >
         {items.map((p) => (
-          <ProductCardShop key={p.id} product={p} />
+          <ProductCardShop key={p.id} product={p} varianteId={sousCreatine && p.handle === WHEY_EN_PREMIER.handle && p.carte?.choix ? varianteDuFormat(p.carte.choix, WHEY_EN_PREMIER.format) : null} />
         ))}
       </div>
     </section>

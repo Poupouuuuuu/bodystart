@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { EtatPalier, Palier } from './index'
-import { choisirSuggestion, estCanette, variantesCadeaux, type ArticleSuggerable } from './suggestion'
+import { choisirSuggestion, estCanette, palierFranchi, variantesCadeaux, type ArticleSuggerable } from './suggestion'
 
 const livraison: Palier = { montant: 85, type: 'livraison', libelle: 'Livraison offerte' }
 const creatine: Palier & { ensemble: number } = {
@@ -180,5 +180,26 @@ describe('variantesCadeaux', () => {
   it('après la Black Week : seulement l’échelle', () => {
     const v = variantesCadeaux(periodes, new Date('2026-11-29T00:00:00Z'))
     expect([...v].sort()).toEqual(['v-crunch', 'v-shaker'])
+  })
+})
+
+describe('palierFranchi : ce que la créatine fait atteindre', () => {
+  const crunch: Palier = { montant: 60, type: 'cadeau', libelle: 'Crunch Bar offerte' }
+  const shaker: Palier = { montant: 100, type: 'cadeau', libelle: 'Shaker offert' }
+  const dispo = [{ id: 'gid://shopify/ProductVariant/901', nom: 'cadeau' }]
+  const etats = (total: number, extra: Partial<EtatPalier> = {}) =>
+    [crunch, livraison, shaker].map((p) => ({ ...etat(p, total), variantesDispo: p.type === 'cadeau' ? dispo : [], ...(p.type === 'cadeau' ? extra : {}) }))
+  const dedicated = article('creatine', 36.9, { productId: '10', family: 'creatine' })
+  const franchi = (total: number, o: { extra?: Partial<EtatPalier>; remises?: number; base?: Set<string> | null } = {}) =>
+    palierFranchi(dedicated, etats(total, o.extra), () => (o.base === undefined ? base : o.base), o.remises ?? 0)?.montant ?? null
+
+  it('le plus haut palier atteint, rien s’il en manque', () => {
+    expect([10, 23.1, 44.9, 48.1, 63.1, 100].map((t) => franchi(t))).toEqual([null, 60, 60, 85, 100, null])
+  })
+  it('jamais annoncé avec une remise au panier', () => expect(franchi(48.1, { remises: 5 })).toBeNull())
+  it('cadeau retiré, non accordé, en rupture ou hors de la base : pas annoncé, la livraison oui', () => {
+    for (const extra of [{ refuse: true }, { nonAccorde: true }, { variantesDispo: [] }]) expect(franchi(70, { extra })).toBe(85)
+    expect(franchi(70, { base: null })).toBe(85)
+    expect(franchi(30, { base: new Set(['99']) })).toBeNull()
   })
 })
