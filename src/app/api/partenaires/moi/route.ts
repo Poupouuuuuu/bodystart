@@ -6,6 +6,7 @@ import { estApercu, refusApercu } from '@/lib/apercu'
 import { resolveLoyaltyForSession } from '@/lib/loyalty/session'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { VERSION_ACCORD } from '@/lib/partenaires/accord'
+import { accordEnPanne, envoyer } from '@/lib/partenaires/emails'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import { accepter, lireEspace, RefusPartenaire } from '@/lib/partenaires/programme'
 
@@ -54,7 +55,10 @@ export async function POST(req: NextRequest) {
     await accepter(getLoyaltyAdminClient(), c, { nom, adresse: adresse || null, pays: pays || 'France', siret: siret || null })
     return repondre({ ok: true })
   } catch (err) {
-    if (err instanceof RefusPartenaire) return repondre({ error: err.raison }, 409)
+    // Refus normaux (déjà actif, pas de cagnotte) : son écran suffit. Le reste, l'équipe doit le savoir.
+    const refus = err instanceof RefusPartenaire ? err.raison : null
+    if (!refus || refus === 'code_pris') await envoyer(accordEnPanne({ email: c.email, raison: refus ? 'ce code existe déjà dans Shopify' : err instanceof Error ? err.message : 'inconnue' }))
+    if (refus) return repondre({ error: refus }, 409)
     console.error('[partenaires/moi] accord :', err)
     return repondre({ error: 'indisponible' }, 500)
   }
