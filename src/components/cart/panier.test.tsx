@@ -163,13 +163,22 @@ describe('ReceptionPanier', () => {
     fireEvent.click(screen.getByText('onSelected'))
     expect(panier.selectRelayPickup).toHaveBeenCalledWith({ id: '1' })
     expect(screen.queryByRole('dialog')).toBeNull()
+    expect(texte()).toContain('Au paiement, choisis la livraison Mondial Relay.')
     cliquer(/Domicile/)
-    expect(texte()).toContain('Au paiement, choisis la livraison Colissimo.')
+    // Le relais est coché d'avance au paiement : le rappel est au-dessus de « Commander ».
+    expect(texte()).not.toContain('Au paiement, choisis')
     const relais = screen.getByRole('radio', { name: /Point relais/ })
     fireEvent.keyDown(relais, { key: 'ArrowUp' })
     fireEvent.click(relais)
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: 'Choisir sur la carte' })).toBeTruthy()
+  })
+  it('livraison offerte : la consigne suit ce que Shopify coche', () => {
+    render(<Tiroir portOffert />)
+    cliquer(/Point relais/)
+    expect(texte()).not.toContain('Au paiement, choisis')
+    cliquer(/Domicile/)
+    expect(texte()).toContain('Au paiement, choisis la livraison Colissimo.')
   })
   it('carte en panne : c’est dit, on peut réessayer, et le choix reste', () => {
     render(<Tiroir />)

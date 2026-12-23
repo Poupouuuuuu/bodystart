@@ -3,6 +3,7 @@
 // (lib/paliers), tarifs de lib/shipping, horaires de BODY_START_STORES.
 
 import type { Family } from './merchandising'
+import type { Reception } from './mondialRelay'
 import type { Palier } from './paliers'
 import { statutOuverture, type PlageHoraire } from './store-hours'
 
@@ -27,6 +28,17 @@ export function accrochePalier(p: Pick<Palier, 'type' | 'libelle' | 'accroche'>)
   const possessif = feminin && !/^[aeiouyhéèê]/i.test(nom) ? 'ta' : 'ton'
   // Un seul mot = nom commun (« shaker ») ; plusieurs = nom de produit, gardé tel quel.
   return `${possessif} ${nom.includes(' ') ? nom : nom.toLowerCase()} offert${feminin ?? ''}`
+}
+
+/**
+ * Rappel avant « Commander » quand le paiement Shopify coche un autre mode que
+ * celui du panier. Il coche le moins cher ; à 0 € partout, le domicile (vérifié
+ * sur de vrais paniers le 24/12/2026, commande #2409). null : rien à changer.
+ */
+export function rappelModeAuPaiement(reception: Reception | null, portOffert: boolean): string | null {
+  if (reception === 'relais' && portOffert) return 'Au paiement, coche Point relais (Mondial Relay)\u00a0: Colissimo est coché d’avance.'
+  if (reception === 'domicile' && !portOffert) return 'Au paiement, coche Domicile (Colissimo)\u00a0: le point relais est coché d’avance.'
+  return null
 }
 
 /** « Gratuit, immédiat » pendant l'ouverture, sinon « Gratuit, demain à 11 h ». */

@@ -23,7 +23,7 @@ import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker } from '@/lib/panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, rappelModeAuPaiement } from '@/lib/panier-affichage'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
@@ -257,6 +257,7 @@ export default function CartDrawer() {
   const seuilLivraison = palierLivraison?.palier.montant ?? FREE_SHIPPING_THRESHOLD
   const totalLivraison = palierLivraison?.base ?? baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
   const portOffert = totalLivraison >= seuilLivraison
+  const rappelPaiement = rappelModeAuPaiement(reception, portOffert)
 
   // « Tu peux ajouter » (lib/panier-affichage), recalculé à chaque changement
   // du panier : un produit ajouté disparaît aussitôt de la liste.
@@ -556,6 +557,7 @@ export default function CartDrawer() {
                       Pas de point relais choisi{'\u00a0'}: on prendra le plus proche de ton adresse.
                     </p>
                   )}
+                  {!carteSeule && rappelPaiement && <p className="pb-2 text-[14.5px] font-semibold leading-snug text-ink">{rappelPaiement}</p>}
                   <a href={cart.checkoutUrl} onClick={allerAuPaiement} className="bouton bouton-achat survol-achat w-full">
                     Commander
                   </a>
