@@ -11,6 +11,7 @@ const etiquettes = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: etiquettes, acheteursRecents: async () => ['c1'], synchroniserDiamant: async (_: unknown, ids: string[]) => ids.length }))
 const anciens = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/fidelite/fiches', () => ({ relierAnciens: anciens }))
+vi.mock('@/lib/fidelite/anciennes-alertes', () => ({ retirerAnciennesAlertes: vi.fn(async () => 0) }))
 vi.mock('@/lib/fidelite/journal', () => ({ noterAlerte: vi.fn() }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ rpc }) }))
 

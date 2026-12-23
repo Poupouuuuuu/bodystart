@@ -71,6 +71,11 @@ describe('cadeau du niveau Diamant', () => {
     expect(codes([...achats, a('2028-02-02T12:00:00Z', 1100)], '2028-02-03T12:00:00Z')).toEqual(['DIAMANT27', 'DIAMANT28'])
   })
 
+  it('pas de cadeau pour les derniers jours de 2026', () => {
+    expect(codes([a('2026-12-28T12:00:00Z', 1500)], '2026-12-30T12:00:00Z')).toEqual([])
+    expect(codes([a('2026-12-28T12:00:00Z', 1500)], '2027-01-10T12:00:00Z')).toEqual([])
+  })
+
   it('une étiquette par année', () => {
     expect(anneesDiamant(le('2028-02-01T12:00:00Z')).map((c) => [c.etiquette, c.jusquAu])).toEqual([
       ['cagnotte-diamant-27', '2028-03-31'],

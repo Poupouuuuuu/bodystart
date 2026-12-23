@@ -39,17 +39,22 @@ export async function cagnotteParTelephone<T extends object>(client: SupabaseCli
 
 const PAR_LOT = 50
 const PAGE = 1000
+/** Écritures en même temps. Une par une, le premier passage (23/12/2026) n'a relié que 900 membres en 40 s. */
+const EN_PARALLELE = 10
+/** Au plus un lot par seconde : la moitié du débit Shopify (100 points par seconde) reste aux ventes. */
+const RYTHME_MS = 1000
 
 /**
  * Anciens membres, connus par leur numéro : note la fiche Shopify qui le porte,
- * pour que la caisse les reconnaisse. Chaque nuit, même cagnotte fermée, afin
- * que tout soit prêt à l'ouverture. Rejouable ; un numéro sans fiche est
+ * pour que la caisse les reconnaisse. Chaque nuit, même cagnotte fermée, et par
+ * /api/fidelite/reprise en journée. Rejouable ; un numéro sans fiche est
  * recherché de nouveau la nuit suivante. S'arrête à l'échéance donnée.
  */
 export async function relierAnciens(client: SupabaseClient, echeance = Date.now() + 40_000): Promise<{ vus: number; relies: number; fini: boolean }> {
   let apres = '00000000-0000-0000-0000-000000000000'
   let vus = 0
   let relies = 0
+  let debut = 0
   for (;;) {
     const { data, error } = await client
       .from('loyalty_customers')
@@ -64,6 +69,8 @@ export async function relierAnciens(client: SupabaseClient, echeance = Date.now(
     const membres = (data ?? []) as { id: string; phone: string }[]
     for (let i = 0; i < membres.length; i += PAR_LOT) {
       if (Date.now() > echeance) return { vus, relies, fini: false }
+      if (vus > 0) await new Promise((r) => setTimeout(r, debut + RYTHME_MS - Date.now()))
+      debut = Date.now()
       const lot = membres.slice(i, i + PAR_LOT)
       const fiches = await shopifyAdminFetch<Record<string, { id: string } | null>>(
         `query FichesParTelephone(${lot.map((_, k) => `$t${k}: String!`).join(', ')}) { ${lot
@@ -71,14 +78,18 @@ export async function relierAnciens(client: SupabaseClient, echeance = Date.now(
           .join(' ')} }`,
         Object.fromEntries(lot.map((m, k) => [`t${k}`, m.phone]))
       )
-      for (const [k, m] of lot.entries()) {
-        const gid = fiches[`f${k}`]?.id
-        if (!gid) continue
-        // bon_max_cents à -1 : les étiquettes de bons partiront aussi sur cette fiche.
-        const { error: e } = await client.from('loyalty_customers').update({ shopify_caisse_id: gid, bon_max_cents: -1 }).eq('id', m.id).is('shopify_caisse_id', null)
-        // Fiche déjà notée sur une autre cagnotte : on ne touche à rien.
-        if (e && e.code !== '23505') throw new Error(`[fiches] ${e.message}`)
-        if (!e) relies++
+      const trouvees = lot.flatMap((m, k) => (fiches[`f${k}`] ? [{ id: m.id, gid: fiches[`f${k}`]!.id }] : []))
+      for (let j = 0; j < trouvees.length; j += EN_PARALLELE) {
+        const faits = await Promise.all(
+          trouvees.slice(j, j + EN_PARALLELE).map(async (t) => {
+            // bon_max_cents à -1 : les étiquettes de bons partiront aussi sur cette fiche.
+            const { error: e } = await client.from('loyalty_customers').update({ shopify_caisse_id: t.gid, bon_max_cents: -1 }).eq('id', t.id).is('shopify_caisse_id', null)
+            // Fiche déjà notée sur une autre cagnotte : on ne touche à rien.
+            if (e && e.code !== '23505') throw new Error(`[fiches] ${e.message}`)
+            return !e
+          })
+        )
+        relies += faits.filter(Boolean).length
       }
       vus += lot.length
     }
