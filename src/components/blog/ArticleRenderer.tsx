@@ -76,15 +76,23 @@ function Block({ block }: { block: ArticleBlock }) {
           ))}
         </ol>
       )
-    case 'table':
+    case 'note':
+      return <p className="-mt-3 mb-5 text-[14px] leading-[1.6] text-ink-mute">{renderInline(block.text)}</p>
+    // Changé en tableau avant le rendu (lib/blog-produits).
+    case 'comparatif':
+      return null
+    case 'table': {
+      // Comparatif de prix : les colonnes qui comptent sont à droite, elles doivent se voir sans défiler.
+      const cellule = block.serre ? 'px-1 py-2.5 first:pl-2 last:pr-1.5 sm:px-4 sm:py-3' : 'px-4 py-3'
+      const cache = (i: number) => (block.masqueTel === i ? 'max-sm:hidden' : '')
       return (
         <div className="overflow-x-auto mb-6 rounded-xl border border-spruce/10">
-          <table className="w-full text-[14px] bg-white">
+          <table className={`w-full bg-white ${block.serre ? 'text-[13px] sm:text-[14px]' : 'text-[14px]'}`}>
             <thead>
               <tr className="bg-sage/70">
-                {block.headers.map((h) => (
-                  <th key={h} className="text-left font-bold text-spruce px-4 py-3 whitespace-nowrap">
-                    {h}
+                {block.headers.map((h, i) => (
+                  <th key={h} scope="col" className={`text-left align-bottom font-bold text-spruce ${cellule} ${cache(i)} ${block.serre ? 'leading-tight' : 'whitespace-nowrap'}`}>
+                    {frenchSpacing(h)}
                   </th>
                 ))}
               </tr>
@@ -93,7 +101,7 @@ function Block({ block }: { block: ArticleBlock }) {
               {block.rows.map((row, ri) => (
                 <tr key={ri} className="border-t border-spruce/8">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="px-4 py-3 text-ink/90 leading-snug">
+                    <td key={ci} className={`text-ink/90 leading-snug ${cellule} ${cache(ci)} ${ci === 0 && !block.serre ? 'min-w-[150px]' : ''} ${ci > 0 && block.serre ? 'tabular-nums' : ''}`}>
                       {renderInline(cell)}
                     </td>
                   ))}
@@ -103,6 +111,7 @@ function Block({ block }: { block: ArticleBlock }) {
           </table>
         </div>
       )
+    }
   }
 }
 

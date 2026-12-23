@@ -1,121 +1,116 @@
 import type { BlogArticle } from '@/lib/blog'
 
-// Article SEO/GEO — cible « gainer prise de masse / quel gainer choisir ».
-// Allégations UE 1924/2006 : protéines = maintien/développement de la masse
-// musculaire ; glucides = récupération d'une fonction musculaire normale après
-// un effort intense (conditions). Handles + prix vérifiés Shopify 2026-07-17.
+// Texte de Digital relu par Gestion (22/12/2026). Valeurs des étiquettes :
+// Metabolic Mass saveur Chocolat, Game Changer tableau générique, Mutant Mass
+// pour 280 g. Prix, doses et phrases « le moins cher » : calculés au rendu
+// (lib/blog-produits). Critical Mass absente du tableau : décision de Gestion.
 export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
   slug: 'gainer-prise-de-masse-comment-choisir',
-  title: 'Gainer : pour qui, et comment bien le choisir ?',
-  metaTitle: 'Gainer : pour qui et comment le choisir ?',
+  title: 'Gainer pour la prise de masse : pour qui, lequel, combien',
+  metaTitle: 'Gainer prise de masse : lequel choisir, comment le prendre',
   metaDescription:
-    'Le gainer, c\'est pour qui ? Comment le choisir (ratio, calories, qualité) et l\'utiliser en prise de masse, et pourquoi il n\'est pas fait pour tout le monde.',
+    'Gainer : pour qui, combien de calories, et nos 3 gainers comparés au prix par dose. Conseils au comptoir et retrait immédiat à Coignières.',
   excerpt:
-    "Un gainer, c'est un mélange de protéines et de glucides pensé pour ajouter des calories facilement. Il est utile si tu peines à manger assez en prise de masse (un « hardgainer »), mais inutile (voire contre-productif) si tu prends du gras facilement.",
+    "Un gainer, c'est une poudre de protéines et de glucides qui apporte 600 à 1 100 kcal par dose. Il sert à une seule chose : t'aider à manger assez quand tu n'y arrives pas avec tes repas.",
+  excerptSuite: "Si tu prends du gras facilement, il ne t'est pas utile : une whey suffit.",
   datePublished: '2026-07-17',
-  dateModified: '2026-07-17',
+  dateModified: '2026-12-23',
   sections: [
     {
-      h2: 'Un gainer, c\'est quoi exactement ?',
+      h2: "Un gainer, c'est quoi ?",
       blocks: [
+        { type: 'p', text: "C'est un shaker de calories. Les gainers qu'on vend contiennent 2 à 3,5 fois plus de glucides que de protéines :" },
         {
-          type: 'p',
-          text: "Un gainer est une poudre qui combine des **protéines et des glucides** (souvent dans un rapport de 1 pour 2 à 1 pour 4), parfois avec un peu de lipides. Son but n'est pas d'être « plus musclant » qu'une whey : c'est d'apporter beaucoup de **calories** dans un shaker facile à boire. Une portion peut monter à 500, 700, parfois 1 000 calories.",
+          type: 'table',
+          serre: true,
+          headers: ['Gainer', 'Dose', 'Calories', 'Protéines', 'Glucides (dont sucres)'],
+          rows: [
+            ['Metabolic Mass, DY Nutrition', '150 g', '592 kcal', '42 g', '99 g (7,5 g)'],
+            ['Game Changer Mass, DY Nutrition', '150 g', '599 kcal', '48 g', '96 g (9,9 g)'],
+            ['Mutant Mass, Mutant', '280 g', '1 100 kcal', '56 g', '192 g (18 g)'],
+          ],
         },
+        { type: 'note', text: 'Valeurs des étiquettes des fabricants (Metabolic Mass : saveur Chocolat ; Game Changer : tableau générique ; Mutant Mass : pour 280 g).' },
         {
           type: 'p',
-          text: "Les protéines qu'il contient **contribuent au maintien et au développement de la masse musculaire**, et les glucides **contribuent à la récupération d'une fonction musculaire normale après un effort physique intense**. Mais l'intérêt d'un gainer tient surtout à un point pratique : réussir à manger assez quand l'appétit ou le temps manquent.",
+          text: "Les protéines contribuent à augmenter et à maintenir la masse musculaire. Le reste du travail, c'est ton entraînement et ton total de calories sur la journée.",
         },
       ],
     },
     {
-      h2: 'Le gainer, c\'est pour qui ?',
+      h2: "Le gainer, c'est pour qui ?",
       blocks: [
-        {
-          type: 'p',
-          text: "Pour une personne précise : celle qui **peine à manger suffisamment** pour prendre du poids malgré ses efforts. On parle souvent de « hardgainer » : métabolisme rapide, petit appétit, journées chargées. Pour elle, avaler un shaker calorique entre deux repas est bien plus simple que de rajouter une assiette.",
-        },
-        {
-          type: 'p',
-          text: "À l'inverse, si tu prends du gras facilement ou que tu manges déjà à ta faim, un gainer n'est **pas** pour toi : tu n'as pas besoin de calories liquides en plus. Dans ce cas, une whey classique pour compléter tes protéines, plus une alimentation solide, suffit largement. Le gainer n'est pas un raccourci vers le muscle, c'est un outil pour ceux qui n'arrivent pas à manger assez.",
-        },
         {
           type: 'list',
           items: [
-            'Utile : hardgainer, petit appétit, difficulté à atteindre son surplus calorique.',
-            'Inutile : si tu prends du gras facilement ou manges déjà assez.',
-            'Jamais un remplacement de repas complets, mais un ajout entre les repas.',
+            "**Oui** si tu manges déjà 3 repas, que tu t'entraînes, et que ta balance ne bouge pas : petit appétit, journées chargées, métabolisme rapide.",
+            '**Non** si tu prends du gras facilement ou si tu manges déjà à ta faim : une whey pour compléter tes protéines suffit (voir [Whey ou isolate](/blog/whey-ou-isolate-quelle-difference)).',
+            "**Jamais à la place d'un repas** : c'est un ajout entre les repas.",
           ],
         },
+        { type: 'p', text: 'Notre conseil au comptoir : commence par une demi-dose.' },
       ],
     },
     {
-      h2: 'Gainer ou whey + glucides : que choisir ?',
+      h2: 'Lequel choisir : nos 3 gainers comparés',
       blocks: [
         {
-          type: 'p',
-          text: "C'est le vrai débat. Un gainer, c'est surtout de la **praticité** : tout est déjà dosé et mélangé. L'alternative, une whey à laquelle tu ajoutes une source de glucides (flocons d'avoine, crème de riz, banane), revient souvent **moins cher au calcul** et te laisse contrôler la qualité et le ratio.",
+          type: 'comparatif',
+          id: 'gainers',
+          headers: ['Gainer', 'Format', 'Prix', 'Doses', 'Prix par dose', 'Prix pour 1\u00a0000\u00a0kcal'],
+          pour: 1000,
+          produits: [
+            { handle: 'metabolic-mass-gainer-6-kg', nom: 'Metabolic Mass', format: '6 kg', doses: { nombre: 40 }, apport: 592 },
+            { handle: 'game-changer-mass-gainer-3-kg', nom: 'Game Changer Mass', format: '3 kg', doses: { nombre: 20 }, apport: 599 },
+            { handle: 'mutant-mass', nom: 'Mutant Mass', doses: { grammes: 280 }, apport: 1100 },
+          ],
         },
+        { type: 'note', text: "Prix du jour. Doses : nombre écrit sur l'étiquette (DY Nutrition) ou format divisé par 280 g (Mutant Mass)." },
+        { type: 'p', text: 'Comment lire ce tableau :' },
         {
-          type: 'p',
-          text: 'En pratique : si tu veux la simplicité maximale et que le budget suit, le gainer est parfait. Si tu préfères optimiser le rapport qualité-prix et personnaliser, pars sur whey + glucides. On détaille l\'organisation d\'une prise de masse dans notre article [prise de masse : compléments et organisation](/blog/prise-de-masse-complements-et-organisation).',
-        },
-      ],
-    },
-    {
-      h2: 'Comment choisir son gainer ?',
-      blocks: [
-        {
-          type: 'p',
-          text: "Trois critères comptent. Le **ratio protéines/glucides** : plus il est riche en protéines, plus il est « lean » (adapté si tu ne veux pas trop de sucres) ; plus il est riche en glucides, plus il est calorique (adapté aux gros hardgainers). La **qualité des sources** : privilégie des protéines et des glucides de bonne facture plutôt que du sucre bas de gamme. Et le **total calorique** par portion, à ajuster à ton besoin réel.",
-        },
-        {
-          type: 'p',
-          text: 'Inutile de viser la portion la plus calorique par principe : mieux vaut un gainer que tu ajustes (demi-dose, dose entière) selon les jours. Le bon gainer, c\'est celui qui comble précisément le trou entre ce que tu manges et ton objectif.',
-        },
-      ],
-    },
-    {
-      h2: 'Notre sélection de gainers',
-      blocks: [
-        {
-          type: 'table',
-          headers: ['Produit', 'Profil', 'Prix'],
-          rows: [
-            [
-              '[Mutant Mass](/products/mutant-mass)',
-              'Gainer très calorique',
-              '{{prix:mutant-mass|38,90 €}}',
-            ],
-            [
-              '[Metabolic Mass DY Nutrition](/products/metabolic-mass-gainer-6-kg)',
-              'Gainer grand format (6 kg)',
-              '{{prix:metabolic-mass-gainer-6-kg|79,90 €}}',
-            ],
+          type: 'list',
+          items: [
+            '**Tu veux le plus de protéines pour tes calories** : Game Changer Mass (48 g pour 599 kcal, soit 80 g pour 1 000 kcal ; Metabolic Mass 71 g, Mutant Mass 51 g).',
+            "**Tu veux le plus de calories par shaker** : Mutant Mass (1 100 kcal pour 280 g).{{moinscher:gainers:reference:mutant-mass}} C'est aussi le moins cher pour 1 000 kcal en 6,8 kg.{{fin}}",
+            '{{moinscher:gainers:dose:metabolic-mass-gainer-6-kg}}**Tu veux le meilleur prix par dose** : Metabolic Mass, avec 3,7 g de créatine par dose (étiquette DY Nutrition). Si tu prends déjà de la créatine à côté, tiens-en compte.{{fin}}',
+            '**Tu débutes et tu veux tester** : Mutant Mass en 2,27 kg ou Game Changer en 3 kg.',
           ],
         },
         {
           type: 'p',
-          text: 'Le [Mutant Mass](/products/mutant-mass) est un classique très calorique pour les gros besoins ; le [Metabolic Mass](/products/metabolic-mass-gainer-6-kg) de DY Nutrition mise sur le grand format (6 kg). Compare [nos gainers dose par dose](/categories/gainers), ou parcours tout le rayon [protéines](/categories/proteines). Pense à ajuster la portion à ton objectif plutôt que de viser le maximum.',
+          text: 'Les trois contiennent du lait. Le Mutant Mass contient aussi du soja (étiquettes des fabricants). Tout le rayon est dans la catégorie [Gainers](/categories/gainers).',
         },
       ],
     },
     {
-      h2: 'Comment l\'utiliser au quotidien ?',
+      h2: 'Comment le prendre',
       blocks: [
         {
           type: 'steps',
           items: [
-            'Calcule d\'abord ton besoin calorique et le trou à combler (le gainer complète, il ne remplace pas les repas).',
-            'Place le shaker entre deux repas ou après la séance, quand c\'est le plus simple.',
-            'Ajuste la dose (demi ou entière) selon ce que tu as déjà mangé dans la journée.',
-            'Assure ton apport en protéines total : le gainer y participe, sans être ta seule source.',
-            'Surveille l\'évolution : si tu prends trop de gras, réduis la dose plutôt que d\'arrêter.',
+            '**Commence par une demi-dose par jour**, entre deux repas ou après la séance.',
+            '**Pèse-toi une fois par semaine, le matin à jeun.** Si la balance ne bouge pas en 2 semaines, passe à une dose entière.',
+            '**Si ton tour de taille monte plus vite que tes charges**, reviens à la demi-dose.',
+            "**Mélange dans de l'eau ou du lait**, au shaker.",
+            '**Ton total de protéines de la journée compte plus que le gainer seul** : voir [Combien de protéines par jour](/blog/combien-de-proteines-par-jour).',
+          ],
+        },
+      ],
+    },
+    {
+      h2: 'Gainer ou whey + glucides ?',
+      blocks: [
+        {
+          type: 'list',
+          items: [
+            "**Gainer** : tout est dosé dans un seul produit. C'est le plus simple.",
+            "**Whey + glucides à part** : tu choisis toi-même la quantité de chaque. Par exemple, une [whey](/categories/proteines) et de la [crème de riz](/blog/creme-de-riz-musculation) ou des flocons d'avoine dans le même shaker.",
+            "**Notre avis au comptoir** : le gainer si tu n'as ni le temps ni l'envie de doser, whey + glucides si tu veux ajuster au gramme près.",
           ],
         },
         {
           type: 'p',
-          text: 'Un doute sur le fait qu\'un gainer soit vraiment adapté à ton cas ? On te le dira honnêtement à la boutique de Coignières. Parfois, une whey et une meilleure organisation des repas suffisent.',
+          text: "L'organisation complète d'une prise de masse est détaillée dans [Prise de masse : compléments et organisation](/blog/prise-de-masse-complements-et-organisation).",
         },
       ],
     },
@@ -123,29 +118,37 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
   faq: [
     {
       q: 'Le gainer fait-il prendre du muscle ou du gras ?',
-      a: 'Un gainer apporte surtout des calories. Associé à un entraînement en résistance et à un surplus calorique maîtrisé, il aide à prendre du poids, muscle inclus. Mais si le surplus est trop important ou que tu n\'en as pas besoin, il fera surtout prendre du gras. Ce n\'est pas un produit « musclant » en soi.',
+      a: "Il apporte des calories. Avec un entraînement de musculation et un surplus mesuré, tu prends du poids, muscle compris. Si tu en prends trop ou si tu n'en as pas besoin, tu prends surtout du gras.",
     },
     {
-      q: 'Gainer ou whey : lequel choisir pour prendre de la masse ?',
-      a: 'Le gainer si tu peines à manger assez et veux la simplicité d\'un shaker calorique prêt à l\'emploi. La whey (plus une source de glucides à côté) si tu manges déjà correctement et veux surtout compléter tes protéines : c\'est souvent plus économique et plus flexible.',
+      q: 'Combien de calories doit avoir un bon gainer ?',
+      a: 'Ça dépend du trou à combler dans ta journée. Nos gainers vont de 592 kcal (Metabolic Mass, 150 g) à 1 100 kcal (Mutant Mass, 280 g) par dose. Une demi-dose donne 300 à 550 kcal.',
     },
     {
       q: 'Quand prendre son gainer ?',
-      a: 'Entre deux repas ou après la séance, aux moments où il est le plus simple d\'ajouter des calories. Le gainer complète ton alimentation, il ne remplace pas des repas complets. Ajuste la dose selon ce que tu as déjà mangé dans la journée.',
+      a: "Entre deux repas ou après la séance, au moment où c'est le plus simple pour toi. L'heure compte moins que le total de la journée.",
     },
     {
-      q: 'Le gainer est-il utile si je prends du gras facilement ?',
-      a: 'Non. Si tu prends du gras facilement ou que tu manges déjà à ta faim, un gainer ajoute des calories dont tu n\'as pas besoin. Une whey pour compléter tes protéines et une bonne alimentation solide sont plus adaptées à ton cas.',
+      q: 'Gainer ou whey pour prendre de la masse ?',
+      a: "Le gainer si tu n'arrives pas à manger assez. La whey si tu manges déjà assez et veux seulement compléter tes protéines.",
     },
     {
-      q: 'Peut-on remplacer un repas par un gainer ?',
-      a: 'Ce n\'est pas conseillé de façon régulière : un gainer reste un complément, pas un repas équilibré. Utilise-le pour ajouter des calories entre les repas ou après l\'entraînement, en gardant des repas solides comme base de ton alimentation.',
+      q: 'Un gainer contient-il du lactose ?',
+      a: "Nos trois gainers contiennent du lait (étiquettes des fabricants). Si tu digères mal le lactose, demande-nous au comptoir : on regarde l'étiquette avec toi.",
+    },
+    {
+      q: 'Où acheter un gainer près de Coignières ?',
+      a: 'Dans notre boutique, au 8 rue du Pont des Landes à Coignières, du lundi au samedi de 11 h à 19 h. Tu peux aussi commander en ligne et retirer tout de suite en boutique.',
     },
   ],
   products: [
-    { handle: 'mutant-mass', label: 'Mutant Mass' },
     { handle: 'metabolic-mass-gainer-6-kg', label: 'Metabolic Mass (DY Nutrition)' },
+    { handle: 'game-changer-mass-gainer-3-kg', label: 'Game Changer Mass (DY Nutrition)' },
+    { handle: 'mutant-mass', label: 'Mutant Mass (Mutant)' },
   ],
-  categories: [{ slug: 'proteines', label: 'Protéines' }],
-  related: ['prise-de-masse-complements-et-organisation', 'combien-de-proteines-par-jour'],
+  categories: [
+    { slug: 'gainers', label: 'Gainers' },
+    { slug: 'proteines', label: 'Protéines' },
+  ],
+  related: ['creme-de-riz-musculation', 'prise-de-masse-complements-et-organisation', 'combien-de-proteines-par-jour'],
 }

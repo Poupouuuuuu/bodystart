@@ -296,7 +296,10 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'cluster-dextrin-dextrine-cyclique-1-2-kg', label: 'Cluster Dextrin Nutrimuscle, l’intra-training' },
       { handle: 'cream-of-rice-creme-de-riz-2-kg', label: 'Cream of Rice Trained by JP, sac de 2 kg' },
     ],
-    guides: [{ slug: 'prise-de-masse-complements-et-organisation', label: 'Prise de masse : comment s’organiser ?' }],
+    guides: [
+      { slug: 'creme-de-riz-musculation', label: 'Notre guide de la crème de riz' },
+      { slug: 'prise-de-masse-complements-et-organisation', label: 'Prise de masse : comment s’organiser ?' },
+    ],
   },
   {
     slug: 'sante',

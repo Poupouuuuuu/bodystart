@@ -7,7 +7,8 @@
  * Prix d'un produit : jamais en dur, toujours {{prix:handle|12,90 €}} (résolu au
  * rendu avec le prix Shopify du moment, cf. src/lib/blog-prices.ts ; le test
  * src/content/blog/prix.test.ts le vérifie). Les montants génériques (budget,
- * fourchettes) restent en texte libre.
+ * fourchettes) restent en texte libre. Comparatifs de prix et phrases qui en
+ * dépendent (« le moins cher ») : lib/blog-produits.
  *
  * SEO/GEO : chaque article est answer-first (excerpt = réponse en 2 phrases),
  * H2 = questions naturelles, FAQ visible en fin de page (= schema FAQPage mot
@@ -19,7 +20,28 @@ export type ArticleBlock =
   | { type: 'h3'; text: string }
   | { type: 'list'; items: string[] }
   | { type: 'steps'; items: string[] }
-  | { type: 'table'; headers: string[]; rows: string[][] }
+  /** `serre` : tient sur un téléphone sans défiler ; `masqueTel` : colonne cachée sur téléphone. */
+  | { type: 'table'; headers: string[]; rows: string[][]; serre?: boolean; masqueTel?: number }
+  /**
+   * Comparatif de prix calculé au rendu (lib/blog-produits). En-têtes : nom,
+   * format, prix, (portion), doses, prix par dose, prix pour `pour`.
+   */
+  | { type: 'comparatif'; id: string; headers: string[]; pour: number; produits: ProduitCompare[] }
+  /** Petit texte sous un tableau. */
+  | { type: 'note'; text: string }
+
+export interface ProduitCompare {
+  handle: string
+  nom: string
+  /** Écrit quand la variante ne dit pas son poids. */
+  format?: string
+  /** Portion de l'étiquette, « 40 g ». */
+  portion?: string
+  /** Nombre de doses de l'étiquette, ou poids d'une dose (nombre = format ÷ poids). */
+  doses: { nombre: number } | { grammes: number }
+  /** Ce qu'une dose apporte (kcal, g de glucides), dans l'unité de `pour`. */
+  apport: number
+}
 
 export interface ArticleSection {
   h2: string
@@ -36,6 +58,8 @@ export interface BlogArticle {
   metaDescription: string
   /** Réponse directe à la question en ≤ 2 phrases (chapeau + listing + GEO). */
   excerpt: string
+  /** Suite du chapeau, moins appuyée ; absente du listing. */
+  excerptSuite?: string
   datePublished: string // YYYY-MM-DD
   dateModified: string
   sections: ArticleSection[]

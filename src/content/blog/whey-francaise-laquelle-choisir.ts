@@ -1,108 +1,106 @@
 import type { BlogArticle } from '@/lib/blog'
 
-// Article SEO/GEO (31/10/2026) : « whey française ». Données Nutrimuscle
-// relevées le 31/10/2026 sur les fiches officielles (protimuscle-mix-protein,
-// musclewhey-mix-protein, pages/nos-engagements) : usine propre labellisée
-// Sport Protect (ville non publiée), protéines « d'origine européenne »
-// (Protimuscle), ingrédients WPC et WPI suivis de « France » (Musclewhey).
-// L'origine du lait n'est publiée pour aucun des deux : ne jamais écrire
-// « lait français » ni « fabriqué en France » pour ces produits. Pas de prix.
-// French Nutrition et Eric Favre : marques exclues des mises en avant
-// (lib/merchandising), donc absentes de l'article.
-// Allégation UE 1924/2006 : protéines = augmentation et maintien de la masse musculaire.
+// Texte de Digital relu par Gestion (22/12/2026). Compositions et protéines des
+// étiquettes, reprises sur nos fiches. Origine Nutrimuscle, relevée par Gestion
+// le 22/12/2026 sur le site de la marque : société française, usine en
+// Belgique, lait transformé par Ingredia (Hauts-de-France). Ne jamais écrire
+// « fabriqué en France ». Question posée à la marque le 23/12 : si sa réponse
+// contredit le paragraphe, le corriger. Origine de l'Iso Zero : non vérifiée.
 export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
   slug: 'whey-francaise-laquelle-choisir',
-  title: 'Whey française : laquelle choisir ?',
-  metaTitle: 'Whey française : laquelle choisir et comment vérifier',
+  title: 'Whey française : laquelle choisir, et comment vérifier ce que dit le pot',
+  metaTitle: 'Whey française : laquelle choisir, ce que dit le pot',
   metaDescription:
-    'Marque française, fabrication en France ou lait français : trois promesses différentes. Comment les vérifier, et ce que publie Nutrimuscle sur ses wheys.',
+    "Marque française, fabriqué en France, lait français : 3 promesses différentes. Ce qu'on vérifie sur le pot, et nos wheys en rayon à Coignières (78).",
   excerpt:
-    "Une « whey française » peut désigner une marque française, une fabrication en France ou un lait collecté en France : trois promesses différentes, rarement réunies sur un même pot. Pour choisir, regarde ce que la marque documente vraiment, puis le procédé (native ou classique) et l'usage que tu en fais.",
+    'Une « whey française », ça peut vouloir dire trois choses : une marque française, une poudre fabriquée en France ou du lait collecté en France. Les trois sont rarement réunies sur le même pot.',
+  excerptSuite:
+    'Avant de choisir, regarde laquelle des trois la marque écrit noir sur blanc. Ensuite, compare ce qui change vraiment dans ton shaker : le procédé, les protéines par dose et la digestion.',
   datePublished: '2026-10-31',
-  dateModified: '2026-10-31',
+  dateModified: '2026-12-23',
   sections: [
     {
-      h2: 'Whey française : trois mentions à ne pas confondre',
+      h2: 'Les 3 mentions à ne pas confondre',
       blocks: [
         {
-          type: 'p',
-          text: "Sur un pot, « française » ne veut pas toujours dire la même chose. Voici ce que chaque mention garantit, et ce qu'elle laisse de côté :",
-        },
-        {
-          type: 'list',
-          items: [
-            '**Marque française** : la société qui conçoit et vend le produit est en France. Ça ne dit ni où la poudre est fabriquée, ni d’où vient le lait.',
-            '**Fabriqué en France** : la dernière transformation importante (le mélange de la poudre) a lieu dans une usine en France. Ça ne dit rien de l’origine du lait ou des protéines utilisées.',
-            '**Lait français** : les protéines viennent de lait collecté en France. Ça ne dit rien de la marque ni de l’usine qui conditionne.',
+          type: 'table',
+          serre: true,
+          headers: ['Ce qui est écrit', 'Ce que ça garantit', 'Ce que ça ne dit pas'],
+          rows: [
+            ['Marque française', 'La société qui conçoit et vend est en France', "Où la poudre est fabriquée, d'où vient le lait"],
+            ['Fabriqué en France', 'Le mélange et le conditionnement se font en France', "L'origine du lait et des protéines"],
+            ['Lait français', 'Les protéines viennent de lait collecté en France', "La marque et l'usine"],
           ],
         },
         {
           type: 'p',
-          text: "Le bon réflexe : chercher ces informations sur la fiche de la marque (origine des ingrédients, fournisseurs, lieu de fabrication) plutôt que de se fier à un drapeau sur l'étiquette. Quand une marque ne publie pas l'origine de son lait, c'est qu'elle n'en fait pas une promesse.",
+          text: "Le bon réflexe : un drapeau sur l'étiquette n'est pas une preuve. Cherche l'origine écrite sur la fiche de la marque. Si elle n'est écrite nulle part, la marque n'en fait pas une promesse.",
         },
       ],
     },
     {
-      h2: 'Native ou classique : le critère qui change vraiment la poudre',
+      h2: 'Native ou classique : la vraie différence dans le pot',
       blocks: [
         {
           type: 'p',
-          text: "La plupart des wheys du marché viennent du lactosérum de fromagerie, le petit-lait récupéré pendant la fabrication du fromage. Une whey dite **native** est extraite directement du lait par filtration, sans passer par la fabrication du fromage. C'est le choix de Nutrimuscle sur ses wheys, avec des protéines non instantanéisées et sans lécithine ajoutée.",
+          text: "La plupart des wheys viennent du **lactosérum de fromagerie**, le petit-lait qui reste quand on fait du fromage. Une **whey native** est filtrée directement à partir du lait, sans passer par le fromage. C'est le procédé de Nutrimuscle : microfiltration du lait après une pasteurisation courte, d'après la fiche technique de sa Protimuscle.",
         },
         {
           type: 'p',
-          text: "Native ou classique, une whey reste une source de protéines, et les protéines **contribuent à l'augmentation et au maintien de la masse musculaire**. La différence se joue sur le procédé, la liste d'ingrédients et le goût. On compare les grands types de whey dans [whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference).",
+          text: "Native ou classique, une whey reste une source de protéines, et les protéines contribuent à augmenter et à maintenir la masse musculaire. Ce qui change : le procédé, la liste d'ingrédients, le goût, et pour certains, la digestion.",
         },
       ],
     },
     {
-      h2: 'Deux wheys de marque française en rayon : ce que publie Nutrimuscle',
+      h2: 'Nos wheys de marques françaises en rayon',
       blocks: [
         {
-          type: 'p',
-          text: 'En boutique à Coignières, on a notamment en rayon les wheys de Nutrimuscle, marque française qui fabrique dans sa propre usine, labellisée Sport Protect. Voici ce que la marque indique sur ses fiches (relevé du 31 octobre 2026) :',
-        },
-        { type: 'h3', text: 'Whey Native Protimuscle' },
-        {
-          type: 'list',
-          items: [
-            '**Composition** : isolat de protéines de lait (MPI) et whey native concentrée (WPC).',
-            '**Protéines** : 23,1 g par dose de 30 g en saveur Chocolat.',
-            '**Origine indiquée** : protéines « d’origine européenne ».',
-            '**Usage proposé par la marque** : mélange whey et caséine, en collation ou au petit-déjeuner.',
+          type: 'table',
+          serre: true,
+          headers: ['Produit', "Ce qu'il y a dedans", 'Protéines par dose de 30 g', 'Pour qui'],
+          rows: [
+            [
+              '[Whey Native Protimuscle](/products/whey-native-protimuscle), Nutrimuscle',
+              'Isolat de protéines de lait (riche en caséine) + whey native',
+              '23,1 g (Chocolat)',
+              'Collation, petit-déjeuner, ou après la séance si tu ne manges pas derrière',
+            ],
+            [
+              '[Native Iso Blend](/products/native-iso-blend), Nutrimuscle',
+              'Isolat de whey native + isolat de protéines de lait, à parts égales',
+              '23,9 g (Chocolat)',
+              'Tu veux plus de protéines par dose, avec une partie lente (caséine)',
+            ],
+            [
+              '[Iso Zero 100% Whey](/products/iso-zero-100-whey), Eric Favre',
+              'Whey seule (isolat + concentré), 0,7 g de sucres par dose',
+              '25,4 g',
+              'Après la séance, digestion légère',
+            ],
           ],
         },
-        { type: 'h3', text: 'Musclewhey' },
-        {
-          type: 'list',
-          items: [
-            '**Composition** : whey native concentrée (WPC) et isolat de whey native (WPI).',
-            '**Protéines** : 22,8 g par dose de 30 g en saveur Chocolat.',
-            '**Origine indiquée** : mention « France » sur ses ingrédients WPC et WPI, whey « d’origine européenne » dans la description.',
-            '**Usage proposé par la marque** : 100 % lactosérum, après la séance.',
-          ],
-        },
+        { type: 'note', text: 'Valeurs des étiquettes des fabricants, reprises sur nos fiches.' },
         {
           type: 'p',
-          text: "Aucune des deux n'affiche « lait français » au sens strict : la Protimuscle annonce une origine européenne, et le Musclewhey une mention « France » sur ses ingrédients alors que sa description parle d'une whey d'origine européenne, sans détail sur la collecte du lait. On te le dit tel quel, c'est ce que la marque publie.",
+          text: "**Et l'origine ?** Prenons Nutrimuscle. D'après le site de la marque, la société est française, ses protéines sont mélangées dans son usine en Belgique, et le lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Marque française, fabrication belge, lait passé par une coopérative française : c'est exactement pour ça qu'il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
         },
       ],
     },
     {
-      h2: 'Laquelle choisir selon ton usage',
+      h2: 'Laquelle choisir',
       blocks: [
         {
           type: 'list',
           items: [
-            "**Après la séance** : le [Musclewhey](/products/isolate-native-whey-mix-musclewhey), 100 % lactosérum, que la marque conseille après l'entraînement.",
-            "**En collation ou au petit-déjeuner** : la [Whey Native Protimuscle](/products/whey-native-protimuscle), qui associe whey native et protéines de lait riches en caséine.",
-            "**Si l'origine est ton critère numéro un** : passe en boutique, on regarde ensemble les mentions d'origine de chaque pot et ce que la marque publie.",
-            "**Si tu compares surtout la composition** : notre rayon [protéines](/categories/proteines) compte aussi des wheys concentrées et des isolates d'autres marques européennes.",
+            "**Après la séance, le plus simple à digérer** : l'Iso Zero, 100 % whey, presque pas de sucre.",
+            '**En collation ou le matin** : la Protimuscle. La caséine se digère plus lentement que la whey.',
+            '**Le plus de protéines par dose chez Nutrimuscle** : la Native Iso Blend, deux isolats.',
+            "**Si l'origine compte avant tout pour toi** : passe en boutique, on lit les mentions de chaque pot ensemble.",
           ],
         },
         {
           type: 'p',
-          text: "Comme tout complément, une whey s'utilise dans le cadre d'une alimentation variée et équilibrée et d'un mode de vie sain, sans dépasser la dose indiquée sur le pot. Tu hésites encore ? Passe à la boutique de Coignières ou [demande un conseil gratuit](/conseil).",
+          text: "Notre conseil au comptoir : 1,6 à 2,2 g de protéines par kilo de poids de corps et par jour, en comptant tes repas. La whey ne sert qu'à combler le manque. Adapte à toi, et viens en parler au comptoir.",
         },
       ],
     },
@@ -110,24 +108,25 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
   faq: [
     {
       q: 'Existe-t-il une whey 100 % française ?',
-      a: "Une whey dont la marque, l'usine et le lait sont tous français, et documentés comme tels, est rare. Chez Nutrimuscle, la marque fabrique dans sa propre usine ; l'origine indiquée est européenne pour la Protimuscle, et pour le Musclewhey, les ingrédients portent la mention « France » et la description parle d'une whey « d'origine européenne ». Vérifie toujours ce que la marque publie, pas seulement le drapeau sur le pot.",
+      a: "Une whey dont la marque, l'usine et le lait sont tous français, et écrits comme tels par la marque, c'est rare. Vérifie toujours la fiche de la marque, pas seulement le drapeau.",
+    },
+    {
+      q: 'Une whey française est-elle meilleure ?',
+      a: "Pas automatiquement. Ce qui compte : les protéines par dose, la liste d'ingrédients, le procédé et ta digestion. L'origine, c'est de la traçabilité et une préférence, pas un résultat garanti.",
     },
     {
       q: "C'est quoi une whey native ?",
-      a: "Une whey native est extraite directement du lait par filtration, sans passer par la fabrication du fromage. Les wheys classiques viennent du lactosérum de fromagerie. Les deux sont des sources de protéines : la différence tient au procédé et à la liste d'ingrédients.",
-    },
-    {
-      q: 'Une whey française est-elle meilleure qu’une autre ?',
-      a: "Pas automatiquement. Ce qui compte, c'est la teneur en protéines par dose, la liste d'ingrédients, le procédé (native ou classique) et ta digestion. L'origine est un critère de traçabilité et de préférence, pas une garantie de résultat.",
+      a: 'Une whey filtrée directement à partir du lait, sans passer par la fabrication du fromage. Les wheys classiques viennent du petit-lait de fromagerie.',
     },
     {
       q: 'Où acheter une whey de marque française dans les Yvelines ?',
-      a: "À la boutique BodyStart Nutrition de Coignières, 8 Rue du Pont des Landes, du lundi au samedi de 11 h à 19 h. Les wheys Nutrimuscle y sont en rayon, en retrait immédiat quand elles sont en stock, et on t'aide à choisir entre Protimuscle et Musclewhey.",
+      a: 'À la boutique BodyStart Nutrition de Coignières, 8 Rue du Pont des Landes, du lundi au samedi de 11 h à 19 h. Protimuscle, Native Iso Blend et Iso Zero sont en rayon, en retrait immédiat quand elles sont en stock, ou livrées partout en France.',
     },
   ],
   products: [
-    { handle: 'isolate-native-whey-mix-musclewhey', label: 'Musclewhey (Nutrimuscle)' },
     { handle: 'whey-native-protimuscle', label: 'Whey Native Protimuscle (Nutrimuscle)' },
+    { handle: 'native-iso-blend', label: 'Native Iso Blend (Nutrimuscle)' },
+    { handle: 'iso-zero-100-whey', label: 'Iso Zero 100% Whey (Eric Favre)' },
   ],
   categories: [{ slug: 'proteines', label: 'Protéines' }],
   related: ['whey-ou-isolate-quelle-difference', 'quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'],
