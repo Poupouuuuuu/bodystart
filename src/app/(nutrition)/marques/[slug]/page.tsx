@@ -3,8 +3,8 @@ import { notFound } from 'next/navigation'
 import { renderInline } from '@/components/blog/ArticleRenderer'
 import TeteListe from '@/components/liste/TeteListe'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
-import { PAGES_MARQUES } from '@/content/marques'
-import { texteSimple } from '@/lib/blog-produits'
+import { ordonnerMarque, PAGES_MARQUES } from '@/content/marques'
+import { lireEtats, texteSelonStock, texteSimple } from '@/lib/blog-produits'
 import { offresDesCartes } from '@/lib/offres-cartes'
 import { buildPageMetadata } from '@/lib/seo'
 import { getProducts } from '@/lib/shopify'
@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 }
 
 /**
- * Page d'une marque : ses produits publiés sur le site et en stock, les plus
- * vendus d'abord. Rien en stock : la page garde ses textes.
+ * Page d'une marque : ses produits publiés sur le site et en stock, protéines en
+ * tête, les plus vendus d'abord dans chaque groupe (ordonnerMarque). Rien en stock : la page garde ses textes.
  */
 export default async function PageMarque({ params }: Params) {
   const { slug } = await params
@@ -34,7 +34,10 @@ export default async function PageMarque({ params }: Params) {
   if (!m) notFound()
   const { nodes } = await getProducts({ query: `vendor:'${m.vendor}'`, first: 100, offres: offresDesCartes() }).catch(() => ({ nodes: [] }))
   // La recherche Shopify est large (« DY ») : la marque est comparée à l'identique.
-  const produits = nodes.filter((p) => p.vendor === m.vendor && p.availableForSale !== false && !p.carte?.epuise)
+  const produits = ordonnerMarque(nodes.filter((p) => p.vendor === m.vendor && p.availableForSale !== false && !p.carte?.epuise))
+  const suivis = [...JSON.stringify(m.faq).matchAll(/\{\{(?:enstock|epuise):([a-z0-9-]+)\}\}/g)].map((x) => x[1])
+  const etats = await lireEtats(suivis)
+  const faq = m.faq.map(({ q, a }) => ({ q, a: texteSelonStock(a, etats) }))
   const url = `${SITE_URL}/marques/${m.slug}`
   const jsonLd = [
     {
@@ -57,7 +60,7 @@ export default async function PageMarque({ params }: Params) {
       },
     },
     // Mot pour mot les questions affichées plus bas (règle Google).
-    { '@type': 'FAQPage', mainEntity: m.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: texteSimple(a) } })) },
+    { '@type': 'FAQPage', mainEntity: faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: texteSimple(a) } })) },
   ]
   const section = 'pleine-largeur pt-[clamp(44px,5vw,76px)]'
   return (
@@ -115,7 +118,7 @@ export default async function PageMarque({ params }: Params) {
           Questions fréquentes
         </h2>
         <div className="border-t border-ligne">
-          {m.faq.map(({ q, a }, i) => (
+          {faq.map(({ q, a }, i) => (
             <details key={q} open={i === 0} className="volet-fiche border-b border-ligne">
               <summary>
                 <h3 className="font-sans text-[17px] font-[650] leading-snug">{frenchSpacing(q)}</h3>

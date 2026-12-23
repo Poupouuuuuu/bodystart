@@ -1,6 +1,7 @@
 // Pages de marque (/marques/[slug]). Textes de Digital, 22/12/2026. Jamais
 // « revendeur officiel ». Aucun prix écrit : les produits en stock sont lus dans
 // Shopify au rendu. **gras** et [libellé](/route) comme dans les guides.
+import { familyOf } from '@/lib/merchandising'
 import { BLOG_ARTICLES } from './blog'
 
 export interface PageMarque {
@@ -15,6 +16,7 @@ export interface PageMarque {
   /** Ligne fixe sous les produits. */
   comptoir?: string
   pourquoi: string[]
+  /** Réponses : {{epuise:handle}}phrase{{fin}} selon le stock, comme dans les guides. */
   faq: { q: string; a: string }[]
 }
 
@@ -39,7 +41,7 @@ export const PAGES_MARQUES: PageMarque[] = [
       "C'est la marque de compléments fondée par Dorian Yates, six fois Mr. Olympia (de 1992 à 1997).",
       "Ce qu'on en voit au comptoir : quand on a mis du DY en rayon, nos clients l'ont adopté. Les gainers Metabolic Mass et Game Changer font partie de nos gainers les plus vendus.",
     ],
-    comptoir: 'Les pré-workouts et les brûleurs DY sont en boutique, au comptoir : demande-nous conseil.',
+    comptoir: 'Les pré-workouts et certains brûleurs DY sont seulement en boutique : demande-nous conseil.',
     pourquoi: [
       VOIR,
       "**Tu l'as tout de suite** : commande en ligne et retrait immédiat en boutique, ou livraison en point relais ou à domicile partout en France.",
@@ -52,7 +54,7 @@ export const PAGES_MARQUES: PageMarque[] = [
       },
       {
         q: 'Quelle différence entre ShadoWhey 100 % et ShadoWhey Isolate ?',
-        a: "La ShadoWhey 100 % est une whey classique. L'Isolate est plus filtrée : plus de protéines et moins de lactose par dose. Notre guide [Whey ou isolate](/blog/whey-ou-isolate-quelle-difference) détaille la différence. Les valeurs exactes sont sur chaque fiche.",
+        a: "La ShadoWhey 100 % est une whey classique. L'Isolate est plus filtrée : plus de protéines et moins de lactose par dose. Notre guide [Whey ou isolate](/blog/whey-ou-isolate-quelle-difference) détaille la différence. Les valeurs exactes sont sur chaque fiche.{{epuise:shadowhey-isolate-whey-isolate-2-kg}} En ce moment, l'Isolate est en rupture : laisse ton e-mail [sur sa fiche](/products/shadowhey-isolate-whey-isolate-2-kg), on te prévient si elle revient.{{fin}}",
       },
       {
         q: 'Metabolic Mass ou Game Changer Mass ?',
@@ -97,6 +99,28 @@ export const PAGES_MARQUES: PageMarque[] = [
     ],
   },
 ]
+
+/** Ordre des produits d'une page (Gestion, 23/12/2026) : on y vient d'abord pour les protéines. */
+function rang(p: { title: string; productType?: string | null; tags?: string[] | null }): number {
+  switch (familyOf(p)) {
+    case 'proteine':
+    case 'gainer':
+      return 0
+    case 'acides-amines':
+      return /\b(eaa|bcaa)\b/i.test(p.title) ? 1 : 2
+    case 'creatine':
+      return 2
+    case 'sante':
+      return 3
+    default:
+      return 4
+  }
+}
+
+/** Protéines et gainers, EAA, créatine et glutamine, santé, le reste. Dans un groupe, l'ordre reçu (ventes) est gardé. */
+export function ordonnerMarque<T extends Parameters<typeof rang>[0]>(produits: T[]): T[] {
+  return [...produits].sort((a, b) => rang(a) - rang(b))
+}
 
 /** Page de la marque d'un produit, ou null. */
 export function pageDeMarque(vendor: string | null | undefined): PageMarque | null {
