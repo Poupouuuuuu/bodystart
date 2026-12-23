@@ -35,13 +35,17 @@ const base = {
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => base }))
 vi.mock('@/lib/loyalty/referral-shopify', () => ({ ensureReferralCodeShopify: async () => {} }))
+// Le reste du programme ouvert est contrôlé par cagnotte.test.ts.
+vi.mock('@/lib/fidelite/fiches', () => ({ ficheParTelephone: async () => null, cagnotteDeLaFiche: async () => null }))
+vi.mock('@/lib/fidelite/moteur', () => ({ adherer: async () => {} }))
+vi.mock('@/lib/fidelite/bons', () => ({ ecrireTelephone: async () => {} }))
 vi.mock('@/lib/loyalty/session', () => ({ resolveLoyaltyForSession: async () => ({ state: 'not_enrolled', shopify: { ...session } }) }))
 
 import { POST } from './route'
 
 const compte = (n: number) => ({ id: `gid://shopify/Customer/${n}`, email: `client${n}@exemple.invalid`, firstName: `Client ${n}` })
 async function activer(phone: string) {
-  const r = await POST(new Request('https://exemple.invalid/', { method: 'POST', body: JSON.stringify({ phone }) }) as never)
+  const r = await POST(new Request('https://exemple.invalid/', { method: 'POST', body: JSON.stringify({ phone, accord: true }) }) as never)
   return { status: r.status, corps: await r.json() }
 }
 const fiche = (p: Partial<Ligne>): Ligne => ({

@@ -25,18 +25,22 @@ describe('carte de la cagnotte', () => {
     referral: { filleulsCount: 0, earnedNetCents: 0 },
   })
 
-  it('solde, numéro masqué et reste avant 20 €', () => {
-    carte(enrolled(650))
+  it('solde, numéro masqué, niveau et bon prêt', () => {
+    const programme = { nom: 'Argent', tauxBp: 300, anneeCents: 12000, prochain: { nom: 'Or', tauxBp: 400, manqueCents: 18000 }, soldeCents: 650, detteCents: 0, bons: ['BON5'], cadeaux: [], cadeauCetteAnnee: false, expire: null }
+    carte({ ...enrolled(650), programme } as LoyaltyMeState)
     expect(texte()).toContain('6,50 €')
     expect(texte()).toContain('06 •• •• •• 42')
-    expect(texte()).toContain('Encore 13,50 € et tu peux l’utiliser'.replace('’', "'"))
+    expect(texte()).toContain('Niveau Argent')
+    expect(texte()).toContain('Tu gagnes 3 % sur chaque achat')
+    expect(texte()).toContain("Encore 180 € d'achats cette année pour passer au niveau Or")
+    expect(texte()).toContain("Ton bon de 5 € t'attend dans le panier")
+    expect(texte()).not.toMatch(/créatine/i)
   })
 
-  it('aucun taux ni niveau de la future cagnotte', () => {
+  it('programme illisible : le solde reste, aucun bon n’est promis', () => {
     carte(enrolled(2850))
-    expect(texte()).not.toMatch(/\b[345] %|niveau|31 décembre|bienvenue/i)
-    // La cagnotte n'est pas encore ouverte au comptoir.
-    expect(texte()).not.toMatch(/boutique|comptoir/i)
+    expect(texte()).toContain('28,50 €')
+    expect(texte()).not.toMatch(/bon prêt|t'attend dans le panier/i)
   })
 
   describe('activation', () => {
@@ -47,7 +51,7 @@ describe('carte de la cagnotte', () => {
     })
     afterEach(() => vi.unstubAllGlobals())
 
-    it('demande l’accord avant tout envoi, puis affiche le refus neutre', async () => {
+    it('demande l’accord avant tout envoi ; numéro déjà connu : propose le ticket, sans dire pourquoi', async () => {
       carte({ kind: 'not_enrolled', shopify: { email: '', firstName: '' } })
       const bouton = screen.getByRole('button', { name: 'Activer ma cagnotte' })
       fireEvent.click(bouton)
@@ -55,7 +59,9 @@ describe('carte de la cagnotte', () => {
       expect(envoi).not.toHaveBeenCalled()
       fireEvent.click(screen.getByRole('checkbox'))
       fireEvent.click(bouton)
-      await waitFor(() => expect(screen.getByRole('alert').textContent).toContain('Passe nous voir en boutique'))
+      await waitFor(() => expect(screen.getByLabelText('Numéro du ticket')).toBeTruthy())
+      expect(screen.queryByRole('alert')).toBeNull()
+      expect(JSON.parse(envoi.mock.calls[0][1].body)).toMatchObject({ phone: '+33600000042', accord: true })
     })
   })
 })

@@ -52,10 +52,10 @@ function Niveau({ programme }: { programme?: Programme }) {
         </ol>
         <p className="mt-3 text-[15px]">
           {!suivant
-            ? annee >= max
+            ? annee >= max || !programme?.cadeauCetteAnnee
               ? 'C’est le niveau le plus haut.'
               : `Atteins ${court(max)} d'achats cette année pour recevoir ta créatine offerte.`
-            : suivant.nom === 'Diamant'
+            : suivant.nom === 'Diamant' && programme?.cadeauCetteAnnee
               ? `Encore ${court(suivant.manqueCents)} d'achats cette année pour le niveau Diamant et ta créatine offerte.`
               : `Encore ${court(suivant.manqueCents)} d'achats cette année pour passer au niveau ${suivant.nom}.`}
         </p>

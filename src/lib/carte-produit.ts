@@ -80,7 +80,9 @@ export function offresDePaliers(
     if (palier.type !== 'cadeau') continue
     for (const v of palier.variantes ?? []) {
       if (stock[v.id] === false || offres[v.id]) continue
-      offres[v.id] = { libelle: `Offerte dès ${euros(palier.montant)}`, fin: periode.au }
+      // « Shaker offert », « Crunch Bar offerte » : l'accord vient du palier.
+      const accord = /\boffert$/i.test(palier.libelle.trim()) ? 'Offert' : 'Offerte'
+      offres[v.id] = { libelle: `${accord} dès ${euros(palier.montant)}`, fin: periode.au }
     }
   }
   return offres

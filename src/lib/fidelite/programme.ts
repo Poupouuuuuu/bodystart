@@ -1,7 +1,8 @@
 // Ce que l'espace client montre du programme. Côté serveur.
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { chargerFiche, niveauDeLaFiche } from './carte'
-import { bonsPour, cadeauxDiamant, type EtatNiveau } from './regles'
+import { jourDeParis } from './dates'
+import { bonsPour, cadeauxDiamant, PREMIERE_ANNEE_DIAMANT, type EtatNiveau } from './regles'
 
 export interface Programme extends EtatNiveau {
   /** Utilisable, dette déduite. */
@@ -11,6 +12,8 @@ export interface Programme extends EtatNiveau {
   bons: string[]
   /** Créatine du niveau Diamant : code et dernier jour. Le site ne sait pas s'il a déjà servi, Shopify si. */
   cadeaux: { code: string; jusquAu: string }[]
+  /** Les achats de cette année peuvent donner la créatine. */
+  cadeauCetteAnnee: boolean
   /** Prochaine part qui expire ; l'ancien solde, sans fin de validité, n'en fait pas partie. */
   expire: { cents: number; le: string } | null
 }
@@ -37,6 +40,7 @@ export async function lireProgramme(client: SupabaseClient, customerId: string, 
     detteCents: fiche.detteCents,
     bons: bonsPour(fiche.soldeCents).map((b) => b.code),
     cadeaux: cadeauxDiamant(fiche.achats, maintenant).map(({ code, jusquAu }) => ({ code, jusquAu })),
+    cadeauCetteAnnee: Number(jourDeParis(maintenant).slice(0, 4)) >= PREMIERE_ANNEE_DIAMANT,
     // Dernier jour utile : la veille de la fin (1er janvier à 0 h).
     expire: le
       ? { cents: l.filter((x) => x.expires_at === le).reduce((s, x) => s + x.remaining_cents, 0), le: new Date(Date.parse(le) - 1000).toISOString() }
