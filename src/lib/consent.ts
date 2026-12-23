@@ -19,7 +19,13 @@ export const OPEN_CONSENT_EVENT = 'bs-open-cookie-settings'
 // l'arrivée du pixel Meta : un accord « marketing » donné avant cette date ne
 // couvrait aucun partenaire publicitaire, il n'est donc plus valable et le
 // bandeau se réaffiche. Un refus reste valable (rien de nouveau à refuser).
-export const CONSENT_VERSION = 2
+// Passée à 3 le 23/12/2026 : le bandeau annonce que le site d'origine est joint
+// à la commande (lib/origine-visite). Un accord « mesure d'audience » plus
+// ancien reste valable pour Google Analytics, pas pour cet usage-là ; on ne
+// réaffiche pas le bandeau pour ça.
+export const CONSENT_VERSION = 3
+const VERSION_PIXEL_META = 2
+const VERSION_ORIGINE = 3
 
 declare global {
   interface Window {
@@ -42,7 +48,7 @@ export function readConsent(): CookiePreferences | null {
     const p = JSON.parse(raw)
     const marketing = p?.marketing === true
     // Accord publicitaire antérieur au pixel Meta : on redemande (cf. CONSENT_VERSION).
-    if (marketing && !(Number(p?.v) >= CONSENT_VERSION)) return null
+    if (marketing && !(Number(p?.v) >= VERSION_PIXEL_META)) return null
     return {
       necessary: p?.necessary !== false, // toujours vrai en pratique
       analytics: p?.analytics === true,
@@ -66,6 +72,17 @@ export function writeConsent(prefs: CookiePreferences): void {
 // true uniquement si l'utilisateur a explicitement accepté la mesure d'audience.
 export function isAnalyticsGranted(): boolean {
   return readConsent()?.analytics === true
+}
+
+// true si la mesure d'audience a été acceptée sur un bandeau qui annonçait
+// l'origine de la visite jointe à la commande.
+export function isOrigineGranted(): boolean {
+  if (!isAnalyticsGranted()) return false
+  try {
+    return Number(JSON.parse(window.localStorage.getItem(CONSENT_KEY) ?? '{}')?.v) >= VERSION_ORIGINE
+  } catch {
+    return false
+  }
 }
 
 // true uniquement si l'utilisateur a explicitement accepté la publicité (pixel Meta).

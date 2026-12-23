@@ -188,6 +188,11 @@ export default function ConfidentialitePage() {
               ))}
             </ul>
             <p className="mt-6 text-ink leading-relaxed">
+              Avec ce même accord, nous gardons sur votre appareil, 30 jours au plus, le site ou la
+              campagne qui vous a amené chez nous et la première page vue. Si vous commandez, ces
+              informations sont jointes à votre commande.
+            </p>
+            <p className="mt-6 text-ink leading-relaxed">
               Vous pouvez retirer votre consentement à tout moment avec le lien « Gérer mes
               cookies » en bas de chaque page, ou installer le{' '}
               <a
