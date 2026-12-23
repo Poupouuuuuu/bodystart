@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import Image from '@/components/ui/Image'
 import Link from 'next/link'
 import JeuRoue from '@/components/jeu/JeuRoue'
 
@@ -16,14 +15,7 @@ export default function JeuPage() {
   return (
     <main className="flex min-h-[100svh] flex-col bg-canvas px-4 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
       <header className="mx-auto mb-6 flex w-full max-w-md justify-center">
-        <Image
-          src="/assets/logos/logo-v2-horizontal.png"
-          alt="BodyStart Nutrition"
-          width={155}
-          height={50}
-          priority
-          className="h-10 w-auto"
-        />
+        <span className="mot-marque text-[23px]">BODYSTART</span>
       </header>
 
       <div className="flex-1">
