@@ -5,8 +5,9 @@ import { ArrowRight, CalendarDays, Store, UserRound } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
 import { BLOG_ARTICLES } from '@/content/blog'
 import { BLOG_AUTHOR, formatArticleDate } from '@/lib/blog'
-import ArticleRenderer from '@/components/blog/ArticleRenderer'
+import ArticleRenderer, { renderInline } from '@/components/blog/ArticleRenderer'
 import { withLivePrices } from '@/lib/blog-prices'
+import { handlesCites, lireEtats, resoudreProduits, texteSimple } from '@/lib/blog-produits'
 import { frenchSpacing } from '@/lib/typo'
 
 export const revalidate = 3600
@@ -35,7 +36,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   if (!source) notFound()
   // Jetons {{prix:handle|repli}} → prix Shopify du moment (texte, tableaux, FAQ
   // et donc schema FAQPage identique au visible). Cf. src/lib/blog-prices.ts.
-  const article = await withLivePrices(source)
+  // Puis comparatifs de prix, ruptures et phrases qui en dépendent (lib/blog-produits).
+  const article = resoudreProduits(await withLivePrices(source), await lireEtats(handlesCites(source)))
 
   const url = `${SITE_URL}/blog/${article.slug}`
   const relatedArticles = article.related
@@ -67,7 +69,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     mainEntity: article.faq.map(({ q, a }) => ({
       '@type': 'Question',
       name: q,
-      acceptedAnswer: { '@type': 'Answer', text: a },
+      acceptedAnswer: { '@type': 'Answer', text: texteSimple(a) },
     })),
   }
 
@@ -133,7 +135,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {/* Answer-first : la réponse avant tout */}
         <p className="rounded-carte bg-sage px-5 py-4 text-[17px] leading-[1.65] font-medium text-spruce mb-10">
-          {frenchSpacing(article.excerpt)}
+          {article.excerptSuite ? <b className="font-[650]">{frenchSpacing(article.excerpt)}</b> : frenchSpacing(article.excerpt)}
+          {article.excerptSuite && ` ${frenchSpacing(article.excerptSuite)}`}
         </p>
 
         <ArticleRenderer sections={article.sections} />
@@ -147,7 +150,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             {article.faq.map(({ q, a }) => (
               <div key={q} className="bg-white rounded-xl border border-spruce/10 p-5">
                 <h3 className="text-[15px] text-spruce mb-2">{frenchSpacing(q)}</h3>
-                <p className="text-[14px] leading-[1.7] text-ink/90">{frenchSpacing(a)}</p>
+                <p className="text-[14px] leading-[1.7] text-ink/90">{renderInline(a)}</p>
               </div>
             ))}
           </div>

@@ -76,6 +76,11 @@ function Block({ block }: { block: ArticleBlock }) {
           ))}
         </ol>
       )
+    case 'note':
+      return <p className="-mt-3 mb-5 text-[14px] leading-[1.6] text-ink-mute">{renderInline(block.text)}</p>
+    // Changé en tableau avant le rendu (lib/blog-produits).
+    case 'comparatif':
+      return null
     case 'table':
       return (
         <div className="overflow-x-auto mb-6 rounded-xl border border-spruce/10">
@@ -93,7 +98,7 @@ function Block({ block }: { block: ArticleBlock }) {
               {block.rows.map((row, ri) => (
                 <tr key={ri} className="border-t border-spruce/8">
                   {row.map((cell, ci) => (
-                    <td key={ci} className="px-4 py-3 text-ink/90 leading-snug">
+                    <td key={ci} className={`px-4 py-3 text-ink/90 leading-snug ${ci === 0 ? 'min-w-[150px]' : ''}`}>
                       {renderInline(cell)}
                     </td>
                   ))}

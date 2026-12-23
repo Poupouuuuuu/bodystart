@@ -56,6 +56,7 @@ export const GUIDES_PAR_ETIQUETTE: { types: string[]; etiquettes: string[]; titr
   { types: ['proteines'], etiquettes: ['mix'], guides: ['quelle-whey-choisir-debutant', 'combien-de-proteines-par-jour'] },
   { types: ['proteines'], etiquettes: ['isolate', 'clear whey', 'clear-whey'], guides: ['whey-ou-isolate-quelle-difference', 'quand-prendre-sa-whey'] },
   { types: ['proteines'], etiquettes: ['whey'], guides: ['quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'] },
+  { types: ['glucides'], etiquettes: ['creme-de-riz'], titre: /cr[eè]me de riz|cream of rice/i, guides: ['creme-de-riz-musculation', 'prise-de-masse-complements-et-organisation'] },
   { types: ['acides amines'], etiquettes: ['eaa', 'bcaa'], guides: ['eaa-ou-bcaa-lequel-prendre'] },
   { types: ['acides amines'], etiquettes: ['citrulline', 'arginine', 'beta-alanine', 'pump'], guides: ['pre-workout-avec-ou-sans-cafeine'] },
   { types: ['sante'], etiquettes: ['vitamine-d'], titre: /\bvitamin[e]?\s*d3?\b/i, guides: ['vitamine-d-combien-quand-pourquoi'] },
