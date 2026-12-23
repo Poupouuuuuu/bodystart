@@ -64,6 +64,18 @@ describe('anciens membres reliés à leur fiche', () => {
     expect(admin.mock.calls[0][1]).toEqual({ t0: '+33600000001', t1: '+33600000002', t2: '+33600000003' })
   })
 
+  it('un lot par seconde au plus, dix écritures à la fois', async () => {
+    vi.useFakeTimers()
+    const attentes = vi.spyOn(globalThis, 'setTimeout')
+    admin.mockImplementation(async (_: string, v: object) => Object.fromEntries(Object.keys(v).map((k) => [k.replace('t', 'f'), { id: `gid://shopify/Customer/${k}` }])))
+    const r = relierAnciens(base(Array.from({ length: 120 }, (_, i) => ({ id: `m${String(i).padStart(3, '0')}`, phone: `+336${i}` }))))
+    await vi.runAllTimersAsync()
+    expect(await r).toEqual({ vus: 120, relies: 120, fini: true })
+    expect(attentes.mock.calls.map((c) => c[1])).toEqual([1000, 1000])
+    attentes.mockRestore()
+    vi.useRealTimers()
+  })
+
   it('s’arrête à l’échéance, la nuit suivante reprend', async () => {
     expect(await relierAnciens(base(membres), Date.now() - 1)).toEqual({ vus: 0, relies: 0, fini: false })
     expect(admin).not.toHaveBeenCalled()

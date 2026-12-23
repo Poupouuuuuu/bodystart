@@ -1,18 +1,18 @@
-// Journal des alertes Shopify de la cagnotte, tant qu'elle est fermée : on n'a
-// pas accès aux journaux Vercel, et une alerte qui n'arrive pas ne laisse aucune
+// Journal des alertes Shopify de la cagnotte : on n'a pas accès aux journaux
+// Vercel, et une alerte qui n'arrive pas ne laisse aucune
 // trace (essai en caisse du 22/12/2026). Les 30 dernières de chaque sujet, dans
 // le métachamp boutique `bodystart.cagnotte_alertes_<sujet>` (json, invisible de
 // l'API Storefront), lisible avec le connecteur Shopify. Un métachamp par sujet :
-// paiement et mise à jour arrivent à la même seconde.
+// paiement et mise à jour arrivent à la même seconde. Les refus aussi, dans le
+// leur : un refus écrit en même temps effaçait la vraie vente (23/12/2026).
 //
 // Aucune donnée personnelle : présence du client et de son numéro, jamais leur
 // valeur. Écrit après la réponse ; ne lève jamais. Production seulement.
 import { after } from 'next/server'
 import { nettoyer } from '@/lib/jeu-roue/journal'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { CAGNOTTE_OUVERTE } from './ouverture'
 
-export type SujetAlerte = 'paiement' | 'maj' | 'anciens'
+export type SujetAlerte = 'paiement' | 'maj' | 'anciens' | 'refus'
 
 export interface Alerte {
   /** Id Shopify de la commande ; absent si la signature est refusée. */
@@ -52,7 +52,7 @@ async function ecrire(sujet: SujetAlerte, alerte: Alerte & { t: string }): Promi
 }
 
 export function noterAlerte(sujet: SujetAlerte, alerte: Alerte): void {
-  if (CAGNOTTE_OUVERTE || process.env.VERCEL_ENV !== 'production') return
+  if (process.env.VERCEL_ENV !== 'production') return
   const entree = { t: new Date().toISOString(), ...alerte, resultat: nettoyer(alerte.resultat) }
   try {
     after(() => ecrire(sujet, entree))
@@ -62,10 +62,10 @@ export function noterAlerte(sujet: SujetAlerte, alerte: Alerte): void {
 }
 
 /** Signature refusée : au plus une note toutes les cinq minutes, l'adresse est publique. */
-export function noterRefus(sujet: SujetAlerte): void {
+export function noterRefus(sujet: 'paiement' | 'maj'): void {
   if (Date.now() - dernierRefus < ENTRE_REFUS_MS) return
   dernierRefus = Date.now()
-  noterAlerte(sujet, { resultat: 'signature refusée' })
+  noterAlerte('refus', { resultat: `signature refusée, ${sujet}` })
 }
 
 export const texteErreur = (err: unknown) => `erreur : ${err instanceof Error ? err.message : 'inconnue'}`
