@@ -85,6 +85,9 @@ function appliquer(texte: string, lignes: Readonly<Record<string, Ligne[]>>, eta
     .trim()
 }
 
+/** Un texte hors guide avec ses phrases {{enstock:…}} et {{epuise:…}} tranchées. */
+export const texteSelonStock = (texte: string, etats: Etats) => appliquer(texte, {}, etats)
+
 /** Article avec ses comparatifs calculés et ses phrases conditionnelles tranchées. */
 export function resoudreProduits(article: BlogArticle, etats: Etats): BlogArticle {
   const lignes: Record<string, Ligne[]> = {}
