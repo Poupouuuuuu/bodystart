@@ -25,16 +25,19 @@ export const runtime = 'nodejs'
 export const maxDuration = 60
 
 const configure = !!process.env.UPSTASH_REDIS_REST_URL && !process.env.UPSTASH_REDIS_REST_URL.includes('xxx')
-const limite = configure ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(60, '10 m'), prefix: 'ratelimit:fidelite:reprise' }) : null
+const limiteur = (max: number, prefix: string) => (configure ? new Ratelimit({ redis: Redis.fromEnv(), limiter: Ratelimit.slidingWindow(max, '10 m'), prefix }) : null)
+// Une seule limite pour tous : le travail est le même, qui que ce soit qui appelle.
+// Peu d'appels pour les membres : chacun peut durer 45 s et interroge Shopify sans arrêt.
+const limites = { membres: limiteur(10, 'ratelimit:fidelite:reprise:membres'), codesBs: limiteur(60, 'ratelimit:fidelite:reprise') }
 
 const Corps = z.object({ codesBs: z.literal(true).optional(), apres: z.string().max(500).nullish() })
 
 export async function POST(req: Request) {
   if (process.env.VERCEL_ENV !== 'production') return NextResponse.json({ ok: true, actif: false })
-  // Une seule limite pour tous : le travail est le même, qui que ce soit qui appelle.
-  if (limite && !(await limite.limit('tous')).success) return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   const corps = Corps.safeParse(await req.json().catch(() => ({})))
   if (!corps.success) return NextResponse.json({ error: 'invalid_body' }, { status: 400 })
+  const limite = corps.data.codesBs ? limites.codesBs : limites.membres
+  if (limite && !(await limite.limit('tous')).success) return NextResponse.json({ error: 'rate_limited' }, { status: 429 })
   try {
     if (corps.data.codesBs) return NextResponse.json(await pageCodesBs(corps.data.apres ?? null))
     const echeance = Date.now() + 45_000
