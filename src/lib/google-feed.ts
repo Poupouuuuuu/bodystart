@@ -10,8 +10,11 @@
  *   - seul critère de présence : publié sur BodyStart Site (lu par l'API
  *     Storefront, comme le plan du site), moins l'étiquette `exclu-google`. Le
  *     canal Online Store ne compte plus : six produits en vente en étaient
- *     absents (23/12/2026). Un produit du comptoir seul n'est pas sur le site,
- *     donc dans aucun des deux flux.
+ *     absents (23/12/2026).
+ *   - jamais un produit de la réserve (vendu au comptoir, avec conseil) : le
+ *     métachamp seo.hidden le marque, quel que soit son canal.
+ *   - jamais une marque de MARQUES_HORS_GOOGLE, qui reste en vente sur le site.
+ *   - coffrets de Noël : seulement pendant leur période (lib/coffrets).
  *
  * Deux flux, une seule liste : google-feed.xml (tous les articles) et
  * google-stock-boutique.xml (ceux en stock à Coignières, pour les fiches
@@ -19,6 +22,7 @@
  */
 
 import { titreGoogle, type OptionVariante } from './titre-google'
+import { coffretsVisibles, estCoffret } from './coffrets'
 import { variantesVisibles } from './variantes-masquees'
 
 // ─── Types (sous-ensemble Admin API utilisé) ───
@@ -52,6 +56,8 @@ export interface FeedProduct {
   tags: string[]
   /** Métachamp custom.format. */
   format?: { value: string } | null
+  /** Métachamp seo.hidden : « 1 » sur tout produit de la réserve. */
+  reserve?: { value: string } | null
   /**
    * Publié sur le canal du site (au moins une variante lue par l'API
    * Storefront). Sinon : fiche retirée, ou produit du comptoir seul. Son URL
@@ -64,6 +70,9 @@ export interface FeedProduct {
 }
 
 export const EXCLUDE_TAG = 'exclu-google'
+
+/** Marques vendues sur le site mais pas montrées dans Google (décision de Gestion, 23/12/2026). Nom exact du fournisseur Shopify. */
+export const MARQUES_HORS_GOOGLE = ['OstroVit']
 
 // IDs relevés dans la taxonomie OFFICIELLE Google le 2026-08-05
 // (google.com/basepages/producttype/taxonomy-with-ids.en-US.txt) :
@@ -159,12 +168,13 @@ export interface FeedItemCounters {
   skippedNoImage: number
   skippedHidden: number // variantes masquées sur le site (lib/variantes-masquees)
   skippedNoPrice: number
-  skippedProducts: number // exclu-google / non publié sur le site / sans handle
+  skippedProducts: number // non publié sur le site, réserve, marque ou étiquette exclue, coffret hors période
 }
 
 export function buildGoogleFeedXml(
   products: FeedProduct[],
-  siteUrl: string
+  siteUrl: string,
+  maintenant = new Date()
 ): { xml: string; stock: string; counters: FeedItemCounters } {
   const base = siteUrl.replace(/\/+$/, '')
   const counters: FeedItemCounters = { items: 0, skippedNoImage: 0, skippedHidden: 0, skippedNoPrice: 0, skippedProducts: 0 }
@@ -172,8 +182,13 @@ export function buildGoogleFeedXml(
   const enBoutique: string[] = []
 
   for (const p of products) {
-    // Exclusions produit (le filtre query-side existe aussi ; ceinture+bretelles)
-    if (!p.handle || !p.publieSurLeSite || p.tags.includes(EXCLUDE_TAG)) {
+    const exclu =
+      !p.publieSurLeSite ||
+      Number(p.reserve?.value) > 0 ||
+      p.tags.includes(EXCLUDE_TAG) ||
+      MARQUES_HORS_GOOGLE.includes(p.vendor?.trim() ?? '') ||
+      (estCoffret(p) && !coffretsVisibles(maintenant))
+    if (!p.handle || exclu) {
       counters.skippedProducts++
       continue
     }

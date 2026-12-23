@@ -15,6 +15,8 @@ const MARQUES: Record<string, string | null> = {
 const ABREGES: Record<string, string[]> = { 'DY Nutrition': ['DY'], 'Optimum Nutrition': ['ON'] }
 
 const OPTIONS_FORMAT = new Set(['poids', 'format', 'taille', 'contenance'])
+/** Parfum écrit dans le nom seulement, sans option Saveur (« Muesli Protéiné - Chocolat »). */
+const PARFUMS_DU_NOM = ['Neutre', 'Chocolat', 'Vanille', 'Fraise']
 const VALEURS_VIDES = /^(default title|standard|à l['’]unité)$/i
 /** « 2,27 kg », « 90 gélules ». Minuscules seulement : « Pump 3G » n'est pas un poids ; « 30 mg » est un dosage. */
 const QUANTITE = String.raw`(?<![\d.,x])\d+(?:[.,]\d+)?\s*(?:kg|g|ml|cl|[Ll]itres?|capsules|gélules|comprimés|softgels|sachets|packs|doses)(?![\p{L}\d])`
@@ -81,6 +83,13 @@ export function titreGoogle(p: ProduitTitre, options: OptionVariante[]): string 
   nom = propre(nom).replace(/(?<![\p{L}\d])([\p{L}\d]+)(?: \1(?![\p{L}\d]))+/giu, '$1')
   const unite = format.replace(/^[\d.,\s]+/, '')
   if (unite && norme(nom).endsWith(` ${norme(unite)}`)) nom = nom.slice(0, nom.lastIndexOf(' '))
+
+  // Parfum au bout du nom : il passe après le format, comme partout ailleurs.
+  const parfumDuNom = pack || !format ? undefined : (parfums.length ? parfums : PARFUMS_DU_NOM).find((v) => norme(nom).endsWith(` ${norme(v)}`))
+  if (parfumDuNom) {
+    nom = propre(nom.split(' ').slice(0, -propre(parfumDuNom).split(' ').length).join(' '))
+    if (!parfums.length) parfums.push(parfumDuNom)
+  }
 
   const parfum = parfums.map(propre).filter((v) => v && !contient(nom, v)).join(', ')
   const titre = propre([marque, nom, ...(pack ? [] : [type(p, nom), formatPoids(format)]), parfum].filter(Boolean).join(' '))

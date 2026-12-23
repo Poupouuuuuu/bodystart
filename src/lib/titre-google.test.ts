@@ -50,7 +50,7 @@ describe('titres du flux Google', () => {
       "Zoomad Moonstruck II pré-workout 510 g Banana Kick",
       "Zoomad Moonstruck GLOW Pré-Workout 494 g Licorice Fruit",
       "Nutrimuscle Native Iso Blend protéine 900 g Vanille",
-      "DY Nutrition (Dorian Yates) Creatine Monohydrate Neutre 300 g",
+      "DY Nutrition (Dorian Yates) Creatine Monohydrate 300 g Neutre",
       "PER4M Créatine Monohydrate 400 g",
       "Optimum Nutrition Electrolyte Powder Électrolytes en poudre 264 g Lemon",
       "Corgenic Element Whey Concentrée 1 kg Chocolat",
@@ -70,9 +70,14 @@ describe('titres du flux Google', () => {
       "Optimum Nutrition Protein Water Eau Protéinée 350 ml Tropical Fruits",
       "Raw Nutrition CBUM Essential Pré-Workout Peach Mango",
       "Eric Favre BCAA 8.1.1 Zero Acides Aminés Branchés 500 g Fraise Basilic",
-      "Eric Favre Shaker Fit Bleu 500 ml",
+      "Eric Favre Shaker Fit 500 ml Bleu",
       "MuscleTech T-Shirt Noir XL",
     ])
+  })
+
+  it('parfum écrit dans le nom : après le format', () => {
+    expect(titre(['Muesli Protéiné - Chocolat', 'Nutrimuscle', 'Snacks', [], null, [['Format', '500 g']]])).toBe('Nutrimuscle Muesli Protéiné 500 g Chocolat')
+    expect(titre(['Critical Cookie - Cookie Protéiné 73 g', 'Applied Nutrition', 'Snacks', [], null, [['Saveur', 'Double Chocolate']]])).toBe('Applied Nutrition Critical Cookie Protéiné 73 g Double Chocolate')
   })
 
   it('jamais sans marque hors packs, jamais plus de 150 signes, ni prix, ni promesse, ni tiret long', () => {

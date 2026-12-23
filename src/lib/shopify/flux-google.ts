@@ -25,6 +25,7 @@ const FEED_QUERY = `
         productType
         tags
         format: metafield(namespace: "custom", key: "format") { value }
+        reserve: metafield(namespace: "seo", key: "hidden") { value }
         featuredImage { url }
         images(first: 11) { nodes { url } }
         variants(first: 100) {

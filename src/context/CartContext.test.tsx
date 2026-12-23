@@ -36,6 +36,7 @@ vi.mock('@/lib/meta-pixel', () => ({ metaAddToCart: vi.fn() }))
 
 import { CartProvider, useCartContext } from './CartContext'
 import { RELAY_ATTRIBUTE_KEYS } from '@/lib/mondialRelay'
+import { writeConsent } from '@/lib/consent'
 
 const cart = (attributes: { key: string; value: string | null }[]) => ({
   id: 'gid://shopify/Cart/1',
@@ -99,6 +100,40 @@ describe('setCartAttributes', () => {
       { key: '__click_and_collect', value: 'true' },
       { key: 'pickup_location_id', value: 'gid://shopify/Location/119350657366' },
     ])
+  })
+})
+
+describe('origine de la visite', () => {
+  const choisir = (analytics: boolean) => writeConsent({ necessary: true, analytics, marketing: false })
+  const cles = (i: number) => updateCartAttributes.mock.calls[i][1].map((x: { key: string }) => x.key)
+
+  it('jointe quand l’accord arrive, retirée quand il est retiré ; un choix de retrait fait au même moment reste', async () => {
+    getCart.mockResolvedValue(cart([{ key: 'source', value: 'guide-conseil' }]))
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1'))
+    expect(updateCartAttributes).not.toHaveBeenCalled()
+
+    await act(async () => {
+      choisir(true)
+      await ctx!.setCartAttributes([{ key: '__click_and_collect', value: 'true' }])
+    })
+    expect(cles(0)).toEqual(['source', '_origine', '_arrivee'])
+    expect(cles(1)).toEqual(['source', '_origine', '_arrivee', '__click_and_collect'])
+
+    await act(async () => choisir(false))
+    await waitFor(() => expect(updateCartAttributes).toHaveBeenCalledTimes(3))
+    expect(cles(2)).toEqual(['source', '__click_and_collect'])
+    expect(localStorage.getItem('bs-origine')).toBeNull()
+  })
+
+  it('en échec : panier intact, rien d’affiché au client', async () => {
+    getCart.mockResolvedValue(cart([]))
+    updateCartAttributes.mockRejectedValue(new TypeError('Failed to fetch'))
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1'))
+    await act(async () => choisir(true))
+    expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1')
+    expect(toastMock.error).not.toHaveBeenCalled()
   })
 })
 

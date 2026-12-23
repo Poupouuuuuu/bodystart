@@ -235,4 +235,19 @@ describe('buildGoogleFeedXml', () => {
     expect(stock).toContain('<g:store_code>COIGNIERES</g:store_code><g:availability>in_stock</g:availability>')
     expect(stock).not.toMatch(/g:price|pickup|out_of_stock/)
   })
+
+  it('réserve, marque hors Google et coffret hors période : dans aucun des deux flux, même publiés sur le site', () => {
+    const flux = (p: Partial<FeedProduct>, date = '2026-12-23T12:00:00+01:00') => {
+      const x = makeProduct(p)
+      x.variants.nodes[0].sellableOnlineQuantity = 4
+      const { xml, stock } = buildGoogleFeedXml([x], SITE, new Date(date))
+      return [xml, stock].map((f) => f.split('<item>').length - 1)
+    }
+    expect(flux({})).toEqual([1, 1])
+    expect(flux({ reserve: { value: '1' } })).toEqual([0, 0])
+    expect(flux({ reserve: { value: '0' } })).toEqual([1, 1])
+    expect(flux({ vendor: 'OstroVit' })).toEqual([0, 0])
+    expect(flux({ tags: ['coffret-noel'] })).toEqual([1, 1])
+    expect(flux({ tags: ['coffret-noel'] }, '2026-12-24T16:01:00+01:00')).toEqual([0, 0])
+  })
 })
