@@ -3,6 +3,7 @@
 // 15 minutes au plus), complété si besoin par les meilleures ventes en chiffre
 // d'affaires sur 60 jours (ShopifyQL, Admin API, relues toutes les 6 heures).
 
+import type { OffresVariantes } from '@/lib/carte-produit'
 import { aDesVariantes } from '@/lib/variantes-masquees'
 import { unstable_cache } from 'next/cache'
 import { plusVendus } from '@/lib/accueil-rayons'
@@ -56,13 +57,20 @@ const ventesEnCache = unstable_cache(
   { revalidate: 21600 }
 )
 
-async function produitsParHandles(handles: string[]): Promise<(ShopifyProduct | null)[]> {
+/** Produits d'une liste, dans son ordre ; null pour un produit retiré du site. `offres` : pastilles des cartes. */
+export async function produitsParHandles(
+  handles: string[],
+  offres?: Promise<OffresVariantes | null>
+): Promise<(ShopifyProduct | null)[]> {
   if (handles.length === 0) return []
   const variables = Object.fromEntries(handles.map((h, i) => [`h${i}`, h]))
-  const data = await shopifyFetch<Record<string, ShopifyProduct | null>>(requeteProduitsParHandles(handles.length), variables)
+  const [data, pastilles] = await Promise.all([
+    shopifyFetch<Record<string, ShopifyProduct | null>>(requeteProduitsParHandles(handles.length), variables),
+    offres ?? null,
+  ])
   return handles.map((_, i) => {
     const p = data[`p${i}`]
-    return p && aDesVariantes(p) ? withCardPrice(p) : null
+    return p && aDesVariantes(p) ? withCardPrice(p, pastilles) : null
   })
 }
 

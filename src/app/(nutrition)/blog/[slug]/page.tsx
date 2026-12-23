@@ -8,6 +8,8 @@ import { BLOG_AUTHOR, formatArticleDate } from '@/lib/blog'
 import ArticleRenderer, { renderInline } from '@/components/blog/ArticleRenderer'
 import { withLivePrices } from '@/lib/blog-prices'
 import { handlesCites, lireEtats, resoudreProduits, texteSimple } from '@/lib/blog-produits'
+import { cartesDuGuide } from '@/lib/shopify/cartes-guide'
+import { ProductCardShop } from '@/components/product/ProductCardShop'
 import { frenchSpacing } from '@/lib/typo'
 
 export const revalidate = 3600
@@ -37,7 +39,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   // Jetons {{prix:handle|repli}} → prix Shopify du moment (texte, tableaux, FAQ
   // et donc schema FAQPage identique au visible). Cf. src/lib/blog-prices.ts.
   // Puis comparatifs de prix, ruptures et phrases qui en dépendent (lib/blog-produits).
-  const article = resoudreProduits(await withLivePrices(source), await lireEtats(handlesCites(source)))
+  const [prixLus, etats, cartes] = await Promise.all([withLivePrices(source), lireEtats(handlesCites(source)), cartesDuGuide(source)])
+  const article = resoudreProduits(prixLus, etats)
 
   const url = `${SITE_URL}/blog/${article.slug}`
   const relatedArticles = article.related
@@ -156,8 +159,20 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </div>
         </section>
 
-        {/* Vitrine produits (maillage conversion) */}
-        {article.products.length > 0 && (
+        {/* Produits du guide, achetables ici. Shopify illisible : les liens d'avant. */}
+        {cartes.produits.length > 0 && (
+          <section aria-labelledby="titre-produits" className="mb-12">
+            <h2 id="titre-produits" className="mb-5 text-[24px] text-spruce">
+              {cartes.titre}
+            </h2>
+            <div className="grid grid-cols-2 gap-x-grille gap-y-7 min-[761px]:grid-cols-3">
+              {cartes.produits.map((p) => (
+                <ProductCardShop key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+        {cartes.produits.length === 0 && article.products.length > 0 && (
           <section className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-7 mb-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               Les produits dont on parle dans ce guide
