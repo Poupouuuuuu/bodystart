@@ -7,6 +7,7 @@ import { COFFRETS_CHEMIN, coffretsVisibles, estCoffret } from '@/lib/coffrets'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { SOUS_RAYONS } from '@/lib/sous-rayons'
 import { BLOG_ARTICLES } from '@/content/blog'
+import { PAGES_MARQUES } from '@/content/marques'
 
 // Fallback : domaine reel actuel (Vercel), pas un domaine devine.
 const BASE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://bodystart.vercel.app').replace(/\/$/, '')
@@ -49,6 +50,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     changeFrequency: 'weekly' as const,
   }))
 
+  // Pages de marque (content/marques)
+  const marques: MetadataRoute.Sitemap = PAGES_MARQUES.map((m) => ({ url: `${BASE_URL}/marques/${m.slug}`, priority: 0.8, changeFrequency: 'weekly' as const }))
+
   // Articles de blog — lastModified = dateModified réelle (signal fraîcheur)
   const blogRoutes: MetadataRoute.Sitemap = BLOG_ARTICLES.map((a) => ({
     url: `${BASE_URL}/blog/${a.slug}`,
@@ -83,5 +87,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     lastModified: new Date(p.updatedAt),
   }))
 
-  return [...staticRoutes, ...packRoutes, ...categoryRoutes, ...blogRoutes, ...productRoutes]
+  return [...staticRoutes, ...packRoutes, ...categoryRoutes, ...marques, ...blogRoutes, ...productRoutes]
 }

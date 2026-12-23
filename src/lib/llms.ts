@@ -10,6 +10,7 @@
 
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { BLOG_ARTICLES } from '@/content/blog'
+import { PAGES_MARQUES } from '@/content/marques'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { descriptionSousRayon, SOUS_RAYONS } from '@/lib/sous-rayons'
 import { familyOf, isAutoPromotable } from '@/lib/merchandising'
@@ -144,6 +145,10 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
   out.push('## Catégories', '')
   for (const c of categories) out.push(`- [${c.label}](${site}/categories/${c.slug}): ${c.metaDescription}`)
   for (const s of SOUS_RAYONS) out.push(`- [${s.label}](${site}/categories/${s.slug}): ${descriptionSousRayon(s, [])}`)
+  out.push('')
+
+  out.push('## Marques', '')
+  for (const m of PAGES_MARQUES) out.push(`- [${m.vendor}](${site}/marques/${m.slug}): ${m.metaDescription}`)
   out.push('')
 
   out.push('## Guides', '')
