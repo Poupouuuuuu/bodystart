@@ -12,7 +12,7 @@ import { after } from 'next/server'
 import { nettoyer } from '@/lib/jeu-roue/journal'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
 
-export type SujetAlerte = 'paiement' | 'maj' | 'anciens' | 'refus'
+export type SujetAlerte = 'paiement' | 'maj' | 'anciens' | 'refus' | 'caisse'
 
 export interface Alerte {
   /** Id Shopify de la commande ; absent si la signature est refusée. */

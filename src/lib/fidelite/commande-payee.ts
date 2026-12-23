@@ -41,6 +41,8 @@ export type ResultatCommande = {
   customerId: string | null
   baseCents: number | null
   gainCents: number | null
+  /** Bienvenue et parrainage touchés par ce client sur cet achat. */
+  bonusCents: number
   bonCents: number
 }
 
@@ -136,7 +138,9 @@ export async function traiterCommandePayee(
   /** Vente d'essai, cagnotte fermée : ne reprend aucun membre (voir essai.ts). */
   essai = false,
   /** Rattrapage : la nouvelle issue remplace « sans client ». */
-  remplacer = false
+  remplacer = false,
+  /** Page /caisse : cagnotte déjà trouvée par le numéro, la vente n'a pas de client dans Shopify. */
+  membre: string | null = null
 ): Promise<ResultatCommande> {
   const orderRef = String(commande.id ?? '').trim()
   if (!orderRef) throw new Error('Commande Shopify sans id')
@@ -146,10 +150,10 @@ export async function traiterCommandePayee(
   const codes = (commande.discount_codes ?? []).map((d) => d?.code?.trim() ?? '').filter(Boolean)
   const remise = (commande.discount_codes ?? []).find((d) => bonDuCode(d?.code))
   const bon = bonDuCode(remise?.code)
-  const r: ResultatCommande = { issue: 'credite', orderRef, canal, customerId: null, baseCents: null, gainCents: null, bonCents: 0 }
+  const r: ResultatCommande = { issue: 'credite', orderRef, canal, customerId: null, baseCents: null, gainCents: null, bonusCents: 0, bonCents: 0 }
   const touches: (string | null)[] = []
 
-  r.customerId = await trouverClient(client, commande, canal)
+  r.customerId = membre ?? (await trouverClient(client, commande, canal))
   if (!r.customerId) {
     r.issue = canal === 'in_store' && !commande.customer ? 'caisse_sans_client' : 'client_inconnu'
     if (bon) console.error(`[fidelite] commande ${orderRef} : ${bon.code} utilisé sans fiche de cagnotte, rien débité`)
@@ -176,6 +180,7 @@ export async function traiterCommandePayee(
       })
       if (gain.credite) {
         r.gainCents = gain.gainCents
+        r.bonusCents = gain.bonusCents + gain.parrainageCents
         touches.push(gain.parrainId)
       } else r.issue = gain.raison
     } catch (e) {
@@ -183,7 +188,8 @@ export async function traiterCommandePayee(
       r.issue = 'client_anonymise'
     }
   }
-  await tracer(client, r, remplacer)
+  // Refusée sur la page /caisse, la vente reste « sans client » : l'équipe peut encore la rattacher.
+  if (!membre || r.issue === 'credite') await tracer(client, r, remplacer)
   await synchroniserBons(client, touches)
   await synchroniserDiamant(client, [r.customerId])
   return r
