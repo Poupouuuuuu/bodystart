@@ -23,7 +23,7 @@ import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { accrochePalier, choisirAjouts, creatineDuPanier } from '@/lib/panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker } from '@/lib/panier-affichage'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
@@ -283,11 +283,16 @@ export default function CartDrawer() {
   const creatine = carteSeule ? null : creatineDuPanier(crossSellData?.creatine, famillesPanier, cadeauxAtteints)
   const palierCreatine = creatine && cadeaux.visible ? palierFranchi(creatine, cadeaux.etat.etats, cadeaux.baseCadeau, remisesCommande) : null
   const accroche = palierCreatine && accrochePalier(palierCreatine)
+  // Shaker offert, déjà gagné ou grâce à l'article proposé : pas de shaker payant à côté.
+  const shakerOffert =
+    cadeaux.etat.etats.some((e) => e.atteint && e.variantesDispo.length > 0 && offreUnShaker(e.palier)) ||
+    offreUnShaker(palierCreatine) ||
+    (!!suggestion?.suffit && offreUnShaker(suggestion.palier.palier))
   const ajouts = choisirAjouts({
     articles: crossSellData?.items ?? [],
     premiers: [creatine, suggestion?.article],
     handlesPanier,
-    famillesPanier,
+    famillesPanier: shakerOffert ? new Set<Family>([...famillesPanier, 'shaker']) : famillesPanier,
     cadeauxAtteints,
   })
 

@@ -122,6 +122,9 @@ function empreinte(s: string): number {
  */
 export const CREATINE_EN_PREMIER = 'dedicated-nutrition-micronized-creatine-monohydrate'
 
+/** Whey proposée en premier sous une créatine, dans ce format s'il est en stock (Gestion, 23/12/2026). */
+export const WHEY_EN_PREMIER = { handle: 'whey-native-protimuscle', format: '1 kg' }
+
 /** `pool` : créatines en stock, meilleures ventes d'abord. */
 export const creatineAProposer = <T extends { handle: string }>(pool: readonly T[]): T | undefined =>
   pool.find((p) => p.handle === CREATINE_EN_PREMIER) ?? pool[0]
@@ -145,7 +148,8 @@ const EN_COMPLEMENT: Family[] = ['shaker', 'collation']
  * vente de chaque famille.
  *
  * Deux choix fixes (Gestion, 22/12/2026) : la créatine de CREATINE_EN_PREMIER, et
- * une whey en premier sous une créatine (pas une protéine végétale ou d'œuf).
+ * une whey en premier sous une créatine : celle de WHEY_EN_PREMIER, sinon une autre
+ * whey (pas une protéine végétale ou d'œuf).
  *
  * Il manque un produit ? Un shaker, sinon une barre (Gestion, 22/12/2026), si
  * la famille n'est ni celle de la fiche ni déjà proposée.
@@ -168,7 +172,8 @@ export function pickComplements<T extends Candidate>(current: Candidate, pool: T
     let list = byFamily.get(f) ?? []
     if (famille === 'creatine' && f === 'proteine' && list.some(estWhey)) list = list.filter(estWhey)
     const choix = Math.min(list.length, Math.max(1, parmi))
-    const p = f === 'creatine' ? creatineAProposer(list) : choix > 0 ? list[empreinte(`${current.handle}|${f}`) % choix] : undefined
+    const wheyChoisie = famille === 'creatine' && f === 'proteine' ? list.find((x) => x.handle === WHEY_EN_PREMIER.handle) : undefined
+    const p = f === 'creatine' ? creatineAProposer(list) : (wheyChoisie ?? (choix > 0 ? list[empreinte(`${current.handle}|${f}`) % choix] : undefined))
     if (p && out.length < n) out.push(p)
   }
   return out

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { accrochePalier, choisirAjouts, creatineDuPanier, delaiRetrait, nomPalier } from './panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, delaiRetrait, nomPalier } from './panier-affichage'
 import type { Family } from './merchandising'
 import { BODY_START_STORES } from './shopify/types'
 
@@ -75,4 +75,9 @@ describe('creatineDuPanier', () => {
     expect(creatineDuPanier(c, new Set<Family>(['proteine']), new Set(['v-creatine']))).toBeNull()
     expect(creatineDuPanier(null, new Set<Family>(['proteine']), rien)).toBeNull()
   })
+})
+
+it('offreUnShaker : seulement un palier dont le cadeau est un shaker', () => {
+  const p = (type: 'cadeau' | 'livraison', libelle: string) => ({ type, libelle })
+  expect([p('cadeau', 'Shaker offert'), p('cadeau', 'Crunch Bar offerte'), p('livraison', 'Livraison offerte'), null].map(offreUnShaker)).toEqual([true, false, false, false])
 })

@@ -227,6 +227,13 @@ export function varianteMontree(c: ChoixCarte, parfum: number): string | null {
   return (dernier(v.filter((x) => x[4] === 1)) ?? dernier(v))?.[0] ?? null
 }
 
+/** Première variante en stock dans ce format (numéro), dans l'ordre des parfums ; null s'il n'y en a pas. */
+export function varianteDuFormat(c: ChoixCarte, libelle: string): string | null {
+  const plat = (t: string) => t.replace(/\s/g, '').toLowerCase()
+  const format = c.formats.findIndex((f) => plat(f) === plat(libelle))
+  return c.variantes.filter((v) => v[2] === format && v[4] === 1).sort((a, b) => a[1] - b[1])[0]?.[0] ?? null
+}
+
 /** Tous les formats du produit, vus depuis ce parfum. */
 export function formatsVusDe(c: ChoixCarte, parfum: number): FormatCarte[] {
   return c.formats.map((libelle, format): FormatCarte => {

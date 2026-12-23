@@ -50,6 +50,9 @@ export function creatineDuPanier<T extends { variantId: string | null }>(
   return famillesPanier.has('proteine') || famillesPanier.has('gainer') ? creatine : null
 }
 
+/** Palier dont le cadeau est un shaker : en proposer un à plein prix juste à côté n'a pas de sens. */
+export const offreUnShaker = (p: Pick<Palier, 'type' | 'libelle'> | null | undefined): boolean => p?.type === 'cadeau' && /shaker/i.test(p.libelle)
+
 /** Nombre d'articles proposés sous « Tu peux ajouter ». */
 export const MAX_AJOUTS = 2
 
