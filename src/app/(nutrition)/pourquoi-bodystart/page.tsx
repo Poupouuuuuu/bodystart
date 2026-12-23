@@ -1,3 +1,4 @@
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import type { Metadata } from 'next'
 import Image from '@/components/ui/Image'
 import Link from 'next/link'
@@ -71,7 +72,9 @@ const FAQ = [
   },
   {
     q: 'Les prix sont-ils plus chers qu\'en ligne ?',
-    a: "On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Le programme de parrainage (ton filleul a 10 € dès 60 €, tu gagnes 5 % de ses achats en cagnotte à vie) et la livraison offerte dès 85 € complètent l'équation.",
+    a: CAGNOTTE_OUVERTE
+      ? "On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Ta cagnotte (3 à 5 % de tes achats, en boutique comme en ligne), le parrainage (5 € pour ton pote et 5 € pour toi à son premier achat dès 60 €) et la livraison offerte dès 85 € complètent l'équation."
+      : "On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Le programme de parrainage (ton filleul a 10 € dès 60 €, tu gagnes 5 % de ses achats en cagnotte à vie) et la livraison offerte dès 85 € complètent l'équation.",
   },
   {
     q: 'Le conseil est-il vraiment gratuit ?',
