@@ -46,8 +46,7 @@ const RYTHME_MS = 1000
 
 /**
  * Anciens membres, connus par leur numéro : note la fiche Shopify qui le porte,
- * pour que la caisse les reconnaisse. Chaque nuit, même cagnotte fermée, et par
- * /api/fidelite/reprise en journée. Rejouable ; un numéro sans fiche est
+ * pour que la caisse les reconnaisse. Chaque nuit. Rejouable ; un numéro sans fiche est
  * recherché de nouveau la nuit suivante. S'arrête à l'échéance donnée.
  */
 export async function relierAnciens(client: SupabaseClient, echeance = Date.now() + 40_000): Promise<{ vus: number; relies: number; fini: boolean }> {

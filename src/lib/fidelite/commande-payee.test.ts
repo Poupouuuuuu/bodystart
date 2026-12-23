@@ -158,6 +158,17 @@ describe('client associé après la vente', () => {
     expect(m.crediter).not.toHaveBeenCalled()
   })
 
+  it('#2398 et #2401, annoncées juste avant l’ouverture : créditées une fois, pas une troisième', async () => {
+    for (const id of ['8548498604374', '8550699893078']) {
+      expect((await rattraperCommande(base([membre]), vente({ id })))?.issue).toBe('credite')
+      expect(await rattraperCommande(base([membre], 'credited'), vente({ id }))).toBeNull()
+    }
+    expect(m.crediter).toHaveBeenCalledTimes(2)
+    // Une autre vente du 22/12, inconnue de la cagnotte.
+    expect(await rattraperCommande(base([membre]), vente({ id: '8548278141270' }))).toBeNull()
+    expect(m.crediter).toHaveBeenCalledTimes(2)
+  })
+
   it('essai, cagnotte fermée : la vente partie dans l’ancien moteur est reprise', async () => {
     expect((await rattraperCommande(base([membre]), vente(), true))?.issue).toBe('credite')
     expect(m.ouvrir).not.toHaveBeenCalled()
