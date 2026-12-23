@@ -116,6 +116,19 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
     return () => clearTimeout(minuterie)
   }, [saison, previsualisation, apercu])
 
+  // Bandeau coupé dans Shopify (30 cadeaux partis avant la date) : vérifié en
+  // direct, la page en cache peut avoir 15 minutes de retard.
+  const [coupes, setCoupes] = useState<string[]>([])
+  const cle = periode?.cle
+  useEffect(() => {
+    if (!cle) return
+    fetch('/api/bandeau')
+      .then((r) => (r.ok ? (r.json() as Promise<{ coupes: string[] }>) : null))
+      .then((r) => r?.coupes.length && setCoupes(r.coupes))
+      .catch(() => {})
+  }, [cle])
+  const bandeau = cle && coupes.includes(cle) ? null : periode
+
   // Preview : ?saison=black-week pose le cookie lu par le serveur (le
   // texte du bandeau), puis recharge le rendu serveur.
   // Il reste pour les pages suivantes ; ?saison=auto le retire.
@@ -239,14 +252,14 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
           n'en change que le texte et le lien, jamais les couleurs ni le reste
           du site. */}
       <div className={BANDEAU}>
-        {periode?.lien ? (
-          <Link href={periode.lien} className="block py-[9px] underline-offset-[3px] hover:underline">
-            {periode.texte}
+        {bandeau?.lien ? (
+          <Link href={bandeau.lien} className="block py-[9px] underline-offset-[3px] hover:underline">
+            {bandeau.texte}
           </Link>
         ) : (
           <p className="py-[9px]">
-            {periode ? (
-              periode.texte
+            {bandeau ? (
+              bandeau.texte
             ) : (
               <>
                 Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Livraison offerte{' '}

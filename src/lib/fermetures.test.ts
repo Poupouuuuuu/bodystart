@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   BANDEAUX_ANNONCE,
+  OFFRE_BOUTIQUE,
+  offreBoutiqueActive,
   JOURS_SPECIAUX,
   dateDeParis,
   datesLimitesActives,
@@ -161,12 +163,25 @@ describe('fêtes 2026 : bandeaux', () => {
     expect(le25?.theme).toBe('annonce')
     expect(le25?.decor).toBeNull()
     expect(le25?.texte).toBe(soir?.texte)
-    expect(a('2026-12-27T23:00:00Z')).toBeNull()
+    // Offre en boutique du 28 au 30/12 : annoncée le dimanche 27, puis en cours, à l'heure pile.
+    expect(a('2026-12-26T22:59:00Z')?.texte).toBe(soir?.texte)
+    for (const t of ['2026-12-26T23:00:00Z', '2026-12-28T09:59:00Z']) expect(a(t)?.texte).toBe('Lundi, on rouvre\u00a0: du 28 au 30/12 en boutique, un cadeau au choix dès 100\u00a0€ de compléments.')
+    for (const t of ['2026-12-28T10:00:00Z', '2026-12-30T17:59:00Z']) {
+      expect(a(t)?.texte).toBe("Jusqu'au 30/12 en boutique\u00a0: un cadeau au choix dès 100\u00a0€ de compléments. 30 cadeaux, tant qu'il en reste.")
+      expect(a(t)?.cle).toBe('cadeaux-28-12')
+    }
+    expect(a('2026-12-30T18:00:00Z')?.texte).toMatch(/^Boutique fermée les 31\/12 et 01\/01/)
     expect(a('2026-12-31T10:00:00Z')?.texte).toBe('Boutique fermée les 31/12 et 01/01. On rouvre le samedi 02/01 à 11\u00a0h.')
     expect(a('2027-01-01T23:00:00Z')).toBeNull()
   })
 
+  it('conditions de l’offre sur /stores : mêmes dates que les bandeaux', () => {
+    const v = (t: string) => offreBoutiqueActive(new Date(t))
+    expect([v('2026-12-26T22:59:59Z'), v('2026-12-26T23:00:00Z'), v('2026-12-28T09:59:59.500Z'), v('2026-12-30T17:59:59Z'), v('2026-12-30T18:00:00Z')]).toEqual([false, true, true, true, false])
+  })
+
   it('aucun tiret long dans les textes', () => {
+    expect(JSON.stringify(OFFRE_BOUTIQUE)).not.toMatch(/[–—]/)
     for (const b of BANDEAUX_ANNONCE) expect(b.texte).not.toMatch(/[–—]/)
   })
 })

@@ -34,6 +34,11 @@ export interface BandeauAnnonce {
   au: string
   texte: string
   lien: string | null
+  /**
+   * Bandeau qu'on peut couper sans mise en ligne : écrire cette clé dans le
+   * métachamp boutique `bodystart.bandeau_coupe` (lib/shopify/bandeau-coupe).
+   */
+  cle?: string
 }
 
 export const JOURS_SPECIAUX: JourSpecial[] = [
@@ -76,9 +81,25 @@ export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
   },
   {
     du: '2026-12-24T15:00:00.000Z', // 24/12 à 16 h
-    au: '2026-12-27T22:59:59.000Z', // 27/12, 23 h 59 59
+    au: '2026-12-26T22:59:59.000Z', // 26/12, 23 h 59 59
     texte: `Boutique fermée jusqu'au lundi 28/12 à 11${NBSP}h. Le site reste ouvert${NBSP}: les commandes partent le lundi 28.`,
     lien: '/stores',
+  },
+  // Offre en boutique du 28 au 30/12 (validée le 02/12) : 30 cadeaux, donnés en
+  // caisse, rien dans le panier du site. Plus de cadeaux : couper avec la clé.
+  {
+    du: '2026-12-26T23:00:00.000Z', // 27/12 à minuit
+    au: '2026-12-28T09:59:59.000Z', // 28/12 à 11 h
+    texte: `Lundi, on rouvre${NBSP}: du 28 au 30/12 en boutique, un cadeau au choix dès 100${NBSP}€ de compléments.`,
+    lien: '/stores',
+    cle: 'cadeaux-28-12',
+  },
+  {
+    du: '2026-12-28T10:00:00.000Z', // 28/12 à 11 h
+    au: '2026-12-30T17:59:59.000Z', // 30/12 à 19 h
+    texte: `Jusqu'au 30/12 en boutique${NBSP}: un cadeau au choix dès 100${NBSP}€ de compléments. 30 cadeaux, tant qu'il en reste.`,
+    lien: '/stores',
+    cle: 'cadeaux-28-12',
   },
   {
     du: '2026-12-30T18:00:00.000Z', // 30/12 à 19 h
@@ -87,6 +108,23 @@ export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
     lien: '/stores',
   },
 ]
+
+/** Conditions de l'offre des bandeaux « cadeaux-28-12 », sur /stores (texte de Gestion, 23/12/2026). */
+export const OFFRE_BOUTIQUE = {
+  cle: 'cadeaux-28-12',
+  titre: `Du 28 au 30 décembre en boutique${NBSP}: ton cadeau dès 100${NBSP}€`,
+  lignes: [
+    `Au choix${NBSP}: un pot de créatine de 500${NBSP}g, ou le duo oméga 3 et magnésium.`,
+    `Dès 100${NBSP}€ de compléments sur ton ticket, les accessoires ne comptent pas. Un cadeau par ticket, 30 en tout, tant qu'il en reste.`,
+    'En boutique seulement, pas avec un code de réduction. Tes bons de cagnotte restent valables.',
+  ],
+}
+
+/** Mêmes dates que ses bandeaux : début du premier, fin du dernier. */
+export function offreBoutiqueActive(now: Date): boolean {
+  const t = now.getTime()
+  return BANDEAUX_ANNONCE.some((b) => b.cle === OFFRE_BOUTIQUE.cle && Date.parse(b.du) <= t && t <= Date.parse(b.au) + 999)
+}
 
 export interface DateLimite {
   mode: string
@@ -203,6 +241,7 @@ export function periodesAnnonce(bandeaux: BandeauAnnonce[] = BANDEAUX_ANNONCE): 
     lien: b.lien,
     ...ANNONCE,
     decor: null,
+    ...(b.cle ? { cle: b.cle } : {}),
   }))
 }
 

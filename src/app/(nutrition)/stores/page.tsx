@@ -14,7 +14,9 @@ import StoreStatusV2 from '@/components/stores/StoreStatusV2'
 import { buildPageMetadata } from '@/lib/seo'
 import { CONTACT_EMAIL, GOOGLE_DIRECTIONS_URL, GOOGLE_LISTING_URL } from '@/lib/store-info'
 import { getGoogleRating, formatRating } from '@/lib/shopify/google-rating'
-import { datesLimitesActives, envoiFetesActif, horairesFetesActifs, joursSpeciauxAVenir } from '@/lib/fermetures'
+import OffreBoutique from '@/components/stores/OffreBoutique'
+import { datesLimitesActives, envoiFetesActif, horairesFetesActifs, joursSpeciauxAVenir, OFFRE_BOUTIQUE, offreBoutiqueActive } from '@/lib/fermetures'
+import { coupuresEnCache } from '@/lib/shopify/saison'
 import { formatHeure } from '@/lib/store-hours'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
@@ -98,7 +100,12 @@ export default async function StoresPage() {
   const fetes = horairesFetesActifs(maintenant)
   const datesLimites = datesLimitesActives(maintenant)
   const envoiFetes = envoiFetesActif(maintenant)
-  const [rating, paiement] = await Promise.all([getGoogleRating(), getMoyensPaiement()])
+  const enOffre = offreBoutiqueActive(maintenant)
+  const [rating, paiement, coupes] = await Promise.all([
+    getGoogleRating(),
+    getMoyensPaiement(),
+    enOffre ? coupuresEnCache().catch((): string[] => []) : Promise.resolve<string[]>([]),
+  ])
   const FAQ = faqBoutique(paiement)
 
   return (
@@ -123,6 +130,8 @@ export default async function StoresPage() {
           </div>
         </div>
       </section>
+
+      <OffreBoutique visible={enOffre && !coupes.includes(OFFRE_BOUTIQUE.cle)} />
 
       {/* ─── 2. La boutique (cœur de la page) ─── */}
       <section className="pb-16 md:pb-20">

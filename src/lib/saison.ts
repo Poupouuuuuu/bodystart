@@ -45,6 +45,8 @@ export interface PeriodeSaison {
    * thème, couleurs et décor de la période, texte de l'annonce ; passe avant elle.
    */
   prioritaire?: boolean
+  /** Annonce qu'on peut couper sans mise en ligne (lib/fermetures, BandeauAnnonce). */
+  cle?: string
 }
 
 const HEX = /^#[0-9a-fA-F]{6}$/
@@ -176,7 +178,7 @@ export function annoncesDansLesSaisons(annonces: PeriodeSaison[], saisons: Perio
       const s = decorees.find((p) => ms(p.du) <= du && du <= ms(p.au))
       resultat.push(
         s
-          ? { ...s, du: iso(du), au: iso(au), texte: a.texte, lien: a.lien, prioritaire: true }
+          ? { ...s, du: iso(du), au: iso(au), texte: a.texte, lien: a.lien, prioritaire: true, ...(a.cle ? { cle: a.cle } : {}) }
           : { ...a, du: iso(du), au: iso(au) }
       )
     }
