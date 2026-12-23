@@ -3,7 +3,8 @@ import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { verifyShopifyHmac } from '@/lib/loyalty/verify-hmac'
 import { EMPLACEMENTS_BOUTIQUES } from '@/lib/shopify/disponibilite'
 import { estEmplacementEnLigne, parseInventoryLevelPayload } from '@/lib/stock-alerts/core'
-import { MAX_BATCH, sendAlerts, type AlertRow } from '@/lib/stock-alerts/notify'
+import { noterWebhook } from '@/lib/stock-alerts/bilan'
+import { COLONNES, MAX_BATCH, sendAlerts, type AlertRow } from '@/lib/stock-alerts/notify'
 
 // ============================================================
 // POST /api/stock-alert/webhook — Shopify `inventory_levels/update`
@@ -31,8 +32,10 @@ export async function POST(req: Request) {
   const rawBody = await req.text()
   const hmacHeader = req.headers.get('x-shopify-hmac-sha256')
   if (!secret || !verifyShopifyHmac({ rawBody, hmacHeader, secret })) {
+    noterWebhook('refusee')
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   }
+  noterWebhook('recue')
 
   let payload: unknown
   try {
@@ -56,7 +59,7 @@ export async function POST(req: Request) {
     .update({ notified_at: now })
     .eq('inventory_item_id', level.inventoryItemId)
     .is('notified_at', null)
-    .select('id, email, product_handle, product_title, variant_title')
+    .select(COLONNES)
     .limit(MAX_BATCH)
   if (claimError) {
     console.error('[stock-alert/webhook] claim', claimError)

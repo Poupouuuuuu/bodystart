@@ -74,6 +74,18 @@ describe('buildBackInStockEmail', () => {
   })
 })
 
+describe('e-mail : bon parfum, et rareté seulement si elle est vraie', () => {
+  const mail = (stock?: number | null) =>
+    buildBackInStockEmail({ productTitle: 'Whey Native', variantTitle: 'Vanille / 1 kg', productHandle: 'whey-native', siteUrl: 'https://bodystart-nutrition.fr', variantId: 'gid://shopify/ProductVariant/42', stock })
+  it('le bouton ouvre la variante attendue', () => {
+    for (const t of [mail().html, mail().text]) expect(t).toContain('https://bodystart-nutrition.fr/products/whey-native?variant=42')
+  })
+  it('« pas beaucoup » de 1 à 5, jamais au-delà ni quand le stock est inconnu', () => {
+    const rares = [null, undefined, 0, 1, 5, 6, 80].map((s) => [mail(s).html, mail(s).text].map((t) => /en a pas beaucoup/.test(t)))
+    expect(rares).toEqual([[false, false], [false, false], [false, false], [true, true], [true, true], [false, false], [false, false]])
+  })
+})
+
 describe('cron de rattrapage (sweep)', () => {
   it("découpe en lots sans perdre d'élément", () => {
     expect(chunk([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]])
