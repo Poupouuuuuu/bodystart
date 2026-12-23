@@ -76,6 +76,18 @@ Code demandé : ${d.code}
 À valider ou refuser dans l'espace client de l'équipe, rubrique Partenaires.`,
 })
 
+/** Un partenaire a accepté l'accord, mais son code n'est pas actif. */
+export const accordEnPanne = (p: { email: string; raison: string }): Courrier => ({
+  to: process.env.CONTACT_EMAIL_TO ?? CONTACT_EMAIL,
+  replyTo: p.email,
+  subject: "À regarder : un code partenaire ne s'est pas activé",
+  text: `${p.email} a voulu accepter l'accord et ça n'a pas marché. Son code n'est pas actif et son écran le lui dit.
+
+Raison technique : ${p.raison.slice(0, 300)}
+
+À faire : dans Shopify, vérifie que la remise « Partenaire » suivie de son code est absente ou coupée, puis transmets ce message au Claude du site.`,
+})
+
 /** Vrai si l'e-mail est parti. Un échec est rendu, pas levé : l'appelant décide. */
 export async function envoyer(c: Courrier): Promise<boolean> {
   if (!PARTENAIRES_OUVERTS || process.env.VERCEL_ENV !== 'production') return false
