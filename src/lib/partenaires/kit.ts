@@ -20,7 +20,7 @@ const POST = { hauteur: 1350, cadre: { base: 1139, gauche: 293, taille: 60 } }
 
 export const STORIES: Visuel[] = [
   {
-    image: '/partenaires/story-1-v2.jpg',
+    image: '/partenaires/story-1-v3.jpg',
     nom: 'bodystart-story-1',
     titre: 'Mon code −5 %',
     alt: 'Story « −5 % avec mon code chez BodyStart », pot de whey',
@@ -28,7 +28,7 @@ export const STORIES: Visuel[] = [
     ...STORY,
   },
   {
-    image: '/partenaires/story-2-v2.jpg',
+    image: '/partenaires/story-2-v3.jpg',
     nom: 'bodystart-story-2',
     titre: 'Un conseil au comptoir',
     alt: 'Story « Ta whey sans créatine ? », pot de créatine sur fond noir',
@@ -53,18 +53,26 @@ export const STORIES: Visuel[] = [
     cadre: { ...STORY.cadre, base: 1449 },
   },
   {
-    image: '/partenaires/story-5-v2.jpg',
+    image: '/partenaires/story-5-v3.jpg',
     nom: 'bodystart-story-5',
     titre: 'Prise de masse',
     alt: 'Story « Prise de masse : on en parle ? », sac de gainer',
     texte: `${MENTION}. Tu galères à manger assez ? Demande-leur conseil à Coignières, −5 % avec [CODE].`,
     ...STORY,
   },
+  {
+    image: '/partenaires/story-6.jpg',
+    nom: 'bodystart-story-6',
+    titre: 'Code + cagnotte',
+    alt: 'Story « −5 % avec mon code, +3 % en cagnotte », pot de whey',
+    texte: `${MENTION}. −5 % avec mon code [CODE]. 3 % de ton achat vont dans ta cagnotte BodyStart, et 3 € de plus dans ta cagnotte au premier achat. Donne ton numéro en caisse ou connecte-toi sur le site.`,
+    ...STORY,
+  },
 ]
 
 export const POSTS: Visuel[] = [
   {
-    image: '/partenaires/post-1-v2.jpg',
+    image: '/partenaires/post-1-v3.jpg',
     nom: 'bodystart-post-1',
     titre: "Ta whey t'attend",
     alt: "Post « Ta whey t'attend chez BodyStart », pot de whey",
@@ -78,7 +86,7 @@ Les protéines contribuent à augmenter et à maintenir la masse musculaire. Ça
 −5 % sur ta commande avec mon code [CODE], en boutique et sur bodystart-nutrition.fr.`,
   },
   {
-    image: '/partenaires/post-2-v2.jpg',
+    image: '/partenaires/post-2-v3.jpg',
     nom: 'bodystart-post-2',
     titre: 'Whey et créatine',
     alt: 'Post « Whey + créatine : la base », pot de créatine',
@@ -116,16 +124,10 @@ export const A_DIRE: { phrase: string; note?: string }[] = [
   { phrase: 'Ça complète mon alimentation, ça ne la remplace pas.' },
   { phrase: 'Demande-leur conseil sur la dose qui te va.' },
   {
-    phrase: 'Tu as −5 % avec mon code, et en plus 3 % de ton achat dans ta cagnotte BodyStart, avec 3 € offerts au premier achat.',
+    phrase: 'Tu as −5 % avec mon code. En plus, 3 % de ton achat vont dans ta cagnotte BodyStart, et tu as 3 € de plus dans ta cagnotte au premier achat.',
     note: "Ton client doit donner son numéro en caisse ou être connecté sur le site, sinon sa cagnotte n'est pas créditée.",
   },
 ]
-
-/** Story de Digital sans image à elle : le texte seul, à mettre sur sa propre photo. */
-export const STORY_SANS_IMAGE = {
-  titre: 'Code + cagnotte',
-  texte: `${MENTION}. −5 % avec mon code [CODE], et 3 % de ton achat dans ta cagnotte BodyStart, 3 € offerts au premier achat. Donne ton numéro en caisse ou connecte-toi sur le site.`,
-}
 
 export const A_EVITER: [string, string][] = [
   [`Un contenu sans « ${MENTION} »`, 'Mention obligatoire (loi du 9 juin 2023), dès le début et visible tout du long. Taguer @bodystart_nutrition ne suffit pas.'],

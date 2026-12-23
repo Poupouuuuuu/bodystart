@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { fixe } from '@/components/marketing/PageProgramme'
 import Image from '@/components/ui/Image'
 import { enregistrer } from '@/lib/partenaires/image-kit'
-import { A_DIRE, A_EVITER, avecCode, DROITE, LARGEUR, MENTION, POSTS, STORIES, STORY_SANS_IMAGE, VERT, type Visuel } from '@/lib/partenaires/kit'
+import { A_DIRE, A_EVITER, avecCode, DROITE, LARGEUR, MENTION, POSTS, STORIES, VERT, type Visuel } from '@/lib/partenaires/kit'
 import { toast } from '@/lib/toast'
 
 const LIEN = 'min-h-[44px] flex-shrink-0 font-semibold underline underline-offset-[3px]'
@@ -64,7 +64,6 @@ function Carte({ visuel: v, code }: { visuel: Visuel; code: string }) {
 
 /** Images prêtes avec le code du partenaire, textes à copier, ce qu'il peut dire et ce qu'il évite. */
 export default function KitPartenaire({ code }: { code: string }) {
-  const sansImage = avecCode(STORY_SANS_IMAGE.texte, code)
   return (
     <section aria-labelledby="titre-kit" className="mt-[clamp(36px,4vw,60px)]">
       <h2 id="titre-kit" className="mb-3 text-[clamp(25px,2.7vw,36px)]">
@@ -80,17 +79,6 @@ export default function KitPartenaire({ code }: { code: string }) {
               <Carte key={v.image} visuel={v} code={code} />
             ))}
           </ul>
-          {visuels === STORIES && (
-            <div className="mt-1 flex items-center justify-between gap-4 rounded-carte border border-contour bg-white p-4">
-              <p>
-                <b className="block font-[650]">{STORY_SANS_IMAGE.titre}, sur ta propre photo</b>
-                <span className="text-[15px] text-ink-mute">{fixe(sansImage)}</span>
-              </p>
-              <button type="button" onClick={() => copier(sansImage)} aria-label={`Copier : ${STORY_SANS_IMAGE.titre}`} className={LIEN}>
-                Copier
-              </button>
-            </div>
-          )}
         </div>
       ))}
       <div className="mt-7 grid gap-x-[clamp(24px,4vw,64px)] gap-y-8 min-[901px]:grid-cols-2">
