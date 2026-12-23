@@ -14,6 +14,7 @@ export const ORIGINES: Record<string, string> = {
   fidelite: 'Fidélité',
   bonus: 'Bonus de 1er achat',
   parrainage: 'Parrainage',
+  partenaire: 'Partenaire',
   ancien_solde: 'Ancien solde',
   bon_rendu: 'Bon rendu',
   correction: 'Correction',

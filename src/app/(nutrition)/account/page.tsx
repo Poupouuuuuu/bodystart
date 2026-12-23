@@ -11,11 +11,15 @@ import CoordonneesCompte from '@/components/account/CoordonneesCompte'
 import DepartCagnotte from '@/components/account/DepartCagnotte'
 import ReleveCagnotte from '@/components/account/ReleveCagnotte'
 import SqueletteCompte from '@/components/account/SqueletteCompte'
+import EspacePartenaire from '@/components/partenaires/EspacePartenaire'
+import PartenairesEquipe from '@/components/partenaires/PartenairesEquipe'
 import TableauDeBord, { type RaccourciCompte } from '@/components/account/TableauDeBord'
 import { useCustomer } from '@/context/CustomerContext'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
 import { useAmbassador } from '@/hooks/useAmbassador'
 import { useIsAdmin } from '@/hooks/useIsAdmin'
+import { usePartenaire } from '@/hooks/usePartenaire'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 
 /** Anciens onglets, devenus des sections de l'accueil du compte : les liens du site et des e-mails restent valables. */
 const ANCRES: Record<string, string> = { orders: 'achats', cagnotte: 'cagnotte', referral: 'parrainage' }
@@ -31,6 +35,7 @@ function AccountContent() {
   const { customer, isLoading, isLoggedIn, logout } = useCustomer()
   const ambassadeur = useAmbassador()
   const { isAdmin } = useIsAdmin()
+  const partenaire = usePartenaire()
   const tab = searchParams.get('tab') ?? ''
 
   // Garde d'auth côté client, source de vérité unique : le jeton vit en
@@ -52,15 +57,19 @@ function AccountContent() {
       <CoordonneesCompte customer={customer} />
     ) : tab === 'ambassador' && estAmbassadeur ? (
       <AmbassadorPanel />
+    ) : tab === 'partenaire' && PARTENAIRES_OUVERTS ? (
+      <EspacePartenaire {...partenaire} />
     ) : tab === 'admin' && isAdmin ? (
       <>
+        {PARTENAIRES_OUVERTS && <PartenairesEquipe />}
         {CAGNOTTE_OUVERTE && (
           <>
             <ReleveCagnotte />
             <DepartCagnotte />
           </>
         )}
-        <AdminAmbassadorsPanel />
+        {/* Programme ouvert : plus de code à −10 % créé par erreur. Les anciennes données restent en base. */}
+        {!PARTENAIRES_OUVERTS && <AdminAmbassadorsPanel />}
       </>
     ) : null
 
@@ -76,17 +85,20 @@ function AccountContent() {
     )
   }
 
+  const { etat = 'aucun' } = partenaire.espace ?? {}
   const raccourcis: RaccourciCompte[] = [
+    ...(etat !== 'aucun' ? [{ label: 'Espace partenaire', detail: etat === 'accord' ? 'Ton accord à accepter' : 'Ton code, ton taux et tes ventes', href: '/account?tab=partenaire' }] : []),
     { label: 'Mes coordonnées', detail: customer.email, href: '/account?tab=profile' },
     { label: 'Mes adresses', detail: 'Livraison et facturation', href: '/account?tab=addresses' },
     ...(estAmbassadeur ? [{ label: 'Espace ambassadeur', detail: 'Ton code et tes gains', href: '/account?tab=ambassador' }] : []),
-    ...(isAdmin ? [{ label: 'Gérer les ambassadeurs', detail: "Réservé à l'équipe", href: '/account?tab=admin' }] : []),
+    ...(isAdmin ? [{ label: PARTENAIRES_OUVERTS ? 'Partenaires et cagnotte' : 'Gérer les ambassadeurs', detail: "Réservé à l'équipe", href: '/account?tab=admin' }] : []),
   ]
   return (
     <TableauDeBord
       customer={customer}
       ancre={ANCRES[tab] ?? null}
       raccourcis={raccourcis}
+      parrainage={etat !== 'actif' && etat !== 'pause'}
       onDeconnexion={async () => {
         await logout()
         router.push('/')

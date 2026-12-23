@@ -14,6 +14,8 @@
  * (références uniques en base). Une erreur remonte (500) et Shopify réessaie.
  */
 import type { SupabaseClient } from '@supabase/supabase-js'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
+import { parrainPermis } from '@/lib/partenaires/programme'
 import { moneyStringToCents, type ShopifyOrderPayload } from '@/lib/loyalty/parse-shopify-order'
 import { normalizeToE164, numeroDeFiche } from '@/lib/loyalty/phone'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
@@ -62,7 +64,7 @@ export type Dependances = {
   lireTransactions: (orderId: string) => Promise<TransactionShopify[]>
 }
 
-function instantDeVente(c: CommandePayee): Date {
+export function instantDeVente(c: CommandePayee): Date {
   for (const v of [c.processed_at, c.created_at]) {
     const t = v ? Date.parse(v) : NaN
     if (Number.isFinite(t)) return new Date(t)
@@ -169,7 +171,7 @@ export async function traiterCommandePayee(
         canal,
         baseCents: base.baseCents,
         le: instantDeVente(commande),
-        codeParrain: codeParrain(commande),
+        codeParrain: PARTENAIRES_OUVERTS ? await parrainPermis(client, codeParrain(commande)) : codeParrain(commande),
         codesRemise: codes,
       })
       if (gain.credite) {

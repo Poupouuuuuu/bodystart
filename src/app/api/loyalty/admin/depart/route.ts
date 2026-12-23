@@ -10,6 +10,8 @@ import { estApercu, refusApercu } from '@/lib/apercu'
 import { requireAdmin } from '@/lib/loyalty/admin'
 import { normalizeToE164 } from '@/lib/loyalty/phone'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
+import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
+import { estPartenaire } from '@/lib/partenaires/programme'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -54,6 +56,8 @@ export async function POST(req: NextRequest) {
   try {
     const c = await trouver(corps?.telephone)
     if (!c) return refus('introuvable', 404)
+    // Un partenaire garde sa commission (accord, article 5) : on arrête d'abord son code.
+    if (PARTENAIRES_OUVERTS && (await estPartenaire(getLoyaltyAdminClient(), c.id))) return refus('partenaire', 409)
     // Les bons d'abord : après l'effacement, plus rien ne mène à ses fiches Shopify.
     await retirerBons([c.shopify_customer_id, c.shopify_caisse_id])
     const r = await quitter(getLoyaltyAdminClient(), c.id)
