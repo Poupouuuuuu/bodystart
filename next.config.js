@@ -164,6 +164,15 @@ const nextConfig = {
   },
   async rewrites() {
     return {
+      // Lien vers une variante : la fiche déjà réglée dessus, en cache comme
+      // l'autre (app/(nutrition)/products/[handle]/v/[variante]).
+      beforeFiles: [
+        {
+          source: '/products/:handle',
+          has: [{ type: 'query', key: 'variant', value: '(?<variante>\\d{6,20})' }],
+          destination: '/products/:handle/v/:variante',
+        },
+      ],
       // Après les fichiers et routes existants (robots.txt, llms.txt, mta-sts) :
       // /{clé}.txt → fichier de clé IndexNow (app/api/indexnow/cle). La route
       // répond 404 pour toute autre valeur que INDEXNOW_KEY.

@@ -94,6 +94,8 @@ interface BuyBoxV2Props {
   carteCadeau?: boolean
   /** Prix au kilo et à la dose, par variante (gid). */
   mesures?: Record<string, MesuresVariante>
+  /** Numéro de la variante du lien (?variant=), connu du serveur sur la route /v/. */
+  varianteDuLien?: string
   /** Chiffres clés et volets, rendus par le serveur : sous la photo sur ordinateur, sous l'achat sur téléphone. */
   children?: ReactNode
 }
@@ -135,6 +137,7 @@ export default function BuyBoxV2({
   cadeauFiche = null,
   carteCadeau = false,
   mesures = {},
+  varianteDuLien,
   children,
 }: BuyBoxV2Props) {
   // Parfums et formats, comme sur la carte. null : une variante, un pack, ou des
@@ -162,16 +165,17 @@ export default function BuyBoxV2({
     [choix, images]
   )
 
-  // Variante d'ouverture (rendu serveur, donc sans ?variant=) :
+  // Variante d'ouverture (rendu serveur) : celle du lien ?variant= si elle est
+  // connue (route /products/[handle]/v/[variante]), sinon :
   // - bundle : une variante COMPLÈTE (composants tous présents), pour ne pas
   //   afficher un prix / une galerie issus d'une combinaison cassée (ex Sub
   //   Zero chocolate-muffin 810g qui n'existe pas) ;
   // - sinon la variante montrée sur la carte : le plus grand format en stock du
   //   parfum le mieux fourni (lib/product-variant).
-  // ?variant= est appliqué après l'hydratation (effet plus bas).
   // - carte cadeau : le premier montant, pas le plus grand.
   const [openingVariant] = useState<ShopifyProductVariant>(
     () =>
+      variantFromSearch(isBundle ? getCompleteBundleVariants(variants) : variants, `variant=${varianteDuLien ?? ''}`) ??
       (isBundle
         ? pickInitialBundleVariant(variants)
         : carteCadeau
@@ -224,8 +228,8 @@ export default function BuyBoxV2({
 
   // Lien avec ?variant=<ID> (pubs dynamiques Meta, canal Facebook & Instagram,
   // redirection de la boutique myshopify) : la fiche s'ouvre sur CETTE
-  // variante, même épuisée. Lu après l'hydratation pour garder la page en ISR
-  // (pas de searchParams côté serveur). Ensuite seulement, la variante vue
+  // variante, même épuisée. Le serveur l'a déjà fait sur la route /v/ ; relu ici
+  // en secours (adresse servie sans le rewrite). Ensuite seulement, la variante vue
   // part à GA (view_item) et Meta (ViewContent) : un seul envoi par fiche.
   const [viewedVariant, setViewedVariant] = useState<ShopifyProductVariant | null>(null)
   const openingResolved = useRef(false)
