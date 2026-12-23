@@ -1,12 +1,12 @@
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { A_DIRE, avecCode, MENTION, POSTS, STORIES, STORY_SANS_IMAGE } from './kit'
+import { A_DIRE, avecCode, MENTION, POSTS, STORIES } from './kit'
 
 describe('kit partenaire', () => {
   const tous = [...STORIES, ...POSTS]
   it('chaque texte commence par la mention obligatoire et porte le code', () => {
-    for (const v of [...tous, STORY_SANS_IMAGE]) {
+    for (const v of tous) {
       expect(v.texte.startsWith(MENTION)).toBe(true)
       expect(avecCode(v.texte, 'MARTIN')).toContain('MARTIN')
     }
@@ -17,6 +17,6 @@ describe('kit partenaire', () => {
       expect(existsSync(join(process.cwd(), 'public', v.image))).toBe(true)
       expect(v.cadre.base).toBeLessThan(v.hauteur)
     }
-    expect(tous.map((v) => v.hauteur)).toEqual([1920, 1920, 1920, 1920, 1920, 1350, 1350, 1350])
+    expect(tous.map((v) => v.hauteur)).toEqual([1920, 1920, 1920, 1920, 1920, 1920, 1350, 1350, 1350])
   })
 })

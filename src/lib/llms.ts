@@ -118,7 +118,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
     `- [Compléments alimentaires dans les Yvelines](${site}/complements-alimentaires-yvelines): trajet et livraison depuis 12 villes du 78 (Saint-Quentin-en-Yvelines, Rambouillet, Plaisir…), Click & Collect.`,
     ...(CAGNOTTE_OUVERTE
       ? [
-          `- [Cagnotte](${site}/cagnotte): 3 % de chaque achat, en boutique ou en ligne, 4 % dès 300 € d'achats dans l'année et 5 % dès 600 €. À utiliser en bons de 5, 10 ou 20 €. 3 € offerts au premier achat.`,
+          `- [Cagnotte](${site}/cagnotte): 3 % de chaque achat, en boutique ou en ligne, 4 % dès 300 € d'achats dans l'année et 5 % dès 600 €. À utiliser en bons de 5, 10 ou 20 €. 3 € de plus dans ta cagnotte au premier achat.`,
           `- [Parrainage](${site}/parrainage): 5 € pour ton filleul et 5 € pour toi, en cagnotte, à son premier achat de 60 € ou plus.`,
         ]
       : [`- [Parrainage](${site}/parrainage): ton filleul a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de ses achats en cagnotte, à vie.`]),

@@ -39,7 +39,7 @@ export default function PageCagnotte() {
         { titre: 'Tu achètes, tu cumules', texte: '3 % de chaque achat vont dans ta cagnotte, en boutique comme sur le site. Tous les produits comptent, packs compris.' },
         { titre: 'Plus tu viens, plus tu gagnes', texte: "Tout le monde démarre au niveau Argent. Tu montes dès ton achat suivant : niveau Or dès 300 € d'achats dans l'année, niveau Platine dès 600 €, niveau Diamant dès 1\u202f200 €, avec une créatine 500\u00a0g offerte à partir de 2027." },
         { titre: 'Tu l’utilises par bons', texte: "5, 10 ou 20 €, jusqu'à la moitié de ton panier. Bon de 5 € dès 10 € d'achat, de 10 € dès 20 €, de 20 € dès 40 €. Un bon par achat." },
-        { titre: '3 € offerts pour commencer', texte: 'Ton premier achat avec ton numéro te rapporte 3 € en plus.' },
+        { titre: '3 € de plus pour commencer', texte: 'Ton premier achat avec ton numéro te rapporte 3 € en plus.' },
       ]}
     >
       <section className="bloc bloc-dedans bg-sage py-[clamp(24px,3vw,44px)]">
