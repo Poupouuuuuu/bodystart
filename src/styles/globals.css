@@ -362,7 +362,8 @@
 
   /* ─── Carte produit (components/product/ProductCardShop) ───
      Volet des formats : au survol d'une vraie souris, ou `data-ouvert` posé
-     par « + » (doigt, clavier). */
+     par « + » (doigt, clavier). `data-doigt` : PC tactile, le navigateur
+     simule un survol juste avant le clic, qui effaçait « + » sous le doigt. */
   .carte-image {
     left: 11% !important;
     top: 10% !important;
@@ -393,15 +394,15 @@
     @apply pointer-events-none opacity-0;
   }
   @media (hover: hover) and (pointer: fine) {
-    .carte-photo:hover .carte-volet {
+    .carte-photo:not([data-doigt]):hover .carte-volet {
       visibility: visible;
       transform: none;
       transition-delay: 0s;
     }
-    .carte-photo:hover .carte-image {
+    .carte-photo:not([data-doigt]):hover .carte-image {
       transform: translateY(-7%) scale(0.93);
     }
-    .carte-photo:hover .carte-plus {
+    .carte-photo:not([data-doigt]):hover .carte-plus {
       @apply pointer-events-none opacity-0;
     }
   }

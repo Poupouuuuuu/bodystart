@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ORIGINES, type Releve } from '@/lib/fidelite/releve'
+import { ORIGINES, relevePourEcran, type Releve } from '@/lib/fidelite/releve'
 import { formatPrice } from '@/lib/utils'
 
 const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), currencyCode: 'EUR' })
@@ -18,7 +18,7 @@ export default function ReleveCagnotte() {
   if (panne) return <p role="alert">Le relevé de la cagnotte ne répond pas. Recharge la page.</p>
   if (!r) return <p className="text-ink-mute">Chargement du relevé…</p>
   const { releve: v } = r
-  const bons = v.bons.reduce((s, b) => ({ n: s.n + b.nombre, c: s.c + b.montant_cents }), { n: 0, c: 0 })
+  const { gains, bonsUtilises, bonsCents } = relevePourEcran(v)
   return (
     <section aria-labelledby="titre-releve" className="mb-10 rounded-carte border border-contour bg-white p-5 md:p-7">
       <h2 id="titre-releve" className="mb-4 text-[clamp(25px,2.7vw,36px)]">
@@ -28,7 +28,7 @@ export default function ReleveCagnotte() {
         {[
           ['Soldes à honorer', eur(v.solde_cents)],
           ['Comptes', `${v.comptes}, dont ${v.comptes_avec_solde} avec un solde`],
-          ['Bons utilisés', `${bons.n}, soit ${eur(bons.c)}`],
+          ['Bons utilisés', bonsUtilises ? `${bonsUtilises}, soit ${eur(bonsCents)}` : 'Aucun'],
           ['Expiré', eur(v.expire_cents)],
         ].map(([t, d]) => (
           <div key={t}>
@@ -49,7 +49,7 @@ export default function ReleveCagnotte() {
             </tr>
           </thead>
           <tbody>
-            {v.gains.map((g) => (
+            {gains.map((g) => (
               <tr key={g.mois + g.origine} className="border-b border-ligne">
                 <td className="py-2 pr-4">{g.mois}</td>
                 <td className="py-2 pr-4">{ORIGINES[g.origine] ?? g.origine}</td>
