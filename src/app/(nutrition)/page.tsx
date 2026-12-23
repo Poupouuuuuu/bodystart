@@ -15,7 +15,7 @@ import { lireNoteGoogle } from '@/lib/shopify/google-rating'
 import { catalogueDuSite } from '@/lib/shopify/recherche'
 import { getPlusVendus } from '@/lib/shopify/vedettes'
 import { PAR_ONGLET } from '@/lib/accueil-rayons'
-import { coffretsVisibles, dateCoffrets, estCoffret } from '@/lib/coffrets'
+import { coffretsVisibles, dateCoffrets } from '@/lib/coffrets'
 import { LIEN_CARTE_CADEAU } from '@/lib/menu'
 import { offresDesCartes } from '@/lib/offres-cartes'
 import { pastillesDesProduits } from '@/lib/pastilles-accueil'
@@ -57,7 +57,7 @@ async function packsDuMoment(searchParams: Promise<Record<string, string | strin
   const forcee = env === 'production' ? undefined : (await searchParams).coffrets_date
   if (coffretsVisibles(dateCoffrets(forcee, env))) return { coffrets: await getCoffrets().catch(() => []), packs: [] }
   const collection = await getCollectionByHandle('packs', 24).catch(() => null)
-  return { coffrets: [], packs: (collection?.products?.nodes ?? []).filter((p) => p.availableForSale !== false && !estCoffret(p)) }
+  return { coffrets: [], packs: (collection?.products?.nodes ?? []).filter((p) => p.availableForSale !== false) }
 }
 
 // Mêmes textes que la page /packs.
