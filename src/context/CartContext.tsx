@@ -7,7 +7,7 @@ import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { lierPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type RelayPickup } from '@/lib/mondialRelay'
+import { LIVRAISON_ATTRIBUTE_KEYS, RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type RelayPickup } from '@/lib/mondialRelay'
 import { gaAddToCart } from '@/lib/analytics'
 import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
@@ -430,7 +430,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const attributes = options?.attributes ?? []
       if (attributes.length > 0) {
-        const retirees = new Set([...attributes.map((a) => a.key), ...(options?.clearRelay ? RELAY_ATTRIBUTE_KEYS : [])])
+        const retirees = new Set([...attributes.map((a) => a.key), ...(options?.clearRelay ? LIVRAISON_ATTRIBUTE_KEYS : [])])
         try {
           updatedCart = (await ecrireAttributs((actuels) => [...actuels.filter((a) => !retirees.has(a.key)), ...attributes])) ?? updatedCart
           setCart(updatedCart)

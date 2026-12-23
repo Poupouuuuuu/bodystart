@@ -104,6 +104,9 @@ function loadMondialRelayWidget(): Promise<void> {
   return widgetChain
 }
 
+/** Au-delà, on rend la main au client : la carte ne doit pas tourner sans fin. */
+const ATTENTE_MAX_MS = 12_000
+
 interface Props {
   postCode?: string
   onClose: () => void
@@ -126,7 +129,11 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
 
   useEffect(() => {
     let cancelled = false
-    loadMondialRelayWidget()
+    let minuteur: ReturnType<typeof setTimeout> | undefined
+    const attente = new Promise<never>((_, refuser) => {
+      minuteur = setTimeout(() => refuser(new Error('Mondial Relay ne répond pas')), ATTENTE_MAX_MS)
+    })
+    Promise.race([loadMondialRelayWidget(), attente])
       .then(() => {
         if (cancelled) return
         const $ = window.jQuery
@@ -160,8 +167,10 @@ export default function MondialRelayPicker({ postCode, onClose, onSelected, onUn
         if (cancelled) return
         onUnavailableRef.current()
       })
+      .finally(() => clearTimeout(minuteur))
     return () => {
       cancelled = true
+      clearTimeout(minuteur)
     }
     // init une seule fois au montage (postCode capturé à l'ouverture)
     // eslint-disable-next-line react-hooks/exhaustive-deps

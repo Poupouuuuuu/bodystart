@@ -12,13 +12,13 @@ import { useCadeaux } from '@/hooks/useCadeaux'
 import { formatPrice, cn } from '@/lib/utils'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/shipping'
-import { RELAY_ATTRIBUTE_KEYS } from '@/lib/mondialRelay'
+import { attributsReception, lireReception, LIVRAISON_ATTRIBUTE_KEYS, type Reception } from '@/lib/mondialRelay'
 import { familyOf, type Family } from '@/lib/merchandising'
 import { CagnotteCartWidget } from './CagnotteCartWidget'
 import AjoutsPanier from './AjoutsPanier'
 import JaugePanier, { JaugeLivraison } from './JaugePanier'
 import LignePanier from './LignePanier'
-import ReceptionPanier, { PORT } from './ReceptionPanier'
+import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
@@ -51,7 +51,8 @@ type CrossSellData = { items: CrossSellItem[]; petits: CrossSellItem[]; cadeaux:
 export default function CartDrawer() {
   const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, relayPickup } = useCart()
 
-  const [isClickAndCollect, setIsClickAndCollect] = useState(false)
+  /** Retrait, point relais ou domicile ; null tant que le client n'a pas choisi. */
+  const [reception, setReception] = useState<Reception | null>(null)
 
   // ─── Cross-sell (fetch LAZY à la 1re ouverture du panier) ───
   const [crossSellData, setCrossSellData] = useState<CrossSellData | null>(null)
@@ -120,22 +121,21 @@ export default function CartDrawer() {
     }
   }, [])
 
-  // Réhydratation après reload : le mode retrait vit dans les attributs du
-  // cart Shopify (persisté), pas dans ce state local. Sans cette sync, l'UI
-  // réaffiche « Livraison » alors que le checkout partirait en retrait.
-  const cartClickAndCollect = cart?.attributes?.some(
-    (a) => a.key === '__click_and_collect' && a.value === 'true'
-  ) ?? false
+  // Le choix de réception vit dans les attributs du panier Shopify (persisté),
+  // pas dans cet état local. Sans cette synchronisation, l'écran réafficherait
+  // « Livraison » alors que le paiement partirait en retrait.
+  const receptionPanier = lireReception(cart?.attributes)
   useEffect(() => {
-    setIsClickAndCollect(cartClickAndCollect)
-  }, [cartClickAndCollect])
+    setReception(receptionPanier)
+  }, [receptionPanier])
+  const isClickAndCollect = reception === 'retrait'
 
   // Panier de cartes cadeaux seulement : rien à livrer ni à retirer (code
   // envoyé par e-mail). Le choix livraison / retrait et le point relais sont
   // masqués, et ce qui était déjà choisi est retiré de la commande : sinon la
   // boutique recevrait une carte marquée « retrait » ou « point relais ».
   const carteSeule = panierCarteSeule(cart)
-  const modeAEffacer = carteSeule && (cartClickAndCollect || !!relayPickup)
+  const modeAEffacer = carteSeule && receptionPanier !== null
   useEffect(() => {
     if (!modeAEffacer) return
     setCartAttributes(
@@ -143,7 +143,7 @@ export default function CartDrawer() {
         { key: '__click_and_collect', value: 'false' },
         { key: 'pickup_location_id', value: '' },
       ],
-      { remove: RELAY_ATTRIBUTE_KEYS }
+      { remove: LIVRAISON_ATTRIBUTE_KEYS }
     ).catch(() => {
       /* message déjà affiché par setCartAttributes ; le paiement reste possible */
     })
@@ -296,34 +296,19 @@ export default function CartDrawer() {
     }
   }
 
-  async function choisirReception(retrait: boolean) {
+  async function choisirReception(mode: Reception) {
     // Une mise à jour à la fois : deux jeux d'attributs ne se croisent pas.
-    if (retrait === isClickAndCollect || isLoading) return
-    setIsClickAndCollect(retrait)
-
+    if (mode === reception || isLoading || !activeStore) return
+    setReception(mode)
+    // Une seule mise à jour, fusionnée avec les autres attributs du panier.
+    const { poser, retirer } = attributsReception(mode, activeStore.shopifyLocationId)
     try {
-      // Une seule mise à jour, fusionnée avec les autres attributs du panier
-      // (source du guide /conseil…) ; en retrait, un point relais éventuel
-      // n'a plus de sens : ses attributs sont retirés dans le même appel.
-      if (activeStore) {
-        await setCartAttributes(
-          retrait
-            ? [
-                { key: '__click_and_collect', value: 'true' },
-                { key: 'pickup_location_id', value: activeStore.shopifyLocationId },
-              ]
-            : [
-                { key: '__click_and_collect', value: 'false' },
-                { key: 'pickup_location_id', value: '' },
-              ],
-          { remove: retrait ? RELAY_ATTRIBUTE_KEYS : [] }
-        )
-      }
+      await setCartAttributes(poser, { remove: retirer })
     } catch {
       // Échec réseau (setCartAttributes re-throw) : retour à la vérité du
-      // cart — sinon l'UI affiche « Retrait » alors que le checkout partirait
-      // en livraison, avec des frais de port surprise.
-      setIsClickAndCollect(cartClickAndCollect)
+      // panier, sinon l'écran affiche « Retrait » alors que le paiement
+      // partirait en livraison, avec des frais de port surprise.
+      setReception(receptionPanier)
     }
   }
 
@@ -509,11 +494,11 @@ export default function CartDrawer() {
                     </p>
                   ) : (
                     <ReceptionPanier
-                      retrait={isClickAndCollect}
+                      reception={reception}
                       portOffert={portOffert}
                       seuil={seuilLivraison}
                       enCours={isLoading}
-                      onChoisir={(retrait) => void choisirReception(retrait)}
+                      onChoisir={(mode) => void choisirReception(mode)}
                     />
                   )}
                   {/* Aucun champ de code sur le site : tout se tape au paiement Shopify. */}
@@ -544,12 +529,18 @@ export default function CartDrawer() {
                           onClick={() => receptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
                           className="tiroir-rappel -my-3 py-3 text-left text-[13.5px] font-normal leading-tight text-ink-mute underline underline-offset-[3px]"
                         >
-                          {isClickAndCollect ? 'Retrait gratuit à Coignières' : portOffert ? 'Livraison offerte' : `Livraison en plus\u00a0: ${PORT}`}
+                          {rappelReception(reception, portOffert)}
                         </button>
                       )}
                     </span>
                     <span className="tabular-nums">{formatPrice(cart.cost.totalAmount)}</span>
                   </p>
+                  {/* Jamais bloquant : sans point choisi, la boutique prend le plus proche (/livraison, /faq). */}
+                  {!carteSeule && reception === 'relais' && !relayPickup && (
+                    <p className="pb-2 text-[13.5px] leading-snug text-ink-mute">
+                      Pas de point relais choisi{'\u00a0'}: on prendra le plus proche de ton adresse.
+                    </p>
+                  )}
                   <a href={cart.checkoutUrl} onClick={allerAuPaiement} className="bouton bouton-achat survol-achat w-full">
                     Commander
                   </a>
