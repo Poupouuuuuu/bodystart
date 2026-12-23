@@ -30,13 +30,14 @@ interface Fiche {
   prenom: string
   /** Vide 5 ans après la fin du partenariat. */
   email: string
+  telephone: string | null
   code: string
   taux_min_bp: number
   correction_cents: number
   customer_id: string | null
   shopify_discount_id: string | null
 }
-const CHAMPS = 'id, statut, prenom, email, code, taux_min_bp, correction_cents, customer_id, shopify_discount_id'
+const CHAMPS = 'id, statut, prenom, email, telephone, code, taux_min_bp, correction_cents, customer_id, shopify_discount_id'
 
 const exiger = (quoi: string, error: { message: string } | null) => {
   if (error) throw new Error(`[partenaires] ${quoi} : ${error.message}`)
@@ -116,7 +117,7 @@ export interface Vente {
 }
 export type Espace =
   | { etat: 'aucun' }
-  | { etat: 'accord'; code: string; email: string }
+  | { etat: 'accord'; code: string; email: string; telephone: string | null }
   | {
       etat: 'actif' | 'pause'
       code: string
@@ -142,7 +143,7 @@ async function ficheDuCompte(client: SupabaseClient, email: string, customerId: 
 export async function lireEspace(client: SupabaseClient, email: string, customerId: string | null, maintenant = new Date()): Promise<Espace> {
   const f = await ficheDuCompte(client, email, customerId)
   if (!f) return { etat: 'aucun' }
-  if (f.statut === 'valide') return { etat: 'accord', code: f.code, email: f.email }
+  if (f.statut === 'valide') return { etat: 'accord', code: f.code, email: f.email, telephone: f.telephone }
   const [total, lots, ventes] = await Promise.all([
     client.rpc('partenaire_total_3_mois', { p_partenaire_id: f.id }),
     client.from('loyalty_lots').select('remaining_cents').eq('customer_id', f.customer_id!).eq('source', 'partner').gt('remaining_cents', 0).gt('expires_at', maintenant.toISOString()),
@@ -242,6 +243,18 @@ export async function purger(client: SupabaseClient): Promise<number> {
   const { data, error } = await client.rpc('partenaire_purger')
   exiger('effacement', error)
   return Number(data ?? 0)
+}
+
+/** Commission de l'année au-delà de laquelle l'équipe demande l'adresse complète (Gestion, 23/12/2026). */
+export const SEUIL_COORDONNEES_CENTS = 20_000
+
+/** Codes des partenaires qui dépassent ce seuil cette année et n'ont pas donné leur adresse. */
+export async function coordonneesADemander(client: SupabaseClient, annee: number): Promise<string[]> {
+  const { data, error } = await client.rpc('partenaire_export', { p_annee: annee })
+  exiger('coordonnées', error)
+  return ((data ?? []) as { code: string; adresse: string | null; credite_cents: number }[])
+    .filter((l) => !l.adresse && Number(l.credite_cents) > SEUIL_COORDONNEES_CENTS)
+    .flatMap((l) => l.code.split(' + '))
 }
 
 /** Code parrain à utiliser, ou null : un partenaire passe par son code partenaire, pas par un code parrain. */

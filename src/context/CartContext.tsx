@@ -138,6 +138,8 @@ interface CartContextType {
   applyDiscountCode: (code: string) => Promise<ShopifyCart | null>
   /** Retire un code ; lève une erreur sans l'afficher, comme applyDiscountCode. */
   removeDiscountCode: (code: string) => Promise<void>
+  /** Remplace les codes du panier en une fois ; `null` : rien à changer. Dans la file des quantités et des cadeaux. Lève sans afficher. */
+  poserCodes: (calcul: (actuels: string[]) => string[] | null) => Promise<ShopifyCart | null>
   /** Lignes cadeaux (paliers) : `planifier` est rappelé sur le panier à jour, dans la file des mutations. */
   syncCadeaux: (planifier: (cart: ShopifyCart) => MutationCadeau[]) => Promise<void>
   // Mondial Relay (point relais)
@@ -618,6 +620,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  const poserCodes = useCallback((calcul: (actuels: string[]) => string[] | null): Promise<ShopifyCart | null> => {
+    const run = async () => {
+      const courant = cartRef.current
+      const codes = courant && calcul((courant.discountCodes ?? []).map((c) => c.code))
+      if (!courant || !codes) return null
+      const maj = await updateCartDiscountCodes(courant.id, codes)
+      cartRef.current = maj
+      setCart(maj)
+      return maj
+    }
+    const chained = updateQueueRef.current.then(run, run)
+    updateQueueRef.current = chained.then(() => undefined, () => undefined)
+    return chained
+  }, [])
+
   // ─── Mondial Relay : point relais ──────────────────────────
   // Relais courant dérivé des attributs du cart (ré-hydraté après reload
   // sans état React). L'adresse de livraison du cart n'est jamais touchée.
@@ -651,7 +668,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider value={{
       cart, isLoading, isInitializing, isOpen, totalQuantity,
       openCart, closeCart, addItem, addItems, updateItem, flushCartUpdates, removeItem, setCartAttributes,
-      applyDiscountCode, removeDiscountCode, syncCadeaux,
+      applyDiscountCode, removeDiscountCode, poserCodes, syncCadeaux,
       relayPickup, selectRelayPickup, clearRelayPickup,
     }}>
       {children}

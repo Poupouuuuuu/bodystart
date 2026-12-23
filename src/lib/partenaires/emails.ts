@@ -4,6 +4,7 @@
 import { Resend } from 'resend'
 import { CONTACT_EMAIL } from '@/lib/store-info'
 import { FROM } from '@/lib/stock-alerts/notify'
+import { lienCourt } from './lien'
 import { PARTENAIRES_OUVERTS } from './ouverture'
 import { GENRES, type Genre } from './regles'
 
@@ -24,8 +25,8 @@ export const codePret = (p: { prenom: string; email: string; code: string }): Co
 Bienvenue dans le programme partenaires BodyStart Nutrition. Ton code sera ${p.code}.
 
 Pour l'activer :
-1. Connecte-toi à ton espace client sur bodystart-nutrition.fr avec cette adresse e-mail (tu reçois un code de connexion).
-2. Lis et accepte l'accord de partenariat (une page). Ton code s'active tout de suite.
+1. Ouvre https://bodystart-nutrition.fr/account?tab=partenaire et connecte-toi avec cette adresse e-mail (tu reçois un code de connexion).
+2. Écris ton nom, lis et accepte l'accord de partenariat. Ton code s'active tout de suite.
 
 Ensuite :
 - ta communauté a −5 % à chaque achat avec ton code, en boutique à Coignières et sur le site ;
@@ -59,7 +60,7 @@ Si tu t'entraînes près de Coignières, passe nous voir au comptoir, du lundi a
 export const copieAccord = (p: { email: string; code: string }, texte: string): Courrier => ({
   to: p.email,
   subject: `Ton accord de partenariat BodyStart, code ${p.code}`,
-  text: `Ton code ${p.code} est actif. Voici le texte que tu viens d'accepter, à garder.\n\n${texte}${SIGNATURE}`,
+  text: `Ton code ${p.code} est actif. Ton lien à partager, qui pose le code tout seul dans le panier : https://${lienCourt(p.code)}\n\nVoici le texte que tu viens d'accepter, à garder.\n\n${texte}${SIGNATURE}`,
 })
 
 export const demandeRecue = (d: { prenom: string; genre: Genre; compte: string | null; ville: string | null; email: string; telephone: string | null; code: string }): Courrier => ({

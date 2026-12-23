@@ -34,9 +34,9 @@ export async function GET() {
 const ligne = (min: number, max: number) => z.string().max(max).transform((t) => t.trim().replace(/\s+/g, ' ')).pipe(z.string().min(min))
 const Corps = z.object({
   nom: ligne(3, 120),
-  adresse: ligne(10, 240),
-  pays: ligne(2, 60),
-  siret: z.string().max(30).transform((t) => t.replace(/\s/g, '')).pipe(z.string().regex(/^(\d{14})?$/)),
+  adresse: ligne(0, 240).default(''),
+  pays: ligne(0, 60).default(''),
+  siret: z.string().max(30).default('').transform((t) => t.replace(/\s/g, '')).pipe(z.string().regex(/^(\d{14})?$/)),
   accepte: z.literal(true),
   /** Version affichée à l'écran : une page restée ouverte ne signe pas un autre texte. */
   version: z.literal(VERSION_ACCORD),
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   if (!lu.success) return repondre({ error: 'champs' }, 400)
   const { nom, adresse, pays, siret } = lu.data
   try {
-    await accepter(getLoyaltyAdminClient(), c, { nom, adresse, pays, siret: siret || null })
+    await accepter(getLoyaltyAdminClient(), c, { nom, adresse: adresse || null, pays: pays || 'France', siret: siret || null })
     return repondre({ ok: true })
   } catch (err) {
     if (err instanceof RefusPartenaire) return repondre({ error: err.raison }, 409)

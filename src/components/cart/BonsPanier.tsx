@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { useCart } from '@/hooks/useCart'
+import { useCodeLien } from '@/hooks/useCodeLien'
 import { codeNonApplicable } from '@/lib/cagnotte-panier'
 import { contientCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { bonDuCode, BONS, type Bon } from '@/lib/fidelite/regles'
 import type { Programme } from '@/lib/fidelite/programme'
+import { avecBon, codeLienPose, REMISE } from '@/lib/partenaires/lien'
 import { toast } from '@/lib/toast'
 import { formatPrice } from '@/lib/utils'
 
@@ -15,7 +17,9 @@ const CADRE = 'mt-4 border-t border-ligne pt-4 text-[14.5px] text-ink-mute'
 
 /** Bons de cagnotte dans le panier : un seul par achat, la moitié du panier au plus. */
 export default function BonsPanier({ programme }: { programme: Programme }) {
-  const { cart, applyDiscountCode, removeDiscountCode } = useCart()
+  const { cart, poserCodes } = useCart()
+  const lien = useCodeLien()
+  const lienPose = codeLienPose(cart?.discountCodes, lien)
   const [envoi, setEnvoi] = useState<string | null>(null)
   const pose = cart?.discountCodes?.find((c) => bonDuCode(c.code))
   const bonPose = bonDuCode(pose?.code)
@@ -25,12 +29,15 @@ export default function BonsPanier({ programme }: { programme: Programme }) {
   async function utiliser(bon: Bon) {
     setEnvoi(bon.code)
     try {
-      if (pose) await removeDiscountCode(pose.code)
-      const apres = await applyDiscountCode(bon.code)
+      let avant: string[] = []
+      const apres = await poserCodes((actuels) => {
+        avant = actuels.filter((c) => !bonDuCode(c))
+        return avecBon(actuels, bon.code, lien)
+      })
       if (codeNonApplicable(apres?.discountCodes, bon.code)) {
-        await removeDiscountCode(bon.code).catch(() => {})
+        await poserCodes(() => avant).catch(() => {})
         toast.error("Ce bon ne s'applique pas à ce panier : il ne se cumule pas avec un code en pourcentage. Ta cagnotte n'a pas bougé.", { duration: 8000 })
-      } else toast.success(`Bon de ${rond(bon.cents)} appliqué`)
+      } else toast.success(`Bon de ${rond(bon.cents)} appliqué${lienPose ? `, à la place du code ${lien}` : ''}`)
     } catch {
       toast.error("Le bon n'a pas pu s'ajouter. Réessaie dans un instant. Ta cagnotte n'a pas bougé.")
     } finally {
@@ -41,7 +48,8 @@ export default function BonsPanier({ programme }: { programme: Programme }) {
   async function retirer() {
     setEnvoi('retrait')
     try {
-      await removeDiscountCode(pose!.code)
+      // Le code du lien, s'il y en a un, revient alors tout seul (CodeDuLien).
+      await poserCodes((actuels) => actuels.filter((c) => !bonDuCode(c)))
     } catch {
       toast.error("Le bon n'a pas pu être retiré. Réessaie dans un instant.")
     } finally {
@@ -90,6 +98,7 @@ export default function BonsPanier({ programme }: { programme: Programme }) {
         ))}
       </div>
       <p id="panier-bons" className="mt-2 text-[13px] leading-snug">
+        {lienPose && `Un bon remplace le code ${lien} (${REMISE}) : les deux ne vont pas ensemble. `}
         Un bon par achat : 5&nbsp;€ dès 10&nbsp;€, 10&nbsp;€ dès 20&nbsp;€, 20&nbsp;€ dès 40&nbsp;€ de produits{contientCarte(cart) ? ', hors carte cadeau' : ''}.
       </p>
     </section>

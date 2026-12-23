@@ -1,14 +1,23 @@
 'use client'
 
+import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import type { EspacePartenaire as Donnees } from '@/hooks/usePartenaire'
+import { lienCourt } from '@/lib/partenaires/lien'
 import { toast } from '@/lib/toast'
 import { formatPrice } from '@/lib/utils'
 import AccordPartenaire from './AccordPartenaire'
 
+const KitPartenaire = dynamic(() => import('./KitPartenaire'))
+
 const eur = (cents: number) => formatPrice({ amount: (cents / 100).toFixed(2), currencyCode: 'EUR' })
 const taux = (bp: number) => `${bp / 100}\u00a0%`
 const jour = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Paris' })
+const copier = (texte: string, fait: string) =>
+  navigator.clipboard.writeText(texte).then(
+    () => toast.success(fait),
+    () => toast.error('Copie impossible')
+  )
 const LIEN = 'inline-flex min-h-[44px] items-center underline underline-offset-[3px]'
 
 /** Espace du partenaire : l'accord à accepter, puis son code, son taux et ses ventes. */
@@ -25,7 +34,7 @@ export default function EspacePartenaire({ espace, panne, recharger }: { espace:
       </p>
     )
   }
-  if (espace.etat === 'accord') return <AccordPartenaire code={espace.code} email={espace.email} cagnotte={espace.cagnotte} onAccepte={recharger} />
+  if (espace.etat === 'accord') return <AccordPartenaire code={espace.code} email={espace.email} telephone={espace.telephone} cagnotte={espace.cagnotte} onAccepte={recharger} />
 
   const { code, suivant, ventes } = espace
   return (
@@ -41,18 +50,28 @@ export default function EspacePartenaire({ espace, panne, recharger }: { espace:
           <p className="text-[#dedcd7]">Ton code</p>
           <p className="select-all break-all text-[clamp(38px,5vw,64px)] font-bold leading-[1.05] tracking-[-0.02em] [font-stretch:78%]">{code}</p>
           <p className="mt-2 text-[#dedcd7]">−5&nbsp;% à chaque achat, en boutique et sur le site.</p>
-          <button
-            type="button"
-            onClick={() =>
-              navigator.clipboard.writeText(code).then(
-                () => toast.success('Code copié'),
-                () => toast.error('Copie impossible')
-              )
-            }
-            className="bouton bouton-clair mt-5"
-          >
+          <button type="button" onClick={() => copier(code, 'Code copié')} className="bouton bouton-clair mt-5">
             Copier le code
           </button>
+          {espace.etat === 'actif' && (
+            <div className="mt-6 border-t border-white/20 pt-5">
+              <p className="text-[#dedcd7]">Ton lien à partager</p>
+              <p className="select-all text-[19px] font-[650]">
+                {/* Coupé avant le code, jamais au tiret du nom. */}
+                {lienCourt(code).split(/(?=\/avec)/).map((m) => (
+                  <span key={m} className="inline-block">
+                    {m}
+                  </span>
+                ))}
+              </p>
+              <p className="mt-1 text-[#dedcd7]">
+                Il ouvre le site et pose ton code tout seul dans le panier. Pour montrer un produit précis, ajoute <b className="font-[650] text-white">?avec={code}</b> à la fin de son adresse.
+              </p>
+              <button type="button" onClick={() => copier(`https://${lienCourt(code)}`, 'Lien copié')} className="bouton bouton-clair mt-4">
+                Copier le lien
+              </button>
+            </div>
+          )}
         </section>
         <section aria-label="Ta commission" className="rounded-bloc bg-sage p-[clamp(22px,3vw,40px)]">
           <p>Ta commission</p>
@@ -107,17 +126,7 @@ export default function EspacePartenaire({ espace, panne, recharger }: { espace:
         )}
       </section>
 
-      <section aria-labelledby="titre-kit" className="mt-[clamp(36px,4vw,60px)]">
-        <h2 id="titre-kit" className="mb-3 text-[clamp(25px,2.7vw,36px)]">
-          Ton kit
-        </h2>
-        <p className="max-w-[60ch]">
-          Idées de stories et de posts, visuels, phrases permises : ton kit arrive ici. En attendant, demande-nous en boutique ou par e-mail.
-        </p>
-        <p className="mt-3 max-w-[60ch] font-[650]">
-          Dans chaque contenu qui parle de nous, dès le début : «&nbsp;Collaboration commerciale avec BodyStart Nutrition&nbsp;».
-        </p>
-      </section>
+      {espace.etat === 'actif' && <KitPartenaire code={code} />}
     </div>
   )
 }
