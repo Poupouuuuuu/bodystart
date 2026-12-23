@@ -10,9 +10,10 @@ export interface GuideFiche {
 /**
  * Question sur le produit et 1 ou 2 guides du rayon (SEO 2, maillage fiche →
  * guide). Choix par étiquette dans lib/rayon-fiche ; aucun guide pour les
- * accessoires, les packs et les coffrets. Aucune promesse sur le produit.
+ * accessoires, les packs et les coffrets. Lien vers la page de la marque, si
+ * elle en a une (content/marques). Aucune promesse sur le produit.
  */
-export default function GuidesFicheV2({ guides }: { guides: GuideFiche[] }) {
+export default function GuidesFicheV2({ guides, marque = null }: { guides: GuideFiche[]; marque?: { nom: string; href: string } | null }) {
   const lien = 'underline underline-offset-[3px]'
   return (
     <section
@@ -34,6 +35,11 @@ export default function GuidesFicheV2({ guides }: { guides: GuideFiche[] }) {
           </Link>
           .
         </p>
+        {marque && (
+          <Link href={marque.href} className={`mt-2 inline-flex min-h-[44px] items-center font-semibold ${lien}`}>
+            Tous les produits {marque.nom}
+          </Link>
+        )}
       </div>
       {guides.length > 0 && (
         <ul className="self-start border-b border-ligne">

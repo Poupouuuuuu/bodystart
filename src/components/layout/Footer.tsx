@@ -1,4 +1,5 @@
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { PAGES_MARQUES } from '@/content/marques'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
@@ -192,6 +193,16 @@ export default async function Footer({
             <Link href="/complements-alimentaires-yvelines" className={LIEN}>
               Compléments alimentaires dans les Yvelines
             </Link>
+            <h3 className={`${TITRE_COLONNE} mt-5`}>Nos marques</h3>
+            <ul>
+              {PAGES_MARQUES.map((m) => (
+                <li key={m.slug}>
+                  <Link href={`/marques/${m.slug}`} className={LIEN}>
+                    {m.vendor}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
 

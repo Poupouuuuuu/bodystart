@@ -6,6 +6,7 @@ import { wheyLabel } from '@/lib/product-subtitle'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { isBundle } from '@/lib/shopify/bundle'
 import { COFFRETS_CHEMIN, COFFRETS_LIBELLE, coffretsVisibles, estCoffret } from '@/lib/coffrets'
+import { pageDeMarque } from '@/content/marques'
 import GuidesFicheV2 from '@/components/product/v2/GuidesFicheV2'
 import BuyBoxV2, { type MesuresVariante } from '@/components/product/v2/BuyBoxV2'
 import ReviewsV2 from '@/components/product/v2/ReviewsV2'
@@ -135,6 +136,7 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
   // Carte cadeau (Shopify isGiftCard) : pas de suggestions, de valeurs
   // nutritionnelles, de précautions, ni de livraison ou retour (lib/carte-cadeau).
   const carteCadeau = estCarteCadeau(product)
+  const marque = pageDeMarque(product.vendor)
 
   // Suggestions : ce qui VA AVEC ce produit (créatine, shaker, crème de riz,
   // collation sous une whey…), jamais un concurrent de la même famille ni une
@@ -333,7 +335,7 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
             chaque famille qui va avec la fiche). */}
         {relatedProducts.length > 0 && <CrossSellV2 products={relatedProducts} currentHandle={product.handle} sousCreatine={familyOf(product) === 'creatine'} />}
 
-        <GuidesFicheV2 guides={guides} />
+        <GuidesFicheV2 guides={guides} marque={marque && { nom: marque.vendor, href: `/marques/${marque.slug}` }} />
 
         <ReviewsV2 />
 
