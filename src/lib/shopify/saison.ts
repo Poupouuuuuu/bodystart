@@ -7,6 +7,7 @@ import { unstable_cache } from 'next/cache'
 import { cookies } from 'next/headers'
 import { periodesAnnonce } from '@/lib/fermetures'
 import { COOKIE_APERCU_SAISON, annoncesDansLesSaisons, lireApercu, lireSaison, type ApercuSaison, type PeriodeSaison } from '@/lib/saison'
+import { clesCoupees } from './bandeau-coupe'
 import { shopifyFetch } from './client'
 
 const GET_SAISON = `query Saison { shop { metafield(namespace: "bodystart", key: "saison") { value } } }`
@@ -21,6 +22,9 @@ const saisonEnCache = unstable_cache(
   { revalidate: 900 }
 )
 
+/** Relu toutes les 15 min ; le header vérifie en direct (/api/bandeau). */
+const coupuresEnCache = unstable_cache(clesCoupees, ['bandeau-coupe-v1'], { revalidate: 900 })
+
 /**
  * Périodes du mode saison (metafield) et bandeaux des fermetures
  * exceptionnelles (lib/fermetures, prioritaires). Sans Shopify : les
@@ -28,7 +32,11 @@ const saisonEnCache = unstable_cache(
  */
 export async function getSaison(): Promise<PeriodeSaison[]> {
   // Fermetures déjà passées écartées : plus rien à afficher.
-  const annonces = periodesAnnonce().filter((p) => Date.parse(p.au) >= Date.now())
+  let annonces = periodesAnnonce().filter((p) => Date.parse(p.au) >= Date.now())
+  if (annonces.some((p) => p.cle)) {
+    const coupees = await coupuresEnCache().catch(() => [] as string[])
+    annonces = annonces.filter((p) => !p.cle || !coupees.includes(p.cle))
+  }
   try {
     const saisons = await saisonEnCache()
     // Une annonce pendant une période décorée en garde le décor (lib/saison).
