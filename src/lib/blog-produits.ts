@@ -4,7 +4,7 @@
 // Au rendu (ISR 1 h), depuis Shopify :
 // - bloc « comparatif » : prix, prix par dose, prix pour une quantité utile
 //   (1 000 kcal, 30 g de glucides). Un format épuisé n'a pas de ligne, un
-//   produit épuisé écrit « bientôt de retour » sans prix ;
+//   produit épuisé écrit « en rupture » sans prix (jamais « bientôt de retour » : rien ne dit quand) ;
 // - {{moinscher:<bloc>:<dose|reference>:<handle,handle>}}phrase{{fin}} : la
 //   phrase reste seulement si l'un de ces produits est le moins cher ;
 // - {{enstock:<handle>}} ou {{epuise:<handle>}}phrase{{fin}} : selon son stock ;
@@ -27,7 +27,7 @@ export interface Ligne {
   reference: number
 }
 
-const BIENTOT = 'bientôt de retour'
+const RUPTURE = 'en rupture'
 const LIEN_PRODUIT = /\]\(\/products\/([a-z0-9-]+)\)/
 const euros = (n: number) => formatPrice({ amount: n.toFixed(2), currencyCode: 'EUR' })
 const poids = (g: number) => (g >= 1000 ? `${(g / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg` : `${g} g`)
@@ -61,7 +61,7 @@ function tableau(b: Comparatif, etats: Etats): ArticleBlock {
     const nom = `[${p.nom}](/products/${p.handle})`
     const lignes = lignesDe(p, etat, b.pour)
     const portion = avecPortion ? [p.portion ?? ''] : []
-    if (!lignes.length) return [[nom, p.format ?? '', etat === 'inconnu' ? 'prix sur la fiche' : BIENTOT, ...portion, '', '', '']]
+    if (!lignes.length) return [[nom, p.format ?? '', etat === 'inconnu' ? 'prix sur la fiche' : RUPTURE, ...portion, '', '', '']]
     return lignes.map((l) => [nom, l.format, euros(l.prix), ...portion, String(Math.round(l.doses)), euros(l.parDose), euros(l.reference)])
   })
   // La portion est cachée sur téléphone : le nombre de portions et les prix suffisent.
@@ -103,7 +103,7 @@ export function resoudreProduits(article: BlogArticle, etats: Etats): BlogArticl
             rows: b.rows.flatMap((r) => {
               const etat = etats[LIEN_PRODUIT.exec(r[0])?.[1] ?? '']
               if (etat === 'absent') return []
-              return [typeof etat === 'object' && !etat.formats.length ? [`${r[0]}, ${BIENTOT}`, ...r.slice(1)] : r]
+              return [typeof etat === 'object' && !etat.formats.length ? [`${r[0]}, ${RUPTURE}`, ...r.slice(1)] : r]
             }),
           },
         ]

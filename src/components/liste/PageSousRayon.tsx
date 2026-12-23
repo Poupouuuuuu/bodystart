@@ -60,7 +60,7 @@ export default async function PageSousRayon({ sousRayon: sr, siteUrl }: { sousRa
     ? `Voici ${sr.pluriel} en stock à Coignières, ${sr.comparaison}.`
     : enStock > 0
       ? `En stock à Coignières en ce moment : ${enStock === 1 ? 'un produit' : `${enStock} produits`}.`
-      : 'Tout est épuisé pour le moment : appelle-nous pour la prochaine arrivée, ou regarde les protéines en stock juste en dessous.'
+      : 'Tout est épuisé pour le moment : appelle-nous pour savoir si ça revient, ou regarde les protéines en stock juste en dessous.'
 
   return (
     <div className="pb-[clamp(44px,5vw,76px)]">

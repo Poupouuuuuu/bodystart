@@ -36,10 +36,10 @@ describe('comparatifs calculés', () => {
       ['2 kg', '26,90 €', '30 g', '66', '0,41 €', '0,53 €'],
     ])
   })
-  it('format épuisé masqué ; produit épuisé « bientôt de retour » sans prix ; retiré du site : pas de ligne', () => {
+  it('format épuisé masqué ; produit épuisé « en rupture » sans prix ; retiré du site : pas de ligne', () => {
     const l = lignes(section(GAINER, /comparés/, { ...G, 'mutant-mass': pot([2270, 38.9]), 'metabolic-mass-gainer-6-kg': pot(), 'game-changer-mass-gainer-3-kg': 'absent' }))
     expect(l).toEqual([
-      ['[Metabolic Mass](/products/metabolic-mass-gainer-6-kg)', '6 kg', 'bientôt de retour', '', '', ''],
+      ['[Metabolic Mass](/products/metabolic-mass-gainer-6-kg)', '6 kg', 'en rupture', '', '', ''],
       ['[Mutant Mass](/products/mutant-mass)', '2,27 kg', '38,90 €', '8', '4,80 €', '4,36 €'],
     ])
   })
@@ -61,8 +61,8 @@ describe('phrases qui dépendent des prix ou du stock', () => {
   })
   it('ShadoWhey Isolate : la ligne et la note disent la rupture, puis plus rien au retour', () => {
     const h = 'shadowhey-isolate-whey-isolate-2-kg'
-    expect(tout(ISOLATE, { [h]: pot() })).toMatch(/isolate-2-kg\), bientôt de retour.*laisse ton e-mail/)
-    expect(tout(ISOLATE, { [h]: pot([2000, 84.9]) })).not.toMatch(/bientôt de retour|laisse ton e-mail/)
+    expect(tout(ISOLATE, { [h]: pot() })).toMatch(/isolate-2-kg\), en rupture.*laisse ton e-mail/)
+    expect(tout(ISOLATE, { [h]: pot([2000, 84.9]) })).not.toMatch(/en rupture|laisse ton e-mail/)
     expect(tout(ISOLATE, { [h]: 'absent' })).not.toContain(`/products/${h}`)
   })
   it('aucune condition ne reste dans un guide, quel que soit l’état', () => {

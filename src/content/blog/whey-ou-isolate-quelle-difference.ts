@@ -67,13 +67,13 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
         },
         {
           type: 'note',
-          text: 'Valeurs des étiquettes des fabricants.{{epuise:shadowhey-isolate-whey-isolate-2-kg}} La ShadoWhey Isolate est bientôt de retour : sur sa fiche, laisse ton e-mail, on te prévient.{{fin}}',
+          text: 'Valeurs des étiquettes des fabricants.{{epuise:shadowhey-isolate-whey-isolate-2-kg}} La ShadoWhey Isolate est en rupture : sur sa fiche, laisse ton e-mail, on te prévient si elle revient.{{fin}}',
         },
         { type: 'p', text: 'Comment lire ce tableau :' },
         {
           type: 'list',
           items: [
-            "**Le plus pur** : l'Isolate Zero PER4M, seule du rayon en 100 % isolat.",
+            "**Le plus pur** : l'Isolate Zero PER4M, la seule de ce tableau en 100 % isolat.",
             "**Après la séance, presque sans sucre** : l'Iso Zero (0,7 g de sucres par dose).",
             '**Une partie lente** : la Native Iso Blend, la seule avec de la caséine, qui se digère plus lentement. Pour une collation ou le soir.',
           ],
