@@ -1,5 +1,5 @@
-// Journal des alertes Shopify de la cagnotte, tant qu'elle est fermée : on n'a
-// pas accès aux journaux Vercel, et une alerte qui n'arrive pas ne laisse aucune
+// Journal des alertes Shopify de la cagnotte : on n'a pas accès aux journaux
+// Vercel, et une alerte qui n'arrive pas ne laisse aucune
 // trace (essai en caisse du 22/12/2026). Les 30 dernières de chaque sujet, dans
 // le métachamp boutique `bodystart.cagnotte_alertes_<sujet>` (json, invisible de
 // l'API Storefront), lisible avec le connecteur Shopify. Un métachamp par sujet :
@@ -10,7 +10,6 @@
 import { after } from 'next/server'
 import { nettoyer } from '@/lib/jeu-roue/journal'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { CAGNOTTE_OUVERTE } from './ouverture'
 
 export type SujetAlerte = 'paiement' | 'maj' | 'anciens'
 
@@ -52,7 +51,7 @@ async function ecrire(sujet: SujetAlerte, alerte: Alerte & { t: string }): Promi
 }
 
 export function noterAlerte(sujet: SujetAlerte, alerte: Alerte): void {
-  if (CAGNOTTE_OUVERTE || process.env.VERCEL_ENV !== 'production') return
+  if (process.env.VERCEL_ENV !== 'production') return
   const entree = { t: new Date().toISOString(), ...alerte, resultat: nettoyer(alerte.resultat) }
   try {
     after(() => ecrire(sujet, entree))
