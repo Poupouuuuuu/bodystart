@@ -74,6 +74,27 @@ describe('commande payée', () => {
   })
 })
 
+describe('page /caisse : cagnotte trouvée par le numéro', () => {
+  const sansClient = commande({ source_name: 'pos', customer: null })
+  it('créditée à ce membre, bonus à part, à la place de « sans client »', async () => {
+    m.crediter.mockResolvedValue({ credite: true, gainCents: 165, bonusCents: 300, parrainageCents: 0, parrainId: null })
+    expect(await traiterCommandePayee(base([], 'pos_no_customer'), sansClient, undefined, false, true, 'c9')).toMatchObject({ issue: 'credite', customerId: 'c9', gainCents: 165, bonusCents: 300 })
+    expect(trace.mock.calls[0][0]).toMatchObject({ order_ref: '77', outcome: 'credited', customer_id: 'c9' })
+    expect(trace.mock.calls[0][1]).toMatchObject({ ignoreDuplicates: false })
+  })
+
+  it('client ajouté ensuite à la vente dans Shopify : pas de second crédit', async () => {
+    expect(await rattraperCommande(base([membre], 'credited'), { ...commande({ source_name: 'pos', processed_at: new Date().toISOString() }), financial_status: 'paid' })).toBeNull()
+    expect(m.crediter).not.toHaveBeenCalled()
+  })
+
+  it('cagnotte bloquée : la vente reste « sans client », l’équipe peut encore la rattacher', async () => {
+    m.crediter.mockResolvedValue({ credite: false, raison: 'carte_bloquee' })
+    expect((await traiterCommandePayee(base(), sansClient, undefined, false, true, 'c9')).issue).toBe('carte_bloquee')
+    expect(trace).not.toHaveBeenCalled()
+  })
+})
+
 describe('à qui est l’achat', () => {
   it('en ligne, le téléphone ne désigne jamais une autre fiche', async () => {
     const r = await traiterCommandePayee(base([{ id: 'x', shopify_customer_id: null, phone: '+33612345678' }]), commande())

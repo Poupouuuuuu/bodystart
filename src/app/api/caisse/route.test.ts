@@ -1,0 +1,85 @@
+import { NextRequest } from 'next/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const m = vi.hoisted(() => ({ ajouter: vi.fn(), ip: vi.fn(), essai: vi.fn(), permis: vi.fn(), compter: vi.fn(), noter: vi.fn(), ouverte: true }))
+vi.mock('@/lib/fidelite/ouverture', () => ({
+  get CAGNOTTE_OUVERTE() {
+    return m.ouverte
+  },
+}))
+vi.mock('@/lib/fidelite/caisse', async () => ({ ajouterAchat: m.ajouter, enCents: (e: string) => Math.round(Number.parseFloat(e.replace(',', '.')) * 100) }))
+vi.mock('@/lib/fidelite/caisse-limites', () => ({ ipPermise: m.ip, essaiPermis: m.essai, ajoutPermis: m.permis, compterAjout: m.compter }))
+vi.mock('@/lib/fidelite/journal', () => ({ noterAlerte: m.noter, texteErreur: () => 'erreur' }))
+vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => 'base' }))
+import { POST } from './route'
+
+const envoyer = async (o: object = {}) => {
+  const r = await POST(new NextRequest('http://x/api/caisse', { method: 'POST', body: JSON.stringify({ prenom: ' Ana ', mobile: '06 39 98 00 01', montant: '34,90 €', ...o }) }))
+  return [r.status, await r.json()]
+}
+
+beforeEach(() => {
+  for (const f of [m.ajouter, m.ip, m.essai, m.permis, m.compter, m.noter]) f.mockReset()
+  m.ouverte = true
+  for (const f of [m.ip, m.essai, m.permis]) f.mockResolvedValue(true)
+  m.compter.mockResolvedValue(undefined)
+  m.ajouter.mockResolvedValue({ issue: 'ajoute', commande: '1', gainCents: 104, bonusCents: 300, ventesPossibles: 1 })
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+describe('POST /api/caisse', () => {
+  it('ajouté : le gain seulement, compté une fois', async () => {
+    expect(await envoyer()).toEqual([200, { gainCents: 104, bonusCents: 300 }])
+    expect(m.ajouter).toHaveBeenCalledWith('base', { prenom: 'Ana', e164: '+33639980001', cents: 3490 }, true)
+    expect(m.compter).toHaveBeenCalledTimes(1)
+    m.compter.mockRejectedValue(new Error('panne'))
+    expect((await envoyer())[0]).toBe(200)
+  })
+
+  it('introuvable et limite du mois : même réponse, rien de compté', async () => {
+    for (const issue of ['introuvable', 'limite']) {
+      m.ajouter.mockResolvedValue({ issue })
+      expect(await envoyer()).toEqual([409, { error: 'introuvable' }])
+    }
+    expect(m.compter).not.toHaveBeenCalled()
+  })
+
+  it('déjà ajouté, page coupée, numéro refusé', async () => {
+    for (const [issue, attendu] of [['deja', [409, { error: 'deja' }]], ['coupee', [404, { error: 'fermee' }]], ['numero_refuse', [400, { error: 'mobile' }]]] as const) {
+      m.ajouter.mockResolvedValue({ issue })
+      expect(await envoyer()).toEqual(attendu)
+    }
+  })
+
+  it('champs mal remplis : le champ à corriger, aucune recherche', async () => {
+    expect(await envoyer({ prenom: 'http://x.fr' })).toEqual([400, { error: 'prenom' }])
+    expect(await envoyer({ mobile: '06 12' })).toEqual([400, { error: 'mobile' }])
+    expect(await envoyer({ montant: '-5' })).toEqual([400, { error: 'montant' }])
+    expect(m.ajouter).not.toHaveBeenCalled()
+  })
+
+  it('trop d’essais, cagnotte fermée, panne, aperçu', async () => {
+    m.essai.mockResolvedValue(false)
+    expect(await envoyer()).toEqual([429, { error: 'trop_d_essais' }])
+    m.ip.mockResolvedValue(false)
+    expect((await envoyer())[0]).toBe(429)
+    m.ouverte = false
+    expect((await envoyer())[0]).toBe(404)
+    m.ouverte = true
+    for (const f of [m.ip, m.essai]) f.mockResolvedValue(true)
+    m.ajouter.mockRejectedValue(new Error('x'))
+    expect(await envoyer()).toEqual([500, { error: 'indisponible' }])
+    vi.stubEnv('VERCEL_ENV', 'preview')
+    expect((await envoyer())[0]).toBe(503)
+    vi.unstubAllEnvs()
+  })
+
+  it('journal : jamais le prénom, le mobile ni le montant', async () => {
+    await envoyer()
+    m.ajouter.mockResolvedValue({ issue: 'introuvable' })
+    await envoyer()
+    const ecrit = JSON.stringify(m.noter.mock.calls)
+    expect(m.noter).toHaveBeenCalledTimes(2)
+    for (const secret of ['Ana', '39980001', '3490', '34,90']) expect(ecrit).not.toContain(secret)
+  })
+})
