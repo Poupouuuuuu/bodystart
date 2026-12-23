@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import {
   BANDEAUX_ANNONCE,
+  OFFRE_BOUTIQUE,
+  offreBoutiqueActive,
   JOURS_SPECIAUX,
   dateDeParis,
   datesLimitesActives,
@@ -173,7 +175,13 @@ describe('fêtes 2026 : bandeaux', () => {
     expect(a('2027-01-01T23:00:00Z')).toBeNull()
   })
 
+  it('conditions de l’offre sur /stores : mêmes dates que les bandeaux', () => {
+    const v = (t: string) => offreBoutiqueActive(new Date(t))
+    expect([v('2026-12-26T22:59:59Z'), v('2026-12-26T23:00:00Z'), v('2026-12-28T09:59:59.500Z'), v('2026-12-30T17:59:59Z'), v('2026-12-30T18:00:00Z')]).toEqual([false, true, true, true, false])
+  })
+
   it('aucun tiret long dans les textes', () => {
+    expect(JSON.stringify(OFFRE_BOUTIQUE)).not.toMatch(/[–—]/)
     for (const b of BANDEAUX_ANNONCE) expect(b.texte).not.toMatch(/[–—]/)
   })
 })

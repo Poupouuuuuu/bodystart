@@ -109,6 +109,23 @@ export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
   },
 ]
 
+/** Conditions de l'offre des bandeaux « cadeaux-28-12 », sur /stores (texte de Gestion, 23/12/2026). */
+export const OFFRE_BOUTIQUE = {
+  cle: 'cadeaux-28-12',
+  titre: `Du 28 au 30 décembre en boutique${NBSP}: ton cadeau dès 100${NBSP}€`,
+  lignes: [
+    `Au choix${NBSP}: un pot de créatine de 500${NBSP}g, ou le duo oméga 3 et magnésium.`,
+    `Dès 100${NBSP}€ de compléments sur ton ticket, les accessoires ne comptent pas. Un cadeau par ticket, 30 en tout, tant qu'il en reste.`,
+    'En boutique seulement, pas avec un code de réduction. Tes bons de cagnotte restent valables.',
+  ],
+}
+
+/** Mêmes dates que ses bandeaux : début du premier, fin du dernier. */
+export function offreBoutiqueActive(now: Date): boolean {
+  const t = now.getTime()
+  return BANDEAUX_ANNONCE.some((b) => b.cle === OFFRE_BOUTIQUE.cle && Date.parse(b.du) <= t && t <= Date.parse(b.au) + 999)
+}
+
 export interface DateLimite {
   mode: string
   quand: string

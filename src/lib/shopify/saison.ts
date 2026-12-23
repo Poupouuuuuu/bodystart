@@ -23,7 +23,7 @@ const saisonEnCache = unstable_cache(
 )
 
 /** Relu toutes les 15 min ; le header vérifie en direct (/api/bandeau). */
-const coupuresEnCache = unstable_cache(clesCoupees, ['bandeau-coupe-v1'], { revalidate: 900 })
+export const coupuresEnCache = unstable_cache(clesCoupees, ['bandeau-coupe-v1'], { revalidate: 900 })
 
 /**
  * Périodes du mode saison (metafield) et bandeaux des fermetures
