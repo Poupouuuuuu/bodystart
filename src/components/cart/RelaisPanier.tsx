@@ -45,12 +45,12 @@ export default function RelaisPanier({ ouverte, onOuvrir }: { ouverte: boolean; 
 
   return (
     <div className="pl-7 text-[13.5px] leading-snug">
-      {relayPickup && <p className="text-ink">{[relayPickup.name, relayPickup.cpVille].filter(Boolean).join(', ')}</p>}
+      {relayPickup && <p className="text-ink">{relayPickup.complet}</p>}
       {enPanne && <p role="status">La carte des relais ne répond pas. Tu peux commander quand même.</p>}
       <p>Au paiement, choisis la livraison Mondial Relay.</p>
       <p className="-my-1 flex gap-5">
-        <button type="button" onClick={ouvrir} aria-label={relayPickup ? 'Modifier le point relais' : undefined} className={LIEN}>
-          {relayPickup ? 'Modifier' : enPanne ? 'Réessayer' : 'Choisir sur la carte'}
+        <button type="button" onClick={ouvrir} aria-label={relayPickup ? 'Changer de point relais' : undefined} className={LIEN}>
+          {relayPickup ? 'Changer' : enPanne ? 'Réessayer' : 'Choisir sur la carte'}
         </button>
         {relayPickup && (
           <button type="button" onClick={() => void clearRelayPickup()} aria-label="Retirer le point relais" className={LIEN}>

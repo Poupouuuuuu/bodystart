@@ -65,6 +65,7 @@ describe('readRelayPickup', () => {
       id: 'FR-039986',
       name: 'PROXI',
       cpVille: '78310 COIGNIERES',
+      complet: 'PROXI, 1 PASSAGE DU COMMERCE, 78310 COIGNIERES',
     })
   })
 
@@ -77,6 +78,7 @@ describe('readRelayPickup', () => {
       id: 'FR-012345',
       name: 'Carrefour City',
       cpVille: '75016 Paris',
+      complet: 'Carrefour City, 3, Av. Foch, 75016 Paris',
     })
   })
 
@@ -85,6 +87,7 @@ describe('readRelayPickup', () => {
       id: 'FR-012345',
       name: 'FR-012345',
       cpVille: '',
+      complet: 'FR-012345',
     })
   })
 

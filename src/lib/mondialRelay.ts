@@ -83,6 +83,8 @@ export interface RelayPickup {
   id: string
   name: string
   cpVille: string
+  /** Nom, rue, code postal et ville, comme sur la commande ; le numéro seul si l'adresse manque. */
+  complet: string
 }
 
 // Numéro du point au format du widget et de Connect : « FR-039986 ».
@@ -123,5 +125,6 @@ export function readRelayPickup(
     id,
     name: parts[0] ?? id,
     cpVille: parts.length > 1 ? parts[parts.length - 1] : '',
+    complet: parts.join(', ') || id,
   }
 }
