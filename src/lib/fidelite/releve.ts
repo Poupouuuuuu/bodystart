@@ -20,6 +20,20 @@ export const ORIGINES: Record<string, string> = {
   correction: 'Correction',
 }
 
+/**
+ * Relevé à l'écran : un bon rendu (commande remboursée, essais compris) ne
+ * compte plus, un gain repris en entier n'a plus de ligne. Affichage seulement :
+ * l'export garde tout, et aucun total en euros ne change.
+ */
+export function relevePourEcran(r: Releve) {
+  return {
+    gains: r.gains.filter((g) => g.gagne_cents !== 0 || g.restant_cents !== 0),
+    // Chaque ligne regroupe des bons de même montant : ce qui reste, divisé par ce montant.
+    bonsUtilises: r.bons.reduce((n, b) => n + (b.bon_cents > 0 ? Math.ceil(b.montant_cents / b.bon_cents) : 0), 0),
+    bonsCents: r.bons.reduce((c, b) => c + b.montant_cents, 0),
+  }
+}
+
 const euros = (cents: number) => (cents / 100).toFixed(2).replace('.', ',')
 
 /** Point-virgule, virgule décimale et marque d'encodage : s'ouvre tel quel dans Excel en français. */

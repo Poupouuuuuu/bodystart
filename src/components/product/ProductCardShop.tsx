@@ -292,7 +292,11 @@ export function ProductCardShop({
 
   return (
     <div ref={carte} className="carte-produit group relative flex flex-col" data-ouvert={ouvert || undefined}>
-      <div className="carte-photo relative aspect-[3/4] overflow-hidden rounded-carte bg-sage md:aspect-[4/5]">
+      <div
+        className="carte-photo relative aspect-[3/4] overflow-hidden rounded-carte bg-sage md:aspect-[4/5]"
+        // Écrit tout de suite, sans attendre un rendu : le clic simulé arrive juste après (globals.css, data-doigt).
+        onPointerEnter={(e) => e.currentTarget.toggleAttribute('data-doigt', e.pointerType !== 'mouse')}
+      >
         {/* Doublon du lien du nom, retiré du clavier et des lecteurs d'écran. */}
         <Link href={href} tabIndex={-1} aria-hidden="true" className="absolute inset-0">
           {source ? (
