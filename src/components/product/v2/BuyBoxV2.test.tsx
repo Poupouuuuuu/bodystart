@@ -295,3 +295,17 @@ describe('carte cadeau', () => {
     expect(fetch).toHaveBeenCalled()
   })
 })
+
+describe('rendu du serveur (route /products/[handle]/v/[variante])', () => {
+  const html = async (varianteDuLien?: string) => {
+    const { renderToString } = await import('react-dom/server')
+    const variants = VARIANTS.map((v, i) => ({ ...v, price: { ...v.price, amount: ['19.9', '29.9', '39.9'][i] } }))
+    return renderToString(createElement(BuyBoxV2, { images: VARIANTS.map((v) => v.image!), variants, title: 'YEAAH EAA', handle: 'yeaah-eaa', varianteDuLien })).replace(/[\u00a0\u202f]/g, ' ')
+  }
+  it('prix de la variante du lien dès le HTML, même épuisée ; lien inconnu : fiche habituelle', async () => {
+    expect(await html('53981934879062')).toContain('39,90 €')
+    expect(await html('53981934879062')).not.toContain('29,90 €')
+    expect(await html('53981934813526')).toContain('19,90 €')
+    expect(await html('99999999999999')).toBe(await html())
+  })
+})

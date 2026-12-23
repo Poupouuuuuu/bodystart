@@ -61,7 +61,10 @@ describe('llms.txt', () => {
     expect(txt).not.toContain('/categories/boosters')
     expect(txt).not.toContain('French Nutrition')
     expect(txt).not.toMatch(/[—–]/)
-    expect(txt).toContain('[Parrainage](https://bodystart-nutrition.fr/parrainage)')
+    expect(txt).toContain('[Parrainage](https://bodystart-nutrition.fr/parrainage): 5 € pour ton filleul et 5 € pour toi')
+    // Ancienne règle du parrainage, finie le 23/12/2026.
+    expect(txt).not.toMatch(/10 € dès 60 €|à vie/)
+    expect(txt).toContain('[Cagnotte](https://bodystart-nutrition.fr/cagnotte): 3 % de chaque achat')
     expect(txt).toContain('[Guide conseil](https://bodystart-nutrition.fr/conseil)')
   })
 
