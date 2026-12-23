@@ -29,7 +29,7 @@ export function organizationJsonLd(site: string) {
     url: site,
     logo: `${site}/assets/logos/logo-v2-carre.png`,
     description:
-      'Boutique de compléments alimentaires et de nutrition sportive à Coignières (78), anciennement BodyFit, avec vente en ligne et Click & Collect.',
+      'Boutique de compléments alimentaires et de nutrition sportive à Coignières (78), anciennement BodyFit, avec vente en ligne, retrait gratuit et immédiat en boutique.',
     email: CONTACT_EMAIL,
     address: address(),
     contactPoint: {
@@ -52,7 +52,7 @@ export function storeJsonLd(site: string, now: Date = new Date()) {
     name: STORE.name,
     alternateName: STORE.alternateName,
     description:
-      'Boutique de compléments alimentaires et de nutrition sportive à Coignières (78) : conseil gratuit en boutique, Click & Collect.',
+      'Boutique de compléments alimentaires et de nutrition sportive à Coignières (78) : conseil gratuit, retrait gratuit et immédiat en boutique.',
     url: `${site}/stores`,
     image: `${site}/assets/logos/logo-v2-og.png`,
     telephone: STORE.phoneE164,

@@ -65,8 +65,8 @@ function faqBoutique(paiement: MoyensPaiement) {
       a: `En boutique\u00a0: carte bancaire (CB, Visa, Mastercard) et espèces. Sur le site\u00a0: ${paiement.texte}.`,
     },
     {
-      q: 'Le Click & Collect est-il vraiment gratuit ?',
-      a: 'Oui, 100 % gratuit. Tu commandes en ligne, tu récupères en boutique sans frais.',
+      q: 'Le retrait en boutique est-il vraiment gratuit ?',
+      a: "Oui, gratuit et immédiat pour les produits en stock, aux heures d'ouverture. Tu commandes en ligne, tu récupères en boutique sans frais.",
     },
   ]
 }
@@ -214,7 +214,7 @@ export default async function StoresPage() {
               </a>
 
               <ul className="flex flex-wrap gap-2 mt-7 pt-6 border-t border-spruce/10">
-                {['Vente sur place', 'Click & Collect', 'Paiement CB'].map((s) => (
+                {['Vente sur place', 'Retrait gratuit et immédiat', 'Paiement CB'].map((s) => (
                   <li
                     key={s}
                     className="inline-flex items-center bg-sage text-spruce text-[12px] font-semibold px-3 py-1.5 rounded-full"
