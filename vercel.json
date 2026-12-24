@@ -4,6 +4,7 @@
   "crons": [
     { "path": "/api/stock-alert/sweep", "schedule": "0 7 * * *" },
     { "path": "/api/jeu/recap", "schedule": "0 6 * * 1" },
-    { "path": "/api/fidelite/quotidien", "schedule": "15 23 * * *" }
+    { "path": "/api/fidelite/quotidien", "schedule": "15 23 * * *" },
+    { "path": "/api/fidelite/veille", "schedule": "30 * * * *" }
   ]
 }

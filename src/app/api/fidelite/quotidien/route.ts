@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server'
 import { acheteursRecents, synchroniserBons, synchroniserDiamant } from '@/lib/fidelite/bons'
 import { jourDeParis } from '@/lib/fidelite/dates'
-import { retirerAnciennesAlertes } from '@/lib/fidelite/anciennes-alertes'
 import { relierAnciens } from '@/lib/fidelite/fiches'
 import { noterAlerte, texteErreur } from '@/lib/fidelite/journal'
 import { anonymiserInactifs, bonsEnRetard, expirerCagnottes, moteurActif, ouvrir, releve } from '@/lib/fidelite/moteur'
@@ -26,8 +25,9 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 //    coordonnées effacées 5 ans après la fin d'un partenariat.
 //
 // Cagnotte fermée : seulement le lien entre les anciens membres et leur fiche
-// Shopify (lib/fidelite/fiches), et le retrait des alertes de commande créées par
-// l'application en juin 2026. Hors production : rien.
+// Shopify (lib/fidelite/fiches). Hors production : rien.
+// Ne supprime jamais d'alerte Shopify : le nettoyage ajouté le 23/12/2026 a retiré
+// les deux seules alertes de vente dont le site accepte la signature.
 //
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 
@@ -48,7 +48,6 @@ export async function GET(req: Request) {
     noterAlerte('anciens', { resultat: texteErreur(err) })
     return null
   })
-  await retirerAnciennesAlertes().catch((err) => console.error('[fidelite/quotidien] anciennes alertes :', err))
   if (anciens) noterAlerte('anciens', { resultat: `${anciens.vus} vus, ${anciens.relies} reliés, ${anciens.fini ? 'fini' : 'à suivre'}` })
   if (!moteurActif()) return NextResponse.json({ ok: true, actif: false, anciens })
 
