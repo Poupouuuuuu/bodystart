@@ -152,7 +152,7 @@ export const eaaOuBcaaLequelPrendre: BlogArticle = {
       "blocks": [
         {
           "type": "p",
-          "text": "Côté EAA, on a deux références. Côté BCAA, tu trouves plusieurs formules aromatisées dans le rayon [acides aminés](/categories/acides-amines)."
+          "text": "Côté BCAA, tu trouves plusieurs formules aromatisées dans le rayon [acides aminés](/categories/acides-amines). Côté EAA, en rayon en ce moment :"
         },
         {
           "type": "list",
