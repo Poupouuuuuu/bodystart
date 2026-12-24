@@ -4,8 +4,9 @@ import { ventesManquantes } from '@/lib/fidelite/veille'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 
-// GET /api/fidelite/veille : cron Vercel, 4 fois par jour (vercel.json). Dit dans
-// un métachamp boutique si des ventes ne sont jamais arrivées (lib/fidelite/veille).
+// GET /api/fidelite/veille : cron Vercel, toutes les heures (vercel.json). Recrée
+// les deux alertes de vente si elles manquent (lib/fidelite/alertes-vente), puis dit
+// dans un métachamp boutique si des ventes ne sont jamais arrivées (lib/fidelite/veille).
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 
 export const dynamic = 'force-dynamic'
@@ -18,9 +19,9 @@ export async function GET(req: Request) {
   }
   if (!moteurActif()) return NextResponse.json({ ok: true, actif: false })
   try {
-    const { etat, verifiees, manquantes } = await ventesManquantes(getLoyaltyAdminClient())
-    if (manquantes.length > 0) console.error('[fidelite/veille]', etat, manquantes.map((v) => v.vente).join(' '))
-    return NextResponse.json({ ok: true, etat, verifiees, manquantes: manquantes.length })
+    const { etat, alertes, verifiees, manquantes } = await ventesManquantes(getLoyaltyAdminClient())
+    if (etat !== 'ok') console.error('[fidelite/veille]', etat, alertes, manquantes.map((v) => v.vente).join(' '))
+    return NextResponse.json({ ok: true, etat, alertes, verifiees, manquantes: manquantes.length })
   } catch (err) {
     console.error('[fidelite/veille]', err)
     return NextResponse.json({ error: 'failed' }, { status: 500 })

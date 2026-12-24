@@ -26,8 +26,8 @@ import { isAuthorizedCron } from '@/lib/stock-alerts/core'
 //
 // Cagnotte fermée : seulement le lien entre les anciens membres et leur fiche
 // Shopify (lib/fidelite/fiches). Hors production : rien.
-// Ne supprime jamais d'alerte Shopify : le nettoyage ajouté le 23/12/2026 a tourné
-// la nuit où les bonnes alertes de vente ont disparu.
+// Ne supprime jamais d'alerte Shopify : le nettoyage ajouté le 23/12/2026 a retiré
+// les deux seules alertes de vente dont le site accepte la signature.
 //
 // Auth : « Authorization: Bearer <CRON_SECRET> », refus sans secret (fail closed).
 

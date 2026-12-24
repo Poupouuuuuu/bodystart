@@ -1,6 +1,7 @@
 // Ventes que le site n'a jamais reçues (Gestion, 24/12/2026). Une alerte Shopify
 // qui disparaît ne laisse aucune trace : ce matin-là, la cagnotte ne créditait plus
-// rien et personne ne le voyait. Quatre fois par jour, les ventes payées depuis
+// rien et personne ne le voyait. Toutes les heures, les deux alertes de vente sont
+// recréées si elles manquent (alertes-vente.ts), puis les ventes payées depuis
 // deux jours sont comparées à celles que la cagnotte connaît.
 //
 // Résultat dans `bodystart.cagnotte_ventes_manquantes` (json, invisible de l'API
@@ -9,6 +10,7 @@
 // à la rattraper (commande-payee.ts).
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
+import { assurerAlertesVente, type EtatAlertes } from './alertes-vente'
 import { OUVERTE_LE } from './ouverture'
 
 const HEURE = 3600e3
@@ -42,11 +44,14 @@ export interface Veille {
   le: string
   /** « ok », ou la phrase à lire. */
   etat: string
+  alertes: EtatAlertes | string
   verifiees: number
   manquantes: { vente: string; heure: string; client: boolean }[]
 }
 
 export async function ventesManquantes(client: SupabaseClient, maintenant = new Date()): Promise<Veille> {
+  const alertes = await assurerAlertesVente().catch((err) => `impossible : ${err instanceof Error ? err.message.slice(0, 200) : 'erreur'}`)
+  const etats = typeof alertes === 'string' ? [alertes] : [alertes.paiement, alertes.maj]
   const depuis = new Date(Math.max(maintenant.getTime() - FENETRE_MS, Date.parse(OUVERTE_LE)))
   const { shop, orders } = await shopifyAdminFetch<{ shop: { id: string }; orders: { nodes: Vente[] } }>(VENTES, {
     q: `created_at:>='${depuis.toISOString()}'`,
@@ -67,10 +72,12 @@ export async function ventesManquantes(client: SupabaseClient, maintenant = new 
     .map((v) => ({ vente: v.name, heure: v.processedAt, client: v.customer !== null }))
   const veille: Veille = {
     le: maintenant.toISOString(),
-    etat:
-      manquantes.length === 0
-        ? 'ok'
-        : `ALERTE : ${manquantes.length} vente(s) jamais reçue(s) par la cagnotte. Vérifier Paramètres > Notifications > Webhooks dans Shopify et prévenir Gestion.`,
+    etat: etats.some((e) => e.startsWith('impossible'))
+      ? 'ALERTE : les alertes de vente de Shopify ne peuvent pas être contrôlées ou recréées. Prévenir Gestion.'
+      : manquantes.length > 0
+        ? `ALERTE : ${manquantes.length} vente(s) jamais reçue(s) par la cagnotte. Prévenir Gestion, puis ajouter une note à la commande dans Shopify pour la rattraper.`
+        : 'ok',
+    alertes,
     verifiees: ventes.length,
     manquantes,
   }
