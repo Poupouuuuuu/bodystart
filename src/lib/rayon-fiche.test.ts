@@ -52,6 +52,9 @@ describe('guidesDeFiche', () => {
     expect(guidesDeFiche({ productType: 'Protéines', tags: ['clear-whey', 'isolate', 'whey'] })).toEqual(['clear-whey-c-est-quoi', 'whey-ou-isolate-quelle-difference'])
     expect(guidesDeFiche({ productType: 'Brûleur', tags: ['carnitine'] })[0]).toBe('l-carnitine-liquide-ou-gelules')
     expect(guidesDeFiche({ productType: 'Pack', title: 'Pack Sèche parfaite - Iso Blend, L-Carnitine et CLA', tags: ['pack'] })[0]).toBe('l-carnitine-liquide-ou-gelules')
+    expect(guidesDeFiche({ productType: 'Pack', title: 'Pack Débutant - Whey + Créatine', tags: ['pack'] })[0]).toBe('complements-debutant-musculation')
+    expect(guidesDeFiche({ productType: 'Pack', title: 'Pack Petit-déjeuner protéiné', tags: ['pack'] })[0]).toBe('combien-de-proteines-par-jour')
+    expect(guidesDeFiche({ productType: 'Pack', title: 'Pack Articulations - Collagène + Oméga 3', tags: ['pack'] })).toEqual(['collagene-bienfaits-comment-choisir'])
     expect(guidesDeFiche({ productType: 'Protéines', tags: ['caseine', 'isolate', 'mix', 'whey'] })).toEqual([
       'quelle-whey-choisir-debutant',
       'combien-de-proteines-par-jour',

@@ -60,8 +60,11 @@ export const GUIDES_PAR_ETIQUETTE: { types: string[]; etiquettes: string[]; titr
   { types: ['proteines'], etiquettes: ['isolate'], guides: ['whey-ou-isolate-quelle-difference', 'quand-prendre-sa-whey'] },
   { types: ['proteines'], etiquettes: ['whey'], guides: ['quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'] },
   { types: ['bruleur'], etiquettes: ['carnitine', 'l-carnitine'], guides: ['l-carnitine-liquide-ou-gelules', 'comment-faire-une-seche'] },
-  // Seul pack avec un guide : le Pack Sèche parfaite, qui contient de la carnitine.
+  // Packs : le guide qui parle de leur contenu, reconnu par le titre.
   { types: ['pack'], etiquettes: [], titre: /carnitine/i, guides: ['l-carnitine-liquide-ou-gelules', 'comment-faire-une-seche'] },
+  { types: ['pack'], etiquettes: [], titre: /d[ée]butant/i, guides: ['complements-debutant-musculation', 'quelle-whey-choisir-debutant'] },
+  { types: ['pack'], etiquettes: [], titre: /petit[- ]d[ée]j/i, guides: ['combien-de-proteines-par-jour', 'creme-de-riz-musculation'] },
+  { types: ['pack'], etiquettes: [], titre: /collag[èe]ne/i, guides: ['collagene-bienfaits-comment-choisir'] },
   { types: ['glucides'], etiquettes: ['creme-de-riz'], titre: /cr[eè]me de riz|cream of rice/i, guides: ['creme-de-riz-musculation', 'prise-de-masse-complements-et-organisation'] },
   { types: ['acides amines'], etiquettes: ['eaa', 'bcaa'], guides: ['eaa-ou-bcaa-lequel-prendre'] },
   { types: ['acides amines'], etiquettes: ['citrulline', 'arginine', 'beta-alanine', 'pump'], guides: ['pre-workout-avec-ou-sans-cafeine'] },

@@ -9,7 +9,7 @@ import PolicyBlocks from '@/components/legal/PolicyBlocks'
 export const metadata: Metadata = buildPageMetadata({
   path: '/mentions-legales',
   title: 'Mentions légales',
-  description: 'Mentions légales du site BodyStart.',
+  description: 'Mentions légales de bodystart-nutrition.fr : éditeur du site, hébergement, propriété intellectuelle et droit applicable.',
 })
 
 // Texte lu dans Shopify (« Mentions légales »), source unique : on le modifie
