@@ -91,6 +91,7 @@ npm run lint      # ESLint
   - `npm run lint -- --max-warnings=0` (même seuil que la CI)
   - `npm test`
 - Si l'une échoue : on corrige ou on s'arrête, pas de push.
+- **Rythme d'envoi (Gestion, 24/12/2026)** : ce jour-là, Vercel a mis le site hors ligne, limites de l'offre gratuite dépassées (197 constructions en 3 jours, 506 000 écritures de cache pour 200 000 permises). Depuis : 2 mises en ligne par jour au plus, corrections groupées ; 3 aperçus par jour au plus ; aucun envoi pour une note ou un commentaire seuls ; captures et essais en local. Le projet est dans l'équipe Vercel Pro de Nexus : ne jamais activer « Pause production deployments » dans les budgets.
 - Cette autorisation ne couvre pas `git push --force` ni la réécriture d'un historique déjà poussé : pour ça, on demande toujours.
 
 ## Variables d'environnement requises
