@@ -19,7 +19,7 @@ describe('cagnotte dans le panier', () => {
   it('visiteur : dit quoi faire avant de payer, sans promettre un gain automatique', () => {
     m.cart = panier(false)
     render(<CagnotteCartWidget />)
-    expect(texte()).toBe('Pour gagner 3 % sur cet achat, connecte-toi et active ta cagnotte avant de payer.')
+    expect(texte()).toBe('Connecte-toi pour gagner 3 % sur cet achat. Tu peux aussi le faire après, dans les 30 jours.')
     expect(screen.getByRole('link').getAttribute('href')).toBe('/login?redirect=/account')
   })
 
