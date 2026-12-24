@@ -30,7 +30,7 @@ describe('pages de marque', () => {
   })
   it('ShadoWhey Isolate : la rupture est dite seulement à stock zéro', () => {
     const h = 'shadowhey-isolate-whey-isolate-2-kg'
-    const a = PAGES_MARQUES[0].faq.find((f) => f.q.includes('Isolate'))!.a
+    const a = PAGES_MARQUES.find((m) => m.slug === 'dy-nutrition')!.faq.find((f) => f.q.includes('Isolate'))!.a
     expect(texteSelonStock(a, { [h]: { formats: [] } })).toMatch(/en rupture : laisse ton e-mail .* on te prévient si elle revient\.$/)
     const autres: EtatProduit[] = [{ formats: [{ grammes: 2000, prix: 84.9 }] }, 'inconnu', 'absent']
     for (const e of autres) expect(texteSelonStock(a, { [h]: e })).toMatch(/sur chaque fiche\.$/)

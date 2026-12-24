@@ -21,12 +21,14 @@ import { multivitaminesUtileCommentChoisir } from './multivitamines-utile-commen
 import { commentFaireUneSeche } from './comment-faire-une-seche'
 import { wheyFrancaiseLaquelleChoisir } from './whey-francaise-laquelle-choisir'
 import { clearWheyCEstQuoi } from './clear-whey-c-est-quoi'
+import { wheyNativeCEstQuoi } from './whey-native-c-est-quoi'
 import { lCarnitineLiquideOuGelules } from './l-carnitine-liquide-ou-gelules'
 import { cremeDeRizMusculation } from './creme-de-riz-musculation'
 import { nutritionSportiveMaurepasOuAcheter } from './nutrition-sportive-maurepas-ou-acheter'
 
 /** Tous les articles publiés (l'ordre d'affichage est géré par date). */
 export const BLOG_ARTICLES: BlogArticle[] = [
+  wheyNativeCEstQuoi,
   clearWheyCEstQuoi,
   lCarnitineLiquideOuGelules,
   cremeDeRizMusculation,
