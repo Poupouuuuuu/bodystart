@@ -10,7 +10,7 @@ export const eaaOuBcaaLequelPrendre: BlogArticle = {
   "metaDescription": "EAA ou BCAA ? Les EAA contiennent les 9 acides aminés essentiels, les BCAA 3 d'entre eux. Pour qui, quelle dose, lequel choisir : on t'explique.",
   "excerpt": "Les EAA contiennent les 9 acides aminés essentiels, dont les 3 BCAA (leucine, isoleucine, valine) : si tu dois en choisir un, ce sont les EAA, le produit le plus complet des deux. Les BCAA restent une boisson d'entraînement appréciée, et si ton apport en protéines est déjà suffisant, aucun des deux n'est indispensable.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-10-15",
+  "dateModified": "2026-12-24",
   "sections": [
     {
       "h2": "EAA ou BCAA : lequel prendre au final ?",
@@ -152,14 +152,13 @@ export const eaaOuBcaaLequelPrendre: BlogArticle = {
       "blocks": [
         {
           "type": "p",
-          "text": "Côté EAA, on a trois références qui couvrent tous les goûts. Côté BCAA, tu trouves plusieurs formules aromatisées dans le rayon [acides aminés](/categories/acides-amines)."
+          "text": "Côté EAA, on a deux références. Côté BCAA, tu trouves plusieurs formules aromatisées dans le rayon [acides aminés](/categories/acides-amines)."
         },
         {
           "type": "list",
           "items": [
-            "[HIT EAA DY Nutrition](/products/hit-eaa) à {{prix:hit-eaa|26,90 €}} : l'option d'entrée pour des EAA complets au quotidien.",
-            "[YEAAH EAA Dedicated](/products/yeaah-eaa) à {{prix:yeaah-eaa|29,90 €}} : un format très apprécié pour son goût.",
-            "[EAA Caretaker GLOW Zoomad](/products/zoomad-caretaker-glow) à {{prix:zoomad-caretaker-glow|29,90 €}} : 5,8 g d'EAA (les 9 essentiels) et 2,4 g de glutamine par dose."
+            "[HIT EAA DY Nutrition](/products/hit-eaa) : l'option d'entrée pour des EAA complets au quotidien.",
+            "[YEAAH EAA Dedicated](/products/yeaah-eaa) : un format très apprécié pour son goût."
           ]
         },
         {

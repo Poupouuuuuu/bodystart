@@ -26,7 +26,7 @@ import {
   withLivePrices,
 } from './blog-prices'
 
-const EUR = (s: string) => new RegExp(`^${s.replace(' ', '\\s')}$`) // espace insécable fine de fr-FR
+const EUR = (s: string) => new RegExp(`^${s.replaceAll(' ', '\\s')}$`) // espace insécable fine de fr-FR
 
 describe('collectPriceHandles', () => {
   it('trouve les handles dans les textes, listes, tableaux et FAQ, sans doublon', () => {
@@ -59,11 +59,17 @@ describe('resolvePriceTokens', () => {
 })
 
 describe('productMinPrice', () => {
-  it('prix minimum des variantes, formaté en euros', () => {
+  it('plusieurs prix : le plus bas, avec « dès »', () => {
     const p = productMinPrice({
       variants: { nodes: [{ price: { amount: '84.9', currencyCode: 'EUR' } }, { price: { amount: '21.9', currencyCode: 'EUR' } }] },
     })
-    expect(p).toMatch(EUR('21,90 €'))
+    expect(p).toMatch(EUR('dès 21,90 €'))
+  })
+  it('format épuisé ignoré ; un seul prix : sans « dès » ; tout épuisé : le plus bas quand même', () => {
+    const v = (amount: string, availableForSale: boolean) => ({ price: { amount, currencyCode: 'EUR' }, availableForSale })
+    expect(productMinPrice({ variants: { nodes: [v('23.9', false), v('44.9', true), v('44.9', true)] } })).toMatch(EUR('44,90 €'))
+    expect(productMinPrice({ variants: { nodes: [v('23.9', false), v('44.9', true), v('89.9', true)] } })).toMatch(EUR('dès 44,90 €'))
+    expect(productMinPrice({ variants: { nodes: [v('44.9', false), v('23.9', false)] } })).toMatch(EUR('dès 23,90 €'))
   })
   it('repli sur priceRange, null si rien', () => {
     expect(productMinPrice({ priceRange: { minVariantPrice: { amount: '9.9', currencyCode: 'EUR' } } })).toMatch(EUR('9,90 €'))
@@ -76,14 +82,14 @@ describe('fetchPriceMap et withLivePrices (Shopify simulé)', () => {
   it('produit trouvé : prix du moment ; absent ou en erreur : pas d’entrée', async () => {
     const map = await fetchPriceMap(['whey-native-protimuscle', 'inconnu', 'shopify-en-panne'])
     expect(Object.keys(map)).toEqual(['whey-native-protimuscle'])
-    expect(map['whey-native-protimuscle']).toMatch(EUR('21,90 €'))
+    expect(map['whey-native-protimuscle']).toMatch(EUR('dès 21,90 €'))
   })
   it('article résolu : prix vivant pour le produit trouvé, repli pour les autres, jamais d’exception', async () => {
     const article = {
       sections: [{ h2: 'A', blocks: [{ type: 'p', text: '{{prix:whey-native-protimuscle|19,95 €}} / {{prix:inconnu|5,00 €}} / {{prix:shopify-en-panne|7,00 €}}' }] }],
     }
     const out = await withLivePrices(article)
-    expect(out.sections[0].blocks[0].text).toMatch(/^21,90\s€ \/ 5,00 € \/ 7,00 €$/)
+    expect(out.sections[0].blocks[0].text).toMatch(/^dès 21,90\s€ \/ 5,00 € \/ 7,00 €$/)
   })
   it('sans jeton : renvoie la même valeur, sans appel réseau', async () => {
     const value = { text: 'aucun prix' }
