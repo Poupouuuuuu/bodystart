@@ -92,6 +92,8 @@ interface BuyBoxV2Props {
    * stock en boutique (il n'est pas suivi : la fiche disait « Indisponible »).
    */
   carteCadeau?: boolean
+  /** Produit arrêté (lib/produit-arrete) : plus rien en stock, il ne revient pas. */
+  arrete?: boolean
   /** Prix au kilo et à la dose, par variante (gid). */
   mesures?: Record<string, MesuresVariante>
   /** Numéro de la variante du lien (?variant=), connu du serveur sur la route /v/. */
@@ -136,6 +138,7 @@ export default function BuyBoxV2({
   altImages,
   cadeauFiche = null,
   carteCadeau = false,
+  arrete = false,
   mesures = {},
   varianteDuLien,
   children,
@@ -370,6 +373,8 @@ export default function BuyBoxV2({
 
   // Disponibilité en ligne de la variante sélectionnée (achat e-commerce).
   const selectedUnavailable = !selectedVariant?.availableForSale
+  // S'il reste une seule option en stock, la fiche se vend normalement.
+  const termine = arrete && variants.every((v) => !v.availableForSale)
   // Choix rappelé dans la barre fixe (parfum, format, formule d'un pack).
   const choixVariante = libelleVariante(selectedVariant, variants)
   // Épuisé dans ce parfum, mais pas dans un autre ? Pas dans ce format ?
@@ -519,16 +524,18 @@ export default function BuyBoxV2({
             {selectedUnavailable && (
               <div className="mt-6 rounded-carte border border-contour p-4">
                 <p className="font-[650]">
-                  {parfumVide && hasOtherAvailableVariant
-                    ? 'Momentanément épuisé dans ce parfum.'
-                    : 'Ce produit est momentanément épuisé.'}
+                  {termine
+                    ? 'Ce produit ne sera pas réapprovisionné.'
+                    : parfumVide && hasOtherAvailableVariant
+                      ? 'Momentanément épuisé dans ce parfum.'
+                      : 'Ce produit est momentanément épuisé.'}
                 </p>
                 {hasOtherAvailableVariant && (
                   <p className="mt-0.5 text-[15px] text-ink-mute">
                     {parfumVide ? 'Les autres parfums sont juste au-dessus.' : 'Une autre option est disponible juste au-dessus.'}
                   </p>
                 )}
-                <StockAlertForm key={selectedVariant.id} variantId={selectedVariant.id} />
+                {!termine && <StockAlertForm key={selectedVariant.id} variantId={selectedVariant.id} />}
               </div>
             )}
 

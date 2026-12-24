@@ -14,12 +14,12 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
     "Un gainer, c'est une poudre de protéines et de glucides qui apporte 600 à 1 100 kcal par dose. Il sert à une seule chose : t'aider à manger assez quand tu n'y arrives pas avec tes repas.",
   excerptSuite: "Si tu prends du gras facilement, il ne t'est pas utile : une whey suffit.",
   datePublished: '2026-07-17',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: "Un gainer, c'est quoi ?",
       blocks: [
-        { type: 'p', text: "C'est un shaker de calories. Les gainers qu'on vend contiennent 2 à 3,5 fois plus de glucides que de protéines :" },
+        { type: 'p', text: "C'est un shaker de calories. Les gainers qu'on vend contiennent 2 à 3,6 fois plus de glucides que de protéines :" },
         {
           type: 'table',
           serre: true,
@@ -27,7 +27,7 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
           rows: [
             ['Metabolic Mass, DY Nutrition', '150 g', '592 kcal', '42 g', '99 g (7,5 g)'],
             ['Game Changer Mass, DY Nutrition', '150 g', '599 kcal', '48 g', '96 g (9,9 g)'],
-            ['Mutant Mass, Mutant', '280 g', '1 100 kcal', '56 g', '192 g (18 g)'],
+            ['Mutant Mass, Mutant', '280 g', '1 100 kcal', '56 g', '204 g (18 g)'],
           ],
         },
         { type: 'note', text: 'Valeurs des étiquettes des fabricants (Metabolic Mass : saveur Chocolat ; Game Changer : tableau générique ; Mutant Mass : pour 280 g).' },

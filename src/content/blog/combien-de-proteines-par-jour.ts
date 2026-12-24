@@ -124,7 +124,7 @@ export const combienDeProteinesParJour: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Concrètement, elle devient utile quand ta cible monte à 120-150 g par jour ou plus : enchaîner poulet, œufs et poisson à chaque repas, tout le monde n'y arrive pas. Une whey concentrée comme la [Whey Native Protimuscle de Nutrimuscle](/products/whey-native-protimuscle) couvre ce besoin au quotidien. Si tu digères mal le lactose ou que tu veux plus de protéines par dose, regarde du côté des isolates comme l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey) : en catégorie, une isolate affiche généralement 90 % de protéines ou plus, contre environ 80 % pour une whey classique."
+          "text": "Concrètement, elle devient utile quand ta cible monte à 120-150 g par jour ou plus : enchaîner poulet, œufs et poisson à chaque repas, tout le monde n'y arrive pas. Une protéine comme la [Whey Native Protimuscle de Nutrimuscle](/products/whey-native-protimuscle) couvre ce besoin au quotidien. Si tu digères mal le lactose ou que tu veux plus de protéines par dose, regarde [nos isolates](/categories/whey-isolate), ou l'[Iso Zero 100 % Whey d'Eric Favre](/products/iso-zero-100-whey), composée surtout d'isolat : une isolate aromatisée affiche environ 80 à 90 % de protéines, contre 70 à 80 % pour une whey concentrée."
         },
         {
           "type": "p",
