@@ -51,6 +51,8 @@ export type EntreeAchat = {
   codeParrain?: string | null
   /** Codes de réduction de la commande : le filleul qui a eu les 10 € de l'ancien code BS- ne touche pas les 5 €. */
   codesRemise?: string[]
+  /** Commande payée avant l'activation : 3 € de bienvenue, jamais les 5 € du parrainage (CGV 13.4). */
+  sansParrainage?: boolean
 }
 
 export type ResultatAchat =
@@ -78,8 +80,8 @@ export async function crediterAchat(client: SupabaseClient, e: EntreeAchat): Pro
     p_eligible_cents: Math.max(0, Math.round(e.baseCents)),
     p_rate_bp: tauxBp,
     p_purchased_at: e.le.toISOString(),
-    p_referred_by_code_used: e.codeParrain?.trim().toUpperCase() || null,
-    p_referral_bonus_cents: CAGNOTTE.parrainageCents,
+    p_referred_by_code_used: e.sansParrainage ? null : e.codeParrain?.trim().toUpperCase() || null,
+    p_referral_bonus_cents: e.sansParrainage ? 0 : CAGNOTTE.parrainageCents,
     p_discount_codes: (e.codesRemise ?? []).map((c) => c.trim().toUpperCase()).filter(Boolean),
     p_welcome_cents: CAGNOTTE.bienvenueCents,
     p_referral_min_cents: CAGNOTTE.parrainageDesCents,

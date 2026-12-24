@@ -18,6 +18,7 @@ import { normalizeToE164 } from '@/lib/loyalty/phone'
 import { isValidReferralCode } from '@/lib/loyalty/calculate'
 import { numeroAutorise } from '@/lib/loyalty/limite-numero'
 import { ecrireTelephone } from '@/lib/fidelite/bons'
+import { rattraperSansBloquer } from '@/lib/fidelite/avant-activation'
 import { adherer } from '@/lib/fidelite/moteur'
 import { cagnotteDeLaFiche, ficheParTelephone } from '@/lib/fidelite/fiches'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
@@ -111,10 +112,13 @@ export async function POST(req: NextRequest) {
     // le filleul qui tape le code d'un parrain inscrit en ligne aurait un
     // « code invalide » au checkout.
     // Nouvelle cagnotte : le code parrain n'est plus une remise de 10 €.
+    let commandesAjoutees = 0
     if (CAGNOTTE_OUVERTE) {
       await adherer(admin, result.id, 'site')
       // Le numéro sur la fiche Shopify : la caisse retrouve ce compte en le tapant.
       await ecrireTelephone(session.shopify.id, e164)
+      // Commandes du site des 30 derniers jours, payées avant ce compte cagnotte.
+      commandesAjoutees = await rattraperSansBloquer(admin, session.shopify.id, result.id)
     }
     else await ensureReferralCodeShopify(admin, result.id, result.referralCode, result.email)
 
@@ -125,6 +129,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       ok: true,
+      commandesAjoutees,
       customer: {
         id: result.id,
         referralCode: result.referralCode,

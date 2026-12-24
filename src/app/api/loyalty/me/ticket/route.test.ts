@@ -1,7 +1,7 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ session: vi.fn(), limite: vi.fn(), cagnotte: vi.fn(), shopify: vi.fn(), adherer: vi.fn(), bons: vi.fn(), diamant: vi.fn(), ecrit: vi.fn(), erreur: null as object | null, ouverte: true }))
+const m = vi.hoisted(() => ({ session: vi.fn(), limite: vi.fn(), cagnotte: vi.fn(), shopify: vi.fn(), adherer: vi.fn(), bons: vi.fn(), diamant: vi.fn(), ecrit: vi.fn(), recentes: vi.fn(), erreur: null as object | null, ouverte: true }))
 vi.mock('@/lib/fidelite/ouverture', () => ({
   get CAGNOTTE_OUVERTE() {
     return m.ouverte
@@ -12,6 +12,7 @@ vi.mock('@/lib/loyalty/limite-numero', () => ({ numeroAutorise: m.limite }))
 vi.mock('@/lib/fidelite/fiches', () => ({ cagnotteParTelephone: m.cagnotte }))
 vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: m.shopify }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: m.adherer }))
+vi.mock('@/lib/fidelite/avant-activation', () => ({ rattraperSansBloquer: m.recentes }))
 vi.mock('@/lib/fidelite/bons', () => ({ synchroniserBons: m.bons, synchroniserDiamant: m.diamant }))
 vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ({ from: () => ({ update: (o: object) => ({ eq: async () => (m.ecrit(o), { error: m.erreur }) }) }) }) }))
 import { POST } from './route'
@@ -26,7 +27,8 @@ const envoyer = async (o: object = {}) => {
 }
 
 beforeEach(() => {
-  for (const f of [m.session, m.limite, m.cagnotte, m.shopify, m.adherer, m.bons, m.diamant, m.ecrit]) f.mockReset()
+  for (const f of [m.session, m.limite, m.cagnotte, m.shopify, m.adherer, m.bons, m.diamant, m.ecrit, m.recentes]) f.mockReset()
+  m.recentes.mockResolvedValue(0)
   Object.assign(m, { erreur: null, ouverte: true })
   m.session.mockResolvedValue({ state: 'not_enrolled', shopify: { id: LIGNE, email: 'a@exemple.fr', firstName: 'Ana' } })
   m.limite.mockResolvedValue(true)
@@ -37,7 +39,9 @@ beforeEach(() => {
 
 describe('retrouver sa cagnotte avec un ticket', () => {
   it('ticket et montant justes : les deux fiches comptent, les bons s’ouvrent sur les deux', async () => {
-    expect(await envoyer()).toEqual([200, { ok: true }])
+    m.recentes.mockResolvedValue(2)
+    expect(await envoyer()).toEqual([200, { ok: true, commandesAjoutees: 2 }])
+    expect(m.recentes).toHaveBeenCalledWith(expect.anything(), LIGNE, 'c')
     expect(m.ecrit).toHaveBeenCalledWith({ shopify_customer_id: LIGNE, shopify_caisse_id: CAISSE, email: 'a@exemple.fr', first_name: 'Ana', phone: '+33639980001', bon_max_cents: -1 })
     expect(m.bons).toHaveBeenCalledWith(expect.anything(), ['c'])
     expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'c', 'site')

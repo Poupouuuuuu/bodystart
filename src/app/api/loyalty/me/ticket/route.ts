@@ -8,6 +8,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 import { estApercu, refusApercu } from '@/lib/apercu'
+import { rattraperSansBloquer } from '@/lib/fidelite/avant-activation'
 import { synchroniserBons, synchroniserDiamant } from '@/lib/fidelite/bons'
 import { cagnotteParTelephone } from '@/lib/fidelite/fiches'
 import { adherer } from '@/lib/fidelite/moteur'
@@ -87,7 +88,8 @@ export async function POST(req: NextRequest) {
     await adherer(admin, cagnotte.id, 'site')
     await synchroniserBons(admin, [cagnotte.id])
     await synchroniserDiamant(admin, [cagnotte.id])
-    return reponse({ ok: true })
+    // Commandes du site des 30 derniers jours, passées avant de relier ce compte.
+    return reponse({ ok: true, commandesAjoutees: await rattraperSansBloquer(admin, session.shopify.id, cagnotte.id) })
   } catch (err) {
     console.error('[me/ticket]', err)
     return reponse({ error: 'indisponible' }, 500)
