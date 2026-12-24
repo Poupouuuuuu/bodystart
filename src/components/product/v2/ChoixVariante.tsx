@@ -5,7 +5,8 @@
  * 22/12/2026, communes avec la carte : lib/choix-carte).
  *
  * - Parfum : carré de couleur + nom, toujours écrit. Un parfum épuisé est barré
- *   mais reste cliquable : c'est là qu'on demande l'alerte de retour.
+ *   mais reste cliquable : c'est là qu'on demande l'alerte de retour, et une
+ *   ligne le dit (0 inscription du 15/10 au 24/12/2026 : rien ne l'indiquait).
  * - Format : son prix ; « Dispo en Chocolat » si ce parfum ne l'a plus (l'appui
  *   change de parfum) ; « Épuisé » seulement si aucun parfum ne l'a.
  * - Survol d'un format à la souris : sa photo (onSurvol).
@@ -88,6 +89,12 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
                 )
               })}
             </div>
+          )}
+          {/* Le parfum choisi est épuisé : le formulaire est déjà affiché dessous. */}
+          {parfums.some((_, p) => !parfumEnStock(choix, p)) && parfumEnStock(choix, parfum) && (
+            <p className="mt-2.5 text-[14px] leading-snug text-ink-mute">
+              Parfum épuisé&nbsp;? Choisis-le, on te prévient s&apos;il revient.
+            </p>
           )}
         </div>
       )}
