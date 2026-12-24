@@ -93,7 +93,7 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
           {/* Le parfum choisi est épuisé : le formulaire est déjà affiché dessous. */}
           {parfums.some((_, p) => !parfumEnStock(choix, p)) && parfumEnStock(choix, parfum) && (
             <p className="mt-2.5 text-[14px] leading-snug text-ink-mute">
-              Parfum épuisé&nbsp;? Choisis-le, on te prévient.
+              Parfum épuisé&nbsp;? Choisis-le, on te prévient s&apos;il revient.
             </p>
           )}
         </div>

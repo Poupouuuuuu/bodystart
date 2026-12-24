@@ -67,7 +67,7 @@ export default function StockAlertForm({ variantId }: StockAlertFormProps) {
   return (
     <form onSubmit={handleSubmit} className="mt-3" noValidate>
       <label htmlFor={`stock-alert-${variantId}`} className="mb-2 block text-[14px] text-ink-mute">
-        Laisse ton email, on te prévient dès qu&apos;il revient.
+        Laisse ton email, on te prévient s&apos;il revient.
       </label>
       <div className="flex flex-wrap gap-2">
         <input
