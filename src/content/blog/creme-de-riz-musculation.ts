@@ -28,7 +28,7 @@ export const cremeDeRizMusculation: BlogArticle = {
           headers: ['Crème de riz', 'Calories', 'Glucides (dont sucres)', 'Protéines', 'Lipides', 'Fibres', 'Sel'],
           rows: [
             ['Nutrimuscle, neutre (riz complet)', '364 kcal', '73,3 g (0,31 g)', '7,9 g', '3,5 g', '3,8 g', 'non indiqué'],
-            ['Trained by JP, Chocolate Fudge', '340 kcal', '76,9 g (0,2 g)', '6,7 g', '0,6 g', 'non indiqué', '1,22 g'],
+            ['Trained by JP, Chocolate Fudge', '342 kcal', '76 g (0,2 g)', '7,2 g', '0,8 g', 'non indiqué', '0,52 g'],
             ['PER4M, White Chocolate Hazelnut', '345 kcal', '77 g (0,2 g)', '6,6 g', '1,0 g', '1,6 g', '0 g'],
           ],
         },
@@ -37,7 +37,7 @@ export const cremeDeRizMusculation: BlogArticle = {
           type: 'list',
           items: [
             "**Nutrimuscle** est faite de **riz complet** : c'est celle qui a le plus de fibres (3,8 g pour 100 g).",
-            '**Trained by JP** est salée : 0,3 g de sel par mesure de 25 g.',
+            '**Trained by JP** contient un peu de sel : 0,13 g par mesure de 25 g.',
             "**PER4M** n'a pas de sel et vient en saveurs gourmandes.",
           ],
         },
@@ -68,7 +68,7 @@ export const cremeDeRizMusculation: BlogArticle = {
           pour: 30,
           produits: [
             { handle: 'creme-de-riz-bio', nom: 'Nutrimuscle', format: '1,7 kg', portion: '40 g', doses: { nombre: 42 }, apport: 29.3 },
-            { handle: 'cream-of-rice-creme-de-riz-2-kg', nom: 'Trained by JP', format: '2 kg', portion: '25 g', doses: { nombre: 80 }, apport: 19.3 },
+            { handle: 'cream-of-rice-creme-de-riz-2-kg', nom: 'Trained by JP', format: '2 kg', portion: '25 g', doses: { nombre: 80 }, apport: 19 },
             { handle: 'cream-of-rice-per4m-creme-de-riz-2-kg', nom: 'PER4M', format: '2 kg', portion: '30 g', doses: { nombre: 66 }, apport: 23 },
           ],
         },
@@ -79,7 +79,7 @@ export const cremeDeRizMusculation: BlogArticle = {
           items: [
             '**Tu veux du riz complet, ou une version neutre pour cuisiner** : Nutrimuscle.',
             '{{moinscher:riz:reference:cream-of-rice-creme-de-riz-2-kg,cream-of-rice-per4m-creme-de-riz-2-kg}}**Tu veux le prix le plus bas pour tes glucides** : Trained by JP ou PER4M (voir la dernière colonne du tableau).{{fin}}',
-            '**Tu surveilles ton sel** : évite la Trained by JP (1,22 g pour 100 g), prends la PER4M (0 g) ou la Nutrimuscle.',
+            '**Tu surveilles ton sel** : la PER4M n\'en a pas (0 g), la Trained by JP en a 0,52 g pour 100 g.',
           ],
         },
         { type: 'p', text: 'Le rayon complet est dans [Glucides](/categories/glucides).' },
@@ -129,7 +129,7 @@ export const cremeDeRizMusculation: BlogArticle = {
   faq: [
     {
       q: 'La crème de riz contient-elle du gluten ?',
-      a: "Le riz ne contient pas de gluten, et nos trois crèmes de riz n'ont pas de gluten dans leur recette. En revanche, les trois sont fabriquées dans des ateliers qui manipulent du gluten ou des céréales (étiquettes des fabricants). Si tu es cœliaque, vérifie l'étiquette avec nous avant d'acheter.",
+      a: "Pas dans la recette, mais des traces sont possibles : nos trois crèmes de riz sont fabriquées dans des ateliers qui traitent du gluten ou des céréales (étiquettes des fabricants). À éviter si tu es cœliaque.",
     },
     {
       q: 'Combien de crème de riz par jour ?',

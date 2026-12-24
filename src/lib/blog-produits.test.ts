@@ -39,7 +39,7 @@ describe('comparatifs calculés', () => {
   it('crèmes de riz : idem, avec la portion', () => {
     expect(lignes(section(RIZ, /comparées/, Z)).map((r) => r.slice(1))).toEqual([
       ['1,7 kg', '25,90 €', '40 g', '42', '0,62 €', '0,63 €'],
-      ['2 kg', '26,90 €', '25 g', '80', '0,34 €', '0,52 €'],
+      ['2 kg', '26,90 €', '25 g', '80', '0,34 €', '0,53 €'],
       ['2 kg', '26,90 €', '30 g', '66', '0,41 €', '0,53 €'],
     ])
   })
