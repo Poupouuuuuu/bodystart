@@ -102,6 +102,14 @@ describe("BuyBoxV2 : variante d'ouverture", () => {
     expect(viewContent.mock.calls[0][0]).toMatchObject({ variantId: 'gid://shopify/ProductVariant/53981934813526' })
   })
 
+  it('un parfum épuisé dans la liste : une ligne dit qu’on peut le choisir, remplacée par le formulaire une fois choisi', async () => {
+    renderFiche('')
+    expect(screen.getByText(/Choisis-le, on te prévient/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Fruit Punch, épuisé' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Me prévenir' })).toBeTruthy())
+    expect(screen.queryByText(/Choisis-le, on te prévient/)).toBeNull()
+  })
+
   it('?variant= inconnu : retour à la première saveur en stock', async () => {
     renderFiche('?variant=123456')
     await waitFor(() => expect(viewContent).toHaveBeenCalledTimes(1))
