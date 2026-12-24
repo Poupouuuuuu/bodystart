@@ -15,7 +15,7 @@ export const complementsApres40Ans: BlogArticle = {
   excerpt:
     "Après 40 ans, les priorités changent : les protéines pour préserver le muscle, la vitamine D et le magnésium comme fondations, la créatine pour les efforts intenses et répétés. On te donne l'ordre logique, avec des allégations honnêtes : un complément à la fois, choisi pour une vraie raison.",
   datePublished: '2026-07-17',
-  dateModified: '2026-12-22',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'Qu\'est-ce qui change vraiment après 40 ans ?',

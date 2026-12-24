@@ -13,7 +13,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     "L'isolate, c'est une whey filtrée plus finement : environ 80 à 90 % de protéines et presque plus de lactose, contre 70 à 80 % pour une whey concentrée.",
   excerptSuite: 'Tu digères bien le lait et tu débutes : une whey concentrée suffit. Ventre sensible, sèche ou calories comptées : prends une isolate.',
   datePublished: '2026-06-12',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'La différence en une phrase',

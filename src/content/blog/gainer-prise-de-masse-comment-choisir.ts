@@ -14,7 +14,7 @@ export const gainerPriseDeMasseCommentChoisir: BlogArticle = {
     "Un gainer, c'est une poudre de protéines et de glucides qui apporte 600 à 1 100 kcal par dose. Il sert à une seule chose : t'aider à manger assez quand tu n'y arrives pas avec tes repas.",
   excerptSuite: "Si tu prends du gras facilement, il ne t'est pas utile : une whey suffit.",
   datePublished: '2026-07-17',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: "Un gainer, c'est quoi ?",

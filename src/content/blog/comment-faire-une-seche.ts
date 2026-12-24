@@ -19,7 +19,7 @@ export const commentFaireUneSeche: BlogArticle = {
   excerpt:
     "Une sèche réussie tient en trois piliers : un déficit calorique modéré (300 à 500 kcal sous ta maintenance), un apport en protéines élevé pour préserver le muscle, et une musculation maintenue lourde. Vise une perte de 0,5 à 1 % de ton poids par semaine. Les compléments sont une aide, jamais le moteur.",
   datePublished: '2026-08-05',
-  dateModified: '2026-10-15',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: "Une sèche, c'est quoi exactement ?",

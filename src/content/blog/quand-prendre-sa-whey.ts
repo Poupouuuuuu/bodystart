@@ -15,7 +15,7 @@ export const quandPrendreSaWhey: BlogArticle = {
   excerpt:
     "Le meilleur moment pour prendre sa whey, c'est après ta séance ou entre deux repas, là où il te manque des protéines dans la journée. L'heure exacte compte peu : ton total de protéines du jour et ta régularité font bien plus la différence.",
   datePublished: '2026-07-17',
-  dateModified: '2026-10-31',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'Le meilleur moment ? Celui qui te fait atteindre ton quota',

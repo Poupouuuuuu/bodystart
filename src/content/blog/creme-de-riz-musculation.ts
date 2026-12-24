@@ -12,7 +12,7 @@ export const cremeDeRizMusculation: BlogArticle = {
     "La crème de riz, c'est de la farine de riz précuite : elle se prépare en une minute avec de l'eau chaude ou du lait, et apporte 73 à 77 g de glucides pour 100 g, avec très peu de graisses.",
   excerptSuite: 'En musculation, elle sert à ajouter des glucides faciles à préparer, au petit-déjeuner ou autour de la séance.',
   datePublished: '2026-12-23',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: "La crème de riz, c'est quoi ?",
