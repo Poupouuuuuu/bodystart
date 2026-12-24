@@ -1,10 +1,11 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn(), permis: vi.fn() }))
+const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn(), permis: vi.fn(), recentes: vi.fn() }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/fidelite/ouverture', () => ({ CAGNOTTE_OUVERTE: true }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: m.adherer }))
+vi.mock('@/lib/fidelite/avant-activation', () => ({ rattraperSansBloquer: m.recentes }))
 vi.mock('@/lib/fidelite/bons', () => ({ ecrireTelephone: m.telephone }))
 vi.mock('@/lib/fidelite/fiches', () => ({ ficheParTelephone: m.fiche, cagnotteDeLaFiche: m.dejaLa }))
 vi.mock('@/lib/loyalty/session', () => ({
@@ -26,6 +27,7 @@ beforeEach(() => {
   for (const f of Object.values(m)) f.mockReset()
   m.creer.mockResolvedValue({ id: 'c', email: null, referralCode: 'BS-ABCDE', loyaltyBalanceCents: 0 })
   m.parrain.mockResolvedValue({ data: null })
+  m.recentes.mockResolvedValue(0)
   m.permis.mockImplementation(async (_: unknown, code: string | null) => code)
 })
 
@@ -41,6 +43,17 @@ describe('activation, cagnotte ouverte', () => {
     expect(m.adherer).toHaveBeenCalledWith(expect.anything(), 'c', 'site')
     expect(m.telephone).toHaveBeenCalledWith('gid://shopify/Customer/9', '+33612345678')
     expect(m.codeBs).not.toHaveBeenCalled()
+  })
+
+  it('commandes récentes du compte ajoutées, après l’accord ; aucune si l’activation est refusée', async () => {
+    m.recentes.mockResolvedValue(1)
+    expect(await (await envoyer()).json()).toMatchObject({ ok: true, commandesAjoutees: 1 })
+    expect(m.recentes).toHaveBeenCalledWith(expect.anything(), 'gid://shopify/Customer/9', 'c')
+    expect(m.adherer.mock.invocationCallOrder[0]).toBeLessThan(m.recentes.mock.invocationCallOrder[0])
+    m.recentes.mockClear()
+    m.creer.mockResolvedValue(null)
+    expect((await envoyer()).status).toBe(409)
+    expect(m.recentes).not.toHaveBeenCalled()
   })
 
   it('numéro d’une cagnotte née en caisse : refusé, rien n’est créé ; sa propre fiche ou une fiche sans cagnotte : accepté', async () => {

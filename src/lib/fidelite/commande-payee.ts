@@ -140,7 +140,9 @@ export async function traiterCommandePayee(
   /** Rattrapage : la nouvelle issue remplace « sans client ». */
   remplacer = false,
   /** Page /caisse : cagnotte déjà trouvée par le numéro, la vente n'a pas de client dans Shopify. */
-  membre: string | null = null
+  membre: string | null = null,
+  /** Commande du site payée avant l'activation de la cagnotte. */
+  sansParrainage = false
 ): Promise<ResultatCommande> {
   const orderRef = String(commande.id ?? '').trim()
   if (!orderRef) throw new Error('Commande Shopify sans id')
@@ -177,6 +179,7 @@ export async function traiterCommandePayee(
         le: instantDeVente(commande),
         codeParrain: PARTENAIRES_OUVERTS ? await parrainPermis(client, codeParrain(commande)) : codeParrain(commande),
         codesRemise: codes,
+        sansParrainage,
       })
       if (gain.credite) {
         r.gainCents = gain.gainCents
@@ -222,5 +225,7 @@ export async function rattraperCommande(client: SupabaseClient, commande: Comman
   if (error) throw new Error(`Suivi de la commande ${commande.id} : ${error.message}`)
   const issue = (data as { outcome: string } | null)?.outcome
   if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai) return null
-  return traiterCommandePayee(client, commande, undefined, essai, true)
+  // Commande du site d'un client qui a activé sa cagnotte ensuite : même règle qu'à l'activation (avant-activation.ts).
+  const avantActivation = issue === ISSUE_EN_BASE.client_inconnu && commande.source_name !== 'pos'
+  return traiterCommandePayee(client, commande, undefined, essai, true, null, avantActivation)
 }
