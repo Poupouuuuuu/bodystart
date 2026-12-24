@@ -1,6 +1,8 @@
 // Mode de livraison choisi dans le panier, coché d'avance au paiement Shopify
 // (24/12/2026). Sans ça, Shopify coche le moins cher, et le domicile quand tout
-// est offert : un point relais choisi au panier partait en Colissimo (#2409).
+// est offert. Né de #2409 (point relais au panier, Colissimo payé), réglée par
+// Shop Pay : rien ne garantit que Shop Pay, Apple Pay ou PayPal reprennent ce
+// choix. Avant chaque envoi, comparer `_reception` et le mode payé.
 //
 // Vérifié sur de vrais paniers : le pays suffit (aucune adresse demandée) ; le
 // choix tient si l'adresse ou un article change, mais Shopify l'oublie quand le
