@@ -297,7 +297,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       {
         q: "Je peux les retirer en boutique ?",
         a:
-          "Oui, gratuitement et tout de suite pour les produits en stock, aux heures d'ouverture, à [notre boutique de Coignières](/stores). Tu hésites entre deux parfums ? Demande-nous conseil.",
+          "Oui, gratuitement et tout de suite pour les produits en stock, aux heures d'ouverture, à [notre boutique de Coignières](/stores). Tu hésites sur un parfum ? Demande-nous conseil.",
       },
     ],
   },
