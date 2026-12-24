@@ -33,7 +33,7 @@ export interface CategoryPage {
   featured: { handle: string; label: string }[]
   /** Article(s) de blog liés (slugs du registre blog). */
   guides: { slug: string; label: string }[]
-  /** FAQ affichée sous la grille + JSON-LD FAQPage (texte brut, mot pour mot). */
+  /** FAQ affichée sous la grille + JSON-LD FAQPage, mot pour mot. Liens `[texte](/chemin)` permis dans les réponses. */
   faq?: { q: string; a: string }[]
   /**
    * Bloc « en rayon à Coignières, retrait immédiat » sous l'intro, avec les
@@ -87,6 +87,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'whey-francaise-laquelle-choisir', label: 'Whey française : laquelle choisir ?' },
       { slug: 'whey-native-c-est-quoi', label: 'Whey native : ce que ça veut dire' },
       { slug: 'clear-whey-c-est-quoi', label: "Clear whey : c'est quoi, pour qui ?" },
+    ],
+    faq: [
+      {
+        q: "Whey, isolate, clear ou gainer : comment choisir ?",
+        a:
+          "Commence par ton besoin. Une whey pour compléter tes apports au quotidien ; une isolate si tu veux plus de protéines par dose et très peu de lactose ; une clear si tu préfères une boisson légère, façon jus ; un gainer si ton problème est de manger assez en prise de masse. Le détail est dans [Whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference), [Clear whey : c'est quoi](/blog/clear-whey-c-est-quoi) et [Gainer : comment le choisir](/blog/gainer-prise-de-masse-comment-choisir). Et si tu vois « native » sur un pot : [ce que ça veut dire](/blog/whey-native-c-est-quoi).",
+      },
+      {
+        q: "Quelle dose par jour ?",
+        a:
+          "La dose est celle du fabricant : elle est indiquée sur chaque fiche, reprise de l'étiquette. Combien de protéines te faut-il au total dans la journée ? On fait le calcul dans [Combien de protéines par jour](/blog/combien-de-proteines-par-jour). La poudre complète ton alimentation, elle ne la remplace pas.",
+      },
+      {
+        q: "Quand la prendre ?",
+        a:
+          "Les fabricants indiquent en général après l'entraînement, au petit-déjeuner ou en collation : le mode d'emploi est repris sur chaque fiche. On détaille les moments dans [Quand prendre sa whey](/blog/quand-prendre-sa-whey) et, pour le gainer, dans [Gainer : comment le choisir](/blog/gainer-prise-de-masse-comment-choisir).",
+      },
+      {
+        q: "Je peux la retirer en boutique ?",
+        a:
+          "Oui. Retrait gratuit et immédiat pour les produits en stock, aux heures d'ouverture, à [notre boutique de Coignières](/stores). Tu peux aussi venir sans commander : on te montre les étiquettes et on t'aide à choisir.",
+      },
     ],
   },
   {
@@ -256,6 +278,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'yeaah-eaa', label: 'YEAAH EAA Dedicated' },
     ],
     guides: [{ slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' }],
+    faq: [
+      {
+        q: "EAA ou BCAA : lequel choisir ?",
+        a:
+          "Si tu dois choisir un seul produit, les EAA contiennent les BCAA plus les six autres essentiels. Si ton apport en protéines est déjà solide, les acides aminés sont un confort, pas une priorité. On compare les deux dans [EAA ou BCAA : lequel prendre](/blog/eaa-ou-bcaa-lequel-prendre).",
+      },
+      {
+        q: "Poudre ou comprimés ?",
+        a:
+          "La poudre se boit pendant la séance, avec l'eau de ta gourde ; les comprimés se prennent avec un verre d'eau, sans rien préparer. Le contenu par dose n'est pas le même d'un produit à l'autre : compare sur les fiches, et prends ce que tu utiliseras vraiment.",
+      },
+      {
+        q: "Quand les prendre, et à quelle dose ?",
+        a:
+          "Les EAA et les BCAA en boisson pendant la séance, la citrulline et la bêta-alanine autour de l'entraînement, la glutamine après. La dose est celle du fabricant, indiquée sur chaque fiche.",
+      },
+      {
+        q: "Je peux les retirer en boutique ?",
+        a:
+          "Oui, gratuitement et tout de suite pour les produits en stock, aux heures d'ouverture, à [notre boutique de Coignières](/stores). Tu hésites entre deux parfums ? Demande-nous conseil.",
+      },
+    ],
   },
   {
     slug: 'bruleurs',
@@ -280,6 +324,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'l-carnitine-liquide-ou-gelules', label: 'L-carnitine : liquide ou gélules ?' },
       { slug: 'combien-de-proteines-par-jour', label: 'Combien de protéines par jour ?' },
     ],
+    faq: [
+      {
+        q: "Un brûleur fait-il maigrir ?",
+        a:
+          "Soyons clairs : aucun complément ne fait perdre de gras sans déficit calorique. Ces produits s'utilisent en accompagnement d'une sèche déjà structurée : alimentation contrôlée, entraînement régulier, sommeil correct. Commence par [Brûleurs de graisse : est-ce que ça marche ?](/blog/bruleurs-de-graisse-ca-marche) et [Comment faire une sèche](/blog/comment-faire-une-seche).",
+      },
+      {
+        q: "L-carnitine liquide ou en gélules ?",
+        a:
+          "C'est surtout une question de pratique : le liquide se dose au bouchon, les gélules s'emportent partout. On compare les deux dans [L-carnitine : liquide ou gélules](/blog/l-carnitine-liquide-ou-gelules).",
+      },
+      {
+        q: "Quelle dose, et quand ?",
+        a:
+          "La dose et le moment sont indiqués sur chaque fiche : le mode d'emploi du fabricant, ou notre conseil quand on le donne plus prudent (c'est le cas de la L-carnitine liquide). Ne dépasse jamais la dose de l'étiquette, et ne cumule pas plusieurs produits qui contiennent de la caféine (café, pré-workout, brûleur).",
+      },
+      {
+        q: "Où sont les autres brûleurs ?",
+        a:
+          "On garde une partie de la gamme au comptoir, pour te conseiller en direct. Passe nous voir [à la boutique de Coignières](/stores) avec tes objectifs : on te dira honnêtement si un brûleur a sa place dans ton plan. Et parfois, la réponse est non.",
+      },
+    ],
   },
   {
     slug: 'glucides',
@@ -302,6 +368,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     guides: [
       { slug: 'creme-de-riz-musculation', label: 'Notre guide de la crème de riz' },
       { slug: 'prise-de-masse-complements-et-organisation', label: 'Prise de masse : comment s’organiser ?' },
+    ],
+    faq: [
+      {
+        q: "Crème de riz ou Cluster Dextrin ?",
+        a:
+          "La crème de riz sert à augmenter tes apports dans la journée : elle se mélange à la whey ou au lait, en collation ou au petit-déjeuner. Une dextrine cyclique comme le Cluster Dextrin se boit pendant les séances longues. Le bon choix dépend surtout de ton volume d'entraînement. Voir aussi [notre guide de la crème de riz](/blog/creme-de-riz-musculation).",
+      },
+      {
+        q: "Quelle quantité par portion ?",
+        a:
+          "Celle du fabricant, indiquée sur chaque fiche : par exemple 40 g, environ 2 doseurs, pour la crème de riz Nutrimuscle. Adapte ensuite à ton objectif : en prise de masse, voir [Prise de masse : compléments et organisation](/blog/prise-de-masse-complements-et-organisation).",
+      },
+      {
+        q: "Comment la préparer ?",
+        a:
+          "La crème de riz en poudre est précuite : elle se mélange en quelques secondes au shaker, avec de l'eau, du lait ou ta whey. Elle sert aussi de base de porridge express.",
+      },
+      {
+        q: "Je peux la retirer en boutique ?",
+        a:
+          "Oui, retrait gratuit et immédiat pour les produits en stock, aux heures d'ouverture, à [notre boutique de Coignières](/stores).",
+      },
     ],
   },
   {
@@ -333,6 +421,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'collagene-bienfaits-comment-choisir', label: 'Collagène : à quoi ça sert ?' },
       { slug: 'mieux-dormir-recuperation', label: 'Mieux dormir et récupérer' },
     ],
+    faq: [
+      {
+        q: "Par quoi commencer ?",
+        a:
+          "Un produit à la fois, choisi pour une raison précise, en complément d'une alimentation variée et équilibrée et d'un mode de vie sain. Nos guides t'aident à faire le tri : [Vitamine D : combien, quand, pourquoi](/blog/vitamine-d-combien-quand-pourquoi), [Magnésium : quelle forme choisir](/blog/magnesium-bienfaits-quelle-forme-choisir), [Multivitamines : utiles et comment choisir](/blog/multivitamines-utile-comment-choisir), [Collagène : à quoi ça sert](/blog/collagene-bienfaits-comment-choisir).",
+      },
+      {
+        q: "Quelle dose par jour ?",
+        a:
+          "Celle du fabricant, indiquée sur chaque fiche. Ne dépasse pas la dose journalière recommandée par l'étiquette, et fais attention aux cumuls : deux produits peuvent contenir la même vitamine ou le même minéral.",
+      },
+      {
+        q: "À quel moment de la journée ?",
+        a:
+          "Le fabricant l'indique sur chaque fiche. Pour la vitamine D et le magnésium, nos guides détaillent les moments de prise, et [Mieux dormir et récupérer](/blog/mieux-dormir-recuperation) parle de la routine du soir.",
+      },
+      {
+        q: "Je peux demander conseil en boutique ?",
+        a:
+          "Oui, c'est gratuit, et tout le rayon est aussi [en boutique à Coignières](/stores), avec retrait immédiat pour les produits en stock. Ce ne sont pas des médicaments : si tu suis un traitement, si tu es enceinte ou si tu allaites, demande d'abord l'avis de ton médecin.",
+      },
+    ],
   },
   {
     slug: 'accessoires',
@@ -354,6 +464,28 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'funnel-entonnoir-doseur', label: 'Funnel Dedicated, pour emporter tes doses' },
     ],
     guides: [],
+    faq: [
+      {
+        q: "Quelle taille de shaker choisir ?",
+        a:
+          "500 ml suffisent pour une dose de whey ou de créatine, et ça se glisse facilement dans un sac. Prends plutôt 700 ml pour un gainer, ou si tu mets beaucoup d'eau : la poudre a besoin de place pour bien se mélanger.",
+      },
+      {
+        q: "Bille ou grille ?",
+        a:
+          "Les deux cassent les grumeaux, selon le modèle. Dans les deux cas, verse l'eau avant la poudre.",
+      },
+      {
+        q: "Comment éviter les odeurs ?",
+        a:
+          "Rince ton shaker juste après l'avoir utilisé, c'est le meilleur moyen d'éviter les odeurs.",
+      },
+      {
+        q: "Je ne trouve pas le modèle que je cherche, je fais comment ?",
+        a:
+          "Les quantités sont petites : s'il te manque un modèle, dis-le-nous en boutique. Retrait gratuit et immédiat pour ce qui est en stock, à [notre boutique de Coignières](/stores).",
+      },
+    ],
   },
 ]
 

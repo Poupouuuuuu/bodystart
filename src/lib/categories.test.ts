@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { BLOG_ARTICLES } from '@/content/blog'
 import { CATEGORY_PAGES, getCategoryPage } from './categories'
 
 describe('CATEGORY_PAGES', () => {
@@ -15,6 +16,22 @@ describe('CATEGORY_PAGES', () => {
   it('slugs uniques', () => {
     const slugs = CATEGORY_PAGES.map((c) => c.slug)
     expect(new Set(slugs).size).toBe(slugs.length)
+  })
+})
+
+describe('Questions des rayons', () => {
+  it('chaque rayon a ses questions, toutes différentes', () => {
+    for (const c of CATEGORY_PAGES) {
+      expect(c.faq?.length, c.slug).toBeGreaterThanOrEqual(4)
+      expect(new Set(c.faq?.map((f) => f.q)).size, c.slug).toBe(c.faq?.length)
+    }
+  })
+
+  it('les liens des réponses mènent à un guide en ligne ou à la boutique', () => {
+    const guides = new Set(BLOG_ARTICLES.map((a) => `/blog/${a.slug}`))
+    for (const c of CATEGORY_PAGES)
+      for (const { a } of c.faq ?? [])
+        for (const [, href] of a.matchAll(/\]\(([^)]+)\)/g)) expect(href === '/stores' || guides.has(href), `${c.slug} ${href}`).toBe(true)
   })
 })
 
