@@ -125,6 +125,10 @@ export const CREATINE_EN_PREMIER = 'dedicated-nutrition-micronized-creatine-mono
 /** Whey proposée en premier sous une créatine, dans ce format s'il est en stock (Gestion, 23/12/2026). */
 export const WHEY_EN_PREMIER = { handle: 'whey-native-protimuscle', format: '1 kg' }
 
+/** Avec un collagène (Gestion, 24/12/2026) : ces deux-là s'ils sont en stock, ni créatine ni cookie. */
+export const AVEC_COLLAGENE = ['vitamin-c-dy-60-comprimes', 'omega-3-fish-oil-epa-dha']
+export const estCollagene = (p: Candidate) => familyOf(p) === 'sante' && (p.tags ?? []).some((t) => norm(t) === 'collagene')
+
 /** `pool` : créatines en stock, meilleures ventes d'abord. */
 export const creatineAProposer = <T extends { handle: string }>(pool: readonly T[]): T | undefined =>
   pool.find((p) => p.handle === CREATINE_EN_PREMIER) ?? pool[0]
@@ -156,6 +160,11 @@ const EN_COMPLEMENT: Family[] = ['shaker', 'collation']
  */
 export function pickComplements<T extends Candidate>(current: Candidate, pool: T[], n = 4, parmi = 1): T[] {
   const famille = familyOf(current)
+  if (estCollagene(current)) {
+    const deux = AVEC_COLLAGENE.flatMap((h) => pool.find((p) => p.handle === h && p.availableForSale !== false) ?? [])
+    const shaker = pool.find((p) => familyOf(p) === 'shaker' && p.availableForSale !== false && isAutoPromotable(p))
+    if (deux.length > 0) return [...deux, ...(shaker ? [shaker] : [])].slice(0, n)
+  }
   const preferees = COMPLEMENTS[famille]
   const wanted = [...preferees, ...EN_COMPLEMENT.filter((f) => f !== famille && !preferees.includes(f))]
   const byFamily = new Map<Family, T[]>(wanted.map((f) => [f, []]))

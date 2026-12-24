@@ -84,7 +84,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               'Recherche'
             )}
           </h1>
-          {q && (
+          {q && (count > 0 || (!proches && pages.length === 0)) && (
             <p className="text-ink-mute mt-3">
               {count > 0
                 ? `${count} résultat${count > 1 ? 's' : ''} trouvé${count > 1 ? 's' : ''}`

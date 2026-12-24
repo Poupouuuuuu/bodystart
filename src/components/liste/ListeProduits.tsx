@@ -281,6 +281,7 @@ export default function ListeProduits({ produits, rayon, uneFamille = false, sto
               <ProductCardShop
                 product={produit}
                 varianteId={varianteId}
+                parfumSeul
                 stockAtStore={stockByProductId?.[produit.id]}
                 prioritaire={i < 2}
               />

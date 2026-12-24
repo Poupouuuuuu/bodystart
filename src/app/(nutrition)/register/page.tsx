@@ -59,7 +59,7 @@ function InscriptionParMotDePasse() {
         setErrors(messagesErreursInscription(apiErrors))
       } else {
         // Abonnement marketing si coché — système unifié : consentement enregistré
-        // dans Shopify (même pipeline que la popup), plus d'audience Resend.
+        // dans Shopify (même route que le pied de page), plus d'audience Resend.
         if (form.acceptsMarketing) {
           try {
             await fetch('/api/subscribe', {

@@ -5,6 +5,7 @@
 import type { Family } from './merchandising'
 import type { Reception } from './mondialRelay'
 import type { Palier } from './paliers'
+import { COLISSIMO, MONDIAL_RELAY } from './shipping'
 import { statutOuverture, type PlageHoraire } from './store-hours'
 
 const OFFERT = /^(.+?) offert(e)?$/i
@@ -108,4 +109,10 @@ export function choisirAjouts<T extends { handle: string; variantId: string | nu
     ajouts.push(a)
   }
   return ajouts
+}
+
+/** Port du mode choisi, en euros : 0 si rien n'est choisi, au retrait, ou s'il est offert. */
+export function portChoisi(reception: Reception | null, portOffert: boolean): number {
+  if (portOffert || (reception !== 'relais' && reception !== 'domicile')) return 0
+  return (reception === 'relais' ? MONDIAL_RELAY : COLISSIMO).priceCents / 100
 }

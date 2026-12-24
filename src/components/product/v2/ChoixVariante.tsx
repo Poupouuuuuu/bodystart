@@ -12,7 +12,7 @@
  * - Survol d'un format à la souris : sa photo (onSurvol).
  */
 import { formatPrice, cn } from '@/lib/utils'
-import { formatsVusDe, gidVariante, parfumEnStock, varianteMontree, type ChoixCarte, type FormatCarte } from '@/lib/choix-carte'
+import { formatsVusDe, gidVariante, parfumEnStock, varianteOuverte, type ChoixCarte, type FormatCarte } from '@/lib/choix-carte'
 import { fondParfum } from '@/lib/couleurs-parfums'
 import { formatPoids } from '@/lib/typo'
 import type { ShopifyProductVariant } from '@/lib/shopify/types'
@@ -25,11 +25,13 @@ interface Props {
   libelleFormat?: string
   /** Carte cadeau : le montant est déjà le prix. */
   sansPrix?: boolean
+  /** Prix au kilo d'une variante (gid), calculé par le serveur. */
+  auKilo?: (gid: string) => string | null | undefined
   onVariante: (gid: string) => void
   onSurvol: (gid: string | null) => void
 }
 
-export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPrix = false, onVariante, onSurvol }: Props) {
+export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPrix = false, auKilo, onVariante, onSurvol }: Props) {
   const actuelle = choix.variantes.find((v) => gidVariante(v[0]) === varianteId) ?? choix.variantes[0]
   const [, parfum, format] = actuelle
   const parfums = choix.parfums ?? []
@@ -40,9 +42,9 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
 
   function choisirParfum(p: number) {
     if (p === parfum) return
-    // Le format choisi est gardé s'il est en stock dans ce parfum, sinon le plus grand en stock.
+    // Le format choisi est gardé s'il est en stock dans ce parfum, sinon le plus petit en stock.
     const meme = choix.variantes.find((v) => v[1] === p && v[2] === format && v[4] === 1)
-    const id = meme?.[0] ?? varianteMontree(choix, p)
+    const id = meme?.[0] ?? varianteOuverte(choix, p)
     if (id) onVariante(gidVariante(id))
   }
 
@@ -139,6 +141,9 @@ export default function ChoixVariante({ choix, varianteId, libelleFormat, sansPr
                       {/* Lu « 2,25 kg 89,90 € » : l'espace sépare les deux lignes. */}{' '}
                       {detail}
                     </span>
+                  )}
+                  {f.etat === 'stock' && f.id && auKilo?.(f.id) && (
+                    <span className="text-[13px] font-normal text-ink-mute"> {auKilo(f.id)}</span>
                   )}
                 </button>
               )

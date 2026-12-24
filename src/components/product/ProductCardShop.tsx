@@ -32,6 +32,7 @@ import {
   photoDe,
   prixAffiches,
   varianteMontree,
+  varianteOuverte,
   type FormatCarte,
 } from '@/lib/choix-carte'
 import { fondParfum } from '@/lib/couleurs-parfums'
@@ -61,6 +62,8 @@ export interface ProductCardShopProps {
    * s'ouvre dessus. Si elle change, le choix fait à la main est oublié.
    */
   varianteId?: string | null
+  /** La variante imposée ne dit que le parfum (filtre) : la fiche s'ouvre sur son plus petit format. */
+  parfumSeul?: boolean
   /** Parfum ou format trouvé par la recherche, pour un produit sans choix sur la carte. */
   parfum?: string | null
   /**
@@ -85,6 +88,7 @@ export function ProductCardShop({
   product,
   stockAtStore,
   varianteId,
+  parfumSeul = false,
   parfum: parfumTrouve,
   prioritaire = false,
   pastilleOffre,
@@ -119,9 +123,17 @@ export function ProductCardShop({
   const [tout, setTout] = useState(false)
   const nomParfum = parfums[parfum] ?? product.carte?.parfum ?? (choix ? null : parfumTrouve)
 
-  // La fiche s'ouvre d'elle-même sur la variante montrée au départ (même règle,
-  // lib/product-variant) : adresse propre tant que rien n'a changé.
-  const dansUrl = choix ? (parfum === 0 && parfumImpose === null ? null : montree) : impose
+  // La fiche s'ouvre d'elle-même sur le parfum montré au départ, dans son plus
+  // petit format (lib/product-variant) : adresse propre tant que rien n'a changé.
+  // Un parfum choisi (sur la carte ou par le filtre) garde cette règle ; une
+  // variante demandée (recherche, guide) est respectée, format compris.
+  const dansUrl = !choix
+    ? impose
+    : parfum === 0 && parfumImpose === null
+      ? null
+      : aLaMain !== null || parfumSeul
+        ? varianteOuverte(choix, parfum)
+        : montree
   const href = `/products/${product.handle}${dansUrl ? `?variant=${dansUrl}` : ''}`
 
   // ─── Photo ───

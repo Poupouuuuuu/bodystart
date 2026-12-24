@@ -77,6 +77,11 @@ export function statutOuverture(hours: PlageHoraire[], now: Date): { ouvert: boo
   return { ouvert: false, libelle: 'Fermé' }
 }
 
+/** La boutique ouvre-t-elle le jour `date` (AAAA-MM-JJ) ? */
+export function ouvreLe(hours: PlageHoraire[], date: string): boolean {
+  return !!plageEffective(date, plage(hours, new Date(`${date}T12:00:00Z`).getUTCDay()))
+}
+
 /** Résumé : « Du lundi au samedi, 11 h à 19 h », « Fermé le dimanche ». */
 export function resumeHoraires(hours: PlageHoraire[]): string[] {
   const lignes: string[] = []

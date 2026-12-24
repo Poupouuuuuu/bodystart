@@ -3,22 +3,15 @@
 import dynamic from 'next/dynamic'
 
 /**
- * Widgets purement client, chargés en lazy et SANS SSR :
- *  - CookieBanner : ne s'affiche que si aucun consentement en localStorage.
- *  - NewsletterPopup : s'arme côté client (timer / exit-intent).
+ * Bandeau cookies, chargé en lazy et SANS SSR : il ne s'affiche que si aucun
+ * consentement n'est gardé dans le navigateur. Next 15 interdit `next/dynamic`
+ * avec `ssr: false` dans un Server Component (le root layout), d'où ce fichier.
  *
- * Next 15 interdit `next/dynamic` avec `ssr: false` dans un Server Component
- * (le root layout). On isole donc ces imports dans ce wrapper client, importé
- * normalement par le layout.
+ * La fenêtre « -5 % » (code BIENVENUE5) a été retirée le 24/12/2026 : l'offre de
+ * bienvenue est la cagnotte, l'inscription aux e-mails est dans le pied de page.
  */
 const CookieBanner = dynamic(() => import('@/components/ui/CookieBanner'), { ssr: false })
-const NewsletterPopup = dynamic(() => import('@/components/marketing/NewsletterPopup'), { ssr: false })
 
 export default function DeferredWidgets() {
-  return (
-    <>
-      <CookieBanner />
-      <NewsletterPopup />
-    </>
-  )
+  return <CookieBanner />
 }

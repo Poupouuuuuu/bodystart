@@ -7,6 +7,7 @@ import CookieSettingsButton from '@/components/ui/CookieSettingsButton'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import { resumeFetesActif } from '@/lib/fermetures'
 import { ACCESSOIRES, LIEN_CARTE_CADEAU, RAYONS_MENU } from '@/lib/menu'
+import InscriptionEmails from './InscriptionEmails'
 import {
   ShieldCheck,
   Truck,
@@ -113,6 +114,20 @@ export default async function Footer({
             </li>
           ))}
         </ul>
+
+        {/* Remplace la fenêtre « -5 % » (24/12/2026) : rien ne coupe plus la lecture. */}
+        <div className="grid gap-x-8 gap-y-6 border-b border-ligne py-8 md:grid-cols-2">
+          {CAGNOTTE_OUVERTE && (
+            <p className="max-w-md leading-relaxed">
+              <strong className="font-semibold">3&nbsp;€ offerts dans ta cagnotte à ton premier achat</strong>, avec ton numéro.
+              Ensuite, 3&nbsp;% de chaque achat te reviennent.{' '}
+              <Link href="/cagnotte" className="underline underline-offset-[3px]">
+                Comment ça marche
+              </Link>
+            </p>
+          )}
+          <InscriptionEmails />
+        </div>
 
         <div className="grid grid-cols-2 gap-x-6 gap-y-9 py-11 lg:grid-cols-[1.5fr_1fr_1fr_1.2fr] lg:gap-8">
           <div className="col-span-2 lg:col-span-1">

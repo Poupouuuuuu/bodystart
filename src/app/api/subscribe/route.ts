@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
-import { getPromesseNewsletter } from '@/lib/shopify/newsletter-promesse'
 import { MESSAGES_NEWSLETTER, issueContactExistant, type IssueInscription } from '@/lib/newsletter-inscription'
 
 // ============================================================
 // Inscription newsletter → contact ABONNÉ marketing dans Shopify
 // ============================================================
-// But : créer/abonner le contact dans Shopify (Admin API) avec consentement
-// marketing SUBSCRIBED, pour que l'automatisation « bienvenue » de Shopify Email
-// se déclenche et envoie le code -5 % (BIENVENUE5). On N'ENVOIE aucun email ici (c'est
-// Shopify qui s'en charge) et on n'affiche jamais le code côté front.
+// But : créer/abonner le contact dans Shopify (Admin API) avec son consentement
+// marketing. Aucun e-mail n'est envoyé ici.
 //
-// E7 (02/12/2026) : la réponse dit ce qui s'est passé (`status` : nouveau,
-// reabonne, deja_abonne) et si le code est promis (`promesse`, métachamp
-// bodystart.newsletter_promesse) ; la popup en tire un message vrai
-// (lib/newsletter-inscription). GET renvoie seulement `promesse` : sans elle,
-// la popup « -5 % » ne s'affiche pas.
+// La réponse dit ce qui s'est passé (`status` : nouveau, reabonne, deja_abonne),
+// pour un message vrai (lib/newsletter-inscription). Depuis le 24/12/2026, plus
+// d'étiquette popup-10 : elle déclenchait l'envoi du code BIENVENUE5, arrêté.
 
 export const dynamic = 'force-dynamic'
 
@@ -100,9 +95,8 @@ export async function POST(req: NextRequest) {
     const existing = found.customers.nodes[0]
 
     if (existing) {
-      // 2a. Déjà connu (caisse, roue, compte, abonné) : jamais d'étiquette
-      // popup-10, donc jamais le code de bienvenue (décision de Gestion,
-      // 01/12/2026). Déjà abonné : rien à changer ; sinon on l'abonne.
+      // 2a. Déjà connu (caisse, roue, compte, abonné). Déjà abonné : rien à
+      // changer ; sinon on l'abonne.
       const issue: IssueInscription = issueContactExistant(existing.emailMarketingConsent?.marketingState)
       if (issue !== 'deja_abonne') {
         const res = await shopifyAdminFetch<{
@@ -129,7 +123,7 @@ export async function POST(req: NextRequest) {
           console.warn('[subscribe] tagsAdd failed (non-blocking):', err)
         }
       }
-      return NextResponse.json({ success: true, status: issue, promesse: false })
+      return NextResponse.json({ success: true, status: issue })
     }
 
     // 2b. Nouveau contact → création abonné marketing.
@@ -139,37 +133,22 @@ export async function POST(req: NextRequest) {
       input: {
         email,
         emailMarketingConsent: consent,
-        // popup-10 = tag d'acquisition de la POPUP (déclenche l'automatisation
-        // bienvenue -5 % de Shopify Email). Un inscrit « boutique-b » ne doit
-        // NI polluer ce segment NI recevoir le code : tags séparés par source.
-        tags: extraTag ? ['newsletter', extraTag] : ['newsletter', 'popup-10'],
+        tags: extraTag ? ['newsletter', extraTag] : ['newsletter'],
       },
     })
     const errs = res.customerCreate.userErrors
     if (errs?.length) {
       // Race possible (email pris entre-temps) → on considère l'inscription OK.
       if (errs.some((e) => /taken|already|exist/i.test(e.message))) {
-        return NextResponse.json({ success: true, status: 'reabonne', promesse: false })
+        return NextResponse.json({ success: true, status: 'reabonne' })
       }
       console.error('[subscribe] customerCreate userErrors:', JSON.stringify(errs))
       return NextResponse.json({ error: MESSAGES_NEWSLETTER.refusee }, { status: 422 })
     }
 
-    // Nouveau contact : le code part si l'automatisation est active
-    // (promesse) ; « boutique-b » n'a pas l'étiquette popup-10, pas de code.
-    const promesse = extraTag ? false : await getPromesseNewsletter()
-    return NextResponse.json({ success: true, status: 'nouveau', promesse })
+    return NextResponse.json({ success: true, status: 'nouveau' })
   } catch (error) {
     console.error('[subscribe API] Erreur:', error)
     return NextResponse.json({ error: MESSAGES_NEWSLETTER.panne }, { status: 500 })
   }
-}
-
-// GET : la popup demande si l'offre est tenue avant de s'afficher.
-export async function GET() {
-  const promesse = await getPromesseNewsletter()
-  return NextResponse.json(
-    { promesse },
-    { headers: { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=600' } }
-  )
 }

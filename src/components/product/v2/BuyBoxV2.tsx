@@ -20,6 +20,7 @@ import TrackViewItem from '@/components/analytics/TrackViewItem'
 import { discountPctOf } from '@/lib/product-price'
 import { mentionCadeauFiche, type CadeauFiche } from '@/lib/paliers'
 import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
+import { useArrivee } from '@/hooks/useArrivee'
 import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import type { Rayon } from '@/lib/rayon-fiche'
 import type { ShopifyImage, ShopifyProductVariant, BodyStartStore } from '@/lib/shopify/types'
@@ -174,8 +175,8 @@ export default function BuyBoxV2({
   // - bundle : une variante COMPLÈTE (composants tous présents), pour ne pas
   //   afficher un prix / une galerie issus d'une combinaison cassée (ex Sub
   //   Zero chocolate-muffin 810g qui n'existe pas) ;
-  // - sinon la variante montrée sur la carte : le plus grand format en stock du
-  //   parfum le mieux fourni (lib/product-variant).
+  // - sinon le parfum montré sur la carte, dans son plus petit format en stock :
+  //   le prix annoncé dans les listes (lib/product-variant).
   // - carte cadeau : le premier montant, pas le plus grand.
   const [openingVariant] = useState<ShopifyProductVariant>(
     () =>
@@ -371,6 +372,7 @@ export default function BuyBoxV2({
   // undefined : inconnu ou non suivi, la fiche ne dit alors rien du stock.
   const enDirect = variantStock?.[selectedVariant.id]
   const quandRetrait = useQuandRetrait()
+  const arrivee = useArrivee(true)
   const stockBoutique = variantStock ? enDirect : selectedVariant.quantityAvailable || undefined
 
   // Disponibilité en ligne de la variante sélectionnée (achat e-commerce).
@@ -510,6 +512,7 @@ export default function BuyBoxV2({
                 varianteId={selectedVariant.id}
                 libelleFormat={carteCadeau ? 'Montant' : undefined}
                 sansPrix={carteCadeau}
+                auKilo={(gid) => mesures?.[gid]?.kilo}
                 onVariante={choisir}
                 onSurvol={(gid) => setSurvol(gid ? varianteDe(gid) : null)}
               />
@@ -620,6 +623,13 @@ export default function BuyBoxV2({
                   Point relais {formatShippingPrice(MONDIAL_RELAY.priceCents)}, domicile{' '}
                   {formatShippingPrice(COLISSIMO.priceCents)}. Offerts {FREE_SHIPPING_LABEL}.
                 </li>
+                {!selectedUnavailable && (
+                  <li>
+                    {arrivee
+                      ? `Arrivée estimée\u00a0: en relais ${arrivee.relais}, à domicile ${arrivee.domicile}.`
+                      : `Arrivée estimée\u00a0: en relais ${MONDIAL_RELAY.delayLabel} après le départ, à domicile ${COLISSIMO.delayLabel}.`}
+                  </li>
+                )}
                 <li>14 jours pour changer d&apos;avis, produit non ouvert.</li>
                 {/* Texte figé (composant client), tenu à jour par lib/paiement.test.ts. */}
                 <li>Paiement sécurisé (CB, Apple Pay, Google Pay, PayPal, Klarna)</li>

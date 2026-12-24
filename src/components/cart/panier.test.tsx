@@ -163,7 +163,9 @@ describe('ReceptionPanier', () => {
     fireEvent.click(screen.getByText('onSelected'))
     expect(panier.selectRelayPickup).toHaveBeenCalledWith({ id: '1' })
     expect(screen.queryByRole('dialog')).toBeNull()
-    expect(texte()).toContain('Au paiement, choisis la livraison Mondial Relay.')
+    // Déjà choisi, et coché d'avance au paiement : rien à refaire.
+    expect(texte()).not.toContain('Au paiement, choisis')
+    expect(texte()).toMatch(/Arrivée estimée entre le \w+ \d\d\/\d\d et le \w+ \d\d\/\d\d/)
     cliquer(/Domicile/)
     // Le relais est coché d'avance au paiement : le rappel est au-dessus de « Commander ».
     expect(texte()).not.toContain('Au paiement, choisis')
@@ -173,12 +175,12 @@ describe('ReceptionPanier', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
     expect(screen.getByRole('button', { name: 'Choisir sur la carte' })).toBeTruthy()
   })
-  it('livraison offerte : la consigne suit ce que Shopify coche', () => {
+  it('livraison offerte : rien à rechoisir au paiement sous le mode', () => {
     render(<Tiroir portOffert />)
     cliquer(/Point relais/)
     expect(texte()).not.toContain('Au paiement, choisis')
     cliquer(/Domicile/)
-    expect(texte()).toContain('Au paiement, choisis la livraison Colissimo.')
+    expect(texte()).not.toContain('Au paiement, choisis')
   })
   it('carte en panne : c’est dit, on peut réessayer, et le choix reste', () => {
     render(<Tiroir />)
@@ -192,7 +194,7 @@ describe('ReceptionPanier', () => {
   it('rappel sous le total', () => {
     const lu = (r: Reception | null, offert = false) => rappelReception(r, offert).replace(/\u00a0/g, ' ')
     expect([lu(null), lu('relais'), lu('domicile'), lu('retrait'), lu(null, true), lu('relais', true)]).toEqual([
-      'Choisis : retrait gratuit ou livraison dès 4,90 €', 'Point relais en plus : 4,90 €', 'Domicile en plus : 6,90 €',
+      'Choisis : retrait gratuit ou livraison dès 4,90 €', 'Dont point relais : 4,90 €', 'Dont domicile : 6,90 €',
       'Retrait gratuit à Coignières', 'Choisis : retrait gratuit ou livraison offerte', 'Point relais offert',
     ])
   })

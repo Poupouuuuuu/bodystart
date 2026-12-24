@@ -113,9 +113,9 @@ describe('pickOpeningVariant : la fiche s’ouvre comme la carte (règle du 22/1
   })
   const photo = 'https://cdn.shopify.com/Vanille.png'
 
-  it('plus grand format en stock du parfum, jamais un format épuisé', () => {
-    const l = [v(1, 'Vanille', '1 kg', '44.90', true), v(2, 'Vanille', '2,25 kg', '89.90', true), v(3, 'Vanille', '5 kg', '159.90', false)]
-    expect(pickOpeningVariant(l, photo)?.id).toContain('/2')
+  it('plus petit format en stock du parfum, jamais un format épuisé', () => {
+    const l = [v(1, 'Vanille', '1 kg', '44.90', true), v(2, 'Vanille', '2,25 kg', '89.90', true), v(3, 'Vanille', '500 g', '23.90', false)]
+    expect(pickOpeningVariant(l, photo)?.id).toContain('/1')
   })
   it('parfum de départ : celui qui a le plus de formats en stock', () => {
     const l = [
@@ -124,7 +124,7 @@ describe('pickOpeningVariant : la fiche s’ouvre comme la carte (règle du 22/1
       v(3, 'Chocolat', '1 kg', '44.90', true),
       v(4, 'Chocolat', '2,25 kg', '89.90', true),
     ]
-    expect(pickOpeningVariant(l, photo)?.id).toContain('/4')
+    expect(pickOpeningVariant(l, photo)?.id).toContain('/3')
   })
   it('tout est épuisé ou variante unique : la première, comme avant', () => {
     const l = [v(1, 'Vanille', '1 kg', '44.90', false), v(2, 'Vanille', '2,25 kg', '89.90', false)]
@@ -134,7 +134,7 @@ describe('pickOpeningVariant : la fiche s’ouvre comme la carte (règle du 22/1
 
   it('variantesAutrePrix : en vente et à un autre prix que la fiche d’ouverture, à pré-générer', () => {
     const autres = (l: ReturnType<typeof v>[]) => variantesAutrePrix({ featuredImage: { url: photo }, variants: { nodes: l } } as never)
-    expect(autres([v(100001, 'Vanille', '1 kg', '44.90', true), v(100002, 'Vanille', '2,25 kg', '89.90', true), v(100003, 'Chocolat', '2,25 kg', '89.90', true), v(100004, 'Chocolat', '500 g', '23.90', false)])).toEqual(['100001'])
+    expect(autres([v(100001, 'Vanille', '1 kg', '44.90', true), v(100002, 'Vanille', '2,25 kg', '89.90', true), v(100003, 'Chocolat', '2,25 kg', '89.90', true), v(100004, 'Chocolat', '500 g', '23.90', false)])).toEqual(['100002', '100003'])
     expect(autres([v(100001, 'Vanille', '1 kg', '44.90', true), v(100002, 'Fraise', '1 kg', '44.9', true)])).toEqual([])
   })
 })

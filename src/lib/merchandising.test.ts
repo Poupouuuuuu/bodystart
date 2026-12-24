@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest'
-import { CREATINE_EN_PREMIER, WHEY_EN_PREMIER, familyOf, isAutoPromotable, pickComplements } from './merchandising'
+import { CREATINE_EN_PREMIER, WHEY_EN_PREMIER, familyOf, isAutoPromotable, pickComplements,
+  AVEC_COLLAGENE,
+} from './merchandising'
 
 // Types et marques réels du catalogue (08/10/2026).
 const p = (handle: string, productType: string, vendor = 'DY Nutrition', tags: string[] = [], availableForSale = true) => ({
@@ -139,5 +141,26 @@ describe('créatine et whey en premier (Gestion, 22/12/2026)', () => {
     const pool = [p('proteine-oeuf', 'Protéines'), p('iso-french-vegan', 'Protéines', 'PER4M', ['vegan']), p('whey-native-protimuscle', 'Protéines', 'Nutrimuscle', ['whey']), p('shaker', 'Accessoires', 'Skill Nutrition', ['shaker'])]
     for (const c of ['a', 'b', 'c', 'd']) expect(pickComplements(p(c, 'Créatine'), pool, 4, 3)[0].handle).toBe('whey-native-protimuscle')
     expect(pickComplements(p('a', 'Créatine'), pool.slice(0, 2), 4, 3)[0].productType).toBe('Protéines')
+  })
+})
+
+describe('avec un collagène (Gestion, 24/12/2026)', () => {
+  const p = (handle: string, productType: string, tags: string[] = [], availableForSale = true) => ({ handle, productType, tags, vendor: 'DY Nutrition', availableForSale })
+  const collagene = p('collagen-complex', 'Santé', ['collagene'])
+  const pool = [
+    p('creatine', 'Créatine'),
+    p('cookie', 'Snacks'),
+    p('shaker', 'Accessoires', ['shaker']),
+    p(AVEC_COLLAGENE[1], 'Santé'),
+    p(AVEC_COLLAGENE[0], 'Santé'),
+  ]
+  it('vitamine C et oméga 3 d’abord, jamais de créatine ni de cookie', () => {
+    expect(pickComplements(collagene, pool).map((x) => x.handle)).toEqual([...AVEC_COLLAGENE, 'shaker'])
+  })
+  it('épuisé : retiré ; les deux épuisés : règle habituelle ; un autre produit santé ne change pas', () => {
+    const sans = (h: string[]) => pool.map((x) => (h.includes(x.handle) ? { ...x, availableForSale: false } : x))
+    expect(pickComplements(collagene, sans([AVEC_COLLAGENE[0]])).map((x) => x.handle)).toEqual([AVEC_COLLAGENE[1], 'shaker'])
+    expect(pickComplements(collagene, sans(AVEC_COLLAGENE)).map((x) => x.handle)).toContain('cookie')
+    expect(pickComplements(p('zinc', 'Santé'), pool).map((x) => x.handle)).toContain('creatine')
   })
 })

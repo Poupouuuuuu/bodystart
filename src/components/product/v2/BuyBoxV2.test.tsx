@@ -195,13 +195,14 @@ describe('choix du parfum et du format (refonte 2027)', () => {
     )
   }
 
-  it('ouvre sur le plus grand format en stock, prix au kilo recalculé avec le format', () => {
+  it('ouvre sur le plus petit format en stock ; le grand est à côté, avec son prix au kilo', () => {
     const { container } = rendre()
-    expect(container.textContent).toContain('39,96 € le kilo')
-    expect(container.textContent).toContain('75 portions de 30 g')
-    fireEvent.click(screen.getByRole('button', { name: /^1\s+kg/ }))
-    expect(container.textContent).toContain('44,90 € le kilo')
+    expect(screen.getByRole('button', { name: /^1\s+kg/ }).getAttribute('aria-pressed')).toBe('true')
     expect(container.textContent).not.toContain('75 portions de 30 g')
+    const grand = screen.getByRole('button', { name: /^2,25\s+kg/ })
+    expect(grand.textContent).toContain('39,96 € le kilo')
+    fireEvent.click(grand)
+    expect(container.textContent).toContain('75 portions de 30 g')
   })
 
   it('format épuisé dans ce parfum : « Dispo en Matcha », et le clic y mène', async () => {
