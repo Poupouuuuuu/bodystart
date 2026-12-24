@@ -10,7 +10,7 @@ export const priseDeMasseComplementsEtOrganisation: BlogArticle = {
   "metaDescription": "Gainer, créatine, glucides : quels compléments pour la prise de masse et comment les organiser ? Plan en 7 étapes, dosages concrets et conseils boutique.",
   "excerpt": "Aucun complément ne remplace un surplus calorique de 300 à 500 kcal par jour et 1,6 à 2,2 g de protéines par kilo : c'est la base de la prise de masse. Les compléments utiles viennent ensuite : un gainer si l'appétit ne suit pas, des glucides autour de l'entraînement et 3 à 5 g de créatine par jour.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-10-10",
+  "dateModified": "2026-12-24",
   "sections": [
     {
       "h2": "Quels compléments sont vraiment utiles pour la prise de masse ?",
@@ -81,7 +81,7 @@ export const priseDeMasseComplementsEtOrganisation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Côté produits, [Mutant Mass](/products/mutant-mass) à {{prix:mutant-mass|38,90 €}} est la référence accessible de la catégorie. Les deux reposent sur le même principe : protéines et glucides réunis dans un seul shake. Tu peux comparer les profils sur notre rayon de [protéines en poudre](/categories/proteines)."
+          "text": "Côté produits, [Mutant Mass](/products/mutant-mass) est la référence accessible de la catégorie. Les deux reposent sur le même principe : protéines et glucides réunis dans un seul shake. Tu peux comparer les profils sur notre rayon de [protéines en poudre](/categories/proteines)."
         }
       ]
     },
@@ -94,7 +94,7 @@ export const priseDeMasseComplementsEtOrganisation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Trois options classiques : la [crème de riz Nutrimuscle](/products/creme-de-riz-bio) ({{prix:creme-de-riz-bio|25,90 €}}) et la [crème de riz Trained by JP](/products/cream-of-rice-creme-de-riz-2-kg) en sac de 2 kg ({{prix:cream-of-rice-creme-de-riz-2-kg|24,90 €}}) pour des collations consistantes dans la journée, et le [Cluster Dextrin de Nutrimuscle](/products/cluster-dextrin-dextrine-cyclique-1-2-kg) ({{prix:cluster-dextrin-dextrine-cyclique-1-2-kg|39,90 €}}) pour tes glucides pendant ou autour de la séance. L'ensemble du rayon est sur notre catégorie [glucides en poudre](/categories/glucides)."
+          "text": "Trois options classiques : la [crème de riz Nutrimuscle](/products/creme-de-riz-bio) et la [crème de riz Trained by JP](/products/cream-of-rice-creme-de-riz-2-kg) en sac de 2 kg pour des collations consistantes dans la journée, et le [Cluster Dextrin de Nutrimuscle](/products/cluster-dextrin-dextrine-cyclique-1-2-kg) pour tes glucides pendant ou autour de la séance. L'ensemble du rayon est sur notre catégorie [glucides en poudre](/categories/glucides)."
         },
         {
           "type": "p",
@@ -115,7 +115,7 @@ export const priseDeMasseComplementsEtOrganisation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Côté produit, la [Micronized Creatine Monohydrate de Dedicated](/products/dedicated-nutrition-micronized-creatine-monohydrate) ({{prix:dedicated-nutrition-micronized-creatine-monohydrate|36,90 €}}) va à l'essentiel : du monohydrate, la forme la plus documentée, micronisé et sans arôme. Les autres références sont dans notre rayon [créatine](/categories/creatine)."
+          "text": "Côté produit, la [Micronized Creatine Monohydrate de Dedicated](/products/dedicated-nutrition-micronized-creatine-monohydrate) va à l'essentiel : du monohydrate, la forme la plus documentée, micronisé et sans arôme. Les autres références sont dans notre rayon [créatine](/categories/creatine)."
         }
       ]
     },

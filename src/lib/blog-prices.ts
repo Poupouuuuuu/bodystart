@@ -3,11 +3,12 @@
 // ============================================================
 // Les textes du blog (src/content/blog) n'écrivent plus de prix en dur mais un
 // jeton {{prix:<handle>|<prix de repli>}}. Au rendu de l'article (ISR 1 h), le
-// jeton devient le prix Shopify du moment : le prix minimum des variantes, comme
-// la carte catalogue. Produit introuvable ou Shopify indisponible : le prix de
+// jeton devient le prix Shopify du moment : le plus bas des formats en stock, avec
+// « dès » quand il y en a plusieurs. Produit introuvable ou Shopify indisponible : le prix de
 // repli s'affiche, la phrase reste lisible.
 // Pourquoi : le 30/09/2026, 11 des 66 prix cités dans les articles étaient
-// périmés (jusqu'à 12 € d'écart avec la fiche produit).
+// périmés (jusqu'à 12 € d'écart avec la fiche produit). Le 24/12/2026, « Protimuscle à
+// 23,90 € » était le prix du seul pot de 500 g : le « dès » le dit.
 
 import { getProductByHandle } from '@/lib/shopify'
 import type { ShopifyMoney } from '@/lib/shopify/types'
@@ -19,7 +20,7 @@ export const PRICE_TOKEN = /\{\{prix:([a-z0-9-]+)\|([^}]*)\}\}/g
 export type PriceMap = Record<string, string>
 
 type PricedProduct = {
-  variants?: { nodes: { price: ShopifyMoney }[] }
+  variants?: { nodes: { price: ShopifyMoney; availableForSale?: boolean }[] }
   priceRange?: { minVariantPrice: ShopifyMoney }
 } | null
 
@@ -54,13 +55,16 @@ export function resolvePriceTokens<T>(value: T, prices: PriceMap): T {
   ) as T
 }
 
-/** Prix minimum des variantes, formaté ; null si le produit est absent ou sans prix. */
+/** Prix le plus bas des formats en stock (« dès 23,90 € » s'il y en a plusieurs) ; null si le produit est absent ou sans prix. */
 export function productMinPrice(product: PricedProduct): string | null {
   if (!product) return null
-  const variants = product.variants?.nodes ?? []
+  const toutes = product.variants?.nodes ?? []
+  const enStock = toutes.filter((v) => v.availableForSale)
+  const variants = enStock.length > 0 ? enStock : toutes
   const amounts = variants.map((v) => parseFloat(v.price.amount)).filter(Number.isFinite)
   if (amounts.length > 0) {
-    return formatPrice({ amount: String(Math.min(...amounts)), currencyCode: variants[0].price.currencyCode })
+    const prix = formatPrice({ amount: String(Math.min(...amounts)), currencyCode: variants[0].price.currencyCode })
+    return new Set(amounts).size > 1 ? `dès ${prix}` : prix
   }
   // 0 € : produit publié sans aucune variante (lib/variantes-masquees).
   const mini = product.priceRange?.minVariantPrice

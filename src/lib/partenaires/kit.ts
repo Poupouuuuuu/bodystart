@@ -65,7 +65,7 @@ export const STORIES: Visuel[] = [
     nom: 'bodystart-story-6',
     titre: 'Code + cagnotte',
     alt: 'Story « −5 % avec mon code, +3 % en cagnotte », pot de whey',
-    texte: `${MENTION}. −5 % avec mon code [CODE]. 3 % de ton achat vont dans ta cagnotte BodyStart, et 3 € de plus dans ta cagnotte au premier achat. Donne ton numéro en caisse ou connecte-toi sur le site.`,
+    texte: `${MENTION}. −5 % avec mon code [CODE]. En plus, 3 % de ton achat dans ta cagnotte, avec ton numéro en boutique ou ton compte sur le site, et 3 € de plus au premier achat.`,
     ...STORY,
   },
 ]
@@ -124,7 +124,7 @@ export const A_DIRE: { phrase: string; note?: string }[] = [
   { phrase: 'Ça complète mon alimentation, ça ne la remplace pas.' },
   { phrase: 'Demande-leur conseil sur la dose qui te va.' },
   {
-    phrase: 'Tu as −5 % avec mon code. En plus, 3 % de ton achat vont dans ta cagnotte BodyStart, et tu as 3 € de plus dans ta cagnotte au premier achat.',
+    phrase: 'Tu as −5 % avec mon code. En plus, 3 % de ton achat dans ta cagnotte, avec ton numéro en boutique ou ton compte sur le site, et 3 € de plus au premier achat.',
     note: "Ton client doit donner son numéro en caisse ou être connecté sur le site, sinon sa cagnotte n'est pas créditée.",
   },
 ]
