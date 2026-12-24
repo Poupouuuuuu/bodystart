@@ -47,7 +47,7 @@ export const complementsApres40Ans: BlogArticle = {
         },
         {
           type: 'p',
-          text: 'Un choix fiable et abordable : la [Whey Native Protimuscle](/products/whey-native-protimuscle), une whey native au bon rapport qualité-prix. Si tu digères mal le lactose, oriente-toi vers une isolate. Le rayon complet est ici : [protéines](/categories/proteines).',
+          text: 'Un choix fiable et abordable : la [Whey Native Protimuscle](/products/whey-native-protimuscle), un mélange de protéines de lait et de whey native au bon rapport qualité-prix. Si tu digères mal le lactose, oriente-toi vers une isolate. Le rayon complet est ici : [protéines](/categories/proteines).',
         },
       ],
     },
