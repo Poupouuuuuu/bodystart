@@ -20,6 +20,7 @@ import TrackViewItem from '@/components/analytics/TrackViewItem'
 import { discountPctOf } from '@/lib/product-price'
 import { mentionCadeauFiche, type CadeauFiche } from '@/lib/paliers'
 import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
+import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import type { Rayon } from '@/lib/rayon-fiche'
 import type { ShopifyImage, ShopifyProductVariant, BodyStartStore } from '@/lib/shopify/types'
 
@@ -369,6 +370,7 @@ export default function BuyBoxV2({
   // Stock à Coignières : lu en direct, sinon celui de la page (3 min au plus).
   // undefined : inconnu ou non suivi, la fiche ne dit alors rien du stock.
   const enDirect = variantStock?.[selectedVariant.id]
+  const quandRetrait = useQuandRetrait()
   const stockBoutique = variantStock ? enDirect : selectedVariant.quantityAvailable || undefined
 
   // Disponibilité en ligne de la variante sélectionnée (achat e-commerce).
@@ -587,7 +589,8 @@ export default function BuyBoxV2({
             {carteCadeau ? (
               <ul data-carte-cadeau="" className={LISTE}>
                 <li>
-                  <strong className="font-[650]">Code reçu par e-mail</strong>, à transmettre à qui tu veux.
+                  <strong className="font-[650]">Code envoyé par e-mail dès le paiement validé</strong>, à transmettre à qui tu
+                  veux.
                 </li>
                 <li>Utilisable en boutique à Coignières et sur le site.</li>
                 <li>Valable {VALIDITE_CARTE}.</li>
@@ -603,8 +606,8 @@ export default function BuyBoxV2({
                   <li>
                     {stockBoutique !== undefined && stockBoutique > 0 ? (
                       <>
-                        <strong className="font-[650]">En stock.</strong> Retrait gratuit à Coignières, immédiat aux heures
-                        d&apos;ouverture.
+                        <strong className="font-[650]">En stock.</strong> Retrait gratuit à Coignières,{' '}
+                        {quandRetrait && quandRetrait !== 'immédiat' ? quandRetrait : "immédiat aux heures d'ouverture"}.
                       </>
                     ) : stockBoutique === 0 ? (
                       'Pas de retrait immédiat : ce choix n\u2019est pas en boutique pour le moment.'

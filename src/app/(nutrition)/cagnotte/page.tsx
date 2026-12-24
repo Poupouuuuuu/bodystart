@@ -66,7 +66,7 @@ export default function PageCagnotte() {
           ))}
         </ul>
         <p className="mt-5 flex flex-wrap gap-x-6">
-          <Link href="/cgv" className="inline-flex min-h-[44px] items-center underline underline-offset-[3px]">
+          <Link href="/cgv#cagnotte" className="inline-flex min-h-[44px] items-center underline underline-offset-[3px]">
             Règlement complet
           </Link>
           <Link href="/parrainage" className="inline-flex min-h-[44px] items-center underline underline-offset-[3px]">

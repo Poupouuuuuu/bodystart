@@ -3,7 +3,7 @@
 // en cache, puis moteur pur de lib/recherche.
 
 import { unstable_cache } from 'next/cache'
-import { rechercherDetail, type VarianteRecherchable } from '@/lib/recherche'
+import { rechercherDetail, rechercherProches, type Trouvaille, type VarianteRecherchable } from '@/lib/recherche'
 import { computeCardPrice, type PrixVariante } from '@/lib/product-price'
 import { shopifyFetch } from './client'
 import { withCardPrice } from './index'
@@ -60,18 +60,26 @@ export async function rechercherProduits(
   limite: number
 ): Promise<{ resultats: ResultatRecherche[]; total: number }> {
   const tous = rechercherDetail(await indexEnCache(), q)
+  return { resultats: tous.slice(0, limite).map(pourLaCarte), total: tous.length }
+}
+
+/** Quand rien ne répond à toute la recherche : les fiches les plus proches, et les mots gardés. */
+export async function rechercherProduitsProches(
+  q: string,
+  limite: number
+): Promise<{ mots: string; resultats: ResultatRecherche[] } | null> {
+  const p = rechercherProches(await indexEnCache(), q)
+  return p && { mots: p.mots, resultats: p.trouvailles.slice(0, limite).map(pourLaCarte) }
+}
+
+function pourLaCarte({ produit, variante }: Trouvaille<FicheIndex>): ResultatRecherche {
+  // Ni la description ni la liste des variantes ne partent au navigateur.
+  const { variantes: _v, description: _d, ...fiche } = produit
   return {
-    resultats: tous.slice(0, limite).map(({ produit, variante }) => {
-      // Ni la description ni la liste des variantes ne partent au navigateur.
-      const { variantes: _v, description: _d, ...fiche } = produit
-      return {
-        // Variante trouvée : SON prix (« Vanille / 1 kg » n'affiche pas le
-        // « dès » du 500 g), avec sa remise si elle en a une.
-        produit: variante ? { ...fiche, cardPrice: computeCardPrice([variante]) } : fiche,
-        varianteId: variante ? variante.id.split('/').pop() ?? null : null,
-        varianteTitre: variante?.title ?? null,
-      }
-    }),
-    total: tous.length,
+    // Variante trouvée : SON prix (« Vanille / 1 kg » n'affiche pas le
+    // « dès » du 500 g), avec sa remise si elle en a une.
+    produit: variante ? { ...fiche, cardPrice: computeCardPrice([variante]) } : fiche,
+    varianteId: variante ? variante.id.split('/').pop() ?? null : null,
+    varianteTitre: variante?.title ?? null,
   }
 }

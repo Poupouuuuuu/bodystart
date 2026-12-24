@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ACCESSOIRES, LIEN_CARTE_CADEAU, RAYONS_MENU, RAYONS_VISIBLES } from './menu'
 import { CATEGORY_PAGES, getCategoryPage, typesDuRayon } from './categories'
 import { rayonDeFiche } from './rayon-fiche'
+import { getSousRayon } from './sous-rayons'
 import { PRIORITES, sousCategoriesDe, SOUS_CATEGORIES } from './sous-categories'
 
 const adresses = new Set(RAYONS_MENU.map((r) => r.href))
@@ -10,6 +11,7 @@ describe('menu des rayons (validé le 22/12/2026)', () => {
   it('liste et ordre validés', () => {
     expect(RAYONS_MENU.map((r) => r.label)).toEqual([
       'Protéines',
+      'Gainers',
       'Créatine',
       'Acides aminés',
       'Santé et bien-être',
@@ -26,7 +28,7 @@ describe('menu des rayons (validé le 22/12/2026)', () => {
   it('aucun lien mort : chaque /categories du menu existe, et chaque page de rayon est au menu', () => {
     for (const { href } of [...RAYONS_MENU, ...RAYONS_VISIBLES, ACCESSOIRES]) {
       const slug = href.match(/^\/categories\/(.+)$/)?.[1]
-      if (slug) expect(getCategoryPage(slug), href).toBeDefined()
+      if (slug) expect(getCategoryPage(slug) ?? getSousRayon(slug), href).toBeDefined()
     }
     const toutes = new Set([...adresses, ACCESSOIRES.href])
     for (const c of CATEGORY_PAGES) expect(toutes.has(`/categories/${c.slug}`), c.slug).toBe(true)

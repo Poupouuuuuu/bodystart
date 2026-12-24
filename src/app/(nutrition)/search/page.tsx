@@ -1,12 +1,14 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { rechercherProduits, type ResultatRecherche } from '@/lib/shopify/recherche'
+import { rechercherProduits, rechercherProduitsProches, type ResultatRecherche } from '@/lib/shopify/recherche'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
 import AutresEnBoutique from '@/components/liste/AutresEnBoutique'
 import { rechercheEnBoutique } from '@/lib/en-boutique'
 import SearchBar from '@/components/ui/SearchBar'
 import { PackageSearch } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
+import { RAYONS_MENU } from '@/lib/menu'
+import { pagesTrouvees } from '@/lib/recherche-pages'
 
 // Page noindex : pas d'interet SEO (resultats varient par query, page mince).
 export const metadata: Metadata = buildPageMetadata({
@@ -22,6 +24,26 @@ const MAX_RESULTATS = 96
 const BTN_PRIMARY =
   'inline-flex items-center justify-center gap-2 bg-fresh text-white font-semibold text-[15px] px-7 py-3.5 rounded-full transition-colors hover:bg-fresh-deep'
 
+const PASTILLE =
+  'inline-flex min-h-[44px] items-center rounded-full border border-ligne bg-white px-5 text-[15px] font-semibold text-ink hover:border-ink'
+
+/** 2 colonnes dès le mobile, même densité que /products et l'accueil. */
+function Grille({ resultats }: { resultats: ResultatRecherche[] }) {
+  return (
+    <div className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
+      {resultats.map(({ produit, varianteId, varianteTitre }, i) => (
+        <ProductCardShop
+          key={produit.id}
+          product={produit}
+          varianteId={varianteId}
+          parfum={varianteTitre}
+          prioritaire={i < 2}
+        />
+      ))}
+    </div>
+  )
+}
+
 interface SearchPageProps {
   // async depuis Next 15 : searchParams est une Promise.
   searchParams: Promise<{ q?: string }>
@@ -33,6 +55,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   let results: ResultatRecherche[] = []
   let count = 0
+  let proches: Awaited<ReturnType<typeof rechercherProduitsProches>> = null
+  const pages = pagesTrouvees(q)
   if (q) {
     try {
       // Moteur du site (lib/recherche) : accents ignorés, rayon nommé
@@ -40,6 +64,8 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       const r = await rechercherProduits(q, MAX_RESULTATS)
       results = r.resultats
       count = r.total
+      // « gainer fraise » : pas de gainer à la fraise, mais des gainers.
+      if (count === 0) proches = await rechercherProduitsProches(q, 24)
     } catch {
       // Shopify non configuré
     }
@@ -71,6 +97,17 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       {/* Barre de recherche */}
       <div className="pleine-largeur py-6">
         <SearchBar initialQuery={q} className="max-w-2xl" />
+        {pages.length > 0 && (
+          <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Pages du site">
+            {pages.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={PASTILLE}>
+                  {l.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
 
       {/* Résultats */}
@@ -81,7 +118,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               <PackageSearch className="w-8 h-8 text-spruce" />
             </div>
             <p className="font-display text-[18px] md:text-[20px] font-bold text-spruce tracking-tight">
-              Tapez un mot-clé pour trouver un produit
+              Tape un mot pour trouver un produit
             </p>
             <p className="text-ink-mute text-sm mt-2">
               Ex : &laquo; whey &raquo;, &laquo; créatine &raquo;, &laquo; prise de muscle &raquo;
@@ -90,35 +127,35 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               Voir tous les produits
             </Link>
           </div>
-        ) : count === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-16 h-16 rounded-full bg-sage flex items-center justify-center mb-6">
-              <PackageSearch className="w-8 h-8 text-spruce" />
-            </div>
-            <p className="font-display text-[18px] md:text-[20px] font-bold text-spruce tracking-tight mb-2">
-              Aucun résultat pour &laquo; {q} &raquo;
+        ) : count > 0 ? (
+          <Grille resultats={results} />
+        ) : proches ? (
+          <>
+            <p className="mb-6 text-[16px] leading-[1.6] text-ink">
+              Rien ne répond à toute ta recherche. Voici ce qu&apos;on a pour &laquo;&nbsp;{proches.mots}&nbsp;&raquo;.
             </p>
-            <p className="text-ink-mute text-sm mb-8">
-              Essayez d&apos;autres mots-clés ou parcourez notre catalogue.
-            </p>
-            <Link href="/products" className={BTN_PRIMARY}>
-              Voir tous les produits
-            </Link>
-          </div>
+            <Grille resultats={proches.resultats} />
+          </>
         ) : (
-          // 2 colonnes dès le mobile — même densité que /products et la home
-          // (1 colonne = 1 produit géant par écran, comparaison impossible)
-          <div className="grid grid-cols-2 gap-x-grille gap-y-7 md:grid-cols-3 md:gap-y-[34px] min-[1061px]:grid-cols-4">
-            {results.map(({ produit, varianteId, varianteTitre }, i) => (
-              <ProductCardShop
-                key={produit.id}
-                product={produit}
-                varianteId={varianteId}
-                parfum={varianteTitre}
-                prioritaire={i < 2}
-              />
-            ))}
-          </div>
+          <>
+            <p className="text-[16px] leading-[1.6] text-ink">
+              {pages.length > 0 ? 'Aucun produit à ce nom.' : 'Aucun produit à ce nom. Essaie un autre mot, ou pars d’un rayon.'}
+            </p>
+            <ul className="mt-5 flex flex-wrap gap-2.5" aria-label="Rayons">
+              {RAYONS_MENU.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={PASTILLE}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/conseil" className={PASTILLE}>
+                  Aide-moi à choisir
+                </Link>
+              </li>
+            </ul>
+          </>
         )}
       </div>
 

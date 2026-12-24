@@ -41,12 +41,17 @@ export function rappelModeAuPaiement(reception: Reception | null, portOffert: bo
   return null
 }
 
+/** Quand retirer : « immédiat » pendant l'ouverture, sinon « demain à 11 h », « dès 11 h ». null : inconnu. */
+export function quandRetrait(hours: PlageHoraire[], now: Date): string | null {
+  const { ouvert, libelle } = statutOuverture(hours, now)
+  if (ouvert) return 'immédiat'
+  return libelle.match(/ouvre (.+)$/)?.[1]?.replace(/^à /, 'dès ') ?? null
+}
+
 /** « Gratuit, immédiat » pendant l'ouverture, sinon « Gratuit, demain à 11 h ». */
 export function delaiRetrait(hours: PlageHoraire[], now: Date): string {
-  const { ouvert, libelle } = statutOuverture(hours, now)
-  if (ouvert) return 'Gratuit, immédiat'
-  const reprise = libelle.match(/ouvre (.+)$/)?.[1]
-  return reprise ? `Gratuit, ${reprise.replace(/^à /, 'dès ')}` : 'Gratuit'
+  const quand = quandRetrait(hours, now)
+  return quand ? `Gratuit, ${quand}` : 'Gratuit'
 }
 
 /**

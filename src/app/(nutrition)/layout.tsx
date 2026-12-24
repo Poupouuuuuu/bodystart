@@ -70,14 +70,19 @@ export default async function NutritionLayout({ children }: { children: React.Re
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(storeLd) }}
       />
-      {/* A11y : skip-link — 1er élément focusable, visible uniquement au focus
-          clavier. Évite de retraverser bandeau + nav (~10 tab stops) par page. */}
-      <a
-        href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-fresh focus:text-white focus:px-5 focus:py-3 focus:rounded-full focus:text-[14px] focus:font-semibold"
-      >
-        Aller au contenu
-      </a>
+      {/* A11y : skip-link, 1er élément focusable, visible uniquement au focus
+          clavier. Évite de retraverser bandeau + nav (~10 tab stops) par page.
+          Le <div> compte : à chaque changement de page, Next donne le focus au
+          1er élément du layout. Sans lui, c'était ce lien, qui s'affichait alors
+          par-dessus le bandeau sans que personne ne touche au clavier. */}
+      <div>
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-fresh focus:text-white focus:px-5 focus:py-3 focus:rounded-full focus:text-[14px] focus:font-semibold"
+        >
+          Aller au contenu
+        </a>
+      </div>
       {/* Bandeau anniversaire (auto-expiré le 10/07/2026, heure de Paris) —
           au-dessus du header, sur toutes les pages boutique. */}
       <BirthdayBanner />
