@@ -58,13 +58,15 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
             : { phone, accord, referredByCode: parrain.trim().toUpperCase() || readReferralCookie(), codeSaisi: !!parrain.trim() }
         ),
       })
-      const json = (await res.json().catch(() => ({}))) as { error?: string }
+      const json = (await res.json().catch(() => ({}))) as { error?: string; commandesAjoutees?: number }
       if (CAGNOTTE_OUVERTE && json.error === 'phone_refused') return setAvecTicket(true)
       if (!res.ok) {
         setErreur(res.status === 429 ? "Trop d'essais. Réessaye dans quelques minutes." : (ERREURS[json.error ?? ''] ?? 'Ça n’a pas marché. Réessaye dans un instant.'))
         return
       }
-      toast.success(avecTicket ? 'Ta cagnotte est retrouvée' : 'Ta cagnotte est activée')
+      const n = json.commandesAjoutees ?? 0
+      const recentes = n === 0 ? '' : n === 1 ? ', ta commande récente est ajoutée' : `, tes ${n} commandes récentes sont ajoutées`
+      toast.success(`Ta cagnotte est ${avecTicket ? 'retrouvée' : 'activée'}${recentes}`)
       onActivee()
     } catch {
       setErreur('Pas de réseau. Réessaye.')
