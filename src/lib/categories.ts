@@ -85,6 +85,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'combien-de-proteines-par-jour', label: 'Combien de protéines par jour pour prendre du muscle ?' },
       { slug: 'quelle-whey-choisir-debutant', label: 'Quelle whey choisir quand on débute ?' },
       { slug: 'whey-francaise-laquelle-choisir', label: 'Whey française : laquelle choisir ?' },
+      { slug: 'whey-native-c-est-quoi', label: 'Whey native : ce que ça veut dire' },
       { slug: 'clear-whey-c-est-quoi', label: "Clear whey : c'est quoi, pour qui ?" },
     ],
   },

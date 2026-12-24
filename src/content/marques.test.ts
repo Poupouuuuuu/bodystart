@@ -28,6 +28,13 @@ describe('pages de marque', () => {
     const recus = [p('Omega 3', 'Santé'), p('Game Changer', 'Protéines', ['gainer']), p('CLA', 'Brûleur'), p('HIT EAA', 'Acides aminés'), p('Cream of Rice', 'Glucides'), p('The Glutamine', 'Acides aminés'), p('ShadoWhey', 'Protéines'), p('Créatine', 'Créatine')]
     expect(ordonnerMarque(recus).map((x) => x.title)).toEqual(['Game Changer', 'ShadoWhey', 'HIT EAA', 'The Glutamine', 'Créatine', 'Omega 3', 'CLA', 'Cream of Rice'])
   })
+  it('dans un groupe, le plus en stock d’abord ; stock inconnu : ordre des ventes gardé', () => {
+    const p = (handle: string, productType = 'Protéines') => ({ handle, title: handle, productType })
+    const recus = [p('musclewhey'), p('iso-blend'), p('vitamine-d3', 'Santé'), p('protimuscle')]
+    const ordre = (stocks?: Record<string, number>) => ordonnerMarque(recus, stocks).map((x) => x.handle)
+    expect(ordre({ musclewhey: 1, 'iso-blend': 12, protimuscle: 30, 'vitamine-d3': 99 })).toEqual(['protimuscle', 'iso-blend', 'musclewhey', 'vitamine-d3'])
+    expect(ordre()).toEqual(['musclewhey', 'iso-blend', 'protimuscle', 'vitamine-d3'])
+  })
   it('ShadoWhey Isolate : la rupture est dite seulement à stock zéro', () => {
     const h = 'shadowhey-isolate-whey-isolate-2-kg'
     const a = PAGES_MARQUES.find((m) => m.slug === 'dy-nutrition')!.faq.find((f) => f.q.includes('Isolate'))!.a

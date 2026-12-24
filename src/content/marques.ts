@@ -156,9 +156,14 @@ function rang(p: { title: string; productType?: string | null; tags?: string[] |
   }
 }
 
-/** Protéines et gainers, EAA, créatine et glutamine, santé, le reste. Dans un groupe, l'ordre reçu (ventes) est gardé. */
-export function ordonnerMarque<T extends Parameters<typeof rang>[0]>(produits: T[]): T[] {
-  return [...produits].sort((a, b) => rang(a) - rang(b))
+/**
+ * Protéines et gainers, EAA, créatine et glutamine, santé, le reste. Dans un
+ * groupe, du plus en stock au moins en stock (Gestion, 24/12/2026) : un dernier
+ * pot d'une gamme arrêtée ne passe pas devant. Stock inconnu : l'ordre reçu (ventes) est gardé.
+ */
+export function ordonnerMarque<T extends Parameters<typeof rang>[0] & { handle?: string }>(produits: T[], stocks: Record<string, number> = {}): T[] {
+  const stock = (p: T) => stocks[p.handle ?? ''] ?? 0
+  return [...produits].sort((a, b) => rang(a) - rang(b) || stock(b) - stock(a))
 }
 
 /** Page de la marque d'un produit, ou null. */
