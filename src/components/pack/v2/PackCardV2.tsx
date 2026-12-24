@@ -94,7 +94,8 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
 
   // Composants : on prefere le compte des composants Storefront, fallback
   // sur le metafield custom.composition s'il est rempli.
-  const components = hasComponents ? componentImages.length : countComposition(product.metafields)
+  // Quantités comprises : trois pots du même produit font 3 produits, pas 1.
+  const components = hasComponents ? componentImages.reduce((n, c) => n + c.quantity, 0) : countComposition(product.metafields)
   const benefit = extractShortBenefit(product.description)
 
   const isFranco = priceAmount >= FRANCO_THRESHOLD
@@ -184,7 +185,7 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
         {/* Composants */}
         <div className={cn('inline-flex items-center gap-1.5 text-[12px] text-ink-mute font-medium mb-5', compact && 'hidden sm:inline-flex')}>
           <Package className="w-3.5 h-3.5" />
-          {components ? `${components} produits inclus` : 'Pack complet'}
+          {components ? `${components} produit${components > 1 ? 's' : ''} inclus` : 'Pack complet'}
         </div>
 
         {/* Prix + CTA — au fond de la carte en grille ; en mode « à la une » le
