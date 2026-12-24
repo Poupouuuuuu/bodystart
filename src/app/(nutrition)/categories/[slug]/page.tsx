@@ -23,6 +23,8 @@ import { contenuSousRayon } from '@/lib/shopify/sous-rayon'
 import { descriptionSousRayon, getSousRayon, SOUS_RAYONS, titreSousRayon } from '@/lib/sous-rayons'
 import { frenchSpacing } from '@/lib/typo'
 import { VILLES_DESSERVIES } from '@/lib/zone-locale'
+import { renderInline } from '@/components/blog/ArticleRenderer'
+import { texteSimple } from '@/lib/blog-produits'
 
 const minutesDepuis = (nom: string) => VILLES_DESSERVIES.find((v) => v.nom === nom)?.minutes
 
@@ -128,7 +130,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
         mainEntity: cat.faq.map(({ q, a }) => ({
           '@type': 'Question',
           name: frenchSpacing(q),
-          acceptedAnswer: { '@type': 'Answer', text: frenchSpacing(a) },
+          acceptedAnswer: { '@type': 'Answer', text: frenchSpacing(texteSimple(a)) },
         })),
       }
     : null
@@ -268,7 +270,7 @@ export default async function CategoryPage({ params }: { params: Promise<{ slug:
                 <summary>
                   <h3 className="font-sans text-[17px] font-[650] leading-snug">{frenchSpacing(q)}</h3>
                 </summary>
-                <p className="max-w-[66ch] pb-6">{frenchSpacing(a)}</p>
+                <p className="max-w-[66ch] pb-6">{renderInline(a)}</p>
               </details>
             ))}
           </div>
