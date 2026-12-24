@@ -4,6 +4,10 @@
 // recréées si elles manquent (alertes-vente.ts), puis les ventes payées depuis
 // deux jours sont comparées à celles que la cagnotte connaît.
 //
+// Vente avec client jamais reçue : toujours une alerte, il y a un crédit à rattraper.
+// Sans client : rien à créditer. Elle prouve une panne tant qu'aucune vente plus
+// récente n'est arrivée ; ensuite, elle est seulement citée (#2411, 24/12/2026).
+//
 // Résultat dans `bodystart.cagnotte_ventes_manquantes` (json, invisible de l'API
 // Storefront), lu par Boutique le soir : numéros de vente seulement, aucune donnée
 // personnelle. Ne crédite rien : une note ajoutée à la commande dans Shopify suffit
@@ -46,7 +50,20 @@ export interface Veille {
   etat: string
   alertes: EtatAlertes | string
   verifiees: number
+  /** Celles qui déclenchent l'alerte. */
   manquantes: { vente: string; heure: string; client: boolean }[]
+  /** Sans client, jamais reçues, mais une vente plus récente est arrivée : rien à faire. */
+  sansSuite: string[]
+}
+
+function phrase(manquantes: Veille['manquantes']): string {
+  const avec = manquantes.filter((v) => v.client).length
+  const sans = manquantes.length - avec
+  const phrases = [
+    avec > 0 && `${avec} vente(s) avec client jamais reçue(s) par la cagnotte. Prévenir Gestion, puis ajouter une note à la commande dans Shopify pour la créditer.`,
+    sans > 0 && `${sans} vente(s) sans client jamais reçue(s), et aucune vente plus récente n'est arrivée. Rien à créditer, mais prévenir Gestion : les alertes de Shopify n'arrivent peut-être plus.`,
+  ].filter(Boolean)
+  return phrases.length > 0 ? `ALERTE : ${phrases.join(' ')}` : 'ok'
 }
 
 export async function ventesManquantes(client: SupabaseClient, maintenant = new Date()): Promise<Veille> {
@@ -58,7 +75,7 @@ export async function ventesManquantes(client: SupabaseClient, maintenant = new 
   })
   const ventes = orders.nodes.filter((v) => {
     const le = Date.parse(v.processedAt)
-    return !v.test && !v.cancelledAt && PAYEES.has(v.displayFinancialStatus ?? '') && le >= depuis.getTime() && maintenant.getTime() - le >= RETARD_MS
+    return !v.test && !v.cancelledAt && PAYEES.has(v.displayFinancialStatus ?? '') && le >= depuis.getTime()
   })
   const refs = ventes.map((v) => v.id.split('/').pop() as string)
   let connues = new Set<string>()
@@ -67,19 +84,23 @@ export async function ventesManquantes(client: SupabaseClient, maintenant = new 
     if (error) throw new Error(`[veille] ventes connues : ${error.message}`)
     connues = new Set(((data ?? []) as { order_ref: string }[]).map((l) => l.order_ref))
   }
-  const manquantes = ventes
-    .filter((_, i) => !connues.has(refs[i]))
+  const enRetard = ventes.filter((v) => maintenant.getTime() - Date.parse(v.processedAt) >= RETARD_MS)
+  const recue = (v: Vente) => connues.has(v.id.split('/').pop() as string)
+  const derniereRecue = Math.max(0, ...ventes.filter(recue).map((v) => Date.parse(v.processedAt)))
+  const perdues = enRetard.filter((v) => !recue(v))
+  const sansSuite = perdues.filter((v) => v.customer === null && derniereRecue > Date.parse(v.processedAt))
+  const manquantes = perdues
+    .filter((v) => !sansSuite.includes(v))
     .map((v) => ({ vente: v.name, heure: v.processedAt, client: v.customer !== null }))
   const veille: Veille = {
     le: maintenant.toISOString(),
     etat: etats.some((e) => e.startsWith('impossible'))
       ? 'ALERTE : les alertes de vente de Shopify ne peuvent pas être contrôlées ou recréées. Prévenir Gestion.'
-      : manquantes.length > 0
-        ? `ALERTE : ${manquantes.length} vente(s) jamais reçue(s) par la cagnotte. Prévenir Gestion, puis ajouter une note à la commande dans Shopify pour la rattraper.`
-        : 'ok',
+      : phrase(manquantes),
     alertes,
-    verifiees: ventes.length,
+    verifiees: enRetard.length,
     manquantes,
+    sansSuite: sansSuite.map((v) => v.name),
   }
   const r = await shopifyAdminFetch<{ metafieldsSet: { userErrors: { message: string }[] } }>(ECRIRE, {
     m: [{ ownerId: shop.id, namespace: 'bodystart', key: 'cagnotte_ventes_manquantes', type: 'json', value: JSON.stringify(veille) }],
