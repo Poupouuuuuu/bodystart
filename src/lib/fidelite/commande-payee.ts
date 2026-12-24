@@ -24,6 +24,7 @@ import { synchroniserBons, synchroniserDiamant } from './bons'
 import { adherer, crediterAchat, ErreurCagnotte, ouvrir, utiliserBon, type Canal } from './moteur'
 import { bonDuCode } from './regles'
 import { lireTransactionsCommande } from './transactions-commande'
+import { OUVERTE_LE } from './ouverture'
 
 export type CommandePayee = ShopifyOrderPayload &
   CommandeShopify & {
@@ -213,18 +214,28 @@ export function rattrapable(c: CommandeModifiee, maintenant = new Date()): boole
   )
 }
 
+/** L'alerte « paiement » part à la même seconde que celle-ci : elle passe d'abord. */
+const DELAI_ALERTE_MS = 10 * 60_000
+
+/** Vente payée depuis l'ouverture et jamais vue ici : son alerte « paiement » s'est perdue (24/12/2026). */
+export function alertePerdue(c: CommandeModifiee, maintenant = new Date()): boolean {
+  const vente = Date.parse(c.processed_at ?? c.created_at ?? '')
+  return vente >= Date.parse(OUVERTE_LE) && maintenant.getTime() - vente >= DELAI_ALERTE_MS
+}
+
 /**
  * Vente passée sans client, associée ensuite à une fiche dans Shopify : créditée comme si le client avait été là, au taux du jour de
  * la vente. Null si rien à rattraper. Jamais deux fois : l'issue d'une vente
  * créditée n'est pas reprise, et la base refuse une référence déjà vue.
- * Une vente inconnue ici (avant l'ouverture) n'est pas rattrapée.
+ * Une vente inconnue ici est rattrapée si son alerte s'est perdue, jamais si
+ * elle date d'avant l'ouverture. Une note ajoutée à la commande dans Shopify suffit.
  */
 export async function rattraperCommande(client: SupabaseClient, commande: CommandeModifiee, essai = false): Promise<ResultatCommande | null> {
   if (!rattrapable(commande)) return null
   const { data, error } = await client.from('loyalty_order_outcomes').select('outcome').eq('order_ref', String(commande.id)).maybeSingle()
   if (error) throw new Error(`Suivi de la commande ${commande.id} : ${error.message}`)
   const issue = (data as { outcome: string } | null)?.outcome
-  if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai) return null
+  if (issue ? issue !== ISSUE_EN_BASE.caisse_sans_client && issue !== ISSUE_EN_BASE.client_inconnu : !essai && !alertePerdue(commande)) return null
   // Commande du site d'un client qui a activé sa cagnotte ensuite : même règle qu'à l'activation (avant-activation.ts).
   const avantActivation = issue === ISSUE_EN_BASE.client_inconnu && commande.source_name !== 'pos'
   return traiterCommandePayee(client, commande, undefined, essai, true, null, avantActivation)

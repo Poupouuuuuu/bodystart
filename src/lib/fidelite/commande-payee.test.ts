@@ -5,7 +5,7 @@ const m = vi.hoisted(() => ({ ouvrir: vi.fn(), adherer: vi.fn(), crediter: vi.fn
 vi.mock('./moteur', async (vrai) => ({ ...(await vrai<typeof import('./moteur')>()), ouvrir: m.ouvrir, adherer: m.adherer, crediterAchat: m.crediter, utiliserBon: m.bon }))
 vi.mock('./bons', () => ({ synchroniserBons: m.etiquettes, synchroniserDiamant: m.diamant }))
 vi.mock('@/lib/loyalty/upsert-customer', () => ({ createLoyaltyCustomer: m.creer }))
-import { codeParrain, rattrapable, rattraperCommande, traiterCommandePayee, type CommandeModifiee, type CommandePayee } from './commande-payee'
+import { alertePerdue, codeParrain, rattrapable, rattraperCommande, traiterCommandePayee, type CommandeModifiee, type CommandePayee } from './commande-payee'
 import { ErreurCagnotte } from './moteur'
 
 type Fiche = { id: string; shopify_customer_id: string | null; shopify_caisse_id?: string | null; phone?: string; email?: string }
@@ -175,8 +175,23 @@ describe('client associé après la vente', () => {
   })
 
   it('jamais deux fois, ni une vente d’avant l’ouverture', async () => {
-    for (const issue of ['credited', 'anonymized', 'card_blocked', null]) expect(await rattraperCommande(base([membre], issue), vente())).toBeNull()
+    for (const issue of ['credited', 'anonymized', 'card_blocked']) expect(await rattraperCommande(base([membre], issue), vente())).toBeNull()
+    vi.useFakeTimers({ now: new Date('2026-12-24T15:00:00Z') })
+    expect(await rattraperCommande(base([membre], null), vente({ processed_at: '2026-12-23T10:57:59Z' }))).toBeNull()
+    vi.useRealTimers()
     expect(m.crediter).not.toHaveBeenCalled()
+  })
+
+  it('alerte « paiement » perdue : la vente jamais vue est créditée à sa date, dès 10 minutes', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-24T15:00:00Z') })
+    const v = vente({ processed_at: '2026-12-24T11:45:07Z' })
+    expect((await rattraperCommande(base([membre], null), v))?.issue).toBe('credite')
+    expect(m.crediter.mock.calls[0][1]).toMatchObject({ le: new Date('2026-12-24T11:45:07Z'), sansParrainage: false })
+    // Les deux alertes arrivent ensemble : « paiement » garde la main.
+    expect(await rattraperCommande(base([membre], null), vente({ processed_at: '2026-12-24T14:51:00Z' }))).toBeNull()
+    expect(alertePerdue(vente({ processed_at: '2026-12-24T14:50:00Z' }))).toBe(true)
+    expect(await rattraperCommande(base([membre], null), { ...v, customer: null })).toBeNull()
+    vi.useRealTimers()
   })
 
   it('essai, cagnotte fermée : la vente partie dans l’ancien moteur est reprise', async () => {

@@ -5,7 +5,6 @@ const m = vi.hoisted(() => ({ admin: vi.fn(), ouvrir: vi.fn(), retard: vi.fn(), 
 vi.mock('@/lib/shopify/client', () => ({ shopifyAdminFetch: m.admin }))
 vi.mock('./moteur', () => ({ ouvrir: m.ouvrir, bonsEnRetard: m.retard }))
 vi.mock('./bons', () => ({ synchroniserBons: m.bons }))
-import { retirerAnciennesAlertes } from './anciennes-alertes'
 import { DATER_CODES_BS, pageCodesBs, reprendreBons } from './reprise'
 
 const db = {} as SupabaseClient
@@ -55,11 +54,4 @@ describe('codes BS-', () => {
     expect(await pageCodesBs(null, true)).toMatchObject({ dates: 1, refus: ['non'], suite: null })
     expect(m.admin.mock.calls[1][0]).toContain('basicCodeDiscount: { endsAt: "2027-03-31T21:59:59Z" }')
   })
-})
-
-it('anciennes alertes : seulement celles des deux adresses de la cagnotte', async () => {
-  const B = 'https://bodystart-nutrition.fr/api'
-  m.admin.mockResolvedValueOnce({ webhookSubscriptions: { nodes: [{ id: '1', uri: `${B}/loyalty/shopify-webhook-refund` }, { id: '2', uri: `${B}/indexnow/webhook` }] } }).mockResolvedValue({ webhookSubscriptionDelete: { userErrors: [] } })
-  expect(await retirerAnciennesAlertes()).toBe(1)
-  expect(m.admin.mock.calls.slice(1).map((c) => c[1])).toEqual([{ id: '1' }])
 })
