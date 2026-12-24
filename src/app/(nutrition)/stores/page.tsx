@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import {
   MapPin,
@@ -18,6 +19,7 @@ import OffreBoutique from '@/components/stores/OffreBoutique'
 import { datesLimitesActives, envoiFetesActif, horairesFetesActifs, joursSpeciauxAVenir, OFFRE_BOUTIQUE, offreBoutiqueActive } from '@/lib/fermetures'
 import { coupuresEnCache } from '@/lib/shopify/saison'
 import { formatHeure } from '@/lib/store-hours'
+import { VILLES_DESSERVIES } from '@/lib/zone-locale'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
@@ -44,6 +46,8 @@ const PHONE_TEL = '+33761847580'
 const EMAIL = CONTACT_EMAIL
 // Ouvert aussi les jours fériés, 11 h à 19 h ; seul le dimanche est fermé,
 // même quand un férié tombe un dimanche (décision du 02/11/2026).
+/** Villes de la page boutique (Gestion, 24/12/2026). Trajets : lib/zone-locale, les mêmes que sur la page Yvelines. */
+const VILLES_VOISINES = ['Maurepas', 'Élancourt', 'Trappes', 'Rambouillet', 'Plaisir'].flatMap((nom) => VILLES_DESSERVIES.filter((v) => v.nom === nom))
 const HOURS_DISPLAY = 'Du lundi au samedi · 11\u00a0h à 19\u00a0h, jours fériés compris (fermé le dimanche)'
 const MAPS_DIRECTIONS = GOOGLE_DIRECTIONS_URL
 const MAPS_EMBED =
@@ -69,6 +73,14 @@ function faqBoutique(paiement: MoyensPaiement) {
     {
       q: 'Le retrait en boutique est-il vraiment gratuit ?',
       a: "Oui, gratuit et immédiat pour les produits en stock, aux heures d'ouverture. Tu commandes en ligne, tu récupères en boutique sans frais.",
+    },
+    {
+      q: 'Y a-t-il un magasin de compléments alimentaires près de Trappes, Maurepas, Élancourt, Plaisir ou Rambouillet ?',
+      a: "Oui : BodyStart Nutrition, au 8 rue du Pont des Landes à Coignières. En voiture, hors heures de pointe, on est à une dizaine de minutes de Maurepas, Élancourt et Trappes, à un quart d'heure de Rambouillet et à une vingtaine de minutes de Plaisir. Ouvert du lundi au samedi, de 11 h à 19 h.",
+    },
+    {
+      q: 'Je viens de Rambouillet : vous livrez chez moi ?',
+      a: "Oui, partout en France, en point relais ou à domicile, et c'est offert dès 85 €. Si tu passes par Coignières, le retrait en boutique est gratuit et immédiat.",
     },
   ]
 }
@@ -277,6 +289,39 @@ export default async function StoresPage() {
               Voir l&apos;itinéraire
             </a>
           </div>
+        </div>
+      </section>
+
+      {/* ─── Villes voisines ─── */}
+      <section className="pb-16 md:pb-20">
+        <div className="container">
+          <h2 className="text-[28px] md:text-[36px] text-spruce">Venir depuis les villes voisines</h2>
+          <p className="mt-4 max-w-2xl text-[16px] leading-[1.6] text-ink-mute">
+            La boutique est à Coignières, à 2 minutes de la N10, avec un grand parking devant. Temps en voiture depuis la mairie de chaque ville, hors
+            heures de pointe.
+          </p>
+          <ul className="mt-6 max-w-3xl border-t border-ligne">
+            {VILLES_VOISINES.map((v) => (
+              <li key={v.nom} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ligne py-4">
+                <span className="text-[17px] font-semibold text-ink">Depuis {v.nom}</span>
+                <span className="text-[16px] text-ink">
+                  environ {Math.round(v.km)}&nbsp;km, {v.minutes}&nbsp;min
+                </span>
+                {v.guide && (
+                  <Link href={`/blog/${v.guide.slug}`} className="inline-flex min-h-[44px] w-full items-center text-[15px] text-spruce underline underline-offset-[3px]">
+                    {v.guide.titre}
+                  </Link>
+                )}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 max-w-2xl text-[16px] leading-[1.6] text-ink-mute">
+            Tu peux aussi commander en ligne et passer récupérer ta commande&nbsp;: le retrait est gratuit et immédiat pour les produits en stock, aux heures
+            d&apos;ouverture.
+          </p>
+          <Link href="/complements-alimentaires-yvelines" className="mt-2 inline-flex min-h-[44px] items-center text-[16px] font-semibold text-spruce underline underline-offset-4">
+            Les autres villes des Yvelines
+          </Link>
         </div>
       </section>
 

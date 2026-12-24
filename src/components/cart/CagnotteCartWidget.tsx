@@ -71,12 +71,12 @@ export function CagnotteCartWidget() {
   if (state.kind === 'logged_out') {
     return (
       <p className={CADRE}>
-        {/* Sans compte, l'achat n'est pas crédité (CGV 13.1) : on le dit avant de payer (commande #2409). */}
-        {CAGNOTTE_OUVERTE ? 'Pour gagner 3\u00a0% sur cet achat,' : 'Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte.'}{' '}
+        {/* Sans compte, l'achat n'est crédité que si la cagnotte est activée dans les 30 jours (lib/fidelite/avant-activation). */}
+        {!CAGNOTTE_OUVERTE && 'Parrainage : ton pote a 10 € dès 60 €, toi 5 % de ses achats en cagnotte. '}
         <Link href={CAGNOTTE_OUVERTE ? '/login?redirect=/account' : '/login?redirect=/account%3Ftab%3Dreferral'} onClick={closeCart} className={`${LIEN} py-3`}>
-          {CAGNOTTE_OUVERTE ? 'connecte-toi et active ta cagnotte' : 'Connecte-toi'}
+          Connecte-toi
         </Link>
-        {CAGNOTTE_OUVERTE && ' avant de payer.'}
+        {CAGNOTTE_OUVERTE && ' pour gagner 3\u00a0% sur cet achat. Tu peux aussi le faire après, dans les 30\u00a0jours.'}
       </p>
     )
   }

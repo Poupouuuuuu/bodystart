@@ -8,6 +8,7 @@ import { lireEtats, texteSelonStock, texteSimple } from '@/lib/blog-produits'
 import { offresDesCartes } from '@/lib/offres-cartes'
 import { buildPageMetadata } from '@/lib/seo'
 import { getProducts } from '@/lib/shopify'
+import { stocksDeMarque } from '@/lib/shopify/stock-marque'
 import { frenchSpacing } from '@/lib/typo'
 
 export const revalidate = 3600
@@ -26,15 +27,18 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 /**
  * Page d'une marque : ses produits publiés sur le site et en stock, protéines en
- * tête, les plus vendus d'abord dans chaque groupe (ordonnerMarque). Rien en stock : la page garde ses textes.
+ * tête, les plus en stock d'abord dans chaque groupe (ordonnerMarque). Rien en stock : la page garde ses textes.
  */
 export default async function PageMarque({ params }: Params) {
   const { slug } = await params
   const m = PAGES_MARQUES.find((x) => x.slug === slug)
   if (!m) notFound()
-  const { nodes } = await getProducts({ query: `vendor:'${m.vendor}'`, first: 100, offres: offresDesCartes() }).catch(() => ({ nodes: [] }))
+  const [{ nodes }, stocks] = await Promise.all([
+    getProducts({ query: `vendor:'${m.vendor}'`, first: 100, offres: offresDesCartes() }).catch(() => ({ nodes: [] })),
+    stocksDeMarque(m.vendor),
+  ])
   // La recherche Shopify est large (« DY ») : la marque est comparée à l'identique.
-  const produits = ordonnerMarque(nodes.filter((p) => p.vendor === m.vendor && p.availableForSale !== false && !p.carte?.epuise))
+  const produits = ordonnerMarque(nodes.filter((p) => p.vendor === m.vendor && p.availableForSale !== false && !p.carte?.epuise), stocks)
   const suivis = [...JSON.stringify(m.faq).matchAll(/\{\{(?:enstock|epuise):([a-z0-9-]+)\}\}/g)].map((x) => x[1])
   const etats = await lireEtats(suivis)
   const faq = m.faq.map(({ q, a }) => ({ q, a: texteSelonStock(a, etats) }))

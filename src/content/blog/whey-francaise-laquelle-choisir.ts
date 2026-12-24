@@ -16,7 +16,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
   excerptSuite:
     'Avant de choisir, regarde laquelle des trois la marque écrit noir sur blanc. Ensuite, compare ce qui change vraiment dans ton shaker : le procédé, les protéines par dose et la digestion.',
   datePublished: '2026-10-31',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'Les 3 mentions à ne pas confondre',
@@ -42,7 +42,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
       blocks: [
         {
           type: 'p',
-          text: "La plupart des wheys viennent du **lactosérum de fromagerie**, le petit-lait qui reste quand on fait du fromage. Une **whey native** est filtrée directement à partir du lait, sans passer par le fromage. C'est le procédé de Nutrimuscle : microfiltration du lait après une pasteurisation courte, d'après la fiche technique de sa Protimuscle.",
+          text: "La plupart des wheys viennent du **lactosérum de fromagerie**, le petit-lait qui reste quand on fait du fromage. Une **whey native** est filtrée directement à partir du lait, sans passer par le fromage. C'est le procédé de Nutrimuscle : microfiltration du lait après une pasteurisation courte, d'après la fiche technique de sa Protimuscle. Tout est expliqué dans notre guide [Whey native : ce que ça veut dire](/blog/whey-native-c-est-quoi).",
         },
         {
           type: 'p',
@@ -81,7 +81,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
         { type: 'note', text: 'Valeurs des étiquettes des fabricants, reprises sur nos fiches.' },
         {
           type: 'p',
-          text: "**Et l'origine ?** Prenons Nutrimuscle. La société est française et, d'après son site, son lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Pour le lieu de fabrication, c'est ce qui est écrit sur le pot qui compte. Marque, usine, lait : voilà pourquoi il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
+          text: "**Et l'origine ?** Prenons [Nutrimuscle](/marques/nutrimuscle). La société est française et, d'après son site, son lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Pour le lieu de fabrication, c'est ce qui est écrit sur le pot qui compte. Marque, usine, lait : voilà pourquoi il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
         },
       ],
     },
@@ -128,5 +128,5 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
     { handle: 'iso-zero-100-whey', label: 'Iso Zero 100% Whey (Eric Favre)' },
   ],
   categories: [{ slug: 'proteines', label: 'Protéines' }],
-  related: ['whey-ou-isolate-quelle-difference', 'quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'],
+  related: ['whey-native-c-est-quoi', 'whey-ou-isolate-quelle-difference', 'quelle-whey-choisir-debutant', 'quand-prendre-sa-whey'],
 }

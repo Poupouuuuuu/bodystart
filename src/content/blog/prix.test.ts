@@ -56,8 +56,8 @@ describe('prix des articles du blog', () => {
     }
   })
 
-  it('16 articles au moins citent des prix par jeton (gainer et whey ou isolate : comparatifs calculés ou renvoi au rayon depuis le 23/12/2026)', () => {
+  it('10 articles au moins citent des prix par jeton (retirés des phrases de 6 guides le 24/12/2026 : la carte produit donne le prix)', () => {
     const withTokens = BLOG_ARTICLES.filter((a) => renderedStrings(a).some((s) => PRICE_TOKEN.test(s)))
-    expect(withTokens.length).toBeGreaterThanOrEqual(16)
+    expect(withTokens.length).toBeGreaterThanOrEqual(10)
   })
 })

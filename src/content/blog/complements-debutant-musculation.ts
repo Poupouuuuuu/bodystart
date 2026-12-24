@@ -10,7 +10,7 @@ export const complementsDebutantMusculation: BlogArticle = {
   "metaDescription": "Débutant en musculation ? Commence par 2 compléments de base : whey (20-25 g/dose) et créatine (3-5 g/j). Budget, dosages et conseils pour bien démarrer.",
   "excerpt": "Pour débuter en musculation, deux compléments suffisent : une whey si tu n'atteins pas tes apports en protéines (1,6 à 2,2 g/kg/j) et de la créatine monohydrate à 3-5 g par jour. Tout le reste vient après, et seulement si ton assiette, ton sommeil et ton entraînement suivent déjà.",
   "datePublished": "2026-06-12",
-  "dateModified": "2026-12-22",
+  "dateModified": "2026-12-24",
   "sections": [
     {
       "h2": "Faut-il des compléments pour débuter la musculation ?",
@@ -47,7 +47,7 @@ export const complementsDebutantMusculation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "La whey est une protéine en poudre issue du lait, dosée à environ **80 % de protéines** pour une whey concentrée classique : une dose de 25 g apporte donc autour de 20 g de protéines. Les protéines contribuent au maintien et au développement de la masse musculaire. Si ton assiette n'atteint pas tes 1,6 à 2,2 g/kg/j, un shaker comble l'écart simplement. Pour un premier achat, la [Whey Native Protimuscle](/products/whey-native-protimuscle) à {{prix:whey-native-protimuscle|21,90 €}} permet de tester sans se ruiner. Et si tu hésites entre les formats, on a détaillé les critères dans notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant)."
+          "text": "La whey est une protéine en poudre issue du lait, dosée à environ **80 % de protéines** pour une whey concentrée classique : une dose de 25 g apporte donc autour de 20 g de protéines. Les protéines contribuent au maintien et au développement de la masse musculaire. Si ton assiette n'atteint pas tes 1,6 à 2,2 g/kg/j, un shaker comble l'écart simplement. Pour un premier achat, la [Whey Native Protimuscle](/products/whey-native-protimuscle) fait très bien l'affaire. Et si tu hésites entre les formats, on a détaillé les critères dans notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant)."
         },
         {
           "type": "h3",
@@ -55,7 +55,7 @@ export const complementsDebutantMusculation: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée, exactement le format d'une séance de musculation. L'effet bénéfique est obtenu avec 3 g de créatine par jour. La dose de référence : **3 à 5 g par jour**, entraînement ou pas. Pas besoin de phase de charge ni de timing précis. La [Micronized Creatine Monohydrate de Dedicated](/products/dedicated-nutrition-micronized-creatine-monohydrate) à {{prix:dedicated-nutrition-micronized-creatine-monohydrate|36,90 €}} correspond à ce profil : du monohydrate (la forme la plus étudiée), micronisé et sans arôme. Pour la question du moment de prise, on a tranché dans [créatine avant ou après la séance](/blog/creatine-avant-ou-apres-seance)."
+          "text": "La créatine améliore les capacités physiques en cas de séries successives d'exercices très intenses de courte durée, exactement le format d'une séance de musculation. L'effet bénéfique est obtenu avec 3 g de créatine par jour. La dose de référence : **3 à 5 g par jour**, entraînement ou pas. Pas besoin de phase de charge ni de timing précis. La [Micronized Creatine Monohydrate de Dedicated](/products/dedicated-nutrition-micronized-creatine-monohydrate) correspond à ce profil : du monohydrate (la forme la plus étudiée), micronisé et sans arôme. Pour la question du moment de prise, on a tranché dans [créatine avant ou après la séance](/blog/creatine-avant-ou-apres-seance)."
         },
         {
           "type": "p",
@@ -73,7 +73,7 @@ export const complementsDebutantMusculation: BlogArticle = {
         {
           "type": "list",
           "items": [
-            "**Vitamine D en hiver** : la vitamine D contribue au fonctionnement normal du système immunitaire et au maintien d'une ossature normale. D'octobre à mars, l'ensoleillement en France permet rarement d'en synthétiser assez. Une formule comme la [Vitamine D3 + K2 DY](/products/vitamin-d3-k2-dy-60-softgels) à {{prix:vitamin-d3-k2-dy-60-softgels|14,90 €}} couvre ce besoin saisonnier.",
+            "**Vitamine D en hiver** : la vitamine D contribue au fonctionnement normal du système immunitaire et au maintien d'une ossature normale. D'octobre à mars, l'ensoleillement en France permet rarement d'en synthétiser assez. Une formule comme la [Vitamine D3 + K2 DY](/products/vitamin-d3-k2-dy-60-softgels) couvre ce besoin saisonnier.",
             "**Magnésium en cas de fatigue** : le magnésium contribue à réduire la fatigue et à un fonctionnement musculaire normal. La forme bisglycinate est appréciée pour sa bonne tolérance digestive. C'est cette forme qu'on a choisie au [rayon santé](/categories/sante).",
             "**Oméga 3 si tu manges peu de poisson gras** : l'EPA et le DHA contribuent à une fonction cardiaque normale (effet obtenu avec 250 mg d'EPA et de DHA par jour). Utile si le saumon, le maquereau ou les sardines passent rarement dans ton assiette."
           ]
@@ -113,23 +113,23 @@ export const complementsDebutantMusculation: BlogArticle = {
           "headers": [
             "Complément",
             "Dose repère",
-            "Exemple de prix chez nous"
+            "Exemple chez nous"
           ],
           "rows": [
             [
               "Whey (si protéines insuffisantes)",
               "20-25 g par dose",
-              "Whey Native Protimuscle ({{prix:whey-native-protimuscle|21,90 €}})"
+              "[Whey Native Protimuscle](/products/whey-native-protimuscle)"
             ],
             [
               "Créatine monohydrate",
               "3-5 g par jour",
-              "Micronized Creatine Monohydrate Dedicated ({{prix:dedicated-nutrition-micronized-creatine-monohydrate|36,90 €}})"
+              "[Micronized Creatine Monohydrate Dedicated](/products/dedicated-nutrition-micronized-creatine-monohydrate)"
             ],
             [
               "Vitamine D (optionnel, en hiver)",
               "Selon l'étiquette",
-              "Vitamine D3 + K2 DY ({{prix:vitamin-d3-k2-dy-60-softgels|14,90 €}})"
+              "[Vitamine D3 + K2 DY](/products/vitamin-d3-k2-dy-60-softgels)"
             ],
             [
               "Magnésium (optionnel, si fatigue)",

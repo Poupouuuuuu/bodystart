@@ -1,4 +1,4 @@
-// Pages de marque (/marques/[slug]). Textes de Digital, 22/12/2026. Jamais
+// Pages de marque (/marques/[slug]). Textes de Digital, 22 et 24/12/2026. Jamais
 // « revendeur officiel ». Aucun prix écrit : les produits en stock sont lus dans
 // Shopify au rendu. **gras** et [libellé](/route) comme dans les guides.
 import { familyOf } from '@/lib/merchandising'
@@ -28,6 +28,45 @@ const SLUG_RIZ = 'creme-de-riz-musculation'
 const GUIDE_RIZ = BLOG_ARTICLES.some((a) => a.slug === SLUG_RIZ) ? `/blog/${SLUG_RIZ}` : '/categories/glucides'
 
 export const PAGES_MARQUES: PageMarque[] = [
+  {
+    // N'affirmer aucun lieu de fabrication tant que la marque n'a pas répondu par écrit (mail du 23/12/2026).
+    slug: 'nutrimuscle',
+    vendor: 'Nutrimuscle',
+    metaTitle: 'Nutrimuscle à Coignières : Protimuscle et Iso Blend',
+    metaDescription:
+      'Nutrimuscle en boutique à Coignières (78) : Whey Native Protimuscle, Native Iso Blend, crème de riz, muesli protéiné. Retrait immédiat ou livraison.',
+    h1: 'Nutrimuscle en boutique à Coignières',
+    chapeau:
+      "On a les protéines Nutrimuscle en rayon dans notre boutique de Coignières (Yvelines), et en ligne avec livraison partout en France : la Whey Native Protimuscle, la Native Iso Blend, la crème de riz, le muesli protéiné et, selon le stock, la protéine d'œuf. Tu peux voir le pot, demander conseil et repartir avec.",
+    presentation: [
+      "C'est une marque française de nutrition sportive. Sa spécialité : les protéines **natives**, filtrées directement à partir du lait, sans passer par la fabrication du fromage.",
+      'Pour en savoir plus sur l’origine des wheys, voir notre guide [Whey française : laquelle choisir](/blog/whey-francaise-laquelle-choisir).',
+    ],
+    pourquoi: [
+      VOIR,
+      "**Tu l'as tout de suite** : commande en ligne et retrait gratuit et immédiat en boutique, ou livraison en point relais ou à domicile partout en France.",
+      '**On te conseille** : Protimuscle ou Iso Blend, quel format, quel parfum. Voir aussi [Whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference).',
+    ],
+    faq: [
+      {
+        q: 'Où acheter Nutrimuscle en boutique ?',
+        a: 'Chez nous, à Coignières (Yvelines, 78) : les produits Nutrimuscle sont en rayon, et sur bodystart-nutrition.fr avec livraison partout en France. Les produits en stock sont listés sur cette page.',
+      },
+      {
+        q: 'Whey native ou whey classique : quelle différence ?',
+        a: "La plupart des wheys viennent du petit-lait qui reste quand on fait du fromage. Une whey native est filtrée directement à partir du lait. Les deux restent une source de protéines ; ce qui change, c'est le procédé. Le détail est dans notre guide [Whey native : ce que ça veut dire](/blog/whey-native-c-est-quoi).",
+      },
+      {
+        q: 'Protimuscle ou Native Iso Blend ?',
+        a: "La **Protimuscle** associe 58 % d'isolat de protéines de lait, riche en caséine, et 35 % de whey native : 23,1 g de protéines par dose de 30 g (Chocolat). La **Native Iso Blend** associe à parts égales un isolat de whey et un isolat de protéines de lait : 23,9 g de protéines par dose de 30 g (Chocolat). Les deux mélangent une protéine dite rapide (la whey) et une protéine dite lente (la caséine). L'Iso Blend est la plus riche des deux : 79,7 g de protéines pour 100 g, contre 77 g. Valeurs des étiquettes, reprises sur chaque fiche.",
+      },
+      {
+        q: 'Vous avez encore la Musclewhey ?',
+        a: "On ne la réassortit plus : en rayon, c'est la Native Iso Blend qui prend sa place. S'il en reste un pot, il apparaît dans la liste au-dessus.",
+      },
+      RETRAIT,
+    ],
+  },
   {
     slug: 'dy-nutrition',
     vendor: 'DY Nutrition',
@@ -117,9 +156,14 @@ function rang(p: { title: string; productType?: string | null; tags?: string[] |
   }
 }
 
-/** Protéines et gainers, EAA, créatine et glutamine, santé, le reste. Dans un groupe, l'ordre reçu (ventes) est gardé. */
-export function ordonnerMarque<T extends Parameters<typeof rang>[0]>(produits: T[]): T[] {
-  return [...produits].sort((a, b) => rang(a) - rang(b))
+/**
+ * Protéines et gainers, EAA, créatine et glutamine, santé, le reste. Dans un
+ * groupe, du plus en stock au moins en stock (Gestion, 24/12/2026) : un dernier
+ * pot d'une gamme arrêtée ne passe pas devant. Stock inconnu : l'ordre reçu (ventes) est gardé.
+ */
+export function ordonnerMarque<T extends Parameters<typeof rang>[0] & { handle?: string }>(produits: T[], stocks: Record<string, number> = {}): T[] {
+  const stock = (p: T) => stocks[p.handle ?? ''] ?? 0
+  return [...produits].sort((a, b) => rang(a) - rang(b) || stock(b) - stock(a))
 }
 
 /** Page de la marque d'un produit, ou null. */
