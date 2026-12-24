@@ -83,6 +83,11 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
           type: 'p',
           text: "**Et l'origine ?** Prenons [Nutrimuscle](/marques/nutrimuscle). La société est française et, d'après son site, son lait est transformé en poudre de protéines par Ingredia, une coopérative laitière des Hauts-de-France. Pour le lieu de fabrication, c'est ce qui est écrit sur le pot qui compte. Marque, usine, lait : voilà pourquoi il faut distinguer les trois mentions. En boutique, on regarde l'étiquette avec toi.",
         },
+        {
+          // Texte de Gestion, relu sur la photo du pot (24/12/2026). Protimuscle seulement.
+          type: 'p',
+          text: '**Sportif contrôlé\u00a0?** Sur le pot de Protimuscle, Nutrimuscle écrit\u00a0: «\u00a0Produit fabriqué dans une usine certifiée selon la norme NF EN 17444 garantissant des contrôles renforcés contre le risque de contamination par des substances interdites.\u00a0» En boutique, on te montre l\'étiquette.',
+        },
       ],
     },
     {

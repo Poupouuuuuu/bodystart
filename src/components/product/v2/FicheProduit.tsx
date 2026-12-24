@@ -19,6 +19,7 @@ import { COLISSIMO, MONDIAL_RELAY, HANDLING_DAYS } from '@/lib/shipping'
 import { ratingFromMetafields, buildAggregateRating } from '@/lib/reviews'
 import { getGoogleRating } from '@/lib/shopify/google-rating'
 import { getProductRedirect } from '@/lib/shopify/product-redirects'
+import { estArrete } from '@/lib/produit-arrete'
 import { composantsSansFiche } from '@/lib/shopify/composants-sans-fiche'
 import { productSchema } from '@/lib/jsonld/product'
 import { guidesDeFiche, rayonDeFiche } from '@/lib/rayon-fiche'
@@ -315,6 +316,7 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
         altImages={altProduit({ title: product.title, vendor: product.vendor, format })}
         cadeauFiche={cadeauFiche}
         carteCadeau={carteCadeau}
+        arrete={estArrete(product.tags)}
         rating={rating}
         googleRating={googleRating}
         mesures={mesures}
