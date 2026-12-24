@@ -8,7 +8,10 @@ import { createElement } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, waitFor, act } from '@testing-library/react'
 
-const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock } = vi.hoisted(() => ({
+const { addCartAddress, selectCartDelivery, updateCartBuyerIdentity, getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock } = vi.hoisted(() => ({
+  addCartAddress: vi.fn(),
+  selectCartDelivery: vi.fn(),
+  updateCartBuyerIdentity: vi.fn(),
   getCart: vi.fn(),
   updateCartAttributes: vi.fn(),
   createCart: vi.fn(),
@@ -26,7 +29,9 @@ vi.mock('@/lib/shopify', () => ({
   getCart: (...a: unknown[]) => getCart(...a),
   updateCartAttributes: (...a: unknown[]) => updateCartAttributes(...a),
   updateCartDiscountCodes: vi.fn(),
-  updateCartBuyerIdentity: vi.fn(),
+  updateCartBuyerIdentity: (...a: unknown[]) => updateCartBuyerIdentity(...a),
+  addCartAddress: (...a: unknown[]) => addCartAddress(...a),
+  selectCartDelivery: (...a: unknown[]) => selectCartDelivery(...a),
 }))
 vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => ({ customer: null }) }))
 vi.mock('@/lib/shopify/customer', () => ({ getStoredToken: () => null }))
@@ -67,6 +72,74 @@ afterEach(() => {
   cleanup()
   localStorage.clear()
   ctx = null
+})
+
+describe('cocherLivraison', () => {
+  const groupe = (coche: string) => ({
+    nodes: [{ id: 'g', selectedDeliveryOption: { handle: coche, title: coche, estimatedCost: { amount: '0', currencyCode: 'EUR' } }, deliveryOptions: [{ handle: 'Domicile – Colissimo', title: 'Domicile – Colissimo' }, { handle: 'Point relais – Mondial Relay', title: 'Point relais – Mondial Relay' }] }],
+  })
+  beforeEach(() => [addCartAddress, selectCartDelivery, updateCartBuyerIdentity].forEach((f) => f.mockReset()))
+
+  it('pose le choix, garde le reste du panier, puis ne redemande rien', async () => {
+    getCart.mockResolvedValue({ ...cart([{ key: '_reception', value: 'point relais' }]), checkoutUrl: 'https://paiement/1' })
+    addCartAddress.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/2', deliveryGroups: groupe('Domicile – Colissimo') })
+    selectCartDelivery.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/3', deliveryGroups: groupe('Point relais – Mondial Relay') })
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart).toBeTruthy())
+    let url: string | null | undefined
+    await act(async () => {
+      url = await ctx?.cocherLivraison('relais')
+    })
+    expect(url).toBe('https://paiement/3')
+    expect(addCartAddress).toHaveBeenCalledWith('gid://shopify/Cart/1', { countryCode: 'FR' })
+    expect(selectCartDelivery).toHaveBeenCalledWith('gid://shopify/Cart/1', [{ deliveryGroupId: 'g', deliveryOptionHandle: 'Point relais – Mondial Relay' }])
+    // Réponse de Shopify d'avant un autre changement : les attributs affichés ne reculent pas.
+    expect(ctx?.cart?.attributes).toEqual([{ key: '_reception', value: 'point relais' }])
+    await act(async () => void (await ctx?.cocherLivraison('relais')))
+    expect(addCartAddress).toHaveBeenCalledTimes(1)
+    expect(selectCartDelivery).toHaveBeenCalledTimes(1)
+  })
+
+  it('quantité changée juste avant : le choix est reposé sur le nouveau tarif', async () => {
+    getCart.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/1', deliveryGroups: groupe('Point relais – Mondial Relay') })
+    updateCartLine.mockResolvedValue({ cart: { ...cart([]), checkoutUrl: 'https://paiement/2', deliveryGroups: groupe('Domicile – Colissimo') }, userErrors: [] })
+    selectCartDelivery.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/3', deliveryGroups: groupe('Point relais – Mondial Relay') })
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart).toBeTruthy())
+    await act(async () => {
+      void ctx?.updateItem('l', 3)
+      await ctx?.cocherLivraison('relais')
+    })
+    expect(selectCartDelivery).toHaveBeenCalledTimes(1)
+  })
+
+  it('Shopify muet : la file du panier repart après quelques secondes', async () => {
+    getCart.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/1' })
+    addCartAddress.mockReturnValue(new Promise(() => {}))
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart).toBeTruthy())
+    vi.useFakeTimers()
+    try {
+      const essai = expect(ctx?.cocherLivraison('domicile')).rejects.toThrow('ne répond pas')
+      const file = ctx?.flushCartUpdates()
+      await vi.advanceTimersByTimeAsync(4100)
+      await essai
+      await file
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('Shopify en panne : lève, le panier ne change pas', async () => {
+    getCart.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/1' })
+    addCartAddress.mockRejectedValue(new Error('panne'))
+    render(createElement(CartProvider, null, createElement(Probe)))
+    await waitFor(() => expect(ctx?.cart).toBeTruthy())
+    await act(async () => {
+      await expect(ctx?.cocherLivraison('domicile')).rejects.toThrow('panne')
+    })
+    expect(ctx?.cart?.checkoutUrl).toBe('https://paiement/1')
+  })
 })
 
 describe('setCartAttributes', () => {

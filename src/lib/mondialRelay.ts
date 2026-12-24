@@ -12,8 +12,9 @@
 // l'adresse du client. Si le client prend Colissimo ou le retrait en boutique
 // au paiement, les attributs sont simplement ignorés.
 //
-// L'adresse de livraison du cart n'est JAMAIS modifiée (brief du 06/10/2026) :
-// le client garde son adresse au paiement.
+// L'adresse du point relais ne remplace JAMAIS celle du client (brief du
+// 06/10/2026). Le mode choisi est coché d'avance au paiement
+// (lib/livraison-paiement, 24/12/2026).
 // ============================================================
 
 // Enseigne (Brand) Mondial Relay du compte Connect BodyStart. Identifiant

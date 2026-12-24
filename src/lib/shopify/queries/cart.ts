@@ -4,6 +4,29 @@ const CART_FRAGMENT = `
     checkoutUrl
     buyerIdentity {
       email
+      preferences {
+        delivery {
+          deliveryMethod
+        }
+      }
+    }
+    # Mode de livraison coché au paiement (lib/livraison-paiement).
+    deliveryGroups(first: 5) {
+      nodes {
+        id
+        selectedDeliveryOption {
+          handle
+          title
+          estimatedCost {
+            amount
+            currencyCode
+          }
+        }
+        deliveryOptions {
+          handle
+          title
+        }
+      }
     }
     totalQuantity
     lines(first: 50) {
@@ -221,6 +244,35 @@ export const UPDATE_CART_BUYER_IDENTITY = `
       }
       userErrors {
         field
+        message
+      }
+    }
+  }
+`
+
+// Le mode de livraison choisi dans le panier (lib/livraison-paiement).
+export const ADD_CART_ADDRESS = `
+  ${CART_FRAGMENT}
+  mutation AddCartAddress($cartId: ID!, $addresses: [CartSelectableAddressInput!]!) {
+    cartDeliveryAddressesAdd(cartId: $cartId, addresses: $addresses) {
+      cart {
+        ...CartFragment
+      }
+      userErrors {
+        message
+      }
+    }
+  }
+`
+
+export const SELECT_CART_DELIVERY = `
+  ${CART_FRAGMENT}
+  mutation SelectCartDelivery($cartId: ID!, $choix: [CartSelectedDeliveryOptionInput!]!) {
+    cartSelectedDeliveryOptionsUpdate(cartId: $cartId, selectedDeliveryOptions: $choix) {
+      cart {
+        ...CartFragment
+      }
+      userErrors {
         message
       }
     }

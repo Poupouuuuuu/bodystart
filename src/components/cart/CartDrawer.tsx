@@ -24,6 +24,8 @@ import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
 import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, rappelModeAuPaiement } from '@/lib/panier-affichage'
+import { livraisonPrete } from '@/lib/livraison-paiement'
+import { DELAI_LIVRAISON_MS } from '@/context/CartContext'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
@@ -50,10 +52,12 @@ type CrossSellItem = {
 type CrossSellData = { items: CrossSellItem[]; creatine: CrossSellItem | null; petits: CrossSellItem[]; cadeaux: Set<string> | null }
 
 export default function CartDrawer() {
-  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, relayPickup } = useCart()
+  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, cocherLivraison, relayPickup } = useCart()
 
   /** Retrait, point relais ou domicile ; null tant que le client n'a pas choisi. */
   const [reception, setReception] = useState<Reception | null>(null)
+  /** « Commander » touché : le mode de livraison se pose, puis le paiement s'ouvre. */
+  const [depart, setDepart] = useState(false)
 
   // ─── Cross-sell (fetch LAZY à la 1re ouverture du panier) ───
   const [crossSellData, setCrossSellData] = useState<CrossSellData | null>(null)
@@ -316,6 +320,8 @@ export default function CartDrawer() {
     const { poser, retirer } = attributsReception(mode, activeStore.shopifyLocationId)
     try {
       await setCartAttributes(poser, { remove: retirer })
+      // Dès maintenant, pour que « Commander » n'attende pas ; revérifié au départ.
+      cocherLivraison(mode).catch(() => {})
     } catch {
       // Échec réseau (setCartAttributes re-throw) : retour à la vérité du
       // panier, sinon l'écran affiche « Retrait » alors que le paiement
@@ -352,17 +358,26 @@ export default function CartDrawer() {
     // checkout Shopify chargerait une quantité périmée.
     const pendingIds = Object.keys(qtyTimersRef.current)
     const mustFlush = pendingIds.length > 0 || Object.keys(syncingLines).length > 0
-    if (mustFlush) {
+    // Le mode choisi ici est coché d'avance au paiement (lib/livraison-paiement).
+    const aCocher = carteSeule ? null : reception
+    if (mustFlush || !livraisonPrete(cart, aCocher)) {
       e.preventDefault()
+      if (depart) return
+      setDepart(true)
       const flushes = pendingIds.map((id) => {
         clearTimeout(qtyTimersRef.current[id])
         delete qtyTimersRef.current[id]
         const q = pendingQty[id]
         return q != null ? updateItem(id, q) : Promise.resolve()
       })
-      void Promise.all([...flushes, flushCartUpdates()]).finally(() => {
-        window.location.href = cart.checkoutUrl
-      })
+      void (mustFlush ? Promise.allSettled([...flushes, flushCartUpdates()]) : Promise.resolve())
+        // Jamais bloquant : sans réponse à temps, le paiement s'ouvre quand même.
+        .then(() => Promise.race([cocherLivraison(aCocher), new Promise<null>((r) => setTimeout(r, DELAI_LIVRAISON_MS, null))]))
+        .catch(() => null)
+        .then((url) => {
+          window.location.href = url ?? cart.checkoutUrl
+          setTimeout(() => setDepart(false), 3000) // retour arrière : le bouton redevient normal
+        })
     }
     // GA4 begin_checkout avant redirection vers le checkout Shopify
     // (no-op sans consentement ; n'empêche jamais la navigation).
@@ -558,8 +573,8 @@ export default function CartDrawer() {
                     </p>
                   )}
                   {!carteSeule && rappelPaiement && <p className="pb-2 text-[14.5px] font-semibold leading-snug text-ink">{rappelPaiement}</p>}
-                  <a href={cart.checkoutUrl} onClick={allerAuPaiement} className="bouton bouton-achat survol-achat w-full">
-                    Commander
+                  <a href={cart.checkoutUrl} onClick={allerAuPaiement} aria-busy={depart} className="bouton bouton-achat survol-achat w-full">
+                    {depart ? 'Un instant…' : 'Commander'}
                   </a>
                   {/* Porte de sortie au pouce : la croix est hors de portée d'une main sur un grand téléphone. */}
                   <button onClick={closeCart} className="block min-h-[44px] w-full text-center text-[14px] text-ink-mute underline underline-offset-[3px] hover:text-ink">

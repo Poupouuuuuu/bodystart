@@ -31,13 +31,14 @@ export function accrochePalier(p: Pick<Palier, 'type' | 'libelle' | 'accroche'>)
 }
 
 /**
- * Rappel avant « Commander » quand le paiement Shopify coche un autre mode que
- * celui du panier. Il coche le moins cher ; à 0 € partout, le domicile (vérifié
- * sur de vrais paniers le 24/12/2026, commande #2409). null : rien à changer.
+ * Rappel avant « Commander » quand Shopify, laissé à lui-même, cocherait un autre
+ * mode que celui du panier : il prend le moins cher et, à 0 € partout, le domicile
+ * (commande #2409). Le site coche le bon mode (lib/livraison-paiement) ; ce rappel
+ * reste vrai s'il n'y arrive pas. null : Shopify coche déjà le bon.
  */
 export function rappelModeAuPaiement(reception: Reception | null, portOffert: boolean): string | null {
-  if (reception === 'relais' && portOffert) return 'Au paiement, coche Point relais (Mondial Relay)\u00a0: Colissimo est coché d’avance.'
-  if (reception === 'domicile' && !portOffert) return 'Au paiement, coche Domicile (Colissimo)\u00a0: le point relais est coché d’avance.'
+  if (reception === 'relais' && portOffert) return 'Vérifie au paiement\u00a0: Point relais (Mondial Relay) doit être coché.'
+  if (reception === 'domicile' && !portOffert) return 'Vérifie au paiement\u00a0: Domicile (Colissimo) doit être coché.'
   return null
 }
 

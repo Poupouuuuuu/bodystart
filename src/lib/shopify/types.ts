@@ -203,7 +203,15 @@ export interface CartDiscountCode {
 export interface ShopifyCart {
   id: string
   checkoutUrl: string
-  buyerIdentity?: { email: string | null } | null
+  buyerIdentity?: { email: string | null; preferences?: { delivery?: { deliveryMethod?: string[] | null } | null } | null } | null
+  /** Vide tant que le panier n'a pas d'adresse (lib/livraison-paiement). */
+  deliveryGroups?: {
+    nodes: {
+      id: string
+      selectedDeliveryOption: { handle: string; title: string | null; estimatedCost: ShopifyMoney } | null
+      deliveryOptions: { handle: string; title: string | null }[]
+    }[]
+  }
   totalQuantity: number
   lines: {
     nodes: CartItem[]

@@ -23,6 +23,8 @@ import {
   UPDATE_CART_ATTRIBUTES,
   UPDATE_CART_DISCOUNT_CODES,
   UPDATE_CART_BUYER_IDENTITY,
+  ADD_CART_ADDRESS,
+  SELECT_CART_DELIVERY,
 } from './queries/cart'
 import {
   GET_BLOG_ARTICLES,
@@ -34,6 +36,7 @@ import {
 } from './queries/inventory'
 import type { ShopifyProduct, ShopifyCollection, ShopifyCart, ShopifyBlog, ShopifyArticle } from './types'
 import type { CartUserError, CartWarning } from '@/lib/panier-ajout'
+import { sansPort, type AdressePanier, type ModeLivraison } from '@/lib/livraison-paiement'
 import { computeCardPrice } from '@/lib/product-price'
 import { aDesVariantes, variantesVisibles } from '@/lib/variantes-masquees'
 import { resumeCarte, type OffresVariantes } from '@/lib/carte-produit'
@@ -219,7 +222,7 @@ export async function createCart(
     cartCreate: { cart: ShopifyCart | null; userErrors?: CartUserError[]; warnings?: CartWarning[] }
   }>(CREATE_CART, { lines: lines ?? [], attributes })
   return {
-    cart: data.cartCreate.cart,
+    cart: sansPort(data.cartCreate.cart),
     userErrors: data.cartCreate.userErrors ?? [],
     warnings: data.cartCreate.warnings ?? [],
   }
@@ -233,7 +236,7 @@ export async function addToCart(
     cartLinesAdd: { cart: ShopifyCart | null; userErrors?: CartUserError[]; warnings?: CartWarning[] }
   }>(ADD_TO_CART, { cartId, lines })
   return {
-    cart: data.cartLinesAdd.cart,
+    cart: sansPort(data.cartLinesAdd.cart),
     userErrors: data.cartLinesAdd.userErrors ?? [],
     warnings: data.cartLinesAdd.warnings ?? [],
   }
@@ -250,7 +253,7 @@ export async function updateCartLine(
     }
   }>(UPDATE_CART, { cartId, lines })
   return {
-    cart: data.cartLinesUpdate.cart,
+    cart: sansPort(data.cartLinesUpdate.cart),
     userErrors: data.cartLinesUpdate.userErrors ?? [],
   }
 }
@@ -260,19 +263,36 @@ export async function removeFromCart(cartId: string, lineIds: string[]) {
     REMOVE_FROM_CART,
     { cartId, lineIds }
   )
-  return data.cartLinesRemove.cart
+  return sansPort(data.cartLinesRemove.cart)
 }
 
 export async function updateCartBuyerIdentity(
   cartId: string,
-  buyerIdentity: { customerAccessToken?: string | null; email?: string | null }
+  buyerIdentity: { customerAccessToken?: string | null; email?: string | null; preferences?: { delivery: { deliveryMethod: ModeLivraison[] } } }
 ) {
   const data = await shopifyFetch<{
     cartBuyerIdentityUpdate: { cart: ShopifyCart | null; userErrors: { field: string[] | null; message: string }[] }
   }>(UPDATE_CART_BUYER_IDENTITY, { cartId, buyerIdentity })
   const errs = data.cartBuyerIdentityUpdate.userErrors
   if (errs?.length) throw new Error(errs.map((e) => e.message).join(' | '))
-  return data.cartBuyerIdentityUpdate.cart
+  return sansPort(data.cartBuyerIdentityUpdate.cart)
+}
+
+type ReponsePanier = { cart: ShopifyCart | null; userErrors: { message: string }[] }
+function panierDe(r: ReponsePanier): ShopifyCart | null {
+  if (r.userErrors.length > 0) throw new Error(r.userErrors.map((e) => e.message).join(' | '))
+  return sansPort(r.cart)
+}
+
+/** Adresse de livraison du panier : elle fait apparaître les modes de livraison. */
+export async function addCartAddress(cartId: string, adresse: AdressePanier): Promise<ShopifyCart | null> {
+  // L'adresse recopiée du compte y est déjà : à usage unique, pour ne pas la créer en double.
+  const addresses = [{ selected: true, ...(adresse.address1 ? { oneTimeUse: true } : {}), address: { deliveryAddress: adresse } }]
+  return panierDe((await shopifyFetch<{ cartDeliveryAddressesAdd: ReponsePanier }>(ADD_CART_ADDRESS, { cartId, addresses })).cartDeliveryAddressesAdd)
+}
+
+export async function selectCartDelivery(cartId: string, choix: { deliveryGroupId: string; deliveryOptionHandle: string }[]): Promise<ShopifyCart | null> {
+  return panierDe((await shopifyFetch<{ cartSelectedDeliveryOptionsUpdate: ReponsePanier }>(SELECT_CART_DELIVERY, { cartId, choix })).cartSelectedDeliveryOptionsUpdate)
 }
 
 export async function getCart(cartId: string) {
@@ -280,7 +300,7 @@ export async function getCart(cartId: string) {
     GET_CART,
     { cartId }
   )
-  return data.cart
+  return sansPort(data.cart)
 }
 
 export async function updateCartAttributes(
@@ -291,7 +311,7 @@ export async function updateCartAttributes(
     UPDATE_CART_ATTRIBUTES,
     { cartId, attributes }
   )
-  return data.cartAttributesUpdate.cart
+  return sansPort(data.cartAttributesUpdate.cart)
 }
 
 export async function updateCartDiscountCodes(
@@ -310,7 +330,7 @@ export async function updateCartDiscountCodes(
       `[updateCartDiscountCodes] ${userErrors.map((e) => e.message).join(' | ')}`
     )
   }
-  return data.cartDiscountCodesUpdate.cart
+  return sansPort(data.cartDiscountCodesUpdate.cart)
 }
 
 // ─── INVENTORY (Admin API — server-only) ─────────────────────

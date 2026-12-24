@@ -58,6 +58,13 @@ export async function lierPanier(cartId: string, lien: string): Promise<ShopifyC
   return ((await res.json()) as { cart: ShopifyCart | null }).cart
 }
 
+/** Retrait ou livraison coché d'avance au paiement, sans perdre le compte rattaché au panier. */
+export async function changerModePanier(cartId: string, mode: 'PICK_UP' | 'SHIPPING'): Promise<ShopifyCart | null> {
+  const res = await envoyer('/api/compte/panier', 'POST', { cartId, mode })
+  if (!res.ok) throw new Error(`mode de livraison non enregistré (${res.status})`)
+  return ((await res.json()) as { cart: ShopifyCart | null }).cart
+}
+
 /** Ferme la session ici puis chez Shopify, qui ramène à l'accueil. */
 export async function seDeconnecter(): Promise<void> {
   let cartId: string | null = null

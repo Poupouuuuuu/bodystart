@@ -1,13 +1,14 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
-import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, type ResultatAjoutPanier } from '@/lib/shopify'
+import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, addCartAddress, selectCartDelivery, type ResultatAjoutPanier } from '@/lib/shopify'
 import { useCustomer } from '@/context/CustomerContext'
 import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
-import { lierPanier } from '@/lib/connexion-code/navigateur'
+import { changerModePanier, lierPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { LIVRAISON_ATTRIBUTE_KEYS, RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type RelayPickup } from '@/lib/mondialRelay'
+import { LIVRAISON_ATTRIBUTE_KEYS, RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type Reception, type RelayPickup } from '@/lib/mondialRelay'
+import { adressePourPanier, cocherLeChoix, type ModeLivraison } from '@/lib/livraison-paiement'
 import { gaAddToCart } from '@/lib/analytics'
 import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
@@ -142,6 +143,8 @@ interface CartContextType {
   poserCodes: (calcul: (actuels: string[]) => string[] | null) => Promise<ShopifyCart | null>
   /** Lignes cadeaux (paliers) : `planifier` est rappelé sur le panier à jour, dans la file des mutations. */
   syncCadeaux: (planifier: (cart: ShopifyCart) => MutationCadeau[]) => Promise<void>
+  /** Coche au paiement le mode choisi dans le panier ; renvoie l'adresse du paiement. Lève si Shopify ne répond pas. */
+  cocherLivraison: (reception: Reception | null) => Promise<string | null>
   // Mondial Relay (point relais)
   relayPickup: RelayPickup | null
   selectRelayPickup: (shop: ParcelShop) => Promise<void>
@@ -149,6 +152,16 @@ interface CartContextType {
 }
 
 const CartContext = createContext<CartContextType | null>(null)
+
+/** Le mode de livraison ne retient ni la file du panier ni le départ au paiement plus longtemps. */
+export const DELAI_LIVRAISON_MS = 4000
+function auPlus<T>(promesse: Promise<T>, ms: number): Promise<T> {
+  let minuteur: ReturnType<typeof setTimeout>
+  const fin = new Promise<never>((_, refuser) => {
+    minuteur = setTimeout(() => refuser(new Error('Shopify ne répond pas')), ms)
+  })
+  return Promise.race([promesse, fin]).finally(() => clearTimeout(minuteur))
+}
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<ShopifyCart | null>(null)
@@ -472,6 +485,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
           { id: lineId, quantity },
         ])
         if (updated) {
+          // Tout de suite dans la ref : la suite de la file (mode de livraison) dépend du montant.
+          cartRef.current = updated
           setCart(updated)
           const line = updated.lines.nodes.find((l) => l.id === lineId)
           if (line && line.quantity < quantity) {
@@ -506,6 +521,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
         const retirer = ops.flatMap((o) => (o.type === 'retirer' ? [o.lineId] : []))
         if (retirer.length) {
           current = await removeFromCart(current.id, [...new Set(retirer)])
+          cartRef.current = current
           setCart(current)
         }
         const maj = ops.flatMap((o) =>
@@ -519,6 +535,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const { cart: updated } = await updateCartLine(current.id, maj)
           if (updated) {
             current = updated
+            cartRef.current = current
             setCart(current)
           }
         }
@@ -529,6 +546,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           const { cart: ajoute } = await addToCart(current.id, ajouter)
           if (ajoute) {
             current = ajoute
+            cartRef.current = current
             setCart(current)
           }
         }
@@ -635,9 +653,41 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return chained
   }, [])
 
+  // ─── Mode de livraison coché d'avance au paiement ──────────
+  const cocherLivraison = useCallback((reception: Reception | null): Promise<string | null> => {
+    const changerMode = (c: ShopifyCart, mode: ModeLivraison) => {
+      const preferences = { delivery: { deliveryMethod: [mode] } }
+      if (!customer && !c.buyerIdentity?.email) return updateCartBuyerIdentity(c.id, { preferences })
+      // Client connecté : son compte et son e-mail sont redonnés, sinon Shopify les efface du panier.
+      if (CONNEXION_PAR_CODE) return changerModePanier(c.id, mode)
+      const jeton = getStoredToken()
+      return updateCartBuyerIdentity(c.id, { ...(jeton ? { customerAccessToken: jeton } : {}), email: customer?.email ?? c.buyerIdentity?.email, preferences })
+    }
+    const run = async () => {
+      const courant = cartRef.current
+      if (!courant) return null
+      const pret = await auPlus(
+        cocherLeChoix(courant, reception, adressePourPanier(customer), { ajouterAdresse: addCartAddress, choisir: selectCartDelivery, changerMode }),
+        DELAI_LIVRAISON_MS
+      )
+      if (pret !== courant) {
+        // Seule la livraison est reprise : un autre changement du panier a pu passer entre-temps.
+        const { deliveryGroups, buyerIdentity, checkoutUrl } = pret
+        const avec = (c: ShopifyCart | null) => (c?.id === pret.id ? { ...c, deliveryGroups, buyerIdentity, checkoutUrl } : c)
+        cartRef.current = avec(cartRef.current)
+        setCart(avec)
+      }
+      return pret.checkoutUrl
+    }
+    // Dans la file des quantités : le tarif, donc la case à cocher, dépend du montant.
+    const chained = updateQueueRef.current.then(run, run)
+    updateQueueRef.current = chained.then(() => undefined, () => undefined)
+    return chained
+  }, [customer])
+
   // ─── Mondial Relay : point relais ──────────────────────────
   // Relais courant dérivé des attributs du cart (ré-hydraté après reload
-  // sans état React). L'adresse de livraison du cart n'est jamais touchée.
+  // sans état React).
   const relayPickup = useMemo(() => readRelayPickup(cart?.attributes), [cart])
 
   const selectRelayPickup = useCallback(async (shop: ParcelShop) => {
@@ -668,7 +718,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     <CartContext.Provider value={{
       cart, isLoading, isInitializing, isOpen, totalQuantity,
       openCart, closeCart, addItem, addItems, updateItem, flushCartUpdates, removeItem, setCartAttributes,
-      applyDiscountCode, removeDiscountCode, poserCodes, syncCadeaux,
+      applyDiscountCode, removeDiscountCode, poserCodes, syncCadeaux, cocherLivraison,
       relayPickup, selectRelayPickup, clearRelayPickup,
     }}>
       {children}

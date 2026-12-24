@@ -85,8 +85,8 @@ it('offreUnShaker : seulement un palier dont le cadeau est un shaker', () => {
 describe('rappelModeAuPaiement', () => {
   const lu = (...a: Parameters<typeof rappelModeAuPaiement>) => rappelModeAuPaiement(...a)?.replace(/\u00a0/g, ' ') ?? null
   it('seulement quand Shopify coche un autre mode que celui du panier', () => {
-    expect(lu('relais', true)).toBe('Au paiement, coche Point relais (Mondial Relay) : Colissimo est coché d’avance.')
-    expect(lu('domicile', false)).toBe('Au paiement, coche Domicile (Colissimo) : le point relais est coché d’avance.')
+    expect(lu('relais', true)).toBe('Vérifie au paiement : Point relais (Mondial Relay) doit être coché.')
+    expect(lu('domicile', false)).toBe('Vérifie au paiement : Domicile (Colissimo) doit être coché.')
     for (const [mode, offert] of [['relais', false], ['domicile', true], ['retrait', true], ['retrait', false], [null, true], [null, false]] as const) expect(lu(mode, offert)).toBeNull()
   })
 })
