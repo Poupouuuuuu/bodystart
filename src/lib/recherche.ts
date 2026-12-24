@@ -369,3 +369,26 @@ export function rechercherDetail<T extends Recherchable>(produits: T[], q: strin
     // La variante rendue est celle de la fiche (avec ses champs en plus : prix).
     .map(({ r }) => ({ produit: r.produit, variante: (r.variante?.variante as VarianteDe<T> | undefined) ?? null }))
 }
+
+/** Recherche élargie : ce qu'on a gardé de la demande, et les fiches qui y répondent. */
+export interface Proches<T extends Recherchable> {
+  mots: string
+  trouvailles: Trouvaille<T>[]
+}
+
+/**
+ * Aucune fiche ne répond à tous les mots (« gainer fraise ») : on retire un mot,
+ * ou tous sauf un, et on garde ce qui aide le plus. Un mot qui n'est qu'un
+ * parfum passe après : le client voulait d'abord un gainer. null : rien d'approchant.
+ */
+export function rechercherProches<T extends Recherchable>(produits: T[], q: string): Proches<T> | null {
+  const saisis = q.split(/\s+/).filter((m) => motsRecherche(m).length > 0)
+  if (saisis.length < 2) return null
+  const sansUn = saisis.map((_, i) => saisis.filter((_, j) => j !== i)).reverse()
+  const essayer = (listes: string[][]) =>
+    listes
+      .map((l) => ({ mots: l.join(' '), trouvailles: rechercherDetail(produits, l.join(' ')) }))
+      .filter((p) => p.trouvailles.length > 0)
+      .sort((a, b) => Number(!!a.trouvailles[0].variante) - Number(!!b.trouvailles[0].variante))[0]
+  return essayer(sansUn) ?? (saisis.length > 2 ? essayer(saisis.map((m) => [m])) : undefined) ?? null
+}

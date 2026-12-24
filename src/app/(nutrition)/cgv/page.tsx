@@ -57,7 +57,8 @@ export default async function CGVPage() {
 
         <div className="space-y-6">
           {sections.map(({ title, blocks }, i) => (
-            <section key={i} className="bg-white rounded-2xl border border-spruce/10 p-8">
+            // Ancre du « Règlement complet » de /cagnotte : l'article se reconnaît à son titre (texte Shopify).
+            <section key={i} id={/cagnotte/i.test(title) ? 'cagnotte' : undefined} className="scroll-mt-28 bg-white rounded-2xl border border-spruce/10 p-8">
               <h2 className="text-xl md:text-2xl text-spruce mb-4">
                 {frenchSpacing(title)}
               </h2>

@@ -10,7 +10,7 @@ import MetaPixel from '@/components/analytics/MetaPixel'
 import ReferralCapture from '@/components/marketing/ReferralCapture'
 import CodeDuLien from '@/components/partenaires/CodeDuLien'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
-// CookieBanner + NewsletterPopup : lazy client-only. Next 15 interdit
+// CookieBanner : lazy client-only. Next 15 interdit
 // dynamic(ssr:false) dans un Server Component → isolés dans ce wrapper client.
 import DeferredWidgets from '@/components/ui/DeferredWidgets'
 

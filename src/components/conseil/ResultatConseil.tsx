@@ -7,6 +7,7 @@ import { BODY_START_STORES } from '@/lib/shopify/types'
 import { LIBELLES_BUDGET, LIBELLES_CONTRAINTES, LIBELLES_SEANCES, formatCents } from '@/lib/conseil/libelles'
 import type { Ligne, Reponses, Resultat, VarianteProposee } from '@/lib/conseil/types'
 import { formatPoids, frenchSpacing } from '@/lib/typo'
+import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import { cn } from '@/lib/utils'
 import CarteProduitConseil from './CarteProduitConseil'
 import BoutiqueConseil from './BoutiqueConseil'
@@ -53,6 +54,8 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
   const { addItems, isOpen } = useCart()
   const [choix, setChoix] = useState<Record<string, string>>({})
   const [epuisees, setEpuisees] = useState<Set<string>>(() => new Set())
+  const [retirees, setRetirees] = useState<Set<string>>(() => new Set())
+  const quand = useQuandRetrait()
   const [avecShaker, setAvecShaker] = useState(false)
   const [enCours, setEnCours] = useState<null | 'retrait' | 'livraison'>(null)
   const [alerte, setAlerte] = useState<string | null>(null)
@@ -66,7 +69,16 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
     [resultat, epuisees, choix]
   )
   const shakerPris = Boolean(avecShaker && shaker?.choisie)
-  const aReserver = [...lignes, ...(shakerPris && shaker ? [shaker] : [])].filter((l) => l.choisie)
+  const gardees = lignes.filter((l) => !retirees.has(l.ligne.cle))
+  const aReserver = [...gardees, ...(shakerPris && shaker ? [shaker] : [])].filter((l) => l.choisie)
+
+  function basculer(cle: string) {
+    setRetirees((avant) => {
+      const apres = new Set(avant)
+      if (!apres.delete(cle)) apres.add(cle)
+      return apres
+    })
+  }
   const totalCents = aReserver.reduce((s, l) => s + (l.choisie?.prixCents ?? 0), 0)
 
   // Barre fixe mobile : visible quand le bloc d'achat est plus bas que l'écran.
@@ -201,7 +213,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
 
       {resultat.type === 'selection' ? (
         <p className="mt-4 text-[16px] leading-[1.6] text-ink-mute md:text-[17px]">
-          {frenchSpacing('Tout est en stock dans notre boutique de Coignières : retrait immédiat en boutique.')}
+          {frenchSpacing(`Tout est en stock dans notre boutique de Coignières : ${quand && quand !== 'immédiat' ? `retrait gratuit ${quand}` : 'retrait immédiat en boutique'}.`)}
         </p>
       ) : (
         <p className="mt-4 text-[16px] leading-[1.6] text-ink md:text-[17px]">
@@ -235,6 +247,8 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
                 choisie={l.choisie}
                 onChoisir={(id) => setChoix((c) => ({ ...c, [l.ligne.cle]: id }))}
                 badge={l.ligne.role === 'essentiel' ? 'L’essentiel' : 'En complément'}
+                retire={retirees.has(l.ligne.cle)}
+                onRetirer={() => basculer(l.ligne.cle)}
               />
             ))}
           </ul>
@@ -278,9 +292,11 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               className="btn-primary mt-5 min-h-[52px] bg-achat survol-achat w-full px-5 text-center"
             >
               <Store className="hidden h-4 w-4 shrink-0 sm:block" aria-hidden="true" />
-              {enCours === 'retrait' ? 'Réservation…' : 'Je réserve, retrait immédiat en boutique'}
+              {enCours === 'retrait' ? 'Réservation…' : quand === 'immédiat' ? 'Je réserve, retrait immédiat en boutique' : 'Je réserve, retrait en boutique'}
             </button>
-            <p className="mt-2 text-center text-[13px] text-ink-mute">Retrait gratuit à Coignières.</p>
+            <p className="mt-2 text-center text-[13px] text-ink-mute">
+              Retrait gratuit à Coignières{quand && quand !== 'immédiat' ? `, ${quand}` : ''}.
+            </p>
             <button
               type="button"
               onClick={ajouterLivraison}

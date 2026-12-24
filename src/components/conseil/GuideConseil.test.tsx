@@ -54,6 +54,8 @@ const prix = (montant: string) =>
   screen.queryAllByText((_, el) => el?.children.length === 0 && el.textContent === `${montant} €`)
 
 beforeEach(() => {
+  // Boutique ouverte (mercredi 02/12/2026, 15 h) : le texte du retrait dépend de l'heure.
+  vi.setSystemTime(new Date('2026-12-02T14:00:00.000Z'))
   sessionStorage.clear()
   addItems.mockClear()
   fetchMock.mockReset()
@@ -194,6 +196,36 @@ describe('résultat', () => {
     expect(prix('81,80').length).toBeGreaterThan(0)
     fireEvent.click(screen.getByLabelText(/En option : Shaker/))
     expect(prix('88,70').length).toBeGreaterThan(0)
+  })
+
+  it('un produit se retire de la sélection et se remet : total et panier suivent', async () => {
+    afficher()
+    await parcoursMuscle()
+    expect(prix('81,80').length).toBeGreaterThan(0)
+    cliquer(/^Retirer .*Cr[ée]atine/i)
+    expect(prix('81,80')).toHaveLength(0)
+    cliquer('Ajouter au panier')
+    await waitFor(() => expect(addItems).toHaveBeenCalledTimes(1))
+    expect((addItems.mock.calls[0] as unknown as [unknown[]])[0]).toHaveLength(1)
+    cliquer(/^Remettre .*Cr[ée]atine/i)
+    expect(prix('81,80').length).toBeGreaterThan(0)
+  })
+
+  it('la fiche s’ouvre sur le format conseillé, au prix affiché', async () => {
+    afficher()
+    await parcoursMuscle()
+    const liens = screen.getAllByRole('link').map((a) => a.getAttribute('href') ?? '').filter((h) => h.startsWith('/products/'))
+    expect(liens.length).toBeGreaterThan(0)
+    for (const h of liens) expect(h).toMatch(/^\/products\/[a-z0-9-]+\?variant=\d+$/)
+  })
+
+  it('boutique fermée : le jour du retrait remplace « immédiat »', async () => {
+    vi.setSystemTime(new Date('2026-12-24T18:00:00.000Z'))
+    afficher()
+    await parcoursMuscle()
+    expect(document.body.textContent).not.toMatch(/retrait immédiat/i)
+    expect(document.body.textContent).toContain('lundi 28/12 à 11\u00a0h')
+    expect(screen.getByRole('button', { name: 'Je réserve, retrait en boutique' })).toBeTruthy()
   })
 
   it('« Je réserve » : stock revérifié, lignes ajoutées en une fois, attributs du retrait comme le tiroir', async () => {

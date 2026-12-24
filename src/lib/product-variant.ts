@@ -5,15 +5,16 @@
 //    Instagram, redirection de la boutique myshopify) : CETTE variante, même
 //    épuisée, pour montrer ce que la pub montrait. Rendue par le serveur
 //    (/products/[handle]/v/[variante]), et relue dans le navigateur en secours.
-// 2. Sinon la même variante que sur la carte produit (règle de l'utilisateur du
-//    22/12/2026, lib/choix-carte) : le parfum qui a le plus de formats en stock,
-//    dans son plus grand format en stock. Sans choix lisible, la première
-//    disponible (avant le 29/09/2026 : toujours la première, même épuisée).
+// 2. Sinon le parfum montré sur la carte produit (celui qui a le plus de formats
+//    en stock), dans son plus PETIT format en stock : le prix annoncé dans les
+//    listes (24/12/2026, lib/choix-carte varianteOuverte ; la photo des cartes
+//    reste celle du plus grand, règle de l'utilisateur du 22/12/2026). Sans choix
+//    lisible, la première disponible.
 // Les packs gardent leur règle (pickInitialBundleVariant, lib/shopify/bundle) ;
 // seules leurs variantes complètes peuvent être choisies par ?variant=.
 
 import { formatPoids } from '@/lib/typo'
-import { construireChoix, gidVariante, varianteMontree, type VarianteBrute } from '@/lib/choix-carte'
+import { construireChoix, gidVariante, varianteOuverte, type VarianteBrute } from '@/lib/choix-carte'
 
 interface VariantLike {
   id: string
@@ -25,15 +26,15 @@ export function pickDefaultVariant<T extends VariantLike>(variants: T[]): T | un
   return variants.find((v) => v.availableForSale) ?? variants[0]
 }
 
-/** Variante d'ouverture de la fiche, la même que sur la carte (hors packs). */
+/** Variante d'ouverture de la fiche : parfum de la carte, plus petit format en stock (hors packs). */
 export function pickOpeningVariant<T extends VarianteBrute & { id: string }>(
   variants: T[],
   imagePrincipale: string | null | undefined
 ): T | undefined {
   const choix = construireChoix(variants, { imagePrincipale })
-  const numero = choix && varianteMontree(choix, 0)
-  const montree = numero ? variants.find((v) => v.id === gidVariante(numero)) : undefined
-  return montree?.availableForSale ? montree : pickDefaultVariant(variants)
+  const numero = choix && varianteOuverte(choix, 0)
+  const ouverte = numero ? variants.find((v) => v.id === gidVariante(numero)) : undefined
+  return ouverte?.availableForSale ? ouverte : pickDefaultVariant(variants)
 }
 
 /**

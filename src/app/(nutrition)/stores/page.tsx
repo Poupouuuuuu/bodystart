@@ -49,6 +49,8 @@ const EMAIL = CONTACT_EMAIL
 /** Villes de la page boutique (Gestion, 24/12/2026). Trajets : lib/zone-locale, les mêmes que sur la page Yvelines. */
 const VILLES_VOISINES = ['Maurepas', 'Élancourt', 'Trappes', 'Rambouillet', 'Plaisir'].flatMap((nom) => VILLES_DESSERVIES.filter((v) => v.nom === nom))
 const HOURS_DISPLAY = 'Du lundi au samedi · 11\u00a0h à 19\u00a0h, jours fériés compris (fermé le dimanche)'
+/** Quand des jours fermés sont annoncés juste dessous : sinon les deux lignes se contredisent. */
+const HOURS_AVEC_EXCEPTIONS = 'Du lundi au samedi · 11\u00a0h à 19\u00a0h (fermé le dimanche)'
 const MAPS_DIRECTIONS = GOOGLE_DIRECTIONS_URL
 const MAPS_EMBED =
   'https://maps.google.com/maps?q=48.736836,1.909592&z=17&ie=UTF8&iwloc=&output=embed'
@@ -167,7 +169,7 @@ export default async function StoresPage() {
                 <li className="flex items-start gap-3">
                   <Clock className="w-5 h-5 text-spruce flex-shrink-0 mt-0.5" />
                   <span className="text-[15px] text-ink">
-                    {HOURS_DISPLAY}
+                    {fetes || joursSpeciaux.length > 0 ? HOURS_AVEC_EXCEPTIONS : HOURS_DISPLAY}
                     {fetes ? (
                       <span id="horaires-fetes" className="mt-2 block scroll-mt-28">
                         <span className="block font-semibold text-spruce">Horaires des fêtes</span>

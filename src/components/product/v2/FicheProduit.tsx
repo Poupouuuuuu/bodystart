@@ -1,7 +1,8 @@
 import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getProductByHandle, getProducts } from '@/lib/shopify'
-import { familyOf, pickComplements } from '@/lib/merchandising'
+import { AVEC_COLLAGENE, estCollagene, familyOf, pickComplements } from '@/lib/merchandising'
+import { produitsParHandles } from '@/lib/shopify/vedettes'
 import { wheyLabel } from '@/lib/product-subtitle'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { isBundle } from '@/lib/shopify/bundle'
@@ -146,7 +147,10 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
   try {
     // Parmi les 3 meilleures ventes de chaque famille, selon la fiche (SEO 2).
     if (!carteCadeau) {
-      relatedProducts = pickComplements(product, (await getProducts({ first: 100, sortKey: 'BEST_SELLING' })).nodes, 4, 3)
+      const ventes = (await getProducts({ first: 100, sortKey: 'BEST_SELLING' })).nodes
+      // Produits fixes (collagène) : cherchés à part, ils peuvent sortir des 100 meilleures ventes.
+      const fixes = estCollagene(product) ? (await produitsParHandles(AVEC_COLLAGENE)).filter((p) => p !== null) : []
+      relatedProducts = pickComplements(product, [...fixes, ...ventes], 4, 3)
     }
   } catch {
     // Pas de suggestions si Shopify ne répond pas (section masquée)

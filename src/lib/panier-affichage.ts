@@ -5,6 +5,7 @@
 import type { Family } from './merchandising'
 import type { Reception } from './mondialRelay'
 import type { Palier } from './paliers'
+import { COLISSIMO, MONDIAL_RELAY } from './shipping'
 import { statutOuverture, type PlageHoraire } from './store-hours'
 
 const OFFERT = /^(.+?) offert(e)?$/i
@@ -41,12 +42,17 @@ export function rappelModeAuPaiement(reception: Reception | null, portOffert: bo
   return null
 }
 
+/** Quand retirer : « immédiat » pendant l'ouverture, sinon « demain à 11 h », « dès 11 h ». null : inconnu. */
+export function quandRetrait(hours: PlageHoraire[], now: Date): string | null {
+  const { ouvert, libelle } = statutOuverture(hours, now)
+  if (ouvert) return 'immédiat'
+  return libelle.match(/ouvre (.+)$/)?.[1]?.replace(/^à /, 'dès ') ?? null
+}
+
 /** « Gratuit, immédiat » pendant l'ouverture, sinon « Gratuit, demain à 11 h ». */
 export function delaiRetrait(hours: PlageHoraire[], now: Date): string {
-  const { ouvert, libelle } = statutOuverture(hours, now)
-  if (ouvert) return 'Gratuit, immédiat'
-  const reprise = libelle.match(/ouvre (.+)$/)?.[1]
-  return reprise ? `Gratuit, ${reprise.replace(/^à /, 'dès ')}` : 'Gratuit'
+  const quand = quandRetrait(hours, now)
+  return quand ? `Gratuit, ${quand}` : 'Gratuit'
 }
 
 /**
@@ -103,4 +109,10 @@ export function choisirAjouts<T extends { handle: string; variantId: string | nu
     ajouts.push(a)
   }
   return ajouts
+}
+
+/** Port du mode choisi, en euros : 0 si rien n'est choisi, au retrait, ou s'il est offert. */
+export function portChoisi(reception: Reception | null, portOffert: boolean): number {
+  if (portOffert || (reception !== 'relais' && reception !== 'domicile')) return 0
+  return (reception === 'relais' ? MONDIAL_RELAY : COLISSIMO).priceCents / 100
 }

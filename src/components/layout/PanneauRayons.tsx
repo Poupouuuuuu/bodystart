@@ -13,7 +13,8 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MapPin, Menu, Navigation, Phone, X } from 'lucide-react'
-import { ACCESSOIRES, LIEN_CARTE_CADEAU, RAYONS_MENU, type LienMenu } from '@/lib/menu'
+import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { ACCESSOIRES, LIEN_CAGNOTTE, LIEN_CARTE_CADEAU, RAYONS_MENU, type LienMenu } from '@/lib/menu'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { GOOGLE_DIRECTIONS_URL } from '@/lib/store-info'
 
@@ -72,6 +73,7 @@ export default function PanneauRayons({ ouvert, setOuvert, pathname, connecte, c
     { label: 'La boutique à Coignières', href: '/stores' },
     ...(carteCadeau ? [LIEN_CARTE_CADEAU] : []),
     ACCESSOIRES,
+    ...(CAGNOTTE_OUVERTE ? [LIEN_CAGNOTTE] : []),
     { label: 'Mon compte', href: connecte ? '/account' : '/login' },
   ]
 

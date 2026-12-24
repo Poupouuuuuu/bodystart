@@ -195,13 +195,14 @@ describe('choix du parfum et du format (refonte 2027)', () => {
     )
   }
 
-  it('ouvre sur le plus grand format en stock, prix au kilo recalculé avec le format', () => {
+  it('ouvre sur le plus petit format en stock ; le grand est à côté, avec son prix au kilo', () => {
     const { container } = rendre()
-    expect(container.textContent).toContain('39,96 € le kilo')
-    expect(container.textContent).toContain('75 portions de 30 g')
-    fireEvent.click(screen.getByRole('button', { name: /^1\s+kg/ }))
-    expect(container.textContent).toContain('44,90 € le kilo')
+    expect(screen.getByRole('button', { name: /^1\s+kg/ }).getAttribute('aria-pressed')).toBe('true')
     expect(container.textContent).not.toContain('75 portions de 30 g')
+    const grand = screen.getByRole('button', { name: /^2,25\s+kg/ })
+    expect(grand.textContent).toContain('39,96 € le kilo')
+    fireEvent.click(grand)
+    expect(container.textContent).toContain('75 portions de 30 g')
   })
 
   it('format épuisé dans ce parfum : « Dispo en Matcha », et le clic y mène', async () => {
@@ -302,7 +303,7 @@ describe('carte cadeau', () => {
     expect(texte).toContain('Montant')
     expect(texte).not.toContain('Parfum')
     expect(screen.queryByRole('button', { name: 'Augmenter la quantité' })).toBeNull()
-    expect(texte).toContain('Code reçu par e-mail')
+    expect(texte).toContain('Code envoyé par e-mail dès le paiement validé')
     expect(texte).toContain('une carte par commande')
     expect(texte).toContain('Valable 12\u00a0mois après l\u2019achat')
     expect(texte).not.toMatch(/retour|retrait|livraison offerte|point relais|en stock/i)
@@ -313,7 +314,7 @@ describe('carte cadeau', () => {
     const texte = rendre(false)
     expect(texte).toContain('Format')
     expect(screen.getByRole('button', { name: 'Augmenter la quantité' })).toBeTruthy()
-    expect(texte).not.toContain('Code reçu par e-mail')
+    expect(texte).not.toContain('Code envoyé par e-mail dès le paiement validé')
     expect(fetch).toHaveBeenCalled()
   })
 })

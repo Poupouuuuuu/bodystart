@@ -23,7 +23,7 @@ import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, rappelModeAuPaiement } from '@/lib/panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, portChoisi, rappelModeAuPaiement } from '@/lib/panier-affichage'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
@@ -258,6 +258,8 @@ export default function CartDrawer() {
   const totalLivraison = palierLivraison?.base ?? baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
   const portOffert = totalLivraison >= seuilLivraison
   const rappelPaiement = rappelModeAuPaiement(reception, portOffert)
+  // Le client voit ce qu'il va payer, port compris (trois visiteurs sur sept s'y sont trompés).
+  const port = cart && !panierCarteSeule(cart) ? portChoisi(reception, portOffert) : 0
 
   // « Tu peux ajouter » (lib/panier-affichage), recalculé à chaque changement
   // du panier : un produit ajouté disparaît aussitôt de la liste.
@@ -537,7 +539,7 @@ export default function CartDrawer() {
                 <div className="tiroir-pied z-10 -mx-5 flex-shrink-0 bg-white px-5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
                   <p className="flex items-center justify-between py-2 text-[19px] font-bold">
                     <span>
-                      Total
+                      {port > 0 ? 'Total avec livraison' : 'Total'}
                       {/* Téléphone : le choix de réception est plus haut dans le défilement, son coût est rappelé ici. */}
                       {!carteSeule && (
                         <button
@@ -549,7 +551,9 @@ export default function CartDrawer() {
                         </button>
                       )}
                     </span>
-                    <span className="tabular-nums">{formatPrice(cart.cost.totalAmount)}</span>
+                    <span className="tabular-nums">
+                      {formatPrice({ ...cart.cost.totalAmount, amount: (parseFloat(cart.cost.totalAmount.amount) + port).toFixed(2) })}
+                    </span>
                   </p>
                   {/* Jamais bloquant : sans point choisi, la boutique prend le plus proche (/livraison, /faq). */}
                   {!carteSeule && reception === 'relais' && !relayPickup && (

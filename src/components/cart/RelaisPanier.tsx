@@ -20,12 +20,9 @@ const LIEN = 'min-h-[44px] font-semibold text-ink underline underline-offset-[3p
 export default function RelaisPanier({
   ouverte,
   onOuvrir,
-  consigne = true,
 }: {
   ouverte: boolean
   onOuvrir: (ouverte: boolean) => void
-  /** Faux quand le rappel au-dessus de « Commander » dit déjà quoi cocher. */
-  consigne?: boolean
 }) {
   const { relayPickup, selectRelayPickup, clearRelayPickup } = useCart()
   const { customer } = useCustomer()
@@ -56,7 +53,6 @@ export default function RelaisPanier({
     <div className="pl-7 text-[13.5px] leading-snug">
       {relayPickup && <p className="text-ink">{relayPickup.complet}</p>}
       {enPanne && <p role="status">La carte des relais ne répond pas. Tu peux commander quand même.</p>}
-      {consigne && <p>Au paiement, choisis la livraison Mondial Relay.</p>}
       <p className="-my-1 flex gap-5">
         <button type="button" onClick={ouvrir} aria-label={relayPickup ? 'Changer de point relais' : undefined} className={LIEN}>
           {relayPickup ? 'Changer' : enPanne ? 'Réessayer' : 'Choisir sur la carte'}

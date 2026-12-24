@@ -12,6 +12,7 @@ export interface LienMenu {
 /** Les rayons, dans l'ordre du menu. */
 export const RAYONS_MENU: LienMenu[] = [
   { label: 'Protéines', href: '/categories/proteines' },
+  { label: 'Gainers', href: '/categories/gainers' },
   { label: 'Créatine', href: '/categories/creatine' },
   { label: 'Acides aminés', href: '/categories/acides-amines' },
   { label: 'Santé et bien-être', href: '/categories/sante' },
@@ -33,6 +34,9 @@ export const RAYONS_VISIBLES: LienMenu[] = [
 
 /** Shakers, sac, textile : en petit dans le menu, hors de la liste des rayons de compléments. */
 export const ACCESSOIRES: LienMenu = { label: 'Shakers et accessoires', href: '/categories/accessoires' }
+
+/** Dans le menu et dans la recherche (« cagnotte », « points »). */
+export const LIEN_CAGNOTTE: LienMenu = { label: 'Ta cagnotte', href: '/cagnotte' }
 
 export const LIEN_CARTE_CADEAU: LienMenu = {
   label: 'Carte cadeau',

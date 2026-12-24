@@ -227,6 +227,18 @@ export function varianteMontree(c: ChoixCarte, parfum: number): string | null {
   return (dernier(v.filter((x) => x[4] === 1)) ?? dernier(v))?.[0] ?? null
 }
 
+/**
+ * Variante sur laquelle la fiche s'ouvre pour ce parfum (numéro) : le plus petit
+ * format en stock, celui du prix « dès » annoncé dans les listes (24/12/2026 : une
+ * whey annoncée 44,90 € s'ouvrait à 89,90 €). La photo des listes, elle, reste
+ * celle du plus grand format (varianteMontree). Couleur, taille : même variante.
+ */
+export function varianteOuverte(c: ChoixCarte, parfum: number): string | null {
+  if (c.axe) return varianteMontree(c, parfum)
+  const v = duParfum(c, parfum)
+  return (v.find((x) => x[4] === 1) ?? v[0])?.[0] ?? null
+}
+
 /** Première variante en stock dans ce format (numéro), dans l'ordre des parfums ; null s'il n'y en a pas. */
 export function varianteDuFormat(c: ChoixCarte, libelle: string): string | null {
   const plat = (t: string) => t.replace(/\s/g, '').toLowerCase()

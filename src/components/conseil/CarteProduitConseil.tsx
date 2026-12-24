@@ -18,17 +18,22 @@ interface Props {
   /** Absent : pas de sélecteur de parfum (suggestions sans ajout au panier). */
   onChoisir?: (varianteId: string) => void
   badge?: string | null
+  /** Retiré de la sélection par le client (la carte reste, pour pouvoir le remettre). */
+  retire?: boolean
+  onRetirer?: () => void
 }
 
 /** Carte produit du résultat : photo, nom, parfum, prix, stock boutique, phrase « pourquoi ». */
-export default function CarteProduitConseil({ ligne, variantes, choisie, onChoisir, badge }: Props) {
+export default function CarteProduitConseil({ ligne, variantes, choisie, onChoisir, badge, retire = false, onRetirer }: Props) {
   const id = useId()
   const indisponible = !choisie
   const image = choisie?.image ?? ligne.variantes[0]?.image ?? null
-  const href = `/products/${ligne.handle}`
+  // La fiche s'ouvre sur le format et le parfum conseillés, au prix affiché ici.
+  const numero = choisie?.id.split('/').pop()
+  const href = `/products/${ligne.handle}${numero ? `?variant=${numero}` : ''}`
 
   return (
-    <li className={cn('rounded-2xl bg-white p-4 shadow-card sm:p-5', indisponible && 'opacity-70')}>
+    <li className={cn('rounded-2xl bg-white p-4 shadow-card sm:p-5', (indisponible || retire) && 'opacity-70')}>
       <div className="flex gap-4">
         <Link
           href={href}
@@ -70,7 +75,7 @@ export default function CarteProduitConseil({ ligne, variantes, choisie, onChois
         </div>
       </div>
 
-      {onChoisir && variantes.length > 1 && choisie ? (
+      {onChoisir && !retire && variantes.length > 1 && choisie ? (
         <div className="mt-4">
           <label htmlFor={`${id}-parfum`} className="mb-1.5 block text-[13px] font-semibold text-ink">
             Parfum
@@ -103,6 +108,17 @@ export default function CarteProduitConseil({ ligne, variantes, choisie, onChois
         {indisponible ? 'Plus en stock à Coignières' : 'En stock à Coignières'}
       </p>
       <p className="mt-2 text-[14px] leading-[1.6] text-ink-mute">{frenchSpacing(ligne.pourquoi)}</p>
+      {/* Un seul bouton, au même endroit : le clavier garde sa place. */}
+      {onRetirer && !indisponible && (
+        <button
+          type="button"
+          onClick={onRetirer}
+          aria-label={`${retire ? 'Remettre' : 'Retirer'} ${ligne.titre}`}
+          className="mt-1 inline-flex min-h-[44px] items-center text-[14px] text-ink underline underline-offset-[3px]"
+        >
+          {retire ? 'Remettre dans la sélection' : 'Retirer de la sélection'}
+        </button>
+      )}
     </li>
   )
 }

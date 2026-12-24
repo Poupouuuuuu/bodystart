@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { formatPrice } from '@/lib/utils'
 import { COLISSIMO, MONDIAL_RELAY, formatShippingPrice } from '@/lib/shipping'
 import { BODY_START_STORES } from '@/lib/shopify/types'
-import { delaiRetrait, rappelModeAuPaiement } from '@/lib/panier-affichage'
+import { delaiRetrait } from '@/lib/panier-affichage'
+import { useArrivee } from '@/hooks/useArrivee'
 import type { Reception } from '@/lib/mondialRelay'
 import RelaisPanier from './RelaisPanier'
 
@@ -21,7 +22,7 @@ export function rappelReception(reception: Reception | null, portOffert: boolean
   // Pas encore choisi : la ligne invite à le faire, un toucher y mène.
   if (!reception) return `Choisis\u00a0: retrait gratuit ou livraison ${portOffert ? 'offerte' : `dès ${PRIX.relais}`}`
   const nom = reception === 'relais' ? 'Point relais' : 'Domicile'
-  return portOffert ? `${nom} offert` : `${nom} en plus\u00a0: ${PRIX[reception]}`
+  return portOffert ? `${nom} offert` : `Dont ${nom.toLowerCase()}\u00a0: ${PRIX[reception]}`
 }
 
 function useDelaiRetrait() {
@@ -58,8 +59,7 @@ export default function ReceptionPanier({
   onChoisir: (reception: Reception) => void
 }) {
   const delai = useDelaiRetrait()
-  // Le même rappel, plus précis, est alors juste au-dessus de « Commander ».
-  const consigne = !rappelModeAuPaiement(reception, portOffert)
+  const arrivee = useArrivee()
   const [carte, setCarte] = useState(false)
   // Au clavier, les flèches passent d'un choix à l'autre : la carte ne s'ouvre
   // alors pas toute seule, le lien « Choisir sur la carte » le fait.
@@ -93,9 +93,11 @@ export default function ReceptionPanier({
             <span className={reception === mode ? 'text-ink' : undefined}>{libelle}</span>
             <b className="ml-auto text-right font-semibold text-ink">{prix}</b>
           </label>
-          {reception === mode && mode === 'relais' && <RelaisPanier ouverte={carte} onOuvrir={setCarte} consigne={consigne} />}
-          {reception === mode && mode === 'domicile' && consigne && (
-            <p className="pb-2 pl-7 text-[13.5px] leading-snug">Au paiement, choisis la livraison Colissimo.</p>
+          {reception === mode && mode === 'relais' && <RelaisPanier ouverte={carte} onOuvrir={setCarte} />}
+          {/* Rien à rechoisir au paiement quand Shopify coche déjà ce mode ; sinon, le
+              rappel est au-dessus de « Commander » (rappelModeAuPaiement). */}
+          {reception === mode && mode !== 'retrait' && arrivee && (
+            <p className="pb-2 pl-7 text-[13.5px] leading-snug">Arrivée estimée {arrivee[mode]}.</p>
           )}
         </div>
       ))}
