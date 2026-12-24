@@ -15,7 +15,7 @@ export const quandPrendreSaWhey: BlogArticle = {
   excerpt:
     "Le meilleur moment pour prendre sa whey, c'est après ta séance ou entre deux repas, là où il te manque des protéines dans la journée. L'heure exacte compte peu : ton total de protéines du jour et ta régularité font bien plus la différence.",
   datePublished: '2026-07-17',
-  dateModified: '2026-10-31',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'Le meilleur moment ? Celui qui te fait atteindre ton quota',
@@ -82,19 +82,19 @@ export const quandPrendreSaWhey: BlogArticle = {
           rows: [
             [
               '[Whey Native Protimuscle](/products/whey-native-protimuscle)',
-              'Whey native',
+              'Protéines de lait + whey native',
               '{{prix:whey-native-protimuscle|21,90 €}}',
             ],
             [
               '[Iso Zero 100 % Whey](/products/iso-zero-100-whey)',
-              'Isolate',
+              'Isolat + concentré',
               '{{prix:iso-zero-100-whey|78,90 €}}',
             ],
           ],
         },
         {
           type: 'p',
-          text: 'La [Whey Native Protimuscle](/products/whey-native-protimuscle) est une whey native au bon prix ; l’[Iso Zero 100 % Whey](/products/iso-zero-100-whey) est une isolate : 25,4 g de protéines et 0,5 g de sucres par dose de 30 g. Compare [nos isolates](/categories/whey-isolate) ou tout le rayon [protéines](/categories/proteines), et si tu débutes, notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant) t\'aide à trancher.',
+          text: 'La [Whey Native Protimuscle](/products/whey-native-protimuscle) associe des protéines de lait, riches en caséine, et de la whey native ; l’[Iso Zero 100 % Whey](/products/iso-zero-100-whey) associe isolat et concentré de whey : 25,5 g de protéines et 0,7 g de sucres par dose de 30 g (Vanille). Compare [nos isolates](/categories/whey-isolate) ou tout le rayon [protéines](/categories/proteines), et si tu débutes, notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant) t\'aide à trancher.',
         },
       ],
     },

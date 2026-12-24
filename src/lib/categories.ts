@@ -201,7 +201,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       {
         q: 'Crunch Bar, Barre Délice ou Flapjack : laquelle choisir ?',
         a:
-          "La Crunch Bar pour le croustillant façon barre chocolatée (2,3 g de sucres pour le goût Salted Caramel). La Barre Délice pour un enrobage chocolat plus fondant, en trois goûts. Le Flapjack pour une barre moelleuse aux flocons d'avoine (7,6 g de fibres pour le goût Double Chocolate). Toutes sont aussi en boutique à Coignières.",
+          "La Crunch Bar pour le croustillant façon barre chocolatée (2,4 g de sucres pour le goût Salted Caramel). La Barre Délice pour un enrobage chocolat plus fondant, en trois goûts. Le Flapjack pour une barre moelleuse aux flocons d'avoine (7,6 g de fibres pour le goût Double Chocolate). Toutes sont aussi en boutique à Coignières.",
       },
     ],
   },

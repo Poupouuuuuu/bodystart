@@ -221,13 +221,13 @@ Le 4ᵉ champ ("tu n'en as pas besoin si") est **l'anti-bullshit en action**. C'
 
 **Titre de section** : `Une whey vraiment pure (et on va t'expliquer pourquoi)`
 
-`L'Iso Zero, c'est 85 % de protéines de whey (WPI + WPC) — une des sources les plus pures qu'on puisse trouver. Et surtout : ces 85 % viennent uniquement de la whey, sans acides aminés synthétiques ni collagène ajoutés pour gonfler le chiffre sur l'étiquette. C'est une astuce courante dans l'industrie ; ici, il n'y en a pas.`
+`L'Iso Zero, c'est 85 % de protéines de whey (isolat 64,8 %, concentré 31,9 %, étiquette Vanille) — une des sources les plus pures qu'on puisse trouver. Et surtout : ces 85 % viennent uniquement de la whey, sans acides aminés synthétiques ni collagène ajoutés pour gonfler le chiffre sur l'étiquette. C'est une astuce courante dans l'industrie ; ici, il n'y en a pas.`
 
 `Concrètement : assimilation rapide (pratique en post-séance), protéine peu dénaturée donc digestion sans lourdeur — même si tu as l'estomac sensible. 25,4 g de protéines par dose de 30 g.`
 
-`Certifiée anti-dopage (norme AFNOR NF V94-001) : si tu es en compétition, tu peux la prendre sans stress.`
+~~Mention d'une norme antidopage~~ : retirée le 24/12/2026, elle n'est pas sur le pot. Ne jamais l'écrire.
 
-> Garder les mentions factuelles vraies (labo, anti-dopage, indice chimique). **Supprimer** : `Une Pureté Inégalée` (→ trop superlatif), `propulsant directement` (→ jargon pub). On garde la pédagogie, on jette le marketing.
+> Garder les mentions factuelles vraies, lues sur le pot. **Supprimer** : `Une Pureté Inégalée` (→ trop superlatif), `propulsant directement` (→ jargon pub). On garde la pédagogie, on jette le marketing.
 
 ---
 

@@ -13,7 +13,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     "L'isolate, c'est une whey filtrée plus finement : environ 80 à 90 % de protéines et presque plus de lactose, contre 70 à 80 % pour une whey concentrée.",
   excerptSuite: 'Tu digères bien le lait et tu débutes : une whey concentrée suffit. Ventre sensible, sèche ou calories comptées : prends une isolate.',
   datePublished: '2026-06-12',
-  dateModified: '2026-12-23',
+  dateModified: '2026-12-24',
   sections: [
     {
       h2: 'La différence en une phrase',
@@ -49,7 +49,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
           headers: ['Produit', "Ce qu'il y a dedans", 'Protéines par dose', 'Pour 100 g'],
           rows: [
             ['[Isolate Zero, PER4M](/products/isolate-zero-per4m-whey-isolate)', '100 % isolat de whey', '26 à 27 g pour 30 g, selon la saveur', '86 à 89 g'],
-            ['[Iso Zero 100% Whey, Eric Favre](/products/iso-zero-100-whey)', 'Whey isolat + concentré', '25,4 g pour 30 g', '85 g'],
+            ['[Iso Zero 100% Whey, Eric Favre](/products/iso-zero-100-whey)', '65 % isolat, 32 % concentré', '25,5 g pour 30 g (Vanille)', '85 g'],
             [
               '[ShadoWhey Isolate, DY Nutrition](/products/shadowhey-isolate-whey-isolate-2-kg)',
               'Isolat, isolat hydrolysé, un peu de concentré',
@@ -128,7 +128,7 @@ export const wheyOuIsolateQuelleDifference: BlogArticle = {
     },
     {
       q: "Iso Zero, c'est une isolate ?",
-      a: "C'est une whey à base d'isolat et de concentré, très riche en protéines (85 g pour 100 g) et presque sans sucre. Pas une isolate pure, mais elle s'en approche.",
+      a: "Pas une isolate pure : l'étiquette donne environ 65 % d'isolat et 32 % de concentré (Vanille). Elle reste riche en protéines, 85 g pour 100 g, avec 0,7 g de sucres par dose de 30 g.",
     },
     {
       q: 'Isolate ou native ?',

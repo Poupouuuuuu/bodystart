@@ -158,10 +158,10 @@ export const SOUS_RAYONS: SousRayon[] = [
       "L'isolate est une whey filtrée plus finement : environ 80 à 90 % de protéines et très peu de lactose.",
     base: '30g',
     comparaison: 'comparées pour 30\u00a0g de poudre',
-    // Compositions relues dans Shopify le 22/12/2026 (PER4M : 100 % isolat, rien à préciser).
+    // Compositions relues dans Shopify le 22/12/2026, Iso Zero sur le pot le 24/12 (PER4M : 100 % isolat, rien à préciser).
     mentions: {
       'sub-zero-corgenic-1-kg': 'à base d’isolat',
-      'iso-zero-100-whey': 'plus de 85 % d’isolat',
+      'iso-zero-100-whey': '65 % d’isolat, 32 % de concentré',
       'native-iso-blend': 'isolats de whey et de lait',
     },
     faq: [

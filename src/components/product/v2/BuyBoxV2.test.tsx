@@ -50,7 +50,7 @@ const VARIANTS = [
   variant('53981934879062', 'Watermelon', true),
 ]
 
-function renderFiche(search: string) {
+function renderFiche(search: string, props: object = {}) {
   window.history.replaceState({}, '', `/products/yeaah-eaa${search}`)
   return render(
     createElement(BuyBoxV2, {
@@ -60,6 +60,7 @@ function renderFiche(search: string) {
       handle: 'yeaah-eaa',
       productType: 'Acides aminés',
       vendor: 'Dedicated',
+      ...props,
     })
   )
 }
@@ -108,6 +109,19 @@ describe("BuyBoxV2 : variante d'ouverture", () => {
     fireEvent.click(screen.getByRole('button', { name: 'Fruit Punch, épuisé' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Me prévenir' })).toBeTruthy())
     expect(screen.queryByText(/Choisis-le, on te prévient/)).toBeNull()
+  })
+
+  it('produit arrêté, tout à zéro : « ne sera pas réapprovisionné », sans « Me prévenir » ni promesse', () => {
+    renderFiche('', { arrete: true, variants: VARIANTS.map((v) => ({ ...v, availableForSale: false, quantityAvailable: 0 })) })
+    expect(screen.getByText('Ce produit ne sera pas réapprovisionné.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Me prévenir' })).toBeNull()
+    expect(screen.queryByText(/momentanément|on te prévient/i)).toBeNull()
+  })
+
+  it('produit arrêté avec du stock dans un autre parfum : rien ne change', async () => {
+    renderFiche('?variant=53981934813526', { arrete: true })
+    await waitFor(() => expect(screen.getByText('Momentanément épuisé dans ce parfum.')).toBeTruthy())
+    expect(screen.getByRole('button', { name: 'Me prévenir' })).toBeTruthy()
   })
 
   it('?variant= inconnu : retour à la première saveur en stock', async () => {

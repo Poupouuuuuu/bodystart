@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { shopifyAdminFetch } from '@/lib/shopify/client'
+import { estArrete } from '@/lib/produit-arrete'
 import { disponibiliteEnLigne } from '@/lib/shopify/disponibilite'
 import { getLoyaltyAdminClient } from '@/lib/loyalty/supabase-admin'
 import { gidToNumericId, isValidEmail, isValidVariantGid } from '@/lib/stock-alerts/core'
@@ -34,7 +35,7 @@ const VARIANT_QUERY = `
       id
       title
       inventoryItem { id }
-      product { handle title status }
+      product { handle title status tags variants(first: 100) { nodes { id } } }
     }
   }
 `
@@ -44,7 +45,7 @@ interface VariantResult {
     id: string
     title: string
     inventoryItem: { id: string } | null
-    product: { handle: string; title: string; status: string }
+    product: { handle: string; title: string; status: string; tags?: string[]; variants?: { nodes: { id: string }[] } }
   } | null
 }
 
@@ -78,6 +79,12 @@ export async function POST(req: NextRequest) {
     const dispo = await disponibiliteEnLigne([variant.id])
     if (dispo[variant.id]) {
       return NextResponse.json({ ok: true, available: true })
+    }
+
+    // Arrêté et tout à zéro : on ne promet pas une alerte qui ne partira jamais
+    // (« Mes achats » propose aussi ce formulaire).
+    if (estArrete(variant.product.tags) && !Object.values(await disponibiliteEnLigne((variant.product.variants?.nodes ?? []).map((v) => v.id))).some(Boolean)) {
+      return NextResponse.json({ error: 'Ce produit ne sera pas réapprovisionné.' }, { status: 410 })
     }
 
     const supabase = getLoyaltyAdminClient()
