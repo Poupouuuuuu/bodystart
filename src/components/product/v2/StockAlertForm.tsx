@@ -58,7 +58,7 @@ export default function StockAlertForm({ variantId }: StockAlertFormProps) {
       <p className="mt-3 flex items-start gap-2 text-[14px] text-spruce" role="status">
         <Check className="w-4 h-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
         <span>
-          C&apos;est noté ! On t&apos;écrit dès que c&apos;est de retour. Une seule alerte, pas de newsletter.
+          C&apos;est noté ! On t&apos;écrit s&apos;il revient. Une seule alerte, pas de newsletter.
         </span>
       </p>
     )
