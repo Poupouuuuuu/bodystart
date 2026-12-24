@@ -73,8 +73,8 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
             [
               '[Iso Zero 100% Whey](/products/iso-zero-100-whey), Eric Favre',
               'Whey seule (isolat + concentré), 0,7 g de sucres par dose',
-              '25,4 g',
-              'Après la séance, digestion légère',
+              '25,5 g (Vanille)',
+              'Après la séance, sans caséine ajoutée',
             ],
           ],
         },
@@ -91,7 +91,7 @@ export const wheyFrancaiseLaquelleChoisir: BlogArticle = {
         {
           type: 'list',
           items: [
-            "**Après la séance, le plus simple à digérer** : l'Iso Zero, 100 % whey, presque pas de sucre.",
+            "**Après la séance, sans caséine ajoutée** : l'Iso Zero, 100 % whey, 0,7 g de sucres par dose.",
             '**En collation ou le matin** : la Protimuscle. La caséine se digère plus lentement que la whey.',
             '**Le plus de protéines par dose chez Nutrimuscle** : la Native Iso Blend, deux isolats.',
             "**Si l'origine compte avant tout pour toi** : passe en boutique, on lit les mentions de chaque pot ensemble.",

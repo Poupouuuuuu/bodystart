@@ -86,7 +86,6 @@ const SANS_MESURE = new Set(['Accessoires', 'Pack', 'Coffret', 'Vêtements'])
 const BENEFIT_TAGS_MAP: Record<string, string> = {
   'sans-sucre': 'Sans sucre',
   vegan: '100% végétal',
-  'anti-dopage': 'Certifié anti-dopage',
   'sans-gluten': 'Sans gluten',
   'made-in-france': 'Fabriqué en France',
   bio: 'Bio',

@@ -68,7 +68,7 @@ export const commentFaireUneSeche: BlogArticle = {
         },
         {
           type: 'p',
-          text: "C'est là qu'une protéine en poudre devient vraiment utile : atteindre 160 g de protéines par jour en mangeant moins de calories n'est pas simple. Une [isolate comme l'Iso Zero](/products/iso-zero-100-whey) apporte ~25 g de protéines par shaker avec très peu de glucides et de lipides, pratique quand chaque calorie compte. Petit budget ? Une [whey classique](/products/whey-native-protimuscle) fait très bien le travail. On compare les deux dans [whey ou isolate](/blog/whey-ou-isolate-quelle-difference).",
+          text: "C'est là qu'une protéine en poudre devient vraiment utile : atteindre 160 g de protéines par jour en mangeant moins de calories n'est pas simple. Une whey riche en isolat comme l'[Iso Zero](/products/iso-zero-100-whey) apporte 25,5 g de protéines par dose de 30 g, avec 2,6 g de glucides et 0,9 g de lipides (Vanille), pratique quand chaque calorie compte. Petit budget ? Une [whey classique](/products/whey-native-protimuscle) fait très bien le travail. On compare les deux dans [whey ou isolate](/blog/whey-ou-isolate-quelle-difference).",
         },
       ],
     },
@@ -133,7 +133,7 @@ export const commentFaireUneSeche: BlogArticle = {
           type: 'table',
           headers: ['Produit', 'En bref', 'Prix'],
           rows: [
-            ['[Iso Zero 100% Whey](/products/iso-zero-100-whey)', 'Quota protéines, quasi zéro glucides/lipides', '{{prix:iso-zero-100-whey|78,90 €}}'],
+            ['[Iso Zero 100% Whey](/products/iso-zero-100-whey)', '25,5 g de protéines, 2,6 g de glucides et 0,9 g de lipides par dose', '{{prix:iso-zero-100-whey|78,90 €}}'],
             ['[Multivitamin DY Nutrition](/products/multivitamin-dy-60-comprimes)', 'Vitamines et minéraux, 1 comprimé par jour', '{{prix:multivitamin-dy-60-comprimes|14,90 €}}'],
             ['[CLA DY Nutrition](/products/cla-dy-90-softgels)', 'Acide linoléique conjugué, 1 000 mg par softgel, 1 par jour', '{{prix:cla-dy-90-softgels|19,90 €}}'],
             ['[L-Carnitine 1500 Applied Nutrition](/products/l-carnitine-1500-120-gelules)', 'La carnitine en gélules, sans dosage à la cuillère', '{{prix:l-carnitine-1500-120-gelules|27,90 €}}'],

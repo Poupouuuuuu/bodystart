@@ -82,19 +82,19 @@ export const quandPrendreSaWhey: BlogArticle = {
           rows: [
             [
               '[Whey Native Protimuscle](/products/whey-native-protimuscle)',
-              'Whey native',
+              'Protéines de lait + whey native',
               '{{prix:whey-native-protimuscle|21,90 €}}',
             ],
             [
               '[Iso Zero 100 % Whey](/products/iso-zero-100-whey)',
-              'Isolate',
+              'Isolat + concentré',
               '{{prix:iso-zero-100-whey|78,90 €}}',
             ],
           ],
         },
         {
           type: 'p',
-          text: 'La [Whey Native Protimuscle](/products/whey-native-protimuscle) est une whey native au bon prix ; l’[Iso Zero 100 % Whey](/products/iso-zero-100-whey) est une isolate : 25,4 g de protéines et 0,5 g de sucres par dose de 30 g. Compare [nos isolates](/categories/whey-isolate) ou tout le rayon [protéines](/categories/proteines), et si tu débutes, notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant) t\'aide à trancher.',
+          text: 'La [Whey Native Protimuscle](/products/whey-native-protimuscle) associe des protéines de lait, riches en caséine, et de la whey native ; l’[Iso Zero 100 % Whey](/products/iso-zero-100-whey) associe isolat et concentré de whey : 25,5 g de protéines et 0,7 g de sucres par dose de 30 g (Vanille). Compare [nos isolates](/categories/whey-isolate) ou tout le rayon [protéines](/categories/proteines), et si tu débutes, notre guide [quelle whey choisir quand on débute](/blog/quelle-whey-choisir-debutant) t\'aide à trancher.',
         },
       ],
     },

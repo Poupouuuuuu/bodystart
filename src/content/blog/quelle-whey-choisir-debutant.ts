@@ -118,7 +118,7 @@ export const quelleWheyChoisirDebutant: BlogArticle = {
         },
         {
           "type": "p",
-          "text": "Une isolate est filtrée plus finement : elle apporte environ 80 à 90 % de protéines et contient très peu de lactose. C'est sa vraie valeur ajoutée, pas un effet supérieur sur le muscle. Sur le site, l'[Iso Zero 100 % Whey](/products/iso-zero-100-whey) d'Eric Favre et [nos whey isolate en stock](/categories/whey-isolate) couvrent ce besoin. On a comparé les deux familles en détail dans [whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference)."
+          "text": "Une isolate est filtrée plus finement : elle apporte environ 80 à 90 % de protéines et contient très peu de lactose. C'est sa vraie valeur ajoutée, pas un effet supérieur sur le muscle. Sur le site, regarde [nos whey isolate en stock](/categories/whey-isolate), ou l'[Iso Zero 100 % Whey](/products/iso-zero-100-whey) d'Eric Favre, composée surtout d'isolat. On a comparé les deux familles en détail dans [whey ou isolate : quelle différence](/blog/whey-ou-isolate-quelle-difference)."
         }
       ]
     },
