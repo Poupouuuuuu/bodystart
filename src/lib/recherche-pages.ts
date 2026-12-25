@@ -8,7 +8,7 @@ import { motsRecherche } from './recherche'
 const PAGES: (LienMenu & { mots: string })[] = [
   ...(CAGNOTTE_OUVERTE ? [{ ...LIEN_CAGNOTTE, mots: 'cagnotte fidelite points bon bons avantages' }] : []),
   { label: 'Parrainage', href: '/parrainage', mots: 'parrainage parrainer parrain filleul' },
-  { label: 'Livraison et retours', href: '/livraison', mots: 'livraison colis delai relais mondial relay colissimo retour retours remboursement retrait' },
+  { label: 'Livraison et retours', href: '/livraison', mots: 'livraison colis delai relais mondial relay chronopost colissimo domicile retour retours remboursement retrait' },
   { label: 'La boutique à Coignières', href: '/stores', mots: 'boutique magasin adresse horaire horaires ouverture coignieres parking' },
   { label: 'Aide-moi à choisir', href: '/conseil', mots: 'conseil conseils choisir debutant debuter aide' },
   { label: 'Questions fréquentes', href: '/faq', mots: 'faq question questions paiement' },

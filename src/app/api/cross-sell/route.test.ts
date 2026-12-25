@@ -21,8 +21,13 @@ const nodes = [
   produit('whey-a-parfums', 'Dedicated', { variants: { nodes: [{ id: 'a', availableForSale: true }, { id: 'b', availableForSale: true }] } }),
   produit('creatine-epuisee', 'Dedicated', { variants: { nodes: [{ id: 'c', availableForSale: false }] } }),
 ]
-vi.mock('@/lib/shopify', () => ({ getProducts: vi.fn(async () => ({ nodes })) }))
-vi.mock('@/lib/paliers/serveur', () => ({ lirePaliers: vi.fn(async () => ({ periodes: [] })) }))
+const parfum = (id: string, title: string, availableForSale = true) => ({ id, title, availableForSale, price: { amount: '2.9', currencyCode: 'EUR' }, image: null })
+const crunch = vi.hoisted(() => ({ parfums: [] as unknown[], periodes: [] as unknown[] }))
+vi.mock('@/lib/shopify', () => ({
+  getProducts: vi.fn(async () => ({ nodes })),
+  getProductByHandle: vi.fn(async () => ({ handle: 'crunch-bar-barre-proteinee', featuredImage: { url: 'crunch.png' }, variants: { nodes: crunch.parfums } })),
+}))
+vi.mock('@/lib/paliers/serveur', () => ({ lirePaliers: vi.fn(async () => ({ periodes: crunch.periodes })) }))
 
 import { GET } from './route'
 
@@ -31,5 +36,12 @@ describe('GET /api/cross-sell', () => {
     const r = await (await GET()).json()
     expect(r.items.map((i: { handle: string }) => i.handle)).toEqual(['vitamine-d3'])
     expect(r.petits.map((i: { handle: string }) => i.handle)).toEqual(['vitamine-d3'])
+  })
+  it('barre : un parfum en stock, jamais un de ceux qui servent de cadeau', async () => {
+    crunch.periodes = [{ au: null, paliers: [{ type: 'cadeau', montant: 60, libelle: 'Crunch Bar offerte', variantes: [{ id: 'cadeau', nom: 'Crunch Bar Dark' }] }] }]
+    crunch.parfums = [parfum('vide', 'Fudge Brownie', false), parfum('cadeau', 'Dark'), parfum('ok', 'Salted Caramel')]
+    expect((await (await GET()).json()).barre).toEqual({ variantId: 'ok', nom: 'Crunch Bar', parfum: 'Salted Caramel', image: 'crunch.png', price: '2.9', currency: 'EUR' })
+    crunch.parfums = [parfum('cadeau', 'Dark')]
+    expect((await (await GET()).json()).barre).toBeNull()
   })
 })

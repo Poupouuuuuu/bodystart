@@ -460,16 +460,13 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     /* Au clavier, l'élément atteint ne se cache pas sous le total. */
-    scroll-padding-bottom: 170px;
+    scroll-padding-bottom: 210px;
   }
   .tiroir-pied {
     @apply sticky bottom-0 border-t border-ligne;
   }
   .tiroir-articles {
     flex: 1 0 auto;
-  }
-  .tiroir-rappel {
-    display: block;
   }
   @media (min-height: 720px) and (min-width: 640px) {
     .tiroir {
@@ -484,9 +481,6 @@
     .tiroir-pied {
       position: static;
       border-top: 0;
-    }
-    .tiroir-rappel {
-      display: none;
     }
   }
   /* Volets de la fiche (<details>) */

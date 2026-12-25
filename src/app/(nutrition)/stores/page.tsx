@@ -23,6 +23,7 @@ import { VILLES_DESSERVIES } from '@/lib/zone-locale'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
+import { TARIFS_LIVRAISON } from '@/lib/shipping'
 
 // ─── SEO ──────────────────────────────────────────────────────────
 export const metadata: Metadata = {
@@ -82,7 +83,7 @@ function faqBoutique(paiement: MoyensPaiement) {
     },
     {
       q: 'Je viens de Rambouillet : vous livrez chez moi ?',
-      a: "Oui, partout en France, en point relais ou à domicile, et c'est offert dès 85 €. Si tu passes par Coignières, le retrait en boutique est gratuit et immédiat.",
+      a: `Oui, partout en France, en point relais ou à domicile. ${TARIFS_LIVRAISON} Si tu passes par Coignières, le retrait en boutique est gratuit et immédiat.`,
     },
   ]
 }

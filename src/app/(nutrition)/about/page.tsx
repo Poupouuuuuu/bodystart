@@ -4,6 +4,7 @@ import Image from '@/components/ui/Image'
 import { ArrowRight, Store, Truck, MessageCircle, ShieldCheck, MapPin, Clock, Phone, Mail } from 'lucide-react'
 import { CONTACT_EMAIL } from '@/lib/store-info'
 import { buildPageMetadata } from '@/lib/seo'
+import { LIVRAISON_OFFERTE } from '@/lib/shipping'
 
 // Page E-E-A-T : qui on est, pourquoi nous faire confiance. Sert aussi de
 // page auteur/éditeur pour le blog (Article.author → /about). Uniquement des
@@ -34,7 +35,7 @@ const commitments = [
   {
     Icon: Truck,
     title: 'Le web en plus, pas à la place',
-    desc: 'Le site livre partout en France (offert dès 85 €), avec les mêmes produits et les mêmes prix qu’en boutique. Tu choisis : chez toi, en point relais ou au comptoir.',
+    desc: `Le site livre partout en France (livraison ${LIVRAISON_OFFERTE}), avec les mêmes produits et les mêmes prix qu’en boutique. Tu choisis : chez toi, en point relais ou au comptoir.`,
   },
 ]
 

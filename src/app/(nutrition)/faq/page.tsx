@@ -2,9 +2,11 @@ import Link from 'next/link'
 import { ArrowLeft, ChevronDown } from 'lucide-react'
 import {
   COLISSIMO,
-  MONDIAL_RELAY,
   LIVRAISON_LOCALE,
-  FREE_SHIPPING_THRESHOLD_CENTS,
+  POINT_RELAIS,
+  PRIX_DOMICILE,
+  PRIX_RELAIS,
+  RESEAUX_RELAIS,
   formatShippingPrice,
 } from '@/lib/shipping'
 import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
@@ -13,7 +15,8 @@ import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
 import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
 
-const FRANCO = formatShippingPrice(FREE_SHIPPING_THRESHOLD_CENTS)
+const SEUIL_RELAIS = formatShippingPrice(POINT_RELAIS.freeFromCents!)
+const SEUIL_DOMICILE = formatShippingPrice(COLISSIMO.freeFromCents!)
 
 // Moyens de paiement lus dans Shopify (lib/shopify/paiement) : la réponse suit la caisse.
 function faqItems(paiement: MoyensPaiement) {
@@ -21,11 +24,11 @@ function faqItems(paiement: MoyensPaiement) {
     {
       category: 'Commandes & Livraison',
       questions: [
-        { q: 'Quels sont les délais de livraison ?', a: `Mondial Relay (point relais) : ${MONDIAL_RELAY.delayLabel}. Colissimo (domicile) : ${COLISSIMO.delayLabel}. Click & Collect : retrait immédiat en boutique si le produit est en stock, sinon prêt au plus tard sous 2 h.` },
-        { q: 'La livraison est-elle gratuite ?', a: `La livraison est gratuite à partir de ${FRANCO} d'achat en Mondial Relay et en Colissimo. En dessous, les frais sont de ${formatShippingPrice(MONDIAL_RELAY.priceCents)} en Mondial Relay (point relais) et ${formatShippingPrice(COLISSIMO.priceCents)} en Colissimo (domicile). Le Click & Collect est toujours gratuit. Autour de Coignières, on peut aussi te livrer nous-mêmes le soir même pour ${formatShippingPrice(LIVRAISON_LOCALE.priceCents)}.` },
+        { q: 'Quels sont les délais de livraison ?', a: `Point relais Mondial Relay : ${POINT_RELAIS.delayLabel}. Colissimo (domicile) : ${COLISSIMO.delayLabel}. Click & Collect : retrait immédiat en boutique si le produit est en stock, sinon prêt au plus tard sous 2 h.` },
+        { q: 'La livraison est-elle gratuite ?', a: `Elle est offerte dès ${SEUIL_RELAIS} d'achat en point relais (${RESEAUX_RELAIS}) et dès ${SEUIL_DOMICILE} à domicile (Colissimo). En dessous, c'est ${PRIX_RELAIS} en point relais et ${PRIX_DOMICILE} à domicile. On compte le prix des produits après remise, hors carte cadeau. Le Click & Collect est toujours gratuit. Autour de Coignières, on peut aussi te livrer nous-mêmes le soir même pour ${formatShippingPrice(LIVRAISON_LOCALE.priceCents)}.` },
         { q: 'Comment suivre ma commande ?', a: 'Tu recevras un email avec ton numéro de suivi dès l\'expédition de ton colis. Tu peux aussi consulter ton espace client.' },
-        { q: 'Comment fonctionne le Click & Collect ?', a: 'Choisis le Click & Collect au checkout. Si tes produits sont en stock en boutique, tu peux les retirer tout de suite, aux heures d\'ouverture ; sinon ta commande est prête au plus tard sous 2 h. Présente ton email de confirmation en boutique pour retirer tes produits.' },
-        { q: 'Comment choisir mon point relais ?', a: 'Choisis ton point relais dans le panier\u00a0; sinon, on choisit le plus proche de ton adresse. Au paiement, prends la livraison Mondial Relay.' },
+        { q: 'Comment fonctionne le Click & Collect ?', a: 'Dans le panier, coche « Je viens le chercher à Coignières », ou choisis le retrait en boutique au paiement. Si tes produits sont en stock en boutique, tu peux les retirer tout de suite, aux heures d\'ouverture ; sinon ta commande est prête au plus tard sous 2 h. Présente ton email de confirmation en boutique pour retirer tes produits.' },
+        { q: 'Comment choisir mon point relais ?', a: `Au moment de payer. Choisis « Point de retrait »\u00a0: une carte te montre les relais ${RESEAUX_RELAIS} près de chez toi, avec leurs horaires. Tu choisis le tien, puis tu paies, par carte, Apple Pay ou PayPal. Les boutons de paiement rapide tout en haut de la page ne proposent pas les points relais\u00a0: descends jusqu'au choix de la livraison.` },
       ],
     },
     {

@@ -1,4 +1,4 @@
-import { PICKUP_PROMISE } from '@/lib/shipping'
+import { PICKUP_PROMISE, RELAIS_OFFERT } from '@/lib/shipping'
 
 /**
  * Bandeau défilant — signature des sites de marque premium (Ritual, Huel).
@@ -12,7 +12,7 @@ import { PICKUP_PROMISE } from '@/lib/shipping'
 const ITEMS = [
   'Conseil gratuit en boutique',
   PICKUP_PROMISE.court,
-  'Livraison offerte dès 85 €',
+  `Point relais offert ${RELAIS_OFFERT}`,
   '13 ans de conseil à Coignières',
   'Marques sélectionnées, dosages vérifiés',
 ]

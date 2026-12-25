@@ -3,6 +3,7 @@
 import type { AddressInput, Customer, CustomerError } from '@/lib/shopify/customer'
 import { clearStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
+import type { ModePaiement } from '@/lib/retrait'
 import { COOKIE_CONNECTE } from './config'
 
 const PANNE = "Ça n'a pas marché. Vérifie ta connexion et réessaie."
@@ -71,4 +72,11 @@ export async function seDeconnecter(): Promise<void> {
   window.location.assign(url)
   // La page change : ne rien faire d'autre d'ici là.
   await new Promise(() => {})
+}
+
+/** Retrait ou livraison ouvert d'avance au paiement, sans perdre le compte rattaché au panier. */
+export async function changerModePanier(cartId: string, mode: ModePaiement): Promise<ShopifyCart | null> {
+  const res = await envoyer('/api/compte/panier', 'POST', { cartId, mode })
+  if (!res.ok) throw new Error(`mode non enregistré (${res.status})`)
+  return ((await res.json()) as { cart: ShopifyCart | null }).cart
 }

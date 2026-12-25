@@ -1,3 +1,4 @@
+import { RELAIS_OFFERT } from './shipping'
 /**
  * Registre des pages catégories SEO (/categories/[slug]).
  *
@@ -119,7 +120,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     // Réécrits le 25/09/2026 pour le taux de clic (position 7, 0 clic dans Search Console).
     metaTitle: 'Créatine monohydrate : pure ou aromatisée, bien la choisir',
     metaDescription:
-      "Créatine monohydrate pure ou aromatisée, des marques qu'on utilise nous-mêmes. 3 g par jour. Conseil gratuit à Coignières, livraison offerte dès 85 €.",
+      `Créatine monohydrate pure ou aromatisée, des marques qu'on utilise nous-mêmes. 3 g par jour. Conseil gratuit à Coignières, point relais offert ${RELAIS_OFFERT}.`,
     h1: 'Créatine monohydrate : pure ou aromatisée',
     titreConseil: 'Bien choisir ta créatine',
     intro: [
@@ -166,7 +167,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
     // Créé le 25/09/2026 : Search Console montrait l’accueil sur « barre protéinée » (35 affichages, position 7).
     metaTitle: 'Barres protéinées : environ 20 g de protéines par barre',
     metaDescription:
-      'Crunch Bar, Barre Délice, Flapjack : environ 20 g de protéines par barre, dès 2,90 €. Retrait gratuit à Coignières, livraison offerte dès 85 €.',
+      `Crunch Bar, Barre Délice, Flapjack : environ 20 g de protéines par barre, dès 2,90 €. Retrait gratuit à Coignières, point relais offert ${RELAIS_OFFERT}.`,
     h1: 'Barres protéinées : environ 20 g de protéines par barre',
     titreConseil: 'Bien choisir ta barre',
     intro: [

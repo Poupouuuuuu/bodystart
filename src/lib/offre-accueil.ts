@@ -13,7 +13,7 @@
 //
 // Pur, sans réseau. Testé dans offre-accueil.test.ts.
 
-import { FREE_SHIPPING_LABEL } from '@/lib/shipping'
+import { RELAIS_OFFERT } from '@/lib/shipping'
 import { COFFRETS_CHEMIN } from '@/lib/coffrets'
 import {
   periodeActive,
@@ -118,8 +118,8 @@ export function offreDe(p: PeriodeSaison | null, estDernierJour: boolean): Offre
   return {
     cle: 'permanente',
     surTitre: 'Conseil gratuit en boutique',
-    titre: `Livraison offerte ${FREE_SHIPPING_LABEL}, retrait gratuit à Coignières`,
-    accent: 'offerte',
+    titre: `Point relais offert ${RELAIS_OFFERT}, retrait gratuit à Coignières`,
+    accent: 'offert',
     phrase: "Et le conseil reste gratuit, au comptoir comme en ligne\u00a0: dis\u2011nous ton objectif, on t'oriente.",
     bouton: 'Voir les produits',
     lien: '/products',

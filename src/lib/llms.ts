@@ -18,9 +18,10 @@ import type { CardPrice } from '@/lib/product-price'
 import {
   CLICK_AND_COLLECT,
   COLISSIMO,
-  FREE_SHIPPING_THRESHOLD_CENTS,
+  LIVRAISON_OFFERTE,
   LIVRAISON_LOCALE,
-  MONDIAL_RELAY,
+  RESEAUX_RELAIS,
+  TARIFS_LIVRAISON,
 } from '@/lib/shipping'
 import { STORE } from '@/lib/store-info'
 import { VILLES_DESSERVIES, formatKm, listeFr, villesLivraisonLocale } from '@/lib/zone-locale'
@@ -63,6 +64,8 @@ function productLine(p: LlmsProduct, site: string): string {
   return `- [${p.title.trim()}${brand}](${site}/products/${p.handle})${price ? `: ${price}` : ''}`
 }
 
+/** Texte brut : sans espace insécable. */
+const texte = (t: string) => t.replace(/\u00a0/g, ' ')
 const centsLabel = (cents: number) => euros(cents / 100).replace(',00 €', ' €')
 
 /** Marques présentes, de la plus représentée à la moins représentée. */
@@ -95,7 +98,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
   out.push(
     `BodyStart Nutrition est une boutique physique située ${STORE.streetAddress}, ${STORE.postalCode} ${STORE.locality} (Yvelines), anciennement BodyFit Coignières, doublée du site ${site.replace(/^https?:\/\//, '')}. ` +
       `On y trouve des compléments alimentaires de plusieurs marques${marques.length ? ` (${marques.join(', ')}…)` : ''} : protéines (whey, isolat, gainer), créatine, glucides, acides aminés, barres protéinées et produits santé (vitamines, magnésium, oméga 3, collagène). ` +
-      `Retrait gratuit en boutique (Click & Collect), livraison en France (${MONDIAL_RELAY.label} ${centsLabel(MONDIAL_RELAY.priceCents)}, ${COLISSIMO.label} ${centsLabel(COLISSIMO.priceCents)}, offerte dès ${centsLabel(FREE_SHIPPING_THRESHOLD_CENTS)}). ` +
+      `Retrait gratuit en boutique (Click & Collect), livraison en France. ${texte(TARIFS_LIVRAISON)} ` +
       `Ouvert du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche.`,
     ''
   )
@@ -123,7 +126,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
           `- [Parrainage](${site}/parrainage): 5 € pour ton filleul et 5 € pour toi, en cagnotte, à son premier achat de 60 € ou plus.`,
         ]
       : [`- [Parrainage](${site}/parrainage): ton filleul a 10 € dès 60 € sur sa première commande, tu gagnes 5 % de ses achats en cagnotte, à vie.`]),
-    `- [Livraison](${site}/livraison): ${MONDIAL_RELAY.label} ${centsLabel(MONDIAL_RELAY.priceCents)}, ${COLISSIMO.label} ${centsLabel(COLISSIMO.priceCents)}, livraison locale ${centsLabel(LIVRAISON_LOCALE.priceCents)}, ${CLICK_AND_COLLECT.label} gratuit, offerte dès ${centsLabel(FREE_SHIPPING_THRESHOLD_CENTS)}.`,
+    `- [Livraison](${site}/livraison): ${texte(TARIFS_LIVRAISON)} Point relais ${RESEAUX_RELAIS}, choisi au paiement ; domicile en ${COLISSIMO.label.replace(' à domicile', '')}. Livraison locale ${centsLabel(LIVRAISON_LOCALE.priceCents)}. ${CLICK_AND_COLLECT.label} gratuit.`,
     `- [FAQ](${site}/faq): commande, retrait en boutique, paiement, produits.`,
     `- [À propos](${site}/about): qui est BodyStart, reprise de BodyFit Coignières.`,
     ''
@@ -191,7 +194,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
   out.push(
     `- Boutique : ${STORE.name}, ${STORE.streetAddress}, ${STORE.postalCode} ${STORE.locality}, ${STORE.phoneDisplay}.`,
     '- Horaires : du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche, même quand un jour férié tombe un dimanche. Conseil gratuit en boutique.',
-    `- Click & Collect gratuit, livraison en France, offerte dès ${centsLabel(FREE_SHIPPING_THRESHOLD_CENTS)}.`
+    `- Click & Collect gratuit, livraison en France, ${texte(LIVRAISON_OFFERTE)}.`
   )
   return out.join('\n') + '\n'
 }

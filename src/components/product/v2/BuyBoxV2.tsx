@@ -5,7 +5,7 @@ import { Check, Minus, Plus } from 'lucide-react'
 import { formatPrice, cn } from '@/lib/utils'
 import { formatPoids } from '@/lib/typo'
 import { GOOGLE_LISTING_URL, GOOGLE_RATING, type GoogleRating } from '@/lib/store-info'
-import { COLISSIMO, FREE_SHIPPING_LABEL, MONDIAL_RELAY, formatShippingPrice } from '@/lib/shipping'
+import { COLISSIMO, POINT_RELAIS, TARIFS_LIVRAISON } from '@/lib/shipping'
 import { useCart } from '@/hooks/useCart'
 import ProductGalleryV2 from './ProductGalleryV2'
 import BundleGalleryV2 from './BundleGalleryV2'
@@ -619,15 +619,12 @@ export default function BuyBoxV2({
                     )}
                   </li>
                 )}
-                <li>
-                  Point relais {formatShippingPrice(MONDIAL_RELAY.priceCents)}, domicile{' '}
-                  {formatShippingPrice(COLISSIMO.priceCents)}. Offerts {FREE_SHIPPING_LABEL}.
-                </li>
+                <li>{TARIFS_LIVRAISON}</li>
                 {!selectedUnavailable && (
                   <li>
                     {arrivee
-                      ? `Arrivée estimée\u00a0: en relais ${arrivee.relais}, à domicile ${arrivee.domicile}.`
-                      : `Arrivée estimée\u00a0: en relais ${MONDIAL_RELAY.delayLabel} après le départ, à domicile ${COLISSIMO.delayLabel}.`}
+                      ? `Arrivée estimée\u00a0: Mondial Relay ${arrivee.relais}, Colissimo ${arrivee.domicile}.`
+                      : `Arrivée estimée\u00a0: Mondial Relay ${POINT_RELAIS.delayLabel} après le départ, Colissimo ${COLISSIMO.delayLabel}.`}
                   </li>
                 )}
                 <li>14 jours pour changer d&apos;avis, produit non ouvert.</li>

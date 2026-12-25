@@ -32,6 +32,7 @@ import {
   GET_PRODUCT_INVENTORY_BY_LOCATION,
   GET_INVENTORY_FOR_VARIANTS,
 } from './queries/inventory'
+import type { ModePaiement } from '@/lib/retrait'
 import type { ShopifyProduct, ShopifyCollection, ShopifyCart, ShopifyBlog, ShopifyArticle } from './types'
 import type { CartUserError, CartWarning } from '@/lib/panier-ajout'
 import { computeCardPrice } from '@/lib/product-price'
@@ -265,7 +266,7 @@ export async function removeFromCart(cartId: string, lineIds: string[]) {
 
 export async function updateCartBuyerIdentity(
   cartId: string,
-  buyerIdentity: { customerAccessToken?: string | null; email?: string | null }
+  buyerIdentity: { customerAccessToken?: string | null; email?: string | null; preferences?: { delivery: { deliveryMethod: ModePaiement[] } } }
 ) {
   const data = await shopifyFetch<{
     cartBuyerIdentityUpdate: { cart: ShopifyCart | null; userErrors: { field: string[] | null; message: string }[] }

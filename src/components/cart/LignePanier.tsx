@@ -6,7 +6,7 @@ import Image from '@/components/ui/Image'
 import BundleComposite from '@/components/pack/v2/BundleComposite'
 import { estLigneCarte } from '@/lib/carte-cadeau'
 import type { EtatPalier } from '@/lib/paliers'
-import { nomPalier } from '@/lib/panier-affichage'
+import { motOffert, nomPalier } from '@/lib/panier-affichage'
 import { getCartLineComponentImages } from '@/lib/shopify/bundle'
 import type { CartItem } from '@/lib/shopify/types'
 import { formatPoids } from '@/lib/typo'
@@ -133,7 +133,7 @@ export default function LignePanier({
       <div className="whitespace-nowrap text-right text-[15px] font-[650] tabular-nums">
         {offert ? (
           <>
-            Offert
+            {motOffert(cadeau?.etat?.palier)}
             {item.cost.subtotalAmount && (
               <s className="block text-[13px] font-normal text-ink-mute">{formatPrice(item.cost.subtotalAmount)}</s>
             )}

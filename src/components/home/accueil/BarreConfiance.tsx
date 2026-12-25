@@ -1,10 +1,10 @@
 import { CreditCard, RotateCcw, Store, Truck } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { FREE_SHIPPING_LABEL, MONDIAL_RELAY, formatShippingPrice } from '@/lib/shipping'
+import { DOMICILE_OFFERT, RELAIS_OFFERT } from '@/lib/shipping'
 
 /**
  * Barre de confiance (refonte du 28/11/2026), libellés de Gestion, sans note
- * Google. Montants tirés de lib/shipping (franco et relais). Paiement :
+ * Google. Seuils tirés de lib/shipping. Paiement :
  * libellé court demandé par Gestion, CB, PayPal et Klarna vérifiés sur
  * l'écran de paiement Shopify le 28/11/2026 (liste complète, lue dans
  * Shopify : getMoyensPaiement, lib/shopify/paiement).
@@ -19,8 +19,8 @@ const ITEMS: { icone: ReactNode; fort: string; suite: string }[] = [
   },
   {
     icone: <Truck className="h-[18px] w-[18px] text-spruce" strokeWidth={1.75} aria-hidden="true" />,
-    fort: `Livraison offerte ${FREE_SHIPPING_LABEL}`,
-    suite: ` · relais dès ${formatShippingPrice(MONDIAL_RELAY.priceCents)}`,
+    fort: `Point relais offert ${RELAIS_OFFERT}`,
+    suite: `, domicile ${DOMICILE_OFFERT}`,
   },
   {
     icone: <CreditCard className="h-[18px] w-[18px] text-spruce" strokeWidth={1.75} aria-hidden="true" />,
