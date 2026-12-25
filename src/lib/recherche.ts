@@ -46,9 +46,11 @@ export interface Recherchable {
 const EXPRESSIONS: [RegExp, string][] = [
   [/\bpre ?(workout|entrainement|training)\b/g, 'preworkout'],
   [/\bprise de masse\b/g, 'gainer'],
-  [/\bmass gainer\b/g, 'gainer'],
+  [/\b(mass|weight) gainer\b/g, 'gainer'],
   [/\bacides? amines?\b/g, 'acidesamines'],
-  [/\bclear ?whey\b/g, 'clearwhey'],
+  [/\b(clear ?whey|whey clear)\b/g, 'clearwhey'],
+  [/\bomega (\d)\b/g, 'omega$1'],
+  [/\blcarnitine\b/g, 'carnitine'],
 ]
 
 /** Équivalents : même mot (traduction, abréviation), y compris pour nommer un rayon. */
@@ -66,6 +68,12 @@ const SYNONYMES: Record<string, string[]> = {
   vitamin: ['vitamine'],
   vitamine: ['vitamin'],
   creatin: ['creatine'],
+  collagene: ['collagen'],
+  // « DY » : la marque de Dorian Yates.
+  dorian: ['dy'],
+  yate: ['dy'], // « yates » : les mots sont comparés au singulier
+  riz: ['rice'],
+  rice: ['riz'],
   // Parfums : les marques les écrivent en français ou en anglais.
   vanille: ['vanilla'],
   vanilla: ['vanille'],
@@ -109,9 +117,15 @@ const SYNONYMES: Record<string, string[]> = {
 const ELARGISSEMENTS: Record<string, string[]> = {
   bcaa: ['acidesamine'],
   eaa: ['acidesamine'],
+  // Recherches Google des 90 derniers jours (Digital, 25/12/2026).
+  monohydrate: ['creatine'],
+  pump: ['preworkout'],
+  hydratation: ['electrolyte'],
+  epa: ['omega3'],
+  dha: ['omega3'],
 }
 
-const MOTS_VIDES = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'et', 'en', 'au', 'aux', 'pour', 'avec', 'l', 'd', 'a'])
+const MOTS_VIDES = new Set(['de', 'du', 'des', 'la', 'le', 'les', 'un', 'une', 'et', 'en', 'au', 'aux', 'pour', 'avec', 'of', 'l', 'd', 'a'])
 
 /** Minuscules, sans accents ni ponctuation, expressions regroupées. */
 export function normaliser(s: string | null | undefined): string {
@@ -271,6 +285,63 @@ const estAccessoire = (f: FicheIndexee) => f.type.includes('accessoire')
  */
 const FIN_DE_RAYON = ['gainer']
 
+// ─── Fautes de frappe ───────────────────────────────────────
+
+/** Une lettre en trop, en moins, changée, ou deux lettres inversées. */
+function aUneFaute(a: string, b: string): boolean {
+  if (Math.abs(a.length - b.length) > 1 || a === b) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const [ra, rb] = [a.slice(i), b.slice(i)]
+  return ra.slice(1) === rb.slice(1) || ra.slice(1) === rb || ra === rb.slice(1) || (ra[0] === rb[1] && ra[1] === rb[0] && ra.slice(2) === rb.slice(2))
+}
+
+/**
+ * Recherche sans résultat : chaque mot inconnu du catalogue est remplacé par celui
+ * qui n'en diffère que d'une faute (« colagene » → « collagène »). Au moins 5 lettres
+ * et même première lettre, pour ne pas inventer une réponse. Un mot du catalogue
+ * (marque, parfum, titre, description…) n'est jamais remplacé, même sans résultat :
+ * « whey mangue » reste « whey mangue ». Rend la recherche corrigée, avec
+ * l'orthographe des fiches ; null : rien à corriger.
+ */
+function corriger(produits: Recherchable[], fiches: FicheIndexee[], q: string): string | null {
+  const nombre = new Map<string, number>()
+  for (const f of fiches) for (const m of [...f.titre, ...f.type, ...f.etiquettes, ...f.marque, ...f.parfums]) nombre.set(m, (nombre.get(m) ?? 0) + 1)
+  const cibles = [...nombre.keys()]
+  const connus = [...cibles, ...fiches.flatMap((f) => f.description)]
+  const remplacer = (t: string): string | null => {
+    if (t.length < 5 || SYNONYMES[t] || ELARGISSEMENTS[t] || connus.some((m) => m.startsWith(t))) return null
+    return cibles.filter((m) => m[0] === t[0] && aUneFaute(t, m)).sort((a, b) => nombre.get(b)! - nombre.get(a)!)[0] ?? null
+  }
+  let change = false
+  const corrigee = q
+    .trim()
+    .split(/\s+/)
+    .map((saisi) => {
+      const [t, ...autres] = motsRecherche(saisi)
+      const mieux = t && autres.length === 0 ? remplacer(t) : null
+      if (!mieux) return saisi
+      change = true
+      return orthographe(produits, mieux)
+    })
+    .join(' ')
+  return change ? corrigee : null
+}
+
+/** Le mot tel qu'il est écrit dans les fiches : « collagene » → « collagène ». */
+function orthographe(produits: Recherchable[], mot: string): string {
+  // Titres et rayons d'abord : les étiquettes sont souvent sans accents.
+  const textes = [
+    ...produits.flatMap((p) => [p.title, p.productType]),
+    ...produits.flatMap((p) => [p.vendor, ...(p.variantes ?? []).map((v) => v.title), ...(p.tags ?? [])]),
+  ]
+  for (const texte of textes) {
+    const ecrit = (texte ?? '').split(/[^\p{L}\p{N}]+/u).find((x) => mots(x)[0] === mot && mots(x).length === 1)
+    if (ecrit) return ecrit.toLowerCase()
+  }
+  return mot
+}
+
 // ─── Recherche ──────────────────────────────────────────────
 
 interface Resultat<T> {
@@ -303,10 +374,25 @@ export function rechercher<T extends Recherchable>(produits: T[], q: string): T[
 
 /** Comme rechercher, avec la variante trouvée (pour ouvrir la fiche dessus). */
 export function rechercherDetail<T extends Recherchable>(produits: T[], q: string): Trouvaille<T>[] {
-  const termes = motsRecherche(q)
-  if (termes.length === 0) return []
+  return rechercherCorrige(produits, q).trouvailles
+}
 
+/**
+ * Comme rechercherDetail. `corrigee` : ce qui a été cherché à la place quand une
+ * faute de frappe a été corrigée, à dire au client ; null si la recherche est la sienne.
+ */
+export function rechercherCorrige<T extends Recherchable>(produits: T[], q: string): { trouvailles: Trouvaille<T>[]; corrigee: string | null } {
+  const termes = motsRecherche(q)
+  if (termes.length === 0) return { trouvailles: [], corrigee: null }
   const fiches = produits.map(indexer)
+  const directes = trouver(produits, fiches, termes)
+  if (directes.length > 0) return { trouvailles: directes, corrigee: null }
+  const corrigee = corriger(produits, fiches, q)
+  const trouvailles = corrigee ? trouver(produits, fiches, motsRecherche(corrigee)) : []
+  return trouvailles.length > 0 ? { trouvailles, corrigee } : { trouvailles: [], corrigee: null }
+}
+
+function trouver<T extends Recherchable>(produits: T[], fiches: FicheIndexee[], termes: string[]): Trouvaille<T>[] {
   const motsDeRayon = new Set(fiches.flatMap((f) => f.type))
 
   const trouves: Resultat<T>[] = []
@@ -387,7 +473,10 @@ export function rechercherProches<T extends Recherchable>(produits: T[], q: stri
   const sansUn = saisis.map((_, i) => saisis.filter((_, j) => j !== i)).reverse()
   const essayer = (listes: string[][]) =>
     listes
-      .map((l) => ({ mots: l.join(' '), trouvailles: rechercherDetail(produits, l.join(' ')) }))
+      .map((l) => {
+        const { trouvailles, corrigee } = rechercherCorrige(produits, l.join(' '))
+        return { mots: corrigee ?? l.join(' '), trouvailles }
+      })
       .filter((p) => p.trouvailles.length > 0)
       .sort((a, b) => Number(!!a.trouvailles[0].variante) - Number(!!b.trouvailles[0].variante))[0]
   return essayer(sansUn) ?? (saisis.length > 2 ? essayer(saisis.map((m) => [m])) : undefined) ?? null

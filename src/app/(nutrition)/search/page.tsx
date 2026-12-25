@@ -55,6 +55,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   let results: ResultatRecherche[] = []
   let count = 0
+  let corrigee: string | null = null
   let proches: Awaited<ReturnType<typeof rechercherProduitsProches>> = null
   const pages = pagesTrouvees(q)
   if (q) {
@@ -64,6 +65,7 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
       const r = await rechercherProduits(q, MAX_RESULTATS)
       results = r.resultats
       count = r.total
+      corrigee = r.corrigee
       // « gainer fraise » : pas de gainer à la fraise, mais des gainers.
       if (count === 0) proches = await rechercherProduitsProches(q, 24)
     } catch {
@@ -84,6 +86,12 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
               'Recherche'
             )}
           </h1>
+          {/* Faute de frappe corrigée : on dit ce qu'on a cherché à la place. */}
+          {corrigee && (
+            <p className="mt-3 text-[17px] text-ink">
+              Résultats pour &laquo;&nbsp;<strong className="font-[650]">{corrigee}</strong>&nbsp;&raquo;
+            </p>
+          )}
           {q && (count > 0 || (!proches && pages.length === 0)) && (
             <p className="text-ink-mute mt-3">
               {count > 0

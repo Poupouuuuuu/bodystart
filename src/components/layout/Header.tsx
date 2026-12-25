@@ -68,6 +68,8 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SearchResult[]>([])
+  /** Recherche corrigée d'une faute de frappe : ce qui est montré n'est pas le mot tapé. */
+  const [searchCorrigee, setSearchCorrigee] = useState<string | null>(null)
   const [searchTotal, setSearchTotal] = useState(0)
   const [isSearching, setIsSearching] = useState(false)
   // Hauteur des résultats visible au-dessus du clavier (visualViewport).
@@ -189,6 +191,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
         const data = await res.json()
         setSearchResults(data.results ?? [])
         setSearchTotal(data.total ?? data.results?.length ?? 0)
+        setSearchCorrigee(data.corrigee ?? null)
       } catch (err) {
         if ((err as Error).name !== 'AbortError') {
           setSearchResults([])
@@ -446,6 +449,7 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
                   <>
                     <p className="mb-4 text-[14px] text-ink-mute">
                       {searchTotal} produit{searchTotal > 1 ? 's' : ''} trouvé{searchTotal > 1 ? 's' : ''}
+                      {searchCorrigee && <> pour &laquo;&nbsp;<strong className="font-[650] text-ink">{searchCorrigee}</strong>&nbsp;&raquo;</>}
                     </p>
                     <div className="grid grid-cols-2 gap-x-grille gap-y-5 md:grid-cols-3">
                       {searchResults.map((result) => (
