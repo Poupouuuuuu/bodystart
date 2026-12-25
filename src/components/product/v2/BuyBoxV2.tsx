@@ -623,8 +623,8 @@ export default function BuyBoxV2({
                 {!selectedUnavailable && (
                   <li>
                     {arrivee
-                      ? `Arrivée estimée\u00a0: Mondial Relay ${arrivee.relais}, Colissimo ${arrivee.domicile}.`
-                      : `Arrivée estimée\u00a0: Mondial Relay ${POINT_RELAIS.delayLabel} après le départ, Colissimo ${COLISSIMO.delayLabel}.`}
+                      ? `Arrivée estimée\u00a0: en point relais ${arrivee.relais}, à domicile ${arrivee.domicile}.`
+                      : `Arrivée estimée\u00a0: en point relais ${POINT_RELAIS.delayLabel} après le départ, à domicile ${COLISSIMO.delayLabel}.`}
                   </li>
                 )}
                 <li>14 jours pour changer d&apos;avis, produit non ouvert.</li>

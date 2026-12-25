@@ -26,7 +26,7 @@ export interface ShippingMethod {
   delayLabel: string
 }
 
-/** Délais de Mondial Relay. Chronopost : pas de délai annoncé tant qu'il n'est pas mesuré. */
+/** Même délai annoncé pour Mondial Relay et Chronopost (Gestion, 25/12/2026) ; Chronopost n'est pas encore mesuré. */
 export const POINT_RELAIS: ShippingMethod = {
   key: 'point_relais',
   label: 'Point relais',

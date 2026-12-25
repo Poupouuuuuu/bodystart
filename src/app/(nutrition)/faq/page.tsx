@@ -24,7 +24,7 @@ function faqItems(paiement: MoyensPaiement) {
     {
       category: 'Commandes & Livraison',
       questions: [
-        { q: 'Quels sont les délais de livraison ?', a: `Point relais Mondial Relay : ${POINT_RELAIS.delayLabel}. Colissimo (domicile) : ${COLISSIMO.delayLabel}. Click & Collect : retrait immédiat en boutique si le produit est en stock, sinon prêt au plus tard sous 2 h.` },
+        { q: 'Quels sont les délais de livraison ?', a: `Point relais (${RESEAUX_RELAIS}) : ${POINT_RELAIS.delayLabel}. Colissimo (domicile) : ${COLISSIMO.delayLabel}. Click & Collect : retrait immédiat en boutique si le produit est en stock, sinon prêt au plus tard sous 2 h.` },
         { q: 'La livraison est-elle gratuite ?', a: `Elle est offerte dès ${SEUIL_RELAIS} d'achat en point relais (${RESEAUX_RELAIS}) et dès ${SEUIL_DOMICILE} à domicile (Colissimo). En dessous, c'est ${PRIX_RELAIS} en point relais et ${PRIX_DOMICILE} à domicile. On compte le prix des produits après remise, hors carte cadeau. Le Click & Collect est toujours gratuit. Autour de Coignières, on peut aussi te livrer nous-mêmes le soir même pour ${formatShippingPrice(LIVRAISON_LOCALE.priceCents)}.` },
         { q: 'Comment suivre ma commande ?', a: 'Tu recevras un email avec ton numéro de suivi dès l\'expédition de ton colis. Tu peux aussi consulter ton espace client.' },
         { q: 'Comment fonctionne le Click & Collect ?', a: 'Dans le panier, coche « Je viens le chercher à Coignières », ou choisis le retrait en boutique au paiement. Si tes produits sont en stock en boutique, tu peux les retirer tout de suite, aux heures d\'ouverture ; sinon ta commande est prête au plus tard sous 2 h. Présente ton email de confirmation en boutique pour retirer tes produits.' },

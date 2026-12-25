@@ -49,7 +49,7 @@ const shippingMethods = [
   {
     Icon: Package,
     name: POINT_RELAIS.label,
-    delay: `${POINT_RELAIS.delayLabel} avec Mondial Relay`,
+    delay: POINT_RELAIS.delayLabel,
     price: `${PRIX_RELAIS}, offert ${RELAIS_OFFERT}`,
     details: `Tu choisis ton relais au moment de payer, sur une carte, avec les horaires\u00a0: ${RESEAUX_RELAIS}. Sur la page de paiement, prends «\u00a0Point de retrait\u00a0». Les boutons de paiement rapide tout en haut ne le proposent pas\u00a0; tu peux quand même payer avec Apple Pay ou PayPal, à la dernière étape.`,
   },
@@ -72,7 +72,7 @@ const shippingMethods = [
 
 const HERO_HIGHLIGHTS = [
   { Icon: Truck, label: 'Colissimo', sub: `${COLISSIMO.transitDays![0]}-${COLISSIMO.transitDays![1]} jours` },
-  { Icon: Package, label: 'Mondial Relay', sub: `${POINT_RELAIS.transitDays![0]}-${POINT_RELAIS.transitDays![1]} jours` },
+  { Icon: Package, label: POINT_RELAIS.label, sub: `${POINT_RELAIS.transitDays![0]}-${POINT_RELAIS.transitDays![1]} jours` },
   { Icon: Store, label: 'Click & Collect', sub: PICKUP_PROMISE.court },
 ]
 

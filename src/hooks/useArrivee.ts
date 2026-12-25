@@ -7,7 +7,7 @@ import { useMaintenant } from './useMaintenant'
 
 const boutique = BODY_START_STORES.find((s) => s.isActive)
 
-/** Dates d'arrivée estimées d'une commande passée maintenant, en toutes lettres : `relais` = Mondial Relay (Chronopost pas mesuré). null au premier rendu. */
+/** Dates d'arrivée estimées d'une commande passée maintenant, en toutes lettres. null au premier rendu. */
 export function useArrivee(bref = false): { relais: string; domicile: string } | null {
   const maintenant = useMaintenant()
   if (!boutique || !maintenant) return null
