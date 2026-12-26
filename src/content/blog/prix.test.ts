@@ -16,7 +16,7 @@ function renderedStrings(article: (typeof BLOG_ARTICLES)[number]): string[] {
     for (const b of s.blocks) {
       if (b.type === 'table') b.rows.forEach((r) => out.push(...r))
       else if (b.type === 'list' || b.type === 'steps') out.push(...b.items)
-      else if (b.type !== 'comparatif') out.push(b.text)
+      else if ('text' in b) out.push(b.text)
     }
   }
   article.faq.forEach(({ q, a }) => out.push(q, a))

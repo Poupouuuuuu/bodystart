@@ -8,12 +8,14 @@
 // - {{moinscher:<bloc>:<dose|reference>:<handle,handle>}}phrase{{fin}} : la
 //   phrase reste seulement si l'un de ces produits est le moins cher ;
 // - {{enstock:<handle>}} ou {{epuise:<handle>}}phrase{{fin}} : selon son stock ;
+// - {{calcul:…}}, {{si:…}}, blocs « calcul » et « cartes » : lib/calculs-guide ;
 // - tableau écrit à la main : la ligne d'un produit épuisé le dit, celle d'un
 //   produit retiré du site disparaît.
 // Shopify illisible : pas de prix, pas de phrase qui en dépend, rien d'inventé.
 //
 // Pur, sauf lireEtats. Testé dans blog-produits.test.ts.
 import type { ArticleBlock, BlogArticle, ProduitCompare } from './blog'
+import { SANS_CALCUL, type Calculs } from './calculs-guide'
 import { contenance } from './dose-fiche'
 import { formatPrice } from './utils'
 import { variantesVisibles } from './variantes-masquees'
@@ -70,11 +72,12 @@ function tableau(b: Comparatif, etats: Etats): ArticleBlock {
   return { type: 'table', headers: b.headers, rows: b.pour ? rows : rows.map((r) => r.slice(0, -1)), serre: true, ...(avecPortion && { masqueTel: 3 }) }
 }
 
-const CONDITION = /\{\{(moinscher|enstock|epuise):([^}]+)\}\}([\s\S]*?)\{\{fin\}\}/g
+const CONDITION = /\{\{(moinscher|enstock|epuise|si):([^}]+)\}\}([\s\S]*?)\{\{fin\}\}/g
 
-function appliquer(texte: string, lignes: Readonly<Record<string, Ligne[]>>, etats: Etats): string {
+function appliquer(texte: string, lignes: Readonly<Record<string, Ligne[]>>, etats: Etats, calculs = SANS_CALCUL): string {
   return texte
     .replace(CONDITION, (_, genre: string, args: string, phrase: string) => {
+      if (genre === 'si') return calculs.textes[args] ? phrase : ''
       if (genre === 'enstock') return enStock(etats[args]) ? phrase : ''
       if (genre === 'epuise') return typeof etats[args] === 'object' && !enStock(etats[args]) ? phrase : ''
       const [bloc, colonne, handles] = args.split(':')
@@ -84,6 +87,7 @@ function appliquer(texte: string, lignes: Readonly<Record<string, Ligne[]>>, eta
       const premier = l.reduce((m, x) => (x[cle] < m[cle] ? x : m))
       return handles.split(',').includes(premier.handle) ? phrase : ''
     })
+    .replace(/\{\{calcul:([a-z]+)\}\}/g, (_, cle: string) => calculs.textes[cle] ?? '')
     .trim()
 }
 
@@ -91,16 +95,22 @@ function appliquer(texte: string, lignes: Readonly<Record<string, Ligne[]>>, eta
 export const texteSelonStock = (texte: string, etats: Etats) => appliquer(texte, {}, etats)
 
 /** Article avec ses comparatifs calculés et ses phrases conditionnelles tranchées. */
-export function resoudreProduits(article: BlogArticle, etats: Etats): BlogArticle {
+export function resoudreProduits(article: BlogArticle, etats: Etats, calculs: Calculs = SANS_CALCUL): BlogArticle {
   const lignes: Record<string, Ligne[]> = {}
   for (const s of article.sections) for (const b of s.blocks) if (b.type === 'comparatif') lignes[b.id] = lignesComparatif(b, etats)
-  const t = (texte: string) => appliquer(texte, lignes, etats)
+  const t = (texte: string) => appliquer(texte, lignes, etats, calculs)
   const plein = (liste: string[]) => liste.map(t).filter(Boolean)
 
   const bloc = (b: ArticleBlock): ArticleBlock[] => {
     switch (b.type) {
       case 'comparatif':
         return [tableau(b, etats)]
+      case 'calcul': {
+        const calcule = calculs.tableaux[b.id]
+        return calcule ? [{ type: 'table', serre: true, ...calcule }] : []
+      }
+      case 'cartes':
+        return calculs.handles.length ? [b] : []
       case 'table':
         return [
           {
@@ -123,7 +133,8 @@ export function resoudreProduits(article: BlogArticle, etats: Etats): BlogArticl
   }
   return {
     ...article,
-    sections: article.sections.map((s) => ({ ...s, blocks: s.blocks.flatMap(bloc) })),
+    // Section vidée (plus rien en stock) : son titre part avec elle.
+    sections: article.sections.map((s) => ({ ...s, blocks: s.blocks.flatMap(bloc) })).filter((s) => s.blocks.length > 0),
     faq: article.faq.map(({ q, a }) => ({ q, a: t(a) })),
     products: article.products.filter((p) => etats[p.handle] !== 'absent'),
   }

@@ -24,10 +24,16 @@ import { clearWheyCEstQuoi } from './clear-whey-c-est-quoi'
 import { wheyNativeCEstQuoi } from './whey-native-c-est-quoi'
 import { lCarnitineLiquideOuGelules } from './l-carnitine-liquide-ou-gelules'
 import { cremeDeRizMusculation } from './creme-de-riz-musculation'
+import { creatineMonohydrateLaquelleChoisir } from './creatine-monohydrate-laquelle-choisir'
+import { citrullineMalateOuLCitrulline } from './citrulline-malate-ou-l-citrulline'
+import { muscleWheyParQuoiLaRemplacer } from './musclewhey-par-quoi-la-remplacer'
 import { nutritionSportiveMaurepasOuAcheter } from './nutrition-sportive-maurepas-ou-acheter'
 
 /** Tous les articles publiés (l'ordre d'affichage est géré par date). */
 export const BLOG_ARTICLES: BlogArticle[] = [
+  creatineMonohydrateLaquelleChoisir,
+  citrullineMalateOuLCitrulline,
+  muscleWheyParQuoiLaRemplacer,
   wheyNativeCEstQuoi,
   clearWheyCEstQuoi,
   lCarnitineLiquideOuGelules,

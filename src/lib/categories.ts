@@ -134,6 +134,7 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { slug: 'creatine-avant-ou-apres-seance', label: 'Créatine : avant ou après la séance ?' },
       { slug: 'creatine-pour-les-femmes', label: 'La créatine pour les femmes' },
       { slug: 'complements-debutant-musculation', label: 'Par quoi commencer en musculation ?' },
+      { slug: 'creatine-monohydrate-laquelle-choisir', label: 'Bien choisir sa créatine monohydrate' },
     ],
     faq: [
       {
@@ -277,7 +278,10 @@ export const CATEGORY_PAGES: CategoryPage[] = [
       { handle: 'hit-eaa', label: 'HIT EAA DY Nutrition, les essentiels à 26,90 €' },
       { handle: 'yeaah-eaa', label: 'YEAAH EAA Dedicated' },
     ],
-    guides: [{ slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' }],
+    guides: [
+      { slug: 'eaa-ou-bcaa-lequel-prendre', label: 'EAA ou BCAA : lequel prendre ?' },
+      { slug: 'citrulline-malate-ou-l-citrulline', label: 'Citrulline malate ou L-citrulline : quelle différence ?' },
+    ],
     faq: [
       {
         q: "EAA ou BCAA : lequel choisir ?",

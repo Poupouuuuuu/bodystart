@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { ANTIDOPAGE } from './antidopage'
 import { buildLlmsTxt, euros, isLlmsEligible, type LlmsProduct } from './llms'
 
 const price = (amount: string, from = false) => ({
@@ -100,5 +101,14 @@ describe('llms.txt', () => {
 
   it('format des euros', () => {
     expect(euros('2.9')).toBe('2,90 €')
+  })
+})
+
+describe('antidopage (information bs_antidopage, mot pour mot)', () => {
+  it('dans llms.txt : les deux seuls produits qui portent une mention', () => {
+    const txt = buildLlmsTxt([], 'https://exemple.fr')
+    expect(txt).toContain(`## ${ANTIDOPAGE.question}\n\n${ANTIDOPAGE.reponse}\n`)
+    expect(ANTIDOPAGE.reponse.match(/^- /gm)).toHaveLength(2)
+    expect(ANTIDOPAGE.reponse).toContain('NF EN 17444')
   })
 })

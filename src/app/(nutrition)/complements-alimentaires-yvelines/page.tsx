@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, Store, Clock, MapPin, Phone, ShoppingBag, MessageCircle, Truck, Car, Route } from 'lucide-react'
+import EnRayon from '@/components/stores/EnRayon'
 import { buildPageMetadata } from '@/lib/seo'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { GOOGLE_DIRECTIONS_URL, STORE } from '@/lib/store-info'
@@ -132,6 +133,7 @@ export default function YvelinesLandingPage() {
             <strong className="font-semibold">livraison locale</strong> couvre les communes à moins de 10&nbsp;km,
             et tout le 78 est livré en point relais ou à domicile.
           </p>
+          <EnRayon className="mt-4 text-[16px] leading-[1.7] text-ink/90" />
         </div>
 
         {/* 3 raisons (extractible) */}
