@@ -44,7 +44,7 @@ export const creatineMonohydrateLaquelleChoisir: BlogArticle = {
       blocks: [
         {
           type: 'p',
-          text: "Creapure est une marque de créatine monohydrate fabriquée en Allemagne par AlzChem. C'est un gage de pureté contrôlée, mais pas une autre molécule : une créatine monohydrate pure d'une autre origine apporte la même créatine. Pour le savoir, cherche le logo Creapure sur le pot.{{si:pures}} Les nôtres sont des créatines monohydrates pures et micronisées, sans ce label.{{fin}}",
+          text: "Creapure est une marque de créatine monohydrate fabriquée en Allemagne par AlzChem. C'est un gage de pureté contrôlée, mais pas une autre molécule : une créatine monohydrate pure d'une autre origine apporte la même créatine. Pour savoir si une créatine est Creapure, cherche le logo sur le pot.{{si:pures}} Les nôtres sont des créatines monohydrates pures et micronisées, sans ce label.{{fin}}",
         },
       ],
     },

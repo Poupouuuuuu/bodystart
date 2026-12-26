@@ -50,6 +50,10 @@ export const SANS_CALCUL: Calculs = { textes: {}, tableaux: {}, handles: [] }
 /** Pack vendu à partir du 02/01/2027 : sa fiche ne porte pas de dose, c'est celle du pot qu'il contient. */
 export const PACK_CREATINES = { handle: 'pack-3-creatines-dedicated-3-500-g', pot: 'dedicated-nutrition-micronized-creatine-monohydrate', nombre: 3 }
 export const REMPLACANTES = ['native-iso-blend', 'whey-native-protimuscle']
+/** Exception de Gestion (26/12/2026) à la règle des marques jamais mises en avant (lib/merchandising), pour ce seul produit. */
+const ISO_ZERO = 'iso-zero-100-whey'
+/** Wheys sans caséine, dans l'ordre de Gestion (26/12/2026) ; les autres suivent, par ventes. */
+const WHEYS_EN_PREMIER = [ISO_ZERO, 'element-whey-corgenic-1-kg', 'shadowhey-100-whey-protein-2-kg', 'isolate-zero-per4m-whey-isolate']
 const MAX_CARTES = 6
 
 const enStock = (f: FicheGuide) => f.variantes.some((v) => v.enStock)
@@ -145,17 +149,21 @@ const AVEC_CASEINE = /casé[iï]n|protéines? de lait|lait (?:écrémé|entier)|
 /** Autre chose que du lactosérum parmi les protéines : collagène, levure, pois, œuf. */
 const AUTRE_PROTEINE = /collagène|levure|protéines? (?:de |d['’])(?:pois|riz|œuf|oeuf|soja)|ovalbumine/i
 
-/** Whey sans caséine d'après sa composition ; composition absente : on ne l'affirme pas. */
+/** Whey classique sans caséine d'après sa composition ; composition absente : on ne l'affirme pas. */
 export function wheySansCaseine(f: FicheGuide): boolean {
   const tags = f.tags.map((t) => t.trim().toLowerCase())
   if (!tags.includes('whey') || tags.includes('mix') || tags.includes('caseine')) return false
+  // Boisson fruitée : elle ne remplace pas une whey au lait (Gestion, 26/12/2026).
+  if (tags.includes('clear-whey')) return false
   return !!f.composition && /lactosérum|sérique/i.test(f.composition) && !AVEC_CASEINE.test(f.composition) && !AUTRE_PROTEINE.test(f.composition)
 }
 
 function musclewhey(fiches: FicheGuide[]): Calculs {
   const remplacantes = REMPLACANTES.flatMap((h) => fiches.filter((f) => f.handle === h && enStock(f)))
-  // Choix automatique : règle des marques jamais mises en avant (lib/merchandising).
-  const pures = fiches.filter((f) => aMontrer(f) && isAutoPromotable(f) && wheySansCaseine(f))
+  const rang = (f: FicheGuide) => (WHEYS_EN_PREMIER.includes(f.handle) ? WHEYS_EN_PREMIER.indexOf(f.handle) : WHEYS_EN_PREMIER.length)
+  const pures = fiches
+    .filter((f) => aMontrer(f) && (isAutoPromotable(f) || f.handle === ISO_ZERO) && wheySansCaseine(f))
+    .sort((a, b) => rang(a) - rang(b))
   const iso = fiches.find((f) => f.handle === REMPLACANTES[0])
   const saveurs = [...new Set((iso?.variantes ?? []).flatMap((v) => (v.enStock ? (valeur(v, OPTION_PARFUM) ?? []) : [])))]
   return {

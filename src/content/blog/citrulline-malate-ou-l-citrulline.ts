@@ -22,8 +22,8 @@ export const citrullineMalateOuLCitrulline: BlogArticle = {
         {
           type: 'list',
           items: [
-            '**L-citrulline** : 100 % citrulline. Une dose de 5 g de poudre = 5 g de citrulline (étiquette de notre L-Citrulline en poudre).',
-            "**Citrulline malate** : citrulline liée à de l'acide malique, en ratio 1:1 ou 2:1. En 2:1, environ deux tiers de la poudre sont de la citrulline ; en 1:1, un peu plus de la moitié.",
+            '**L-citrulline** : 100 % citrulline. Une dose de 5 g de poudre pure = 5 g de citrulline.',
+            "**Citrulline malate** : citrulline liée à de l'acide malique, en ratio 1:1 ou 2:1. En 2:1, un peu plus des deux tiers de la poudre sont de la citrulline ; en 1:1, un peu plus de la moitié.",
           ],
         },
       ],

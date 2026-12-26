@@ -114,12 +114,22 @@ describe('guide Musclewhey', () => {
   const COLLAGENE = whey('clear-fusion', 'Hydrolysat de collagène bovin (58,8 %), isolat de protéine de lactosérum (31,8 %)')
 
   it('« sans caséine » se lit dans la composition, pas dans les étiquettes', () => {
-    expect([ISO, PROTI, PER4M_WHEY, COLLAGENE, whey('sans-composition', null), ELEMENT].map(wheySansCaseine)).toEqual([false, false, false, false, false, true])
+    const clear = whey('clear-whey-isolate-500-g', 'Isolat de protéines de lactosérum (lait) 93 %', ['clear-whey'])
+    expect([ISO, PROTI, PER4M_WHEY, COLLAGENE, clear, whey('sans-composition', null), ELEMENT].map(wheySansCaseine)).toEqual([false, false, false, false, false, false, true])
   })
-  it('Iso Blend, Protimuscle, puis les wheys sans caséine ; jamais une marque exclue des blocs automatiques', () => {
-    const favre = whey('iso-zero-100-whey', 'isolat de protéines de lactosérum (lait)', [], 'Eric Favre')
+  it('l’ordre de Gestion, six cartes ; Eric Favre : l’Iso Zero seule', () => {
+    const pure = (h: string, marque?: string) => whey(h, 'isolat de protéines de lactosérum (lait)', [], marque)
+    const autres = [pure('sub-zero-corgenic-1-kg'), pure('isolate-zero-per4m-whey-isolate'), pure('shadowhey-100-whey-protein-2-kg'), pure('iso-zero-100-whey', 'Eric Favre'), pure('autre-favre', 'Eric Favre')]
     const arret = whey('mutant-whey', 'concentré de protéines de lactosérum (lait)', ['arrete'])
-    expect(calculer('musclewhey', [ELEMENT, favre, arret, PROTI, PER4M_WHEY, ISO]).handles).toEqual(['native-iso-blend', 'whey-native-protimuscle', 'element-whey-corgenic-1-kg'])
+    expect(calculer('musclewhey', [...autres, ELEMENT, arret, PROTI, PER4M_WHEY, ISO]).handles).toEqual([
+      'native-iso-blend',
+      'whey-native-protimuscle',
+      'iso-zero-100-whey',
+      'element-whey-corgenic-1-kg',
+      'shadowhey-100-whey-protein-2-kg',
+      'isolate-zero-per4m-whey-isolate',
+    ])
+    expect(calculer('musclewhey', autres).handles).toEqual(['iso-zero-100-whey', 'shadowhey-100-whey-protein-2-kg', 'isolate-zero-per4m-whey-isolate', 'sub-zero-corgenic-1-kg'])
   })
   it('saveurs de l’Iso Blend en stock dans la réponse ; aucune : la phrase reste juste', () => {
     const reponse = (fiches: FicheGuide[]) => rendu('musclewhey-par-quoi-la-remplacer', fiches).a.faq[1].a
