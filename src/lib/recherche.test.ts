@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { motsRecherche, normaliser, rechercher, rechercherDetail, type Recherchable } from './recherche'
+import { motsRecherche, normaliser, rechercher, rechercherCorrige, rechercherDetail, rechercherProches, type Recherchable } from './recherche'
 // Fiches publiées sur le site le 17/10/2026 (titre, marque, type, étiquettes,
 // disponibilité), dans l'ordre réel du catalogue (meilleures ventes, épuisés
 // à la fin). Descriptions : extraits, seulement sur les accessoires testés.
@@ -167,6 +167,65 @@ describe('synonymes', () => {
 
   it('protein (anglais) = proteine', () => {
     expect(handles('protein', 12)).toEqual(handles('proteine', 12))
+  })
+})
+
+describe('recherches qui trouvaient mal (Digital, 25/12/2026)', () => {
+  const pareil = (a: string, b: string) => {
+    expect(handles(b).length, b).toBeGreaterThan(0)
+    expect(handles(a), a).toEqual(handles(b))
+  }
+  it('collé, inversé ou en anglais : même liste', () => {
+    pareil('whey clear', 'clear whey')
+    pareil('weight gainer', 'gainer')
+    const carnitine: Fiche[] = [{ handle: 'c', title: 'L-Carnitine 1500', productType: 'Santé', tags: [], availableForSale: true }]
+    for (const q of ['lcarnitine', 'l-carnitine', 'l carnitine', 'carnitine']) expect(rechercher(carnitine, q).map((p) => p.handle), q).toEqual(['c'])
+    expect(handles('cream of rice')).toEqual(expect.arrayContaining(handles('crème de riz')))
+  })
+  it('oméga 3 : avec ou sans espace, et par EPA / DHA', () => {
+    const omega: Fiche[] = [
+      { handle: 'dy', title: 'Omega 3 Fish Oil - EPA / DHA', productType: 'Santé', tags: ['omega'], availableForSale: true },
+      { handle: 'ostrovit', title: 'Oméga 3 Ultra', productType: 'Santé', tags: [], availableForSale: true },
+      { handle: 'd3', title: 'Vitamine D3', productType: 'Santé', tags: [], availableForSale: true },
+    ]
+    for (const q of ['omega3', 'oméga 3', 'omega', 'epa dha']) expect(rechercher(omega, q).map((p) => p.handle), q).toEqual(['dy', 'ostrovit'])
+  })
+  it('« dorian yates » trouve la marque DY', () => {
+    const dy: Fiche[] = [
+      { handle: 'dy', title: 'The Glutamine', vendor: 'DY Nutrition', productType: 'Acides aminés', tags: [], availableForSale: true },
+      { handle: 'autre', title: 'Glutamine', vendor: 'Mutant', productType: 'Acides aminés', tags: [], availableForSale: true },
+    ]
+    for (const q of ['dorian yates', 'dorian', 'dy', 'dy nutrition']) expect(rechercher(dy, q).map((p) => p.handle), q).toEqual(['dy'])
+  })
+  it('une faute de frappe : corrigée seulement si le mot est inconnu', () => {
+    for (const [faute, juste] of [['colagene', 'collagène'], ['creatne', 'créatine'], ['wheey', 'whey'], ['proteien', 'protéine'], ['gaineur', 'gainer']]) pareil(faute, juste)
+    const electro: Fiche[] = [{ handle: 'e', title: 'Electrolyte Powder', productType: 'Hydratation', tags: [], availableForSale: true }]
+    expect(rechercher(electro, 'électrolites').map((p) => p.handle)).toEqual(['e'])
+  })
+  it('ce qui a été cherché à la place est rendu, avec les accents des fiches', () => {
+    const corrigee = (q: string) => rechercherCorrige(CAT, q).corrigee
+    expect(corrigee('colagene')).toBe('collagène')
+    expect(corrigee('whey vanile')).toMatch(/^whey vanill[ae]$/)
+    // Même mot écrit autrement, ou trouvé tel quel : ce n'est pas une correction.
+    for (const q of ['whey', 'creatine', 'weight gainer', 'cream of rice', 'zzqxw']) expect(corrigee(q), q).toBeNull()
+    expect(rechercherProches(CAT, 'colagene chaussures')?.mots).toBe('collagène')
+  })
+  it('une marque ou un parfum du catalogue n’est jamais remplacé, même sans résultat', () => {
+    const existants = new Set(CAT.flatMap((p) => [p.vendor ?? '', ...(p.variantes ?? []).map((v) => v.title)]).flatMap((t) => motsRecherche(t)))
+    expect(existants.size).toBeGreaterThan(40)
+    for (const mot of existants) {
+      expect(rechercherCorrige(CAT, mot).corrigee, mot).toBeNull()
+      expect(rechercherCorrige(CAT, `${mot} chaussures`).corrigee, mot).toBeNull()
+    }
+  })
+  it('« pump » : les produits de ce nom d’abord, puis les pré-workouts en stock', () => {
+    const pre = (handle: string, title: string, tags: string[], availableForSale = true): Fiche => ({ handle, title, vendor: 'X', productType: 'Pré-workout', tags, availableForSale })
+    const fiches = [pre('vapor', 'Vapor X5', ['pre-workout']), pre('moonstruck', 'Moonstruck II ZERO', ['pre-workout', 'pump']), pre('pump-3g', 'Pump 3G', ['pre-workout']), pre('pump-oxide', 'Pump Nitric Oxide', ['pump'], false)]
+    // En stock avant les ruptures, comme partout.
+    expect(rechercher(fiches, 'pump').map((p) => p.handle)).toEqual(['pump-3g', 'moonstruck', 'vapor', 'pump-oxide'])
+  })
+  it('un mot inventé, trop court ou trop loin : toujours rien', () => {
+    for (const q of ['zzqxw', 'ghey', 'vélo', 'chaussures']) expect(handles(q), q).toEqual([])
   })
 })
 

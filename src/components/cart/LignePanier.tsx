@@ -89,22 +89,6 @@ export default function LignePanier({
 
         {cadeau ? (
           <div className="flex flex-wrap items-center gap-x-3.5">
-            {choixCadeau && (
-              <label className="mt-1.5 w-full">
-                <span className="sr-only">Parfum de ton cadeau</span>
-                <select
-                  value={item.merchandise.id}
-                  onChange={(e) => onVariante(e.target.value)}
-                  className="h-11 w-full rounded-bouton border border-contour bg-white px-2 text-[16px] md:h-9 md:text-[14px]"
-                >
-                  {variantes.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {parfumCadeau(v.nom)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             {retirer}
           </div>
         ) : estLigneCarte(item) ? (
@@ -146,6 +130,24 @@ export default function LignePanier({
           </span>
         )}
       </div>
+
+      {/* Sur toute la largeur : « Dark Chocolate Peanut Butter » était coupé à 390 px. */}
+      {choixCadeau && (
+        <label className="col-span-3 -mt-1">
+          <span className="sr-only">Parfum de ton cadeau</span>
+          <select
+            value={item.merchandise.id}
+            onChange={(e) => onVariante(e.target.value)}
+            className="h-11 w-full rounded-bouton border border-contour bg-white px-2.5 text-[16px] md:h-9 md:text-[14px]"
+          >
+            {variantes.map((v) => (
+              <option key={v.id} value={v.id}>
+                {parfumCadeau(v.nom)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
     </li>
   )
 }

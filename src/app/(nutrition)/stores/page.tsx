@@ -16,6 +16,7 @@ import { buildPageMetadata } from '@/lib/seo'
 import { CONTACT_EMAIL, GOOGLE_DIRECTIONS_URL, GOOGLE_LISTING_URL } from '@/lib/store-info'
 import { getGoogleRating, formatRating } from '@/lib/shopify/google-rating'
 import OffreBoutique from '@/components/stores/OffreBoutique'
+import EnRayon from '@/components/stores/EnRayon'
 import { datesLimitesActives, envoiFetesActif, horairesFetesActifs, joursSpeciauxAVenir, OFFRE_BOUTIQUE, offreBoutiqueActive } from '@/lib/fermetures'
 import { coupuresEnCache } from '@/lib/shopify/saison'
 import { formatHeure } from '@/lib/store-hours'
@@ -302,6 +303,7 @@ export default async function StoresPage() {
             La boutique est à Coignières, à 2 minutes de la N10, avec un grand parking devant. Temps en voiture depuis la mairie de chaque ville, hors
             heures de pointe.
           </p>
+          <EnRayon className="mt-4 max-w-2xl text-[16px] leading-[1.7] text-ink" />
           <ul className="mt-6 max-w-3xl border-t border-ligne">
             {VILLES_VOISINES.map((v) => (
               <li key={v.nom} className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b border-ligne py-4">

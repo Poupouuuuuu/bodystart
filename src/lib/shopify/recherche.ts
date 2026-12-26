@@ -3,7 +3,7 @@
 // en cache, puis moteur pur de lib/recherche.
 
 import { unstable_cache } from 'next/cache'
-import { rechercherDetail, rechercherProches, type Trouvaille, type VarianteRecherchable } from '@/lib/recherche'
+import { rechercherCorrige, rechercherProches, type Trouvaille, type VarianteRecherchable } from '@/lib/recherche'
 import { computeCardPrice, type PrixVariante } from '@/lib/product-price'
 import { shopifyFetch } from './client'
 import { withCardPrice } from './index'
@@ -54,13 +54,13 @@ export interface ResultatRecherche {
   varianteTitre: string | null
 }
 
-/** Les `limite` premières fiches et le nombre total de fiches trouvées. */
+/** Les `limite` premières fiches, leur nombre total, et la recherche corrigée d'une faute (null : aucune). */
 export async function rechercherProduits(
   q: string,
   limite: number
-): Promise<{ resultats: ResultatRecherche[]; total: number }> {
-  const tous = rechercherDetail(await indexEnCache(), q)
-  return { resultats: tous.slice(0, limite).map(pourLaCarte), total: tous.length }
+): Promise<{ resultats: ResultatRecherche[]; total: number; corrigee: string | null }> {
+  const { trouvailles, corrigee } = rechercherCorrige(await indexEnCache(), q)
+  return { resultats: trouvailles.slice(0, limite).map(pourLaCarte), total: trouvailles.length, corrigee }
 }
 
 /** Quand rien ne répond à toute la recherche : les fiches les plus proches, et les mots gardés. */

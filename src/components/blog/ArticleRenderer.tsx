@@ -42,7 +42,7 @@ export function renderInline(text: string): ReactNode[] {
   })
 }
 
-function Block({ block }: { block: ArticleBlock }) {
+function Block({ block, cartes }: { block: ArticleBlock; cartes?: ReactNode }) {
   switch (block.type) {
     case 'p':
       return <p className="text-ink/90 text-[16px] leading-[1.75] mb-5">{renderInline(block.text)}</p>
@@ -78,8 +78,11 @@ function Block({ block }: { block: ArticleBlock }) {
       )
     case 'note':
       return <p className="-mt-3 mb-5 text-[14px] leading-[1.6] text-ink-mute">{renderInline(block.text)}</p>
-    // Changé en tableau avant le rendu (lib/blog-produits).
+    case 'cartes':
+      return cartes
+    // Changés en tableau avant le rendu (lib/blog-produits).
     case 'comparatif':
+    case 'calcul':
       return null
     case 'table': {
       // Comparatif de prix : les colonnes qui comptent sont à droite, elles doivent se voir sans défiler.
@@ -115,7 +118,8 @@ function Block({ block }: { block: ArticleBlock }) {
   }
 }
 
-export default function ArticleRenderer({ sections }: { sections: ArticleSection[] }) {
+/** `cartes` : rendu du bloc « cartes » (produits en stock du guide). */
+export default function ArticleRenderer({ sections, cartes }: { sections: ArticleSection[]; cartes?: ReactNode }) {
   return (
     <>
       {sections.map((section) => (
@@ -124,7 +128,7 @@ export default function ArticleRenderer({ sections }: { sections: ArticleSection
             {frenchSpacing(section.h2)}
           </h2>
           {section.blocks.map((block, i) => (
-            <Block key={i} block={block} />
+            <Block key={i} block={block} cartes={cartes} />
           ))}
         </section>
       ))}

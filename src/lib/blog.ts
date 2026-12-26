@@ -15,6 +15,8 @@
  * pour mot), maillage ≥ 2 produits + 1 catégorie, allégations UE 1924/2006.
  */
 
+import type { SujetCalcul } from './calculs-guide'
+
 export type ArticleBlock =
   | { type: 'p'; text: string }
   | { type: 'h3'; text: string }
@@ -30,6 +32,9 @@ export type ArticleBlock =
   | { type: 'comparatif'; id: string; headers: string[]; pour?: number; produits: ProduitCompare[] }
   /** Petit texte sous un tableau. */
   | { type: 'note'; text: string }
+  /** Tableau et cartes des produits en stock, calculés au rendu (lib/calculs-guide). */
+  | { type: 'calcul'; id: string }
+  | { type: 'cartes' }
 
 export interface ProduitCompare {
   handle: string
@@ -72,6 +77,8 @@ export interface BlogArticle {
   products: { handle: string; label: string }[]
   /** Catégories liées (slugs de src/lib/categories.ts). */
   categories: { slug: string; label: string }[]
+  /** Produits lus dans Shopify au rendu pour les blocs « calcul » et « cartes » et les {{calcul:…}} (lib/calculs-guide). */
+  calculs?: SujetCalcul
   /** Autres articles liés. */
   related: string[]
 }

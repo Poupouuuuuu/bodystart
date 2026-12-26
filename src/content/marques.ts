@@ -62,7 +62,7 @@ export const PAGES_MARQUES: PageMarque[] = [
       },
       {
         q: 'Vous avez encore la Musclewhey ?',
-        a: "On ne la réassortit plus : en rayon, c'est la Native Iso Blend qui prend sa place. S'il en reste un pot, il apparaît dans la liste au-dessus.",
+        a: "On ne la réassortit plus : en rayon, c'est la Native Iso Blend qui prend sa place. Notre guide [Musclewhey : par quoi la remplacer](/blog/musclewhey-par-quoi-la-remplacer) compare les protéines qui s'en rapprochent.",
       },
       RETRAIT,
     ],

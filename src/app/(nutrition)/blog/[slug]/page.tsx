@@ -8,7 +8,9 @@ import { BLOG_AUTHOR, formatArticleDate } from '@/lib/blog'
 import ArticleRenderer, { renderInline } from '@/components/blog/ArticleRenderer'
 import { withLivePrices } from '@/lib/blog-prices'
 import { handlesCites, lireEtats, resoudreProduits, texteSimple } from '@/lib/blog-produits'
+import { lireCalculs } from '@/lib/shopify/calculs-guide'
 import { cartesDuGuide } from '@/lib/shopify/cartes-guide'
+import type { ShopifyProduct } from '@/lib/shopify/types'
 import { ProductCardShop } from '@/components/product/ProductCardShop'
 import { frenchSpacing } from '@/lib/typo'
 
@@ -32,6 +34,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   })
 }
 
+const GrilleProduits = ({ produits }: { produits: ShopifyProduct[] }) => (
+  <div className="grid grid-cols-2 gap-x-grille gap-y-7 min-[761px]:grid-cols-3">
+    {produits.map((p) => (
+      <ProductCardShop key={p.id} product={p} />
+    ))}
+  </div>
+)
+
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params
   const source = BLOG_ARTICLES.find((a) => a.slug === slug)
@@ -39,8 +49,15 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   // Jetons {{prix:handle|repli}} → prix Shopify du moment (texte, tableaux, FAQ
   // et donc schema FAQPage identique au visible). Cf. src/lib/blog-prices.ts.
   // Puis comparatifs de prix, ruptures et phrases qui en dépendent (lib/blog-produits).
-  const [prixLus, etats, cartes] = await Promise.all([withLivePrices(source), lireEtats(handlesCites(source)), cartesDuGuide(source)])
-  const article = resoudreProduits(prixLus, etats)
+  // Guide à `calculs` : ses cartes sont dans le texte, au bloc « cartes ».
+  const [prixLus, etats, cartes, lus] = await Promise.all([
+    withLivePrices(source),
+    lireEtats(handlesCites(source)),
+    source.calculs ? { titre: '', produits: [] } : cartesDuGuide(source),
+    source.calculs ? lireCalculs(source.calculs) : null,
+  ])
+  const article = resoudreProduits(prixLus, etats, lus?.calculs)
+  const cartesDansLeTexte = (lus?.cartes.length ?? 0) > 0
 
   const url = `${SITE_URL}/blog/${article.slug}`
   const relatedArticles = article.related
@@ -142,7 +159,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           {article.excerptSuite && ` ${frenchSpacing(article.excerptSuite)}`}
         </p>
 
-        <ArticleRenderer sections={article.sections} />
+        <ArticleRenderer sections={article.sections} cartes={lus && cartesDansLeTexte && <GrilleProduits produits={lus.cartes} />} />
 
         {/* FAQ visible (= schema FAQPage) */}
         <section className="mb-12">
@@ -165,14 +182,10 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             <h2 id="titre-produits" className="mb-5 text-[24px] text-spruce">
               {cartes.titre}
             </h2>
-            <div className="grid grid-cols-2 gap-x-grille gap-y-7 min-[761px]:grid-cols-3">
-              {cartes.produits.map((p) => (
-                <ProductCardShop key={p.id} product={p} />
-              ))}
-            </div>
+            <GrilleProduits produits={cartes.produits} />
           </section>
         )}
-        {cartes.produits.length === 0 && article.products.length > 0 && (
+        {cartes.produits.length === 0 && !cartesDansLeTexte && article.products.length > 0 && (
           <section className="bg-white rounded-2xl border border-spruce/10 p-6 md:p-7 mb-10">
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute mb-3">
               Les produits dont on parle dans ce guide

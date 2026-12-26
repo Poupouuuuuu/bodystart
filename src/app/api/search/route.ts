@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
 
     // Moteur du site (lib/recherche) : 12 fiches, et le total pour le lien
     // « Voir les N résultats ».
-    const { resultats, total } = await rechercherProduits(q, 12)
+    const { resultats, total, corrigee } = await rechercherProduits(q, 12)
 
     // Même prix que les cartes du catalogue (lib/product-price).
     const results = resultats.map(({ produit: p, varianteId, varianteTitre }) => {
@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     })
 
     return NextResponse.json(
-      { results, total },
+      { results, total, corrigee },
       { headers: { 'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300' } }
     )
   } catch (error) {

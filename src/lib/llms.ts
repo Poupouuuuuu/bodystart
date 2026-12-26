@@ -23,6 +23,7 @@ import {
   MONDIAL_RELAY,
 } from '@/lib/shipping'
 import { STORE } from '@/lib/store-info'
+import { ANTIDOPAGE } from '@/lib/antidopage'
 import { VILLES_DESSERVIES, formatKm, listeFr, villesLivraisonLocale } from '@/lib/zone-locale'
 import { horairesFetesActifs } from './fermetures'
 
@@ -146,6 +147,8 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
   for (const c of categories) out.push(`- [${c.label}](${site}/categories/${c.slug}): ${c.metaDescription}`)
   for (const s of SOUS_RAYONS) out.push(`- [${s.label}](${site}/categories/${s.slug}): ${descriptionSousRayon(s, [])}`)
   out.push('')
+
+  out.push(`## ${ANTIDOPAGE.question}`, '', ANTIDOPAGE.reponse, '')
 
   out.push('## Marques', '')
   for (const m of PAGES_MARQUES) out.push(`- [${m.vendor}](${site}/marques/${m.slug}): ${m.metaDescription}`)

@@ -12,6 +12,8 @@ import { CONTACT_EMAIL } from '@/lib/store-info'
 import { getMoyensPaiement } from '@/lib/shopify/paiement'
 import type { MoyensPaiement } from '@/lib/paiement'
 import { VALIDITE_CARTE } from '@/lib/carte-cadeau'
+import { ANTIDOPAGE } from '@/lib/antidopage'
+import { frenchSpacing } from '@/lib/typo'
 
 const FRANCO = formatShippingPrice(FREE_SHIPPING_THRESHOLD_CENTS)
 
@@ -33,7 +35,7 @@ function faqItems(paiement: MoyensPaiement) {
       questions: [
         { q: 'Vos produits conviennent-ils aux végétariens/végétaliens ?', a: 'Certains de nos produits sont végétariens ou végétaliens. Chaque fiche produit précise les informations relatives au régime alimentaire.' },
         { q: 'Comment choisir le bon complément pour mon objectif ?', a: 'Fais le point en une minute avec notre guide conseil\u00a0: ton objectif, ton budget et ta fréquence d\'entraînement, et il te propose une sélection en stock à la boutique. Tu peux aussi parcourir nos catégories (Protéines, Créatine, …) ou venir en boutique, où nos conseillers te guideront personnellement.' },
-        { q: 'Les produits sont-ils contrôlés antidopage ?', a: 'Nous sélectionnons des produits de qualité. Consulte les fiches produits pour les certifications spécifiques. En cas de doute, consulte la liste de l\'AFLD.' },
+        { q: ANTIDOPAGE.question, a: ANTIDOPAGE.reponse },
         { q: 'Peut-on cumuler plusieurs compléments ?', a: 'Oui, mais nous recommandons de demander l\'avis d\'un professionnel de santé avant d\'associer plusieurs produits. Nos conseillers en boutique peuvent t\'aider.' },
       ],
     },
@@ -145,7 +147,7 @@ export default async function FAQPage() {
                       <h3 className="text-[15px] font-semibold text-ink">{q}</h3>
                       <ChevronDown className="w-4 h-4 text-spruce flex-shrink-0 transition-transform group-open:rotate-180" />
                     </summary>
-                    <p className="text-[14px] text-ink-mute leading-[1.65] pb-5">{a}</p>
+                    <p className="whitespace-pre-line text-[14px] text-ink-mute leading-[1.65] pb-5">{frenchSpacing(a)}</p>
                   </details>
                 ))}
               </div>
