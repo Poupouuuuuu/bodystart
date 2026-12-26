@@ -12,6 +12,7 @@ import {
   ArrowRight,
 } from 'lucide-react'
 import { buildPageMetadata } from '@/lib/seo'
+import { LIVRAISON_OFFERTE, RELAIS_OFFERT } from '@/lib/shipping'
 
 /**
  * /pourquoi-bodystart — page de RÉASSURANCE/DÉCISION.
@@ -61,7 +62,7 @@ const REASONS = [
   {
     icon: Truck,
     title: 'Le web en plus, pas à la place',
-    desc: 'Livraison partout en France (offerte dès 85 €), point relais Mondial Relay, retrait gratuit en boutique. Le site suit le vrai stock du magasin.',
+    desc: `Livraison partout en France (${LIVRAISON_OFFERTE}), retrait gratuit en boutique. Le site suit le vrai stock du magasin.`,
   },
 ] as const
 
@@ -73,8 +74,8 @@ const FAQ = [
   {
     q: 'Les prix sont-ils plus chers qu\'en ligne ?',
     a: CAGNOTTE_OUVERTE
-      ? "On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Ta cagnotte (3 à 5 % de tes achats, en boutique comme en ligne), le parrainage (5 € pour ton pote et 5 € pour toi à son premier achat dès 60 €) et la livraison offerte dès 85 € complètent l'équation."
-      : "On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Le programme de parrainage (ton filleul a 10 € dès 60 €, tu gagnes 5 % de ses achats en cagnotte à vie) et la livraison offerte dès 85 € complètent l'équation.",
+      ? `On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Ta cagnotte (3 à 5 % de tes achats, en boutique comme en ligne), le parrainage (5 € pour ton pote et 5 € pour toi à son premier achat dès 60 €) et la livraison offerte (${RELAIS_OFFERT} en point relais) complètent l'équation.`
+      : `On travaille avec les tarifs des fabricants et on reste alignés sur le marché. Le programme de parrainage (ton filleul a 10 € dès 60 €, tu gagnes 5 % de ses achats en cagnotte à vie) et la livraison offerte (${RELAIS_OFFERT} en point relais) complètent l'équation.`,
   },
   {
     q: 'Le conseil est-il vraiment gratuit ?',

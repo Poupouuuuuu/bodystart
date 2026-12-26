@@ -50,21 +50,21 @@ function parsePalier(raw: unknown): Palier | null {
   const type = raw.type
   const libelle = typeof raw.libelle === 'string' ? raw.libelle.trim() : ''
   if (!Number.isFinite(montant) || montant <= 0 || !libelle) return null
-  if (type !== 'cadeau' && type !== 'livraison') return null
+  // Seuils de livraison : lib/shipping, plus le métachamp (25/12/2026). Une ancienne
+  // ligne « livraison » peut y rester, elle est ignorée.
+  if (type !== 'cadeau') return null
   const palier: Palier = { montant, type, libelle }
   if (typeof raw.accroche === 'string' && raw.accroche.trim()) palier.accroche = raw.accroche.trim()
-  if (type === 'cadeau') {
-    const variantes = Array.isArray(raw.variantes)
-      ? raw.variantes
-          .filter(isObj)
-          .map((v) => ({ id: String(v.id ?? ''), nom: String(v.nom ?? '').trim() }))
-          .filter((v) => GID_VARIANTE.test(v.id))
-      : []
-    if (variantes.length === 0) return null
-    palier.variantes = variantes
-    if (typeof raw.remise_shopify === 'string' && GID_REMISE.test(raw.remise_shopify)) {
-      palier.remise_shopify = raw.remise_shopify
-    }
+  const variantes = Array.isArray(raw.variantes)
+    ? raw.variantes
+        .filter(isObj)
+        .map((v) => ({ id: String(v.id ?? ''), nom: String(v.nom ?? '').trim() }))
+        .filter((v) => GID_VARIANTE.test(v.id))
+    : []
+  if (variantes.length === 0) return null
+  palier.variantes = variantes
+  if (typeof raw.remise_shopify === 'string' && GID_REMISE.test(raw.remise_shopify)) {
+    palier.remise_shopify = raw.remise_shopify
   }
   return palier
 }
@@ -183,7 +183,7 @@ export function baseCadeaux(lignes: LigneCadeau[], eligibles: ReadonlySet<string
   )
 }
 
-/** Base du palier livraison : total des produits après réductions (ligne et commande), comme le tarif Shopify. */
+/** Base des seuils de livraison : total des produits après réductions (ligne et commande), comme le tarif Shopify. */
 export function baseLivraison(sousTotalApresRemisesDeLigne: number, remisesCommande: number): number {
   return arrondi(Math.max(0, sousTotalApresRemisesDeLigne - remisesCommande))
 }
@@ -211,7 +211,6 @@ export interface EtatPalier {
 export interface ContextePaliers {
   /** Base des paliers cadeaux (nombre, ou fonction quand chaque palier a sa propre collection). */
   baseCadeaux: number | ((palier: Palier) => number)
-  baseLivraison: number
   /** Disponibilité des variantes cadeaux (id → en stock). Absente = inconnue → considérée en rupture. */
   stock: Readonly<Record<string, boolean>>
   lignes: LigneCadeau[]
@@ -219,21 +218,13 @@ export interface ContextePaliers {
   refuses: ReadonlySet<number>
   /** Montants des paliers que Shopify n'accorde pas avec ce panier. Absent = aucun. */
   nonAccordes?: ReadonlySet<number>
-  /** Retrait en boutique : le palier livraison n'a pas de sens. */
-  retraitBoutique: boolean
 }
 
-/** Paliers affichés pour la période : cadeau sans variante en stock masqué, livraison masquée en retrait boutique. */
+/** Paliers cadeaux de la période ; un cadeau sans variante en stock est masqué. */
 export function etatPaliers(periode: Periode | null, ctx: ContextePaliers): EtatPalier[] {
   if (!periode) return []
   const out: EtatPalier[] = []
   for (const palier of periode.paliers) {
-    if (palier.type === 'livraison') {
-      if (ctx.retraitBoutique) continue
-      const reste = arrondi(Math.max(0, palier.montant - ctx.baseLivraison))
-      out.push({ palier, base: ctx.baseLivraison, atteint: reste === 0, reste, variantesDispo: [], lignes: [], refuse: false, nonAccorde: false, parAchat: 0 })
-      continue
-    }
     const variantesDispo = (palier.variantes ?? []).filter((v) => ctx.stock[v.id] === true)
     const lignes = ctx.lignes.filter((l) => l.cadeau === palier.montant)
     if (variantesDispo.length === 0 && lignes.length === 0) continue

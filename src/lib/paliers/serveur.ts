@@ -219,7 +219,6 @@ export async function chargerPaliers(): Promise<PaliersPublics | null> {
     ...p,
     paliers: p.paliers.flatMap((palier): PalierPublic[] => {
       const { remise_shopify, ...reste } = palier
-      if (palier.type === 'livraison') return [reste]
       // Palier cadeau sans base lisible : masqué plutôt que calculé faux.
       const ensemble = ensemblePour(remise_shopify)
       return ensemble === undefined ? [] : [{ ...reste, ensemble }]

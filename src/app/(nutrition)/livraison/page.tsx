@@ -8,24 +8,26 @@ import {
   CLICK_AND_COLLECT,
   PICKUP_PROMISE,
   COLISSIMO,
-  MONDIAL_RELAY,
+  DOMICILE_OFFERT,
   LIVRAISON_LOCALE,
-  FREE_SHIPPING_THRESHOLD_CENTS,
+  POINT_RELAIS,
+  PRIX_DOMICILE,
+  PRIX_RELAIS,
+  RELAIS_OFFERT,
+  RESEAUX_RELAIS,
+  TARIFS_LIVRAISON,
   formatShippingPrice,
 } from '@/lib/shipping'
 import { CONTACT_EMAIL } from '@/lib/store-info'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives, envoiFetesActif } from '@/lib/fermetures'
 
-const FRANCO = formatShippingPrice(FREE_SHIPPING_THRESHOLD_CENTS)
-const MR_PRICE = formatShippingPrice(MONDIAL_RELAY.priceCents)
-const COLIS_PRICE = formatShippingPrice(COLISSIMO.priceCents)
 const LOCAL_PRICE = formatShippingPrice(LIVRAISON_LOCALE.priceCents)
 
 export const metadata: Metadata = buildPageMetadata({
   path: '/livraison',
   title: 'Livraison & Retours',
-  description: `Retrait immédiat gratuit. Mondial Relay ${MR_PRICE} et Colissimo ${COLIS_PRICE}, offerts dès ${FRANCO}. Livraison locale le soir même autour de Coignières\u00a0: ${LOCAL_PRICE}.`,
+  description: `Retrait gratuit en boutique. ${TARIFS_LIVRAISON} Livraison locale le soir même autour de Coignières\u00a0: ${LOCAL_PRICE}.`,
 })
 
 // La section retours affiche la « Politique de remboursement » de Shopify :
@@ -33,7 +35,7 @@ export const metadata: Metadata = buildPageMetadata({
 // Shopify ne répond pas ou renvoie un texte vide (comme /cgv).
 export const revalidate = 900
 
-// Tarifs et délais : source unique src/lib/shipping.ts (alignée sur les rates Shopify).
+// Tarifs et délais : source unique src/lib/shipping.ts (alignée sur les tarifs Shopify).
 const shippingMethods = [
   {
     Icon: Store,
@@ -46,32 +48,31 @@ const shippingMethods = [
   },
   {
     Icon: Package,
-    name: MONDIAL_RELAY.label,
-    delay: MONDIAL_RELAY.delayLabel,
-    price: `Offerte dès ${FRANCO} · sinon ${MR_PRICE}`,
-    details:
-      'Choisis ton point relais dans le panier\u00a0; sinon, on choisit le plus proche de ton adresse.',
+    name: POINT_RELAIS.label,
+    delay: POINT_RELAIS.delayLabel,
+    price: `${PRIX_RELAIS}, offert ${RELAIS_OFFERT}`,
+    details: `Tu choisis ton relais au moment de payer, sur une carte, avec les horaires\u00a0: ${RESEAUX_RELAIS}. Sur la page de paiement, prends «\u00a0Point de retrait\u00a0». Les boutons de paiement rapide tout en haut ne le proposent pas\u00a0; tu peux quand même payer avec Apple Pay ou PayPal, à la dernière étape.`,
   },
   {
     Icon: Truck,
     name: COLISSIMO.label,
     delay: COLISSIMO.delayLabel,
-    price: `Offerte dès ${FRANCO} · sinon ${COLIS_PRICE}`,
+    price: `${PRIX_DOMICILE}, offert ${DOMICILE_OFFERT}`,
     details: 'Livraison à domicile avec suivi. Un numéro de suivi est envoyé par email.',
   },
   {
     Icon: MapPinHouse,
     name: LIVRAISON_LOCALE.label,
     delay: LIVRAISON_LOCALE.delayLabel,
-    // Jamais offerte : pas de mention du franco sur la pastille.
+    // Jamais offerte.
     price: LOCAL_PRICE,
-    details: `Autour de la boutique (environ 10\u00a0km\u00a0: Maurepas, La Verrière, Élancourt, Le Mesnil-Saint-Denis, Les Essarts-le-Roi, Trappes...). On te livre nous-mêmes, en main propre, du lundi au samedi entre 19\u00a0h et 21\u00a0h. On t'appelle avant de passer. Ce mode reste payant au-delà de ${FRANCO}.`,
+    details: `Autour de la boutique (environ 10\u00a0km\u00a0: Maurepas, La Verrière, Élancourt, Le Mesnil-Saint-Denis, Les Essarts-le-Roi, Trappes...). On te livre nous-mêmes, en main propre, du lundi au samedi entre 19\u00a0h et 21\u00a0h. On t'appelle avant de passer. Ce mode reste payant, quel que soit le montant.`,
   },
 ]
 
 const HERO_HIGHLIGHTS = [
   { Icon: Truck, label: 'Colissimo', sub: `${COLISSIMO.transitDays![0]}-${COLISSIMO.transitDays![1]} jours` },
-  { Icon: Package, label: 'Mondial Relay', sub: `${MONDIAL_RELAY.transitDays![0]}-${MONDIAL_RELAY.transitDays![1]} jours` },
+  { Icon: Package, label: POINT_RELAIS.label, sub: `${POINT_RELAIS.transitDays![0]}-${POINT_RELAIS.transitDays![1]} jours` },
   { Icon: Store, label: 'Click & Collect', sub: PICKUP_PROMISE.court },
 ]
 
@@ -160,6 +161,9 @@ export default async function LivraisonPage() {
               </div>
             ))}
           </div>
+          <p className="mt-5 text-[14px] leading-relaxed text-ink-mute">
+            Livraison offerte{'\u00a0'}: on compte le prix de tes produits après remise, hors carte cadeau.
+          </p>
         </section>
 
         {/* Retours : « Politique de remboursement » lue dans Shopify (source unique) */}

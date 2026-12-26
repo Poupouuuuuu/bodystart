@@ -4,6 +4,7 @@ import { ArrowRight, Store, Clock, MapPin, Phone, ShoppingBag, MessageCircle, Tr
 import { buildPageMetadata } from '@/lib/seo'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { GOOGLE_DIRECTIONS_URL } from '@/lib/store-info'
+import { TARIFS_LIVRAISON } from '@/lib/shipping'
 
 // Landing SEO locale (intention transactionnelle « compléments alimentaires
 // Coignières / 78 ») — complémentaire de /stores (fiche pratique boutique).
@@ -104,7 +105,7 @@ export default function CoignieresLandingPage() {
           {[
             { Icon: MessageCircle, title: 'Conseil gratuit', desc: 'Objectif, budget, niveau : on te guide au comptoir, sans engagement.' },
             { Icon: ShoppingBag, title: 'Click & Collect', desc: 'Commande en ligne, retire en boutique : immédiat pour les produits en stock.' },
-            { Icon: Truck, title: 'Livraison France', desc: 'Pas dans le 78 ? Mondial Relay 4,90 €, Colissimo 6,90 €, offert dès 85 €.' },
+            { Icon: Truck, title: 'Livraison France', desc: `Pas dans le 78 ? ${TARIFS_LIVRAISON}` },
           ].map(({ Icon, title, desc }) => (
             <div key={title} className="bg-white rounded-2xl border border-spruce/10 p-6">
               <Icon className="w-5 h-5 text-fresh mb-3" />

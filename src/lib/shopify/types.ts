@@ -203,7 +203,7 @@ export interface CartDiscountCode {
 export interface ShopifyCart {
   id: string
   checkoutUrl: string
-  buyerIdentity?: { email: string | null } | null
+  buyerIdentity?: { email: string | null; preferences?: { delivery?: { deliveryMethod?: string[] | null } | null } | null } | null
   totalQuantity: number
   lines: {
     nodes: CartItem[]

@@ -176,7 +176,8 @@ export default function ConfidentialitePage() {
             <p className="text-ink leading-relaxed text-base">
               Pour fournir nos services, nous faisons appel à des sous-traitants : Shopify
               (hébergement de la boutique et traitement des commandes), nos prestataires de
-              paiement (Shopify Payments) et de livraison (Colissimo, Mondial Relay). Certaines
+              paiement (Shopify Payments) et de livraison (Colissimo, Mondial Relay,
+              Chronopost). Certaines
               de ces données peuvent être transférées en dehors de l&apos;Union européenne ;
               dans ce cas, ces transferts sont encadrés par des garanties appropriées (clauses
               contractuelles types de la Commission européenne ou mécanismes équivalents).

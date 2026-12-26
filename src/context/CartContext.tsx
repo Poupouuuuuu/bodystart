@@ -1,13 +1,13 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback, useMemo, useRef, type ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
 import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, type ResultatAjoutPanier } from '@/lib/shopify'
 import { useCustomer } from '@/context/CustomerContext'
 import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
-import { lierPanier } from '@/lib/connexion-code/navigateur'
+import { changerModePanier, lierPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { LIVRAISON_ATTRIBUTE_KEYS, RELAY_ATTRIBUTE_KEYS, buildRelayAttributes, readRelayPickup, type ParcelShop, type RelayPickup } from '@/lib/mondialRelay'
+import { modeAPoser, sansAncienRelais } from '@/lib/retrait'
 import { gaAddToCart } from '@/lib/analytics'
 import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
@@ -43,9 +43,6 @@ function oublierIdPanier(id: string) {
     /* navigation privée */
   }
 }
-
-/** Attributs du panier sans le point relais : le Click & Collect et les autres restent. */
-const sansRelais = (attributs: Attribut[]) => attributs.filter((a) => !RELAY_ATTRIBUTE_KEYS.includes(a.key))
 
 type LignesAjout = { merchandiseId: string; quantity: number }[]
 
@@ -119,11 +116,10 @@ interface CartContextType {
   addItem: (merchandiseId: string, quantity?: number) => Promise<boolean>
   /** Ajout groupé (guide /conseil) : toutes les lignes en UNE mutation, puis
    *  les attributs fournis FUSIONNÉS avec ceux du panier (cartAttributesUpdate
-   *  remplace tout). `clearRelay` retire un point relais éventuel, comme le
-   *  passage en retrait du tiroir. Renvoie true si les lignes sont au panier. */
+   *  remplace tout). Renvoie true si les lignes sont au panier. */
   addItems: (
     lines: { merchandiseId: string; quantity: number }[],
-    options?: { attributes?: { key: string; value: string }[]; clearRelay?: boolean }
+    options?: { attributes?: { key: string; value: string }[] }
   ) => Promise<boolean>
   updateItem: (lineId: string, quantity: number) => Promise<void>
   /** Attend la fin des mutations quantité en cours (à appeler avant de
@@ -131,8 +127,10 @@ interface CartContextType {
   flushCartUpdates: () => Promise<void>
   removeItem: (lineId: string) => Promise<void>
   /** Pose des attributs en les FUSIONNANT avec ceux du panier (source du guide
-   *  /conseil, parrainage…) ; `remove` retire des clés en plus (point relais). */
-  setCartAttributes: (attributes: { key: string; value: string }[], options?: { remove?: string[] }) => Promise<void>
+   *  /conseil, parrainage…). */
+  setCartAttributes: (attributes: { key: string; value: string }[]) => Promise<void>
+  /** Avant de partir au paiement : l'ouvre sur « Retrait » ou « Livraison ». Rend l'adresse du paiement. */
+  poserMode: (retrait: boolean) => Promise<string | null>
   /** Ajoute un code au panier ; renvoie le panier à jour (lire `applicable`).
    *  Lève une erreur sans l'afficher : l'appelant choisit le message. */
   applyDiscountCode: (code: string) => Promise<ShopifyCart | null>
@@ -142,10 +140,6 @@ interface CartContextType {
   poserCodes: (calcul: (actuels: string[]) => string[] | null) => Promise<ShopifyCart | null>
   /** Lignes cadeaux (paliers) : `planifier` est rappelé sur le panier à jour, dans la file des mutations. */
   syncCadeaux: (planifier: (cart: ShopifyCart) => MutationCadeau[]) => Promise<void>
-  // Mondial Relay (point relais)
-  relayPickup: RelayPickup | null
-  selectRelayPickup: (shop: ParcelShop) => Promise<void>
-  clearRelayPickup: () => Promise<void>
 }
 
 const CartContext = createContext<CartContextType | null>(null)
@@ -348,7 +342,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // cartAttributesUpdate remplace TOUS les attributs : une écriture à la fois,
   // calculée sur le dernier panier connu. Sans file, l'origine de la visite et
-  // le choix Livraison / Retrait pourraient s'effacer l'un l'autre.
+  // le retrait en boutique pourraient s'effacer l'un l'autre.
   const attributsQueueRef = useRef<Promise<unknown>>(Promise.resolve())
   const ecrireAttributs = useCallback((calcul: (actuels: Attribut[]) => Attribut[] | null): Promise<ShopifyCart | null> => {
     const run = async () => {
@@ -416,7 +410,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const addItems = useCallback(async (
     lines: { merchandiseId: string; quantity: number }[],
-    options?: { attributes?: { key: string; value: string }[]; clearRelay?: boolean }
+    options?: { attributes?: { key: string; value: string }[] }
   ) => {
     if (lines.length === 0) return false
     setIsLoading(true)
@@ -432,14 +426,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
       const attributes = options?.attributes ?? []
       if (attributes.length > 0) {
-        const retirees = new Set([...attributes.map((a) => a.key), ...(options?.clearRelay ? LIVRAISON_ATTRIBUTE_KEYS : [])])
+        const retirees = new Set(attributes.map((a) => a.key))
         try {
           updatedCart = (await ecrireAttributs((actuels) => [...actuels.filter((a) => !retirees.has(a.key)), ...attributes])) ?? updatedCart
           setCart(updatedCart)
         } catch {
-          // Les produits sont bien au panier : on le dit, et le client règle
-          // le mode de livraison dans le tiroir (qui reflète le vrai panier).
-          toast.error('Ta sélection est au panier, mais le mode de livraison n\'a pas été enregistré : vérifie-le dans le panier.')
+          // Les produits sont bien au panier : on le dit, et le client coche le
+          // retrait dans le tiroir (qui reflète le vrai panier).
+          toast.error('Ta sélection est au panier, mais le retrait en boutique n\'a pas été enregistré : vérifie-le dans le panier.')
         }
       }
 
@@ -560,21 +554,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     }
   }, [cart])
 
-  const setCartAttributes = useCallback(async (
-    attributes: { key: string; value: string }[],
-    options?: { remove?: string[] }
-  ) => {
+  const setCartAttributes = useCallback(async (attributes: { key: string; value: string }[]) => {
     if (!cartRef.current) return
     setIsLoading(true)
     try {
       // On garde les attributs du panier (source=guide-conseil, objectif,
-      // budget…) sauf ceux qu'on remplace ou qu'on retire. Avant : la bascule
-      // Livraison/Retrait les effaçait tous.
-      const replaced = new Set([...attributes.map((a) => a.key), ...(options?.remove ?? [])])
+      // budget…) sauf ceux qu'on remplace.
+      const replaced = new Set(attributes.map((a) => a.key))
       setCart(await ecrireAttributs((actuels) => [...actuels.filter((a) => !replaced.has(a.key)), ...attributes]))
     } catch (err) {
       toast.error('Erreur lors de la mise à jour')
-      // Re-throw : le toggle Livraison/Retrait doit pouvoir REVENIR en
+      // Re-throw : la case du retrait doit pouvoir REVENIR en
       // arrière visuellement (sinon l'UI affiche « Retrait » alors que le
       // checkout partira en livraison avec des frais de port).
       throw err
@@ -635,41 +625,55 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return chained
   }, [])
 
-  // ─── Mondial Relay : point relais ──────────────────────────
-  // Relais courant dérivé des attributs du cart (ré-hydraté après reload
-  // sans état React). L'adresse de livraison du cart n'est jamais touchée.
-  const relayPickup = useMemo(() => readRelayPickup(cart?.attributes), [cart])
-
-  const selectRelayPickup = useCallback(async (shop: ParcelShop) => {
-    if (!cart) return
-    setIsLoading(true)
-    try {
-      setCart(await ecrireAttributs((actuels) => [...sansRelais(actuels), ...buildRelayAttributes(shop)]))
-    } catch {
-      toast.error('Impossible d\'enregistrer le point relais. Réessaie dans un instant.')
-    } finally {
-      setIsLoading(false)
+  // ─── Retrait ouvert d'avance au paiement ───────────────────
+  // Par défaut, Shopify ouvre « Expédier ». Une préférence du panier l'ouvre sur
+  // « Retrait » quand la case est cochée. Rien à poser dans les autres cas.
+  const poserMode = useCallback((retrait: boolean): Promise<string | null> => {
+    const run = async () => {
+      const courant = cartRef.current
+      if (!courant) return null
+      const mode = modeAPoser(courant.buyerIdentity?.preferences?.delivery?.deliveryMethod, retrait)
+      if (!mode) return courant.checkoutUrl
+      const preferences = { delivery: { deliveryMethod: [mode] } }
+      const email = customer?.email ?? courant.buyerIdentity?.email
+      const jeton = CONNEXION_PAR_CODE ? null : getStoredToken()
+      // Client connecté : son compte et son e-mail sont redonnés, sinon Shopify les efface du panier.
+      const maj =
+        CONNEXION_PAR_CODE && customer
+          ? await changerModePanier(courant.id, mode)
+          : await updateCartBuyerIdentity(courant.id, { ...(jeton ? { customerAccessToken: jeton } : {}), ...(email ? { email } : {}), preferences })
+      if (!maj) return courant.checkoutUrl
+      // Seul le mode est repris : un autre changement du panier a pu passer entre-temps.
+      const avec = (c: ShopifyCart | null) => (c?.id === maj.id ? { ...c, buyerIdentity: maj.buyerIdentity, checkoutUrl: maj.checkoutUrl } : c)
+      cartRef.current = avec(cartRef.current)
+      setCart(avec)
+      return maj.checkoutUrl
     }
-  }, [cart, ecrireAttributs])
+    // Dans la file des quantités : jamais deux mises à jour du panier en même temps.
+    const chained = updateQueueRef.current.then(run, run)
+    updateQueueRef.current = chained.then(() => undefined, () => undefined)
+    return chained
+  }, [customer])
 
-  const clearRelayPickup = useCallback(async () => {
-    if (!cart) return
-    setIsLoading(true)
-    try {
-      setCart(await ecrireAttributs(sansRelais))
-    } catch {
-      /* silencieux : le retrait du relais ne doit jamais bloquer le panier */
-    } finally {
-      setIsLoading(false)
-    }
-  }, [cart, ecrireAttributs])
+  // Panier enregistré avant le 25/12/2026 : son point relais n'a plus de sens, il se
+  // choisit au paiement. Silencieux ; un échec sera repris au prochain chargement.
+  useEffect(() => {
+    if (!cart || !sansAncienRelais(cart.attributes ?? [])) return
+    ecrireAttributs(sansAncienRelais)
+      .then((maj) => {
+        if (maj) setCart((c) => (c?.id === maj.id ? { ...c, attributes: maj.attributes } : c))
+      })
+      .catch((err) => console.warn('[cart] ancien point relais non retiré :', err))
+    // Une fois par panier chargé.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart?.id])
 
   return (
     <CartContext.Provider value={{
       cart, isLoading, isInitializing, isOpen, totalQuantity,
       openCart, closeCart, addItem, addItems, updateItem, flushCartUpdates, removeItem, setCartAttributes,
       applyDiscountCode, removeDiscountCode, poserCodes, syncCadeaux,
-      relayPickup, selectRelayPickup, clearRelayPickup,
+      poserMode,
     }}>
       {children}
     </CartContext.Provider>

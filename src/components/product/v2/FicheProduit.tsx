@@ -16,7 +16,7 @@ import ChiffresFiche from '@/components/product/v2/ChiffresFiche'
 import VoletsFiche from '@/components/product/v2/VoletsFiche'
 import PrecautionsEmploiV2 from '@/components/product/v2/PrecautionsEmploiV2'
 import { buildPageMetadata, plainTextFromHtml, truncateAtWord } from '@/lib/seo'
-import { COLISSIMO, MONDIAL_RELAY, HANDLING_DAYS } from '@/lib/shipping'
+import { COLISSIMO, POINT_RELAIS, HANDLING_DAYS } from '@/lib/shipping'
 import { ratingFromMetafields, buildAggregateRating } from '@/lib/reviews'
 import { getGoogleRating } from '@/lib/shopify/google-rating'
 import { getProductRedirect } from '@/lib/shopify/product-redirects'
@@ -207,9 +207,9 @@ export default async function FicheProduit({ handle, variante }: { handle: strin
 
   // Détails de livraison (source unique : src/lib/shipping.ts) — résout
   // l'avertissement Search Console « shippingDetails manquant (dans offers) ».
-  // 2 modes France. Le seuil « livraison offerte dès 85 € » n'est pas
-  // modélisable en schema.org (palier conditionnel) → Google Merchant Center.
-  const shippingDetails = [MONDIAL_RELAY, COLISSIMO].map((method) => ({
+  // 2 modes France. Les seuils (relais offert, domicile offert) ne sont pas
+  // modélisables ici (palier conditionnel) → Google Merchant Center.
+  const shippingDetails = [POINT_RELAIS, COLISSIMO].map((method) => ({
     '@type': 'OfferShippingDetails',
     shippingRate: { '@type': 'MonetaryAmount', value: method.priceCents / 100, currency: 'EUR' },
     shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'FR' },

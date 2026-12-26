@@ -1,7 +1,7 @@
 'use client'
 
 import { arriveeEstimee, texteArrivee } from '@/lib/arrivee'
-import { COLISSIMO, MONDIAL_RELAY } from '@/lib/shipping'
+import { COLISSIMO, POINT_RELAIS } from '@/lib/shipping'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { useMaintenant } from './useMaintenant'
 
@@ -15,7 +15,7 @@ export function useArrivee(bref = false): { relais: string; domicile: string } |
     const a = delai && arriveeEstimee(boutique.hours, delai, maintenant)
     return a && texteArrivee(a, bref)
   }
-  const relais = lire(MONDIAL_RELAY.transitDays)
+  const relais = lire(POINT_RELAIS.transitDays)
   const domicile = lire(COLISSIMO.transitDays)
   return relais && domicile ? { relais, domicile } : null
 }

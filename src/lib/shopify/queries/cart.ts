@@ -4,6 +4,12 @@ const CART_FRAGMENT = `
     checkoutUrl
     buyerIdentity {
       email
+      # Retrait ouvert d'avance au paiement (lib/retrait).
+      preferences {
+        delivery {
+          deliveryMethod
+        }
+      }
     }
     totalQuantity
     lines(first: 50) {

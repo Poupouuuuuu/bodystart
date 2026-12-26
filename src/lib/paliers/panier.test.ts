@@ -33,7 +33,7 @@ function panier(lignes: L[], extra: Partial<ShopifyCart> = {}): ShopifyCart {
     ...extra,
   }
 }
-const opts = { now: new Date('2026-10-20T10:00:00Z'), refuses: new Set<number>(), choix: {}, retraitBoutique: false }
+const opts = { now: new Date('2026-10-20T10:00:00Z'), refuses: new Set<number>(), choix: {} }
 
 describe('calculerCadeaux', () => {
   it('61 € de compléments : Crunch Bar ajoutée', () => {
@@ -45,7 +45,6 @@ describe('calculerCadeaux', () => {
     const r = calculerCadeaux(panier([{ id: 'a', prix: 95, product: '999' }]), donnees, opts)
     expect(r.actions).toEqual([])
     expect(r.horsBase).toBe(true)
-    expect(r.etats.find((e) => e.palier.type === 'livraison')!.atteint).toBe(true)
   })
   it('code appliqué (cumulable depuis le 13/10/2026) : le cadeau est ajouté comme sans code', () => {
     const cart = panier([{ id: 'a', prix: 70 }], { discountCodes: [{ code: 'BIENVENUE5', applicable: true }] })
@@ -234,15 +233,8 @@ describe('calculerCadeaux', () => {
       expect(une.actions).toEqual([{ type: 'ajouter', variantId: SHAKER, montant: 100 }])
     })
   })
-  it('carte cadeau : ne compte ni pour la livraison offerte, ni pour un cadeau', () => {
+  it('carte cadeau : ne compte pas pour un cadeau', () => {
     const r = calculerCadeaux(panier([{ id: 'a', prix: 20 }, { id: 'c', prix: 100, product: '11385779749206', carte: true }]), donnees, opts)
-    expect(r.etats.find((e) => e.palier.type === 'livraison')!.atteint).toBe(false)
     expect(r.actions).toEqual([])
-  })
-  it('base livraison après remises de commande', () => {
-    const cart = panier([{ id: 'a', prix: 88 }], { discountAllocations: [{ discountedAmount: money(4.4), code: 'LY-X' }] })
-    const liv = calculerCadeaux(cart, donnees, opts).etats.find((e) => e.palier.type === 'livraison')!
-    expect(liv.base).toBe(83.6)
-    expect(liv.atteint).toBe(false)
   })
 })
