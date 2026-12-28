@@ -110,7 +110,7 @@ describe('panier allégé : la livraison se choisit au paiement', () => {
         ...cart,
       },
       isOpen: true, isLoading: false, isInitializing: false, closeCart: vi.fn(), updateItem: vi.fn(), removeItem: vi.fn(),
-      addItem: vi.fn(async () => true), flushCartUpdates: vi.fn(async () => {}), setCartAttributes: vi.fn(async () => {}), poserMode: vi.fn(async () => 'https://paiement.test/retrait'),
+      addItem: vi.fn(async () => true), flushCartUpdates: vi.fn(async () => {}), setCartAttributes: vi.fn(async () => {}), poserMode: vi.fn(async () => {}), lienPaiement: vi.fn(async () => 'https://paiement.test/retrait'),
       ...plus,
     }
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => reponse })))
@@ -124,7 +124,7 @@ describe('panier allégé : la livraison se choisit au paiement', () => {
     expect(texte()).toContain('Plus que 25,10 € pour le point relais offert.')
     expect(texte()).toContain('Livraisondès 5,90 €, ou retrait gratuit')
     expect(texte()).toContain('Total44,90 €')
-    expect(texte()).toContain('Point relais, domicile ou retrait : tu choisis à l’étape suivante.')
+    expect(texte()).toContain('Point relais à 5,90 € : à l’étape suivante, onglet « Point de retrait ».')
     expect(screen.queryAllByRole('radio')).toHaveLength(0)
     expect(retrait().checked).toBe(false)
     expect(texte()).not.toContain('Ajoute une barre')
@@ -156,7 +156,23 @@ describe('panier allégé : la livraison se choisit au paiement', () => {
     vi.stubGlobal('location', { set href(u: string) { partir(u) } })
     fireEvent.click(screen.getByRole('link', { name: 'Commander' }))
     await waitFor(() => expect(partir).toHaveBeenCalledWith('https://paiement.test/retrait'))
-    expect(panier.valeur.poserMode).toHaveBeenCalledWith(true)
+    expect(panier.valeur.lienPaiement).toHaveBeenCalledWith(true)
+  })
+  it('client connecté : le paiement se prépare toujours, et l’adresse posée ne change pas le total', async () => {
+    const argent = (n: string) => ({ amount: n, currencyCode: 'EUR' })
+    await montrer(81.8, { compteAuPaiement: true }, {
+      cost: { subtotalAmount: argent('81.8'), totalAmount: argent('86.61') },
+      discountAllocations: [{ code: 'X', discountedAmount: argent('4.09') }],
+    })
+    expect(texte()).toContain('Total77,71 €')
+    expect(texte()).toContain('Point relais offert : à l’étape suivante, onglet « Point de retrait ».')
+    const commander = screen.getByRole('link', { name: 'Commander' }) as HTMLAnchorElement
+    expect(commander.href).toBe('https://paiement.test/?sso=silent')
+    const partir = vi.fn()
+    vi.stubGlobal('location', { set href(u: string) { partir(u) } })
+    fireEvent.click(commander)
+    await waitFor(() => expect(partir).toHaveBeenCalledWith('https://paiement.test/retrait'))
+    expect(panier.valeur.lienPaiement).toHaveBeenCalledWith(false)
   })
   it('cocher enregistre le retrait ; décocher l’enlève', async () => {
     await montrer(44.9)

@@ -233,6 +233,35 @@ export const UPDATE_CART_BUYER_IDENTITY = `
   }
 `
 
+// Adresse d'abord, compte et mode ensuite : poser une adresse remet le mode sur « Expédier ».
+export const PREREMPLIR_PANIER = `
+  ${CART_FRAGMENT}
+  mutation PreremplirPanier($cartId: ID!, $adresses: [CartSelectableAddressInput!]!, $buyerIdentity: CartBuyerIdentityInput!) {
+    cartDeliveryAddressesReplace(cartId: $cartId, addresses: $adresses) {
+      userErrors {
+        code
+      }
+    }
+    cartBuyerIdentityUpdate(cartId: $cartId, buyerIdentity: $buyerIdentity) {
+      cart {
+        ...CartFragment
+      }
+      userErrors {
+        code
+        message
+      }
+    }
+  }
+`
+
+export const LIRE_LIEN_PAIEMENT = `
+  query LienPaiement($cartId: ID!) {
+    cart(id: $cartId) {
+      checkoutUrl
+    }
+  }
+`
+
 export const GET_CART = `
   ${CART_FRAGMENT}
   query GetCart($cartId: ID!) {

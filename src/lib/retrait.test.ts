@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
-import { attributsRetrait, estEnRetrait, modeAPoser, sansAncienRelais } from './retrait'
+import { attributsRetrait, estEnRetrait, modeAPoser, modeVoulu, sansAncienRelais } from './retrait'
 
 describe('retrait coché dans le panier', () => {
   it('se relit, et se décoche', () => {
@@ -10,10 +10,19 @@ describe('retrait coché dans le panier', () => {
     expect(attributsRetrait(false, 'gid://1')[1].value).toBe('')
     expect(estEnRetrait(null)).toBe(false)
   })
-  it('le paiement s’ouvre sur le bon mode, sans rien poser quand c’est déjà bon', () => {
-    expect([modeAPoser(null, false), modeAPoser([], false), modeAPoser(['SHIPPING'], false), modeAPoser(['PICK_UP'], true)]).toEqual([null, null, null, null])
-    expect(modeAPoser(null, true)).toBe('PICK_UP')
-    expect(modeAPoser(['PICK_UP'], false)).toBe('SHIPPING')
+  it('onglet voulu : retrait coché, sinon relais si l’adresse est connue, jamais pour une carte cadeau seule', () => {
+    const p = { retrait: false, carteSeule: false, relais: false }
+    expect(modeVoulu(p)).toBe('SHIPPING')
+    expect(modeVoulu({ ...p, relais: true })).toBe('PICKUP_POINT')
+    expect(modeVoulu({ ...p, relais: true, retrait: true })).toBe('PICK_UP')
+    expect(modeVoulu({ retrait: true, carteSeule: true, relais: true })).toBe('SHIPPING')
+  })
+  it('rien à poser quand l’onglet est déjà bon', () => {
+    expect([modeAPoser(null, 'SHIPPING'), modeAPoser([], 'SHIPPING'), modeAPoser(['SHIPPING'], 'SHIPPING'), modeAPoser(['PICK_UP'], 'PICK_UP'), modeAPoser(['PICKUP_POINT'], 'PICKUP_POINT')]).toEqual([null, null, null, null, null])
+    expect(modeAPoser(null, 'PICK_UP')).toBe('PICK_UP')
+    expect(modeAPoser(['PICK_UP'], 'SHIPPING')).toBe('SHIPPING')
+    expect(modeAPoser(['PICKUP_POINT'], 'SHIPPING')).toBe('SHIPPING')
+    expect(modeAPoser(['SHIPPING'], 'PICKUP_POINT')).toBe('PICKUP_POINT')
   })
   it('ancien point relais retiré d’un panier enregistré, le reste gardé', () => {
     const source = { key: 'source', value: 'guide-conseil' }

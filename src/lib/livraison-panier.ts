@@ -32,6 +32,10 @@ export function coutLivraison(base: number): string {
   return `dès ${PRIX_RELAIS}, ou retrait gratuit`
 }
 
+/** Sous « Commander » : le nom de l'onglet est celui de l'écran de paiement Shopify. */
+export const aideRelais = (base: number): string =>
+  `Point relais ${base >= SEUIL_RELAIS ? 'offert' : `à ${PRIX_RELAIS}`}\u00a0: à l’étape suivante, onglet\u00a0«\u00a0Point\u00a0de\u00a0retrait\u00a0».`
+
 /** Barre protéinée proposée quand elle coûte moins que le point relais (/api/cross-sell). */
 export interface Barre {
   variantId: string

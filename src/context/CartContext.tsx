@@ -1,19 +1,19 @@
 'use client'
 
 import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react'
-import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, type ResultatAjoutPanier } from '@/lib/shopify'
+import { createCart, addToCart, updateCartLine, removeFromCart, getCart, updateCartAttributes, updateCartDiscountCodes, updateCartBuyerIdentity, lireLienPaiement, type ResultatAjoutPanier } from '@/lib/shopify'
 import { useCustomer } from '@/context/CustomerContext'
 import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
-import { changerModePanier, lierPanier } from '@/lib/connexion-code/navigateur'
+import { avecCompte, lierPanier, preparerPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { modeAPoser, sansAncienRelais } from '@/lib/retrait'
+import { estEnRetrait, modeAPoser, modeVoulu, sansAncienRelais } from '@/lib/retrait'
 import { gaAddToCart } from '@/lib/analytics'
 import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
 import { CADEAU_ATTR, type ActionCadeau } from '@/lib/paliers'
 import { bilanAjout, issueErreurLevee, MESSAGES_PANIER, type BilanAjout } from '@/lib/panier-ajout'
-import { MESSAGES_CARTE_CADEAU, planUneCarte } from '@/lib/carte-cadeau'
+import { MESSAGES_CARTE_CADEAU, panierCarteSeule, planUneCarte } from '@/lib/carte-cadeau'
 import { attributsOrigine, avecOrigine, noterArrivee, type Attribut } from '@/lib/origine-visite'
 import { CONSENT_EVENT } from '@/lib/consent'
 
@@ -129,8 +129,12 @@ interface CartContextType {
   /** Pose des attributs en les FUSIONNANT avec ceux du panier (source du guide
    *  /conseil, parrainage…). */
   setCartAttributes: (attributes: { key: string; value: string }[]) => Promise<void>
-  /** Avant de partir au paiement : l'ouvre sur « Retrait » ou « Livraison ». Rend l'adresse du paiement. */
-  poserMode: (retrait: boolean) => Promise<string | null>
+  /** Pose l'onglet que le paiement ouvrira : retrait, points relais (client connecté avec une adresse) ou « Expédier ». */
+  poserMode: (retrait: boolean) => Promise<void>
+  /** Avant de partir au paiement : onglet posé, lien relu, compte ouvert. */
+  lienPaiement: (retrait: boolean) => Promise<string | null>
+  /** Client connecté par code : son paiement s'ouvre avec son compte. */
+  compteAuPaiement: boolean
   /** Ajoute un code au panier ; renvoie le panier à jour (lire `applicable`).
    *  Lève une erreur sans l'afficher : l'appelant choisit le message. */
   applyDiscountCode: (code: string) => Promise<ShopifyCart | null>
@@ -158,6 +162,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
     cartRef.current = cart
   }, [cart])
 
+  /** Compte, onglet et lien de paiement seulement : un autre changement du panier a pu passer entre-temps. */
+  const reprendrePaiement = useCallback((maj: ShopifyCart) => {
+    const avec = (c: ShopifyCart | null) => (c?.id === maj.id ? { ...c, buyerIdentity: maj.buyerIdentity, checkoutUrl: maj.checkoutUrl } : c)
+    cartRef.current = avec(cartRef.current)
+    setCart(avec)
+  }, [])
+
   // Panier rattaché au client connecté (2026-09-05). Sans ça, le panier
   // Storefront est anonyme : le client retape son email au checkout et
   // Shopify ne peut pas lui envoyer de relance « panier abandonné » (seule
@@ -172,11 +183,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const key = `${cart.id}|${lien}`
     if (linkedRef.current === key) return
     linkedRef.current = key
-    lierPanier(cart.id, lien)
+    const retrait = estEnRetrait(cart.attributes)
+    lierPanier(cart.id, lien, modeVoulu({ retrait, carteSeule: panierCarteSeule(cart), relais: !!customer?.defaultAddress }))
       .then((c) => {
-        if (c && cartRef.current?.id === c.id) setCart(c)
+        if (c) reprendrePaiement(c)
       })
       .catch((err) => console.warn('[cart] non rattaché :', err))
+    // Une fois par panier et par compte : la case et les lignes sont relues au départ.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart?.id, lien])
   useEffect(() => {
     const email = customer?.email
@@ -625,35 +639,42 @@ export function CartProvider({ children }: { children: ReactNode }) {
     return chained
   }, [])
 
-  // ─── Retrait ouvert d'avance au paiement ───────────────────
+  // ─── Onglet ouvert d'avance au paiement ───────────────────
   // Par défaut, Shopify ouvre « Expédier ». Une préférence du panier l'ouvre sur
-  // « Retrait » quand la case est cochée. Rien à poser dans les autres cas.
-  const poserMode = useCallback((retrait: boolean): Promise<string | null> => {
+  // « Retrait » quand la case est cochée, ou sur les points relais autour de l'adresse
+  // du client connecté. Rend le lien de paiement s'il vient de changer, sinon null.
+  const compteAuPaiement = CONNEXION_PAR_CODE && !!customer
+  const poserOnglet = useCallback((retrait: boolean): Promise<string | null> => {
     const run = async () => {
       const courant = cartRef.current
       if (!courant) return null
-      const mode = modeAPoser(courant.buyerIdentity?.preferences?.delivery?.deliveryMethod, retrait)
-      if (!mode) return courant.checkoutUrl
-      const preferences = { delivery: { deliveryMethod: [mode] } }
+      const relais = compteAuPaiement && !!customer?.defaultAddress
+      const mode = modeAPoser(courant.buyerIdentity?.preferences?.delivery?.deliveryMethod, modeVoulu({ retrait, carteSeule: panierCarteSeule(courant), relais }))
+      if (!mode) return null
       const email = customer?.email ?? courant.buyerIdentity?.email
       const jeton = CONNEXION_PAR_CODE ? null : getStoredToken()
       // Client connecté : son compte et son e-mail sont redonnés, sinon Shopify les efface du panier.
-      const maj =
-        CONNEXION_PAR_CODE && customer
-          ? await changerModePanier(courant.id, mode)
-          : await updateCartBuyerIdentity(courant.id, { ...(jeton ? { customerAccessToken: jeton } : {}), ...(email ? { email } : {}), preferences })
-      if (!maj) return courant.checkoutUrl
-      // Seul le mode est repris : un autre changement du panier a pu passer entre-temps.
-      const avec = (c: ShopifyCart | null) => (c?.id === maj.id ? { ...c, buyerIdentity: maj.buyerIdentity, checkoutUrl: maj.checkoutUrl } : c)
-      cartRef.current = avec(cartRef.current)
-      setCart(avec)
+      const maj = compteAuPaiement
+        ? await preparerPanier(courant.id, mode)
+        : await updateCartBuyerIdentity(courant.id, { ...(jeton ? { customerAccessToken: jeton } : {}), ...(email ? { email } : {}), preferences: { delivery: { deliveryMethod: [mode] } } })
+      if (!maj) return null
+      reprendrePaiement(maj)
       return maj.checkoutUrl
     }
     // Dans la file des quantités : jamais deux mises à jour du panier en même temps.
     const chained = updateQueueRef.current.then(run, run)
     updateQueueRef.current = chained.then(() => undefined, () => undefined)
     return chained
-  }, [customer])
+  }, [customer, compteAuPaiement, reprendrePaiement])
+  const poserMode = useCallback(async (retrait: boolean) => void (await poserOnglet(retrait)), [poserOnglet])
+  const lienPaiement = useCallback(async (retrait: boolean) => {
+    // Onglet refusé ou service en panne : on part quand même, avec le lien du panier.
+    const neuf = await poserOnglet(retrait).catch(() => null)
+    const courant = cartRef.current
+    if (!courant) return null
+    if (!compteAuPaiement) return neuf ?? courant.checkoutUrl
+    return avecCompte(neuf ?? (await lireLienPaiement(courant.id).catch(() => null)) ?? courant.checkoutUrl)
+  }, [poserOnglet, compteAuPaiement])
 
   // Panier enregistré avant le 25/12/2026 : son point relais n'a plus de sens, il se
   // choisit au paiement. Silencieux ; un échec sera repris au prochain chargement.
@@ -673,7 +694,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       cart, isLoading, isInitializing, isOpen, totalQuantity,
       openCart, closeCart, addItem, addItems, updateItem, flushCartUpdates, removeItem, setCartAttributes,
       applyDiscountCode, removeDiscountCode, poserCodes, syncCadeaux,
-      poserMode,
+      poserMode, lienPaiement, compteAuPaiement,
     }}>
       {children}
     </CartContext.Provider>

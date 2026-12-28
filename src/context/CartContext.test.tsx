@@ -8,7 +8,11 @@ import { createElement } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, waitFor, act } from '@testing-library/react'
 
-const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock, updateCartBuyerIdentity } = vi.hoisted(() => ({
+const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock, updateCartBuyerIdentity, lireLienPaiement, compte, preparerPanier, lierPanier } = vi.hoisted(() => ({
+  lireLienPaiement: vi.fn(),
+  compte: { customer: null as object | null, lien: null as string | null },
+  preparerPanier: vi.fn(),
+  lierPanier: vi.fn(),
   updateCartBuyerIdentity: vi.fn(),
   getCart: vi.fn(),
   updateCartAttributes: vi.fn(),
@@ -28,8 +32,10 @@ vi.mock('@/lib/shopify', () => ({
   updateCartAttributes: (...a: unknown[]) => updateCartAttributes(...a),
   updateCartDiscountCodes: vi.fn(),
   updateCartBuyerIdentity: (...a: unknown[]) => updateCartBuyerIdentity(...a),
+  lireLienPaiement: (...a: unknown[]) => lireLienPaiement(...a),
 }))
-vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => ({ customer: null }) }))
+vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => compte }))
+vi.mock('@/lib/connexion-code/navigateur', async (origine) => ({ ...(await origine<typeof import('@/lib/connexion-code/navigateur')>()), preparerPanier, lierPanier }))
 vi.mock('@/lib/shopify/customer', () => ({ getStoredToken: () => null }))
 vi.mock('@/lib/toast', () => ({ toast: toastMock }))
 vi.mock('@/lib/analytics', () => ({ gaAddToCart: (...a: unknown[]) => gaAddToCart(...a) }))
@@ -114,18 +120,72 @@ describe('livraison choisie au paiement (25/12/2026)', () => {
     await monter([], { checkoutUrl: 'https://paiement/1', buyerIdentity: { email: 'a@exemple.fr' } })
     updateCartBuyerIdentity.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/2', buyerIdentity: { email: 'a@exemple.fr', preferences: { delivery: { deliveryMethod: ['PICK_UP'] } } } })
     let url: string | null = null
-    await act(async () => void (url = await ctx!.poserMode(true)))
+    await act(async () => void (url = await ctx!.lienPaiement(true)))
     expect(url).toBe('https://paiement/2')
     expect(updateCartBuyerIdentity).toHaveBeenCalledWith('gid://shopify/Cart/1', { email: 'a@exemple.fr', preferences: { delivery: { deliveryMethod: ['PICK_UP'] } } })
-    await act(async () => void (await ctx!.poserMode(true)))
+    await act(async () => void (await ctx!.lienPaiement(true)))
     expect(updateCartBuyerIdentity).toHaveBeenCalledTimes(1)
   })
   it('livraison sans retrait posé avant : aucun appel, le paiement s’ouvre tout de suite', async () => {
     await monter([], { checkoutUrl: 'https://paiement/1' })
     let url: string | null = null
-    await act(async () => void (url = await ctx!.poserMode(false)))
+    await act(async () => void (url = await ctx!.lienPaiement(false)))
     expect(url).toBe('https://paiement/1')
     expect(updateCartBuyerIdentity).not.toHaveBeenCalled()
+  })
+})
+
+describe('client connecté : le paiement s’ouvre avec son compte (28/12/2026)', () => {
+  const pose = (mode: string, lien = 'https://paiement/2?key=b') => ({ ...cart([]), checkoutUrl: lien, buyerIdentity: { email: 'a@exemple.fr', preferences: { delivery: { deliveryMethod: [mode] } } } })
+  beforeEach(() => {
+    compte.customer = { email: 'a@exemple.fr', defaultAddress: { id: 'x' } }
+    compte.lien = 'lien'
+    lierPanier.mockReset().mockResolvedValue(null)
+    preparerPanier.mockReset()
+    lireLienPaiement.mockReset()
+    return () => void Object.assign(compte, { customer: null, lien: null })
+  })
+  const partir = async (retrait: boolean) => {
+    let url: string | null = null
+    await act(async () => void (url = await ctx!.lienPaiement(retrait)))
+    return url
+  }
+  it('avec une adresse : relais posés, lien neuf, compte ouvert ; retrait coché : retrait', async () => {
+    await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
+    expect(lierPanier).toHaveBeenCalledWith('gid://shopify/Cart/1', 'lien', 'PICKUP_POINT')
+    preparerPanier.mockResolvedValueOnce(pose('PICKUP_POINT')).mockResolvedValueOnce(pose('PICK_UP', 'https://paiement/3?key=c'))
+    expect(await partir(false)).toBe('https://paiement/2?key=b&sso=silent')
+    expect(await partir(true)).toBe('https://paiement/3?key=c&sso=silent')
+    expect(preparerPanier.mock.calls.map((c) => c[1])).toEqual(['PICKUP_POINT', 'PICK_UP'])
+    expect(updateCartBuyerIdentity).not.toHaveBeenCalled()
+  })
+  it('onglet déjà bon : seul le lien est relu', async () => {
+    await monter([], pose('PICKUP_POINT', 'https://paiement/1?key=a'))
+    lireLienPaiement.mockResolvedValue('https://paiement/9?key=z')
+    expect(await partir(false)).toBe('https://paiement/9?key=z&sso=silent')
+    expect(preparerPanier).not.toHaveBeenCalled()
+  })
+  it('sans adresse : « Expédier »', async () => {
+    compte.customer = { email: 'a@exemple.fr', defaultAddress: null }
+    await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
+    expect(lierPanier).toHaveBeenCalledWith('gid://shopify/Cart/1', 'lien', 'SHIPPING')
+    lireLienPaiement.mockResolvedValue('https://paiement/9?key=z')
+    expect(await partir(false)).toBe('https://paiement/9?key=z&sso=silent')
+    expect(preparerPanier).not.toHaveBeenCalled()
+  })
+  it('tout est en panne : « Commander » part quand même', async () => {
+    await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
+    preparerPanier.mockRejectedValue(new Error('panne'))
+    lireLienPaiement.mockRejectedValue(new Error('panne'))
+    expect(await partir(false)).toBe('https://paiement/1?key=a&sso=silent')
+  })
+  it('rattachement lent : un article ajouté entre-temps reste au panier', async () => {
+    let finir: (c: unknown) => void = () => {}
+    lierPanier.mockReturnValue(new Promise((r) => (finir = r)))
+    await monter([], { checkoutUrl: 'https://paiement/1', totalQuantity: 5 })
+    await act(async () => finir({ ...pose('PICKUP_POINT'), totalQuantity: 1 }))
+    expect(ctx!.cart?.totalQuantity).toBe(5)
+    expect(ctx!.cart?.checkoutUrl).toBe('https://paiement/2?key=b')
   })
 })
 

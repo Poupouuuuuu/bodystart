@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { barreUtile, coutLivraison, paliersLivraison, phraseLivraison, type Barre } from './livraison-panier'
+import { aideRelais, barreUtile, coutLivraison, paliersLivraison, phraseLivraison, type Barre } from './livraison-panier'
 import { LIVRAISON_OFFERTE, TARIFS_LIVRAISON } from './shipping'
 
 const lu = (t: string) => t.replace(/\u00a0/g, ' ')
@@ -25,6 +25,12 @@ describe('barre à deux paliers', () => {
   })
   it('ligne « Livraison » au-dessus du total', () => {
     expect([44.9, 70, 109.99, 110].map((b) => lu(coutLivraison(b)))).toEqual(['dès 5,90 €, ou retrait gratuit', 'offerte en point relais', 'offerte en point relais', 'offerte'])
+  })
+  it('aide sous « Commander » : le nom exact de l’onglet de Shopify', () => {
+    expect([69.99, 70].map((b) => lu(aideRelais(b)))).toEqual([
+      'Point relais à 5,90 € : à l’étape suivante, onglet « Point de retrait ».',
+      'Point relais offert : à l’étape suivante, onglet « Point de retrait ».',
+    ])
   })
   it('paliers cochés une fois atteints', () => {
     expect([44.9, 81.8, 119.8].map((b) => paliersLivraison(b).map((p) => p.atteint))).toEqual([[false, false], [true, false], [true, true]])

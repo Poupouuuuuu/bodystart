@@ -3,8 +3,8 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { cookies } from 'next/headers'
 import { adresseDeconnexion, memeOrigine, origineDe } from '@/lib/connexion-code/oauth'
+import { detacherPanier } from '@/lib/connexion-code/preremplir'
 import { effacerSession, jetonIdentite } from '@/lib/connexion-code/session'
-import { updateCartBuyerIdentity } from '@/lib/shopify'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
   effacerSession(c)
   const cartId = ((await req.json().catch(() => null)) as { cartId?: unknown } | null)?.cartId
   if (typeof cartId === 'string' && cartId.startsWith('gid://shopify/Cart/')) {
-    await updateCartBuyerIdentity(cartId, { customerAccessToken: null, email: null }).catch((err) =>
+    await detacherPanier(cartId).catch((err) =>
       console.warn('[compte/deconnexion] panier non détaché :', err)
     )
   }

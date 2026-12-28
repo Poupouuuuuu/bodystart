@@ -19,11 +19,11 @@ const panne = (err: unknown) => {
 
 export async function GET() {
   try {
-    const compte = await avecJeton(async (jeton) => ({
-      customer: await lireCompte(jeton),
-      // Change avec le jeton : le panier est rattaché à nouveau (voir CartContext).
-      lien: createHash('sha256').update(jeton).digest('hex').slice(0, 12),
-    }))
+    const compte = await avecJeton(async (jeton) => {
+      const customer = await lireCompte(jeton)
+      // Change avec le jeton et l'adresse par défaut : le panier est rattaché à nouveau (voir CartContext).
+      return { customer, lien: createHash('sha256').update(jeton + JSON.stringify(customer.defaultAddress)).digest('hex').slice(0, 12) }
+    })
     return compte ? NextResponse.json(compte, prive) : nonConnecte()
   } catch (err) {
     return panne(err)
