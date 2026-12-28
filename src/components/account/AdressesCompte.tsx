@@ -1,7 +1,8 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Loader2, MapPin, Pencil, Plus, Star, Trash2, X } from 'lucide-react'
+import ChampAdresse from '@/components/ui/ChampAdresse'
 import { useCustomer } from '@/context/CustomerContext'
 import type { AddressInput, Customer } from '@/lib/shopify/customer'
 
@@ -9,7 +10,6 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
   const { addAddress, editAddress, removeAddress, makeDefaultAddress } = useCustomer()
   const [showForm, setShowForm] = useState(false)
   const [editingId, setEditingId] = useState<string | null>(null)
-  type AddressSuggestion = { label: string; name: string; postcode: string; city: string }
   const EMPTY: AddressInput = { firstName: '', lastName: '', address1: '', address2: '', city: '', zip: '', country: 'France', phone: '', company: '' }
   const [form, setForm] = useState<AddressInput>(EMPTY)
   const [submitting, setSubmitting] = useState(false)
@@ -19,26 +19,17 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
   // Destinataire alternatif (cadeau/travail) : masqué par défaut → le destinataire
   // est le client (nom/prénom du profil renseignés silencieusement).
   const [otherRecipient, setOtherRecipient] = useState(false)
-  // Propositions d'adresses : service public (IGN), gratuit, sans clé. Son domaine
-  // doit rester autorisé dans next.config.js (connect-src), sinon rien ne s'affiche.
-  const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
-  const [showSug, setShowSug] = useState(false)
-  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const abortRef = useRef<AbortController | null>(null)
 
   const addresses = customer.addresses?.nodes ?? []
   const inputClass = "w-full px-4 py-3 rounded-bouton border border-contour text-[16px] text-ink bg-white focus:outline-none focus:border-ink focus:ring-1 focus:ring-ink placeholder:text-ink-mute transition-colors"
   const labelClass = "mb-2 block text-[15px] font-semibold"
   const profileFullName = `${customer.firstName ?? ''} ${customer.lastName ?? ''}`.trim()
 
-  const resetAutocomplete = () => { setSuggestions([]); setShowSug(false) }
-
   // Pré-remplit prénom/nom + téléphone depuis le profil (silencieux).
   const openAdd = () => {
     setEditingId(null)
     setForm({ ...EMPTY, firstName: customer.firstName ?? '', lastName: customer.lastName ?? '', phone: customer.phone ?? '' })
     setOtherRecipient(false)
-    resetAutocomplete()
     setError(null); setShowForm(true)
   }
   const openEdit = (addr: typeof addresses[0]) => {
@@ -47,43 +38,9 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
     // Déplie le bloc destinataire si l'adresse porte un nom ≠ du profil.
     const addrName = (addr.name ?? '').trim()
     setOtherRecipient(addrName !== '' && addrName !== profileFullName)
-    resetAutocomplete()
     setError(null); setShowForm(true)
   }
-  const closeForm = () => { setShowForm(false); setEditingId(null); setOtherRecipient(false); resetAutocomplete(); setError(null) }
-
-  // ─── Autocomplétion API Adresse (debounce 300 ms, min 3 caractères) ───
-  const fetchSuggestions = async (q: string) => {
-    abortRef.current?.abort()
-    const ctrl = new AbortController()
-    abortRef.current = ctrl
-    try {
-      const res = await fetch(`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&limit=5`, { signal: ctrl.signal })
-      if (!res.ok) return
-      const data = (await res.json()) as { features?: { properties: AddressSuggestion }[] }
-      const items = (data.features ?? []).map((f) => ({
-        label: f.properties.label,
-        name: f.properties.name,
-        postcode: f.properties.postcode,
-        city: f.properties.city,
-      }))
-      setSuggestions(items)
-      setShowSug(items.length > 0)
-    } catch {
-      // abort / réseau : on ignore, la saisie manuelle reste possible
-    }
-  }
-  const onAddressChange = (v: string) => {
-    setForm((f) => ({ ...f, address1: v }))
-    if (debounceRef.current) clearTimeout(debounceRef.current)
-    const q = v.trim()
-    if (q.length < 3) { resetAutocomplete(); return }
-    debounceRef.current = setTimeout(() => fetchSuggestions(q), 300)
-  }
-  const selectSuggestion = (s: AddressSuggestion) => {
-    setForm((f) => ({ ...f, address1: s.name, zip: s.postcode, city: s.city }))
-    resetAutocomplete()
-  }
+  const closeForm = () => { setShowForm(false); setEditingId(null); setOtherRecipient(false); setError(null) }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -116,38 +73,18 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
             <button onClick={closeForm} aria-label="Fermer le formulaire" className="h-11 w-11 rounded-full bg-sage flex items-center justify-center hover:bg-spruce/10 transition-colors"><X className="w-4 h-4 text-spruce" /></button>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Adresse avec autocomplétion (API Adresse gouv) */}
             <div>
-              <label className={labelClass}>Adresse *</label>
-              <div className="relative">
-                <input
-                  type="text"
-                  value={form.address1}
-                  onChange={(e) => onAddressChange(e.target.value)}
-                  onFocus={() => { if (suggestions.length > 0) setShowSug(true) }}
-                  onBlur={() => setTimeout(() => setShowSug(false), 150)}
-                  required
-                  autoComplete="off"
-                  placeholder="Commence à taper ton adresse…"
-                  className={inputClass}
-                />
-                {showSug && suggestions.length > 0 && (
-                  <ul className="absolute z-20 left-0 right-0 top-full mt-1 bg-white border border-spruce/15 rounded-xl shadow-lg overflow-hidden max-h-64 overflow-y-auto">
-                    {suggestions.map((s, i) => (
-                      <li key={i}>
-                        <button
-                          type="button"
-                          onMouseDown={(e) => { e.preventDefault(); selectSuggestion(s) }}
-                          className="w-full text-left px-4 py-2.5 text-[13px] text-ink hover:bg-sage transition-colors flex items-start gap-2"
-                        >
-                          <MapPin className="w-4 h-4 text-spruce flex-shrink-0 mt-0.5" />
-                          <span>{s.label}</span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
+              <label htmlFor="compte-adresse" className={labelClass}>Adresse *</label>
+              <ChampAdresse
+                id="compte-adresse"
+                value={form.address1}
+                onSaisie={(address1) => setForm((f) => ({ ...f, address1 }))}
+                onChoix={(a) => setForm((f) => ({ ...f, address1: a.rue, zip: a.codePostal, city: a.ville }))}
+                required
+                autoComplete="off"
+                placeholder="Commence à taper ton adresse…"
+                className={inputClass}
+              />
             </div>
 
             <div><label className={labelClass}>Complément <span className="text-ink-mute font-medium">(optionnel)</span></label><input type="text" value={form.address2 ?? ''} onChange={(e) => setForm({ ...form, address2: e.target.value })} className={inputClass} /></div>

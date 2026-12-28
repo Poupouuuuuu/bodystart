@@ -38,7 +38,7 @@ export default function InscriptionEmails() {
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       {etat !== 'fait' && (
         <form onSubmit={envoyer} noValidate>
           <label htmlFor="email-pied" className="block font-semibold">
