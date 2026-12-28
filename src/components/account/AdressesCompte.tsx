@@ -19,7 +19,8 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
   // Destinataire alternatif (cadeau/travail) : masqué par défaut → le destinataire
   // est le client (nom/prénom du profil renseignés silencieusement).
   const [otherRecipient, setOtherRecipient] = useState(false)
-  // Autocomplétion adresse via l'API Adresse (gouv) — gratuite, sans clé.
+  // Propositions d'adresses : service public (IGN), gratuit, sans clé. Son domaine
+  // doit rester autorisé dans next.config.js (connect-src), sinon rien ne s'affiche.
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [showSug, setShowSug] = useState(false)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -57,7 +58,7 @@ export default function AdressesCompte({ customer }: { customer: Customer }) {
     const ctrl = new AbortController()
     abortRef.current = ctrl
     try {
-      const res = await fetch(`https://api-adresse.data.gouv.fr/search/?q=${encodeURIComponent(q)}&limit=5`, { signal: ctrl.signal })
+      const res = await fetch(`https://data.geopf.fr/geocodage/search?q=${encodeURIComponent(q)}&limit=5`, { signal: ctrl.signal })
       if (!res.ok) return
       const data = (await res.json()) as { features?: { properties: AddressSuggestion }[] }
       const items = (data.features ?? []).map((f) => ({

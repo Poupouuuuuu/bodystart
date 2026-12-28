@@ -89,6 +89,7 @@ function buildContentSecurityPolicy() {
       shopHost && `https://${shopHost}`,
       supabaseHost && `https://${supabaseHost}`,
       supabaseHost && `wss://${supabaseHost}`,
+      'https://data.geopf.fr', // propositions d'adresses de l'espace client
       'https://www.google-analytics.com',
       'https://*.google-analytics.com',
       'https://analytics.google.com',
