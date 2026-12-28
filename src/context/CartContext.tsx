@@ -7,7 +7,7 @@ import { CONNEXION_PAR_CODE } from '@/lib/connexion-code/config'
 import { avecCompte, lierPanier, preparerPanier } from '@/lib/connexion-code/navigateur'
 import { getStoredToken } from '@/lib/shopify/customer'
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { estEnRetrait, modeAPoser, modeVoulu, sansAncienRelais } from '@/lib/retrait'
+import { estEnRetrait, modeAPoser, sansAncienRelais } from '@/lib/retrait'
 import { gaAddToCart } from '@/lib/analytics'
 import { metaAddToCart } from '@/lib/meta-pixel'
 import { toast } from '@/lib/toast'
@@ -129,7 +129,7 @@ interface CartContextType {
   /** Pose des attributs en les FUSIONNANT avec ceux du panier (source du guide
    *  /conseil, parrainage…). */
   setCartAttributes: (attributes: { key: string; value: string }[]) => Promise<void>
-  /** Pose l'onglet que le paiement ouvrira : retrait, points relais (client connecté avec une adresse) ou « Expédier ». */
+  /** Pose l'onglet que le paiement ouvrira : retrait ou « Expédier ». */
   poserMode: (retrait: boolean) => Promise<void>
   /** Avant de partir au paiement : onglet posé, lien relu, compte ouvert. */
   lienPaiement: (retrait: boolean) => Promise<string | null>
@@ -183,8 +183,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     const key = `${cart.id}|${lien}`
     if (linkedRef.current === key) return
     linkedRef.current = key
-    const retrait = estEnRetrait(cart.attributes)
-    lierPanier(cart.id, lien, modeVoulu({ retrait, carteSeule: panierCarteSeule(cart), relais: !!customer?.defaultAddress }))
+    lierPanier(cart.id, lien, estEnRetrait(cart.attributes) && !panierCarteSeule(cart) ? 'PICK_UP' : 'SHIPPING')
       .then((c) => {
         if (c) reprendrePaiement(c)
       })
@@ -641,15 +640,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   // ─── Onglet ouvert d'avance au paiement ───────────────────
   // Par défaut, Shopify ouvre « Expédier ». Une préférence du panier l'ouvre sur
-  // « Retrait » quand la case est cochée, ou sur les points relais autour de l'adresse
-  // du client connecté. Rend le lien de paiement s'il vient de changer, sinon null.
+  // « Retrait » quand la case est cochée. Rend le lien de paiement s'il vient de
+  // changer, sinon null.
   const compteAuPaiement = CONNEXION_PAR_CODE && !!customer
   const poserOnglet = useCallback((retrait: boolean): Promise<string | null> => {
     const run = async () => {
       const courant = cartRef.current
       if (!courant) return null
-      const relais = compteAuPaiement && !!customer?.defaultAddress
-      const mode = modeAPoser(courant.buyerIdentity?.preferences?.delivery?.deliveryMethod, modeVoulu({ retrait, carteSeule: panierCarteSeule(courant), relais }))
+      const mode = modeAPoser(courant.buyerIdentity?.preferences?.delivery?.deliveryMethod, retrait)
       if (!mode) return null
       const email = customer?.email ?? courant.buyerIdentity?.email
       const jeton = CONNEXION_PAR_CODE ? null : getStoredToken()

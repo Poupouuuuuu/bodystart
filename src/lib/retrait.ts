@@ -28,18 +28,16 @@ export const sansAncienRelais = <T extends { key: string }>(attributs: T[]): T[]
   attributs.some((a) => ANCIENS.includes(a.key)) ? attributs.filter((a) => !ANCIENS.includes(a.key)) : null
 
 /** Mode que Shopify ouvre au paiement (préférence du panier). */
-export const MODES_PAIEMENT = ['PICK_UP', 'PICKUP_POINT', 'SHIPPING'] as const
+export const MODES_PAIEMENT = ['PICK_UP', 'SHIPPING'] as const
 export type ModePaiement = (typeof MODES_PAIEMENT)[number]
 
 /**
- * Mode voulu : retrait coché, sinon les points relais pour un client dont on connaît
- * l'adresse (Shopify refuse ce mode sans position), sinon « Expédier ».
+ * Mode à poser avant de partir au paiement ; null : déjà bon. Jamais `PICKUP_POINT` :
+ * ouvert d'avance, l'onglet des points relais s'affiche sans aucun point (essai sur
+ * iPhone du 28/12/2026, position juste). Un panier qui le porte encore le perd.
  */
-export const modeVoulu = (p: { retrait: boolean; carteSeule: boolean; relais: boolean }): ModePaiement =>
-  p.carteSeule ? 'SHIPPING' : p.retrait ? 'PICK_UP' : p.relais ? 'PICKUP_POINT' : 'SHIPPING'
-
-/** Mode à poser avant de partir au paiement ; null : déjà bon. */
-export function modeAPoser(prefere: string[] | null | undefined, voulu: ModePaiement): ModePaiement | null {
-  const actuel = prefere?.find((m) => m === 'PICK_UP' || m === 'PICKUP_POINT') ?? 'SHIPPING'
+export function modeAPoser(prefere: string[] | null | undefined, retrait: boolean): ModePaiement | null {
+  const actuel = prefere?.find((m) => m !== 'SHIPPING') ?? 'SHIPPING'
+  const voulu = retrait ? 'PICK_UP' : 'SHIPPING'
   return actuel === voulu ? null : voulu
 }

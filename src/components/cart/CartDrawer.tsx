@@ -14,7 +14,7 @@ import { formatPrice, cn } from '@/lib/utils'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { aideRelais, barreUtile, coutLivraison, paliersLivraison, type Barre } from '@/lib/livraison-panier'
 import { avecCompte } from '@/lib/connexion-code/navigateur'
-import { attributsRetrait, estEnRetrait, modeAPoser, modeVoulu } from '@/lib/retrait'
+import { attributsRetrait, estEnRetrait, modeAPoser } from '@/lib/retrait'
 import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import { familyOf, type Family } from '@/lib/merchandising'
 import { CagnotteCartWidget } from './CagnotteCartWidget'
@@ -364,7 +364,7 @@ export default function CartDrawer() {
     // Le paiement s'ouvre sur le bon onglet (lib/retrait), avec le compte du client connecté.
     const enRetrait = retrait && !carteSeule
     const lien = e.currentTarget.href
-    if (mustFlush || compteAuPaiement || modeAPoser(cart.buyerIdentity?.preferences?.delivery?.deliveryMethod, modeVoulu({ retrait, carteSeule, relais: false }))) {
+    if (mustFlush || compteAuPaiement || modeAPoser(cart.buyerIdentity?.preferences?.delivery?.deliveryMethod, enRetrait)) {
       e.preventDefault()
       if (depart) return
       setDepart(true)

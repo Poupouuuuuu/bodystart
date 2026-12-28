@@ -150,25 +150,17 @@ describe('client connecté : le paiement s’ouvre avec son compte (28/12/2026)'
     await act(async () => void (url = await ctx!.lienPaiement(retrait)))
     return url
   }
-  it('avec une adresse : relais posés, lien neuf, compte ouvert ; retrait coché : retrait', async () => {
+  it('onglet à changer : posé côté serveur, lien neuf, compte ouvert', async () => {
     await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
-    expect(lierPanier).toHaveBeenCalledWith('gid://shopify/Cart/1', 'lien', 'PICKUP_POINT')
-    preparerPanier.mockResolvedValueOnce(pose('PICKUP_POINT')).mockResolvedValueOnce(pose('PICK_UP', 'https://paiement/3?key=c'))
-    expect(await partir(false)).toBe('https://paiement/2?key=b&sso=silent')
-    expect(await partir(true)).toBe('https://paiement/3?key=c&sso=silent')
-    expect(preparerPanier.mock.calls.map((c) => c[1])).toEqual(['PICKUP_POINT', 'PICK_UP'])
+    expect(lierPanier).toHaveBeenCalledWith('gid://shopify/Cart/1', 'lien', 'SHIPPING')
+    preparerPanier.mockResolvedValueOnce(pose('PICK_UP')).mockResolvedValueOnce(pose('SHIPPING', 'https://paiement/3?key=c'))
+    expect(await partir(true)).toBe('https://paiement/2?key=b&sso=silent')
+    expect(await partir(false)).toBe('https://paiement/3?key=c&sso=silent')
+    expect(preparerPanier.mock.calls.map((c) => c[1])).toEqual(['PICK_UP', 'SHIPPING'])
     expect(updateCartBuyerIdentity).not.toHaveBeenCalled()
   })
   it('onglet déjà bon : seul le lien est relu', async () => {
-    await monter([], pose('PICKUP_POINT', 'https://paiement/1?key=a'))
-    lireLienPaiement.mockResolvedValue('https://paiement/9?key=z')
-    expect(await partir(false)).toBe('https://paiement/9?key=z&sso=silent')
-    expect(preparerPanier).not.toHaveBeenCalled()
-  })
-  it('sans adresse : « Expédier »', async () => {
-    compte.customer = { email: 'a@exemple.fr', defaultAddress: null }
-    await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
-    expect(lierPanier).toHaveBeenCalledWith('gid://shopify/Cart/1', 'lien', 'SHIPPING')
+    await monter([], pose('SHIPPING', 'https://paiement/1?key=a'))
     lireLienPaiement.mockResolvedValue('https://paiement/9?key=z')
     expect(await partir(false)).toBe('https://paiement/9?key=z&sso=silent')
     expect(preparerPanier).not.toHaveBeenCalled()
@@ -177,13 +169,13 @@ describe('client connecté : le paiement s’ouvre avec son compte (28/12/2026)'
     await monter([], { checkoutUrl: 'https://paiement/1?key=a' })
     preparerPanier.mockRejectedValue(new Error('panne'))
     lireLienPaiement.mockRejectedValue(new Error('panne'))
-    expect(await partir(false)).toBe('https://paiement/1?key=a&sso=silent')
+    expect(await partir(true)).toBe('https://paiement/1?key=a&sso=silent')
   })
   it('rattachement lent : un article ajouté entre-temps reste au panier', async () => {
     let finir: (c: unknown) => void = () => {}
     lierPanier.mockReturnValue(new Promise((r) => (finir = r)))
     await monter([], { checkoutUrl: 'https://paiement/1', totalQuantity: 5 })
-    await act(async () => finir({ ...pose('PICKUP_POINT'), totalQuantity: 1 }))
+    await act(async () => finir({ ...pose('SHIPPING'), totalQuantity: 1 }))
     expect(ctx!.cart?.totalQuantity).toBe(5)
     expect(ctx!.cart?.checkoutUrl).toBe('https://paiement/2?key=b')
   })
