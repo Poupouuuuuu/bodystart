@@ -1,3 +1,4 @@
+import { jourDeDepart } from './arrivee'
 import { describe, it, expect } from 'vitest'
 import {
   BANDEAUX_ANNONCE,
@@ -214,9 +215,16 @@ describe('fêtes 2026 : statut, JSON-LD, dates limites, horaires', () => {
     expect(datesLimitesActives(new Date('2026-12-24T15:00:01Z'))).toEqual([])
   })
 
-  it('envoi des commandes jusqu’au 27/12 au soir ; horaires des fêtes jusqu’au 02/01 au soir', () => {
-    expect(envoiFetesActif(new Date('2026-12-27T22:59:00Z'))).toMatch(/partent le lundi 28\/12/)
-    expect(envoiFetesActif(new Date('2026-12-27T23:00:01Z'))).toBeNull()
+  it('envoi des commandes : chaque phrase retirée seule ; horaires des fêtes jusqu’au 02/01 au soir', () => {
+    const noel = 'Les commandes du site passées du 24/12 après-midi au 27/12 partent le lundi 28/12.'
+    const an = 'Les commandes passées du 30/12 après-midi au 01/01 partent le samedi 02/01.'
+    expect(envoiFetesActif(new Date('2026-12-27T22:59:00Z'))).toBe(`${noel} ${an}`)
+    expect(envoiFetesActif(new Date('2026-12-27T23:00:01Z'))).toBe(an)
+    expect(envoiFetesActif(new Date('2027-01-02T22:59:00Z'))).toBe(an)
+    expect(envoiFetesActif(new Date('2027-01-02T23:00:01Z'))).toBeNull()
+    // Même règle que la date estimée des fiches (lib/arrivee).
+    const heures = BODY_START_STORES[0].hours
+    expect(['2026-12-30T10:30:00Z', '2026-12-30T11:30:00Z', '2027-01-01T20:00:00Z'].map((d) => jourDeDepart(heures, new Date(d)))).toEqual(['2026-12-30', '2027-01-02', '2027-01-02'])
     expect(horairesFetesActifs(new Date('2027-01-02T22:59:00Z'))?.lignes).toHaveLength(5)
     expect(horairesFetesActifs(new Date('2027-01-02T23:00:01Z'))).toBeNull()
   })

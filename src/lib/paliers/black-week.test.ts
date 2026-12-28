@@ -40,17 +40,17 @@ const montants = (d: Date, c = brut) => periodeActive(c, d)?.paliers.map((p) => 
 describe('Black Week 2026 : périodes et remise Shopify', () => {
   it('21 et 22/11 : échelle et Black Week réunies, la créatine remplace le shaker à 100 €', () => {
     expect(periodeActive(brut, SAMEDI)?.nom).toBe('Black Week')
-    expect(montants(SAMEDI)).toEqual(['60 Crunch Bar offerte', '85 Livraison offerte (Mondial Relay ou Colissimo)', '100 Créatine Dedicated 500 g offerte'])
+    expect(montants(SAMEDI)).toEqual(['60 Crunch Bar offerte', '100 Créatine Dedicated 500 g offerte'])
   })
   it('avant la Black Week, pendant et après : une seule période', () => {
-    expect(montants(new Date('2026-11-21T08:00:00Z'))).toEqual(['60 Crunch Bar offerte', '85 Livraison offerte (Mondial Relay ou Colissimo)', '100 Shaker offert'])
-    expect(montants(new Date('2026-11-25T10:00:00Z'))).toEqual(['85 Livraison offerte (Mondial Relay ou Colissimo)', '100 Créatine Dedicated 500 g offerte'])
+    expect(montants(new Date('2026-11-21T08:00:00Z'))).toEqual(['60 Crunch Bar offerte', '100 Shaker offert'])
+    expect(montants(new Date('2026-11-25T10:00:00Z'))).toEqual(['100 Créatine Dedicated 500 g offerte'])
     expect(montants(new Date('2026-11-28T22:59:59Z'))).toContain('100 Créatine Dedicated 500 g offerte')
     expect(montants(new Date('2026-11-28T23:00:00Z'))).toContain('100 Shaker offert')
   })
   it('la remise fait foi : coupée par la boutique (40 pots, stock 0) ou introuvable → palier retiré ; statut inconnu → gardé', () => {
     const coupee = sansRemisesInactives(brut, { [REMISE_BW]: 'EXPIRED', [REMISE_ECHELLE]: 'ACTIVE' })
-    expect(montants(new Date('2026-11-25T10:00:00Z'), coupee)).toEqual(['85 Livraison offerte (Mondial Relay ou Colissimo)'])
+    expect(montants(new Date('2026-11-25T10:00:00Z'), coupee)).toEqual([])
     // Chevauchement : sans créatine, le shaker de l'échelle revient
     expect(montants(SAMEDI, coupee)).toContain('100 Shaker offert')
     expect(montants(SAMEDI, sansRemisesInactives(brut, { [REMISE_BW]: 'ABSENTE' }))).toContain('100 Shaker offert')
@@ -84,7 +84,7 @@ function panier(lignes: L[]): ShopifyCart {
     discountCodes: [], discountAllocations: [], attributes: [],
   }
 }
-const opts = { now: SAMEDI, refuses: new Set<number>(), choix: {}, retraitBoutique: false }
+const opts = { now: SAMEDI, refuses: new Set<number>(), choix: {} }
 const ajouts = (r: ReturnType<typeof calculerCadeaux>) =>
   r.actions.filter((a) => a.type === 'ajouter').map((a) => (a as { variantId: string }).variantId)
 

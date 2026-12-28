@@ -6,10 +6,8 @@ import { buildPageMetadata } from '@/lib/seo'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { GOOGLE_DIRECTIONS_URL, STORE } from '@/lib/store-info'
 import {
-  COLISSIMO,
-  FREE_SHIPPING_LABEL,
   LIVRAISON_LOCALE,
-  MONDIAL_RELAY,
+  TARIFS_LIVRAISON,
   PICKUP_PROMISE,
   formatShippingPrice,
 } from '@/lib/shipping'
@@ -43,8 +41,6 @@ export const metadata: Metadata = buildPageMetadata({
 const heure = (hhmm: string) => `${Number(hhmm.slice(0, 2))} h`
 const HORAIRES = `du lundi au samedi, de ${heure(STORE.opens)} à ${heure(STORE.closes)}`
 const PRIX_LOCALE = formatShippingPrice(LIVRAISON_LOCALE.priceCents)
-const PRIX_RELAIS = formatShippingPrice(MONDIAL_RELAY.priceCents)
-const PRIX_COLISSIMO = formatShippingPrice(COLISSIMO.priceCents)
 const DELAI_LOCALE = LIVRAISON_LOCALE.delayLabel.toLowerCase()
 
 const ville = (nom: string) => VILLES_DESSERVIES.find((v) => v.nom === nom)!
@@ -55,8 +51,8 @@ const trajet = (nom: string) => {
 
 const LIVRAISON: Record<LivraisonLocale, string> = {
   oui: `Livraison locale à ${PRIX_LOCALE}, du lundi au samedi : ${DELAI_LOCALE}.`,
-  partielle: `Livraison locale à ${PRIX_LOCALE} pour les adresses à moins de 10 km de la boutique : elle t’est proposée au paiement si ton adresse est dans la zone. Sinon, ${MONDIAL_RELAY.label} ou Colissimo.`,
-  non: `Hors zone de livraison locale : point relais ${MONDIAL_RELAY.label} à ${PRIX_RELAIS} ou Colissimo à ${PRIX_COLISSIMO}, offerts ${FREE_SHIPPING_LABEL}.`,
+  partielle: `Livraison locale à ${PRIX_LOCALE} pour les adresses à moins de 10 km de la boutique : elle t’est proposée au paiement si ton adresse est dans la zone. Sinon, point relais ou Colissimo.`,
+  non: `Hors zone de livraison locale. ${TARIFS_LIVRAISON}`,
 }
 
 // FAQ locale VISIBLE ci-dessous, reprise mot pour mot dans le schema FAQPage.
@@ -75,7 +71,7 @@ const LOCAL_FAQ = [
   },
   {
     q: 'Livrez-vous à domicile autour de Coignières ?',
-    a: `Oui. La livraison locale coûte ${PRIX_LOCALE} et arrive du lundi au samedi, ${DELAI_LOCALE}. Elle couvre ${listeFr(villesLivraisonLocale('oui'))}, ainsi qu’une partie de ${villesLivraisonLocale('partielle').join(' et de ')}. Ailleurs dans le 78 : point relais ${MONDIAL_RELAY.label} à ${PRIX_RELAIS} ou Colissimo à ${PRIX_COLISSIMO}, offerts ${FREE_SHIPPING_LABEL}.`,
+    a: `Oui. La livraison locale coûte ${PRIX_LOCALE} et arrive du lundi au samedi, ${DELAI_LOCALE}. Elle couvre ${listeFr(villesLivraisonLocale('oui'))}, ainsi qu’une partie de ${villesLivraisonLocale('partielle').join(' et de ')}. Ailleurs dans le 78, point relais ou Colissimo. ${TARIFS_LIVRAISON}`,
   },
   {
     q: 'Peut-on commander en ligne et retirer sa commande le jour même ?',
@@ -144,7 +140,7 @@ export default function YvelinesLandingPage() {
             {
               Icon: Truck,
               title: 'Livraison dans tout le 78',
-              desc: frenchSpacing(`Livraison locale ${PRIX_LOCALE} à moins de 10 km. ${MONDIAL_RELAY.label} ${PRIX_RELAIS}, Colissimo ${PRIX_COLISSIMO}, offerts ${FREE_SHIPPING_LABEL}.`),
+              desc: frenchSpacing(`Livraison locale ${PRIX_LOCALE} à moins de 10 km. ${TARIFS_LIVRAISON}`),
             },
           ].map(({ Icon, title, desc }) => (
             <div key={title} className="bg-white rounded-2xl border border-spruce/10 p-6">

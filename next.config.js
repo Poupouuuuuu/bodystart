@@ -5,19 +5,16 @@
 // 2026-10-08 (dev : reste en Report-Only, le serveur de dev de Next a besoin
 // d'eval). Avant le passage, inventaire Playwright de toutes les violations
 // sur les parcours clés avec consentement complet (accueil, catalogue, fiche,
-// panier + choix d'un point relais, collection, boutiques, blog, recherche,
-// contact, pages légales, connexion, compte, /jeu, 404) : seul le widget
-// Mondial Relay manquait (ses CSS + Google Fonts). Les violations restantes
+// panier, collection, boutiques, blog, recherche, contact, pages légales,
+// connexion, compte, /jeu, 404). Le widget Mondial Relay et ses exceptions
+// (jQuery, Leaflet, 'unsafe-eval', OpenStreetMap, Google Fonts) ont été retirés
+// le 25/12/2026 : le point relais se choisit chez Shopify. Les violations restantes
 // remontent dans les journaux Vercel via /api/csp-report (lignes « [csp] »).
 // Tiers audités côté navigateur (2026-07-17, revus le 2026-10-08) :
 //   - Shopify Storefront API (panier client) ...... connect (env NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN)
 //   - Supabase (auth loyalty côté client) ......... connect (env NEXT_PUBLIC_SUPABASE_URL)
 //   - GA4 post-consentement ....................... script/img/connect (googletagmanager + google-analytics)
 //   - Meta Pixel post-consentement publicité ...... script (connect.facebook.net) + img/connect (www.facebook.com)
-//   - Widget Mondial Relay ........................ jQuery (ajax.googleapis.com) + Leaflet (unpkg.com)
-//                                                   + plugin et CSS (widget.mondialrelay.com) + tuiles OSM
-//                                                   + photo du relais (img : www.mondialrelay.com)
-//                                                   + police Montserrat (fonts.googleapis.com / fonts.gstatic.com)
 //   - Carte Google Maps (embed /stores) ........... frame (maps.google.com / www.google.com)
 //   - Images .......................................cdn.shopify.com ; visuels : images/plus.unsplash.com
 // Polices : next/font/google = AUTO-HÉBERGÉES → 'self' suffit (0 requête Google Fonts au runtime).
@@ -62,26 +59,16 @@ function buildContentSecurityPolicy() {
     'script-src': [
       "'self'",
       "'unsafe-inline'",
-      // Exigé par le widget Mondial Relay (jQuery 2.2.4 exécute ses réponses
-      // via eval) : testé le 2026-10-08, sans lui la liste des relais ne
-      // s'affiche plus. Coût faible, 'unsafe-inline' étant déjà requis.
-      "'unsafe-eval'",
       'https://www.googletagmanager.com',
       'https://connect.facebook.net',
-      'https://ajax.googleapis.com',
-      'https://unpkg.com',
-      'https://widget.mondialrelay.com',
       ...VERCEL_TOOLBAR.script,
     ],
     'style-src': [
       "'self'",
       "'unsafe-inline'",
-      'https://unpkg.com',
-      'https://widget.mondialrelay.com',
-      'https://fonts.googleapis.com',
       ...VERCEL_TOOLBAR.style,
     ],
-    'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', ...VERCEL_TOOLBAR.font],
+    'font-src': ["'self'", 'data:', ...VERCEL_TOOLBAR.font],
     'img-src': [
       "'self'",
       'data:',
@@ -93,11 +80,6 @@ function buildContentSecurityPolicy() {
       'https://www.google-analytics.com',
       'https://*.google-analytics.com',
       'https://www.facebook.com',
-      'https://widget.mondialrelay.com',
-      // Photo du point relais dans le widget (pr.aspx), bloquée avant le 16/10/2026
-      'https://www.mondialrelay.com',
-      'https://unpkg.com',
-      'https://*.tile.openstreetmap.org',
       'https://maps.gstatic.com',
       'https://*.googleusercontent.com',
       ...VERCEL_TOOLBAR.img,
@@ -112,8 +94,6 @@ function buildContentSecurityPolicy() {
       'https://analytics.google.com',
       'https://www.googletagmanager.com',
       'https://www.facebook.com',
-      'https://widget.mondialrelay.com',
-      'https://api.mondialrelay.com',
       ...VERCEL_TOOLBAR.connect,
     ].filter(Boolean),
     'frame-src': ["'self'", 'https://maps.google.com', 'https://www.google.com', ...VERCEL_TOOLBAR.frame],

@@ -1,3 +1,4 @@
+import { RELAIS_OFFERT } from '@/lib/shipping'
 import Link from 'next/link'
 import Image from '@/components/ui/Image'
 import { MapPin, Clock, Phone, ArrowRight, Truck } from 'lucide-react'
@@ -34,7 +35,7 @@ export default function StoreCallV2() {
 
             <div className="inline-flex items-center gap-2 bg-sage text-spruce text-[13px] font-semibold px-4 py-2 rounded-full mb-8">
               <Truck className="w-3.5 h-3.5" />
-              Livraison offerte dès 85 €
+              Point relais offert {RELAIS_OFFERT}
             </div>
           </div>
 

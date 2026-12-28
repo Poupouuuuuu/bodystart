@@ -1,28 +1,28 @@
 // Textes et choix du tiroir panier (refonte 2027). Pur, sans réseau, testé dans
-// panier-affichage.test.ts. Aucun montant ici : paliers du métachamp
-// (lib/paliers), tarifs de lib/shipping, horaires de BODY_START_STORES.
+// panier-affichage.test.ts. Aucun montant ici : cadeaux du métachamp
+// (lib/paliers), livraison de lib/livraison-panier, horaires de BODY_START_STORES.
 
 import type { Family } from './merchandising'
-import type { Reception } from './mondialRelay'
 import type { Palier } from './paliers'
-import { COLISSIMO, MONDIAL_RELAY } from './shipping'
 import { statutOuverture, type PlageHoraire } from './store-hours'
 
 const OFFERT = /^(.+?) offert(e)?$/i
 
-/** Nom sous la jauge : « Crunch Bar », « Livraison », « Shaker ». */
+/** « Crunch Bar », « Shaker ». */
 export function nomPalier(p: Pick<Palier, 'type' | 'libelle'>): string {
-  return p.type === 'livraison' ? 'Livraison' : (p.libelle.match(OFFERT)?.[1] ?? p.libelle)
+  return p.libelle.match(OFFERT)?.[1] ?? p.libelle
 }
 
+/** « Offerte » pour une Crunch Bar, « Offert » pour un shaker. */
+export const motOffert = (p: Pick<Palier, 'libelle'> | null | undefined): string => (/offerte$/i.test(p?.libelle.trim() ?? '') ? 'Offerte' : 'Offert')
+
 /**
- * Fin de « Plus que 12,40 € pour … » : l'accroche du métachamp, sinon tirée du
- * libellé (« Crunch Bar offerte » → « ta Crunch Bar offerte »). null si le
- * libellé n'a pas cette forme : on l'écrit alors tel quel après deux-points.
+ * Suite de « 36,90 €, avec … » : l'accroche du palier, sinon tirée du libellé
+ * (« Crunch Bar offerte » → « ta Crunch Bar offerte »). null si le libellé n'a pas
+ * cette forme.
  */
 export function accrochePalier(p: Pick<Palier, 'type' | 'libelle' | 'accroche'>): string | null {
   if (p.accroche) return p.accroche
-  if (p.type === 'livraison') return 'la livraison offerte'
   const m = p.libelle.match(OFFERT)
   if (!m) return null
   const [, nom, feminin] = m
@@ -31,28 +31,11 @@ export function accrochePalier(p: Pick<Palier, 'type' | 'libelle' | 'accroche'>)
   return `${possessif} ${nom.includes(' ') ? nom : nom.toLowerCase()} offert${feminin ?? ''}`
 }
 
-/**
- * Rappel avant « Commander » quand le paiement Shopify coche un autre mode que
- * celui du panier. Il coche le moins cher ; à 0 € partout, le domicile (vérifié
- * sur de vrais paniers le 24/12/2026, commande #2409). null : rien à changer.
- */
-export function rappelModeAuPaiement(reception: Reception | null, portOffert: boolean): string | null {
-  if (reception === 'relais' && portOffert) return 'Au paiement, coche Point relais (Mondial Relay)\u00a0: Colissimo est coché d’avance.'
-  if (reception === 'domicile' && !portOffert) return 'Au paiement, coche Domicile (Colissimo)\u00a0: le point relais est coché d’avance.'
-  return null
-}
-
 /** Quand retirer : « immédiat » pendant l'ouverture, sinon « demain à 11 h », « dès 11 h ». null : inconnu. */
 export function quandRetrait(hours: PlageHoraire[], now: Date): string | null {
   const { ouvert, libelle } = statutOuverture(hours, now)
   if (ouvert) return 'immédiat'
   return libelle.match(/ouvre (.+)$/)?.[1]?.replace(/^à /, 'dès ') ?? null
-}
-
-/** « Gratuit, immédiat » pendant l'ouverture, sinon « Gratuit, demain à 11 h ». */
-export function delaiRetrait(hours: PlageHoraire[], now: Date): string {
-  const quand = quandRetrait(hours, now)
-  return quand ? `Gratuit, ${quand}` : 'Gratuit'
 }
 
 /**
@@ -109,10 +92,4 @@ export function choisirAjouts<T extends { handle: string; variantId: string | nu
     ajouts.push(a)
   }
   return ajouts
-}
-
-/** Port du mode choisi, en euros : 0 si rien n'est choisi, au retrait, ou s'il est offert. */
-export function portChoisi(reception: Reception | null, portOffert: boolean): number {
-  if (portOffert || (reception !== 'relais' && reception !== 'domicile')) return 0
-  return (reception === 'relais' ? MONDIAL_RELAY : COLISSIMO).priceCents / 100
 }

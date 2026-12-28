@@ -1,10 +1,11 @@
 import { NextResponse } from 'next/server'
-import { getProducts } from '@/lib/shopify'
+import { getProductByHandle, getProducts } from '@/lib/shopify'
 import { creatineAProposer, familyOf, isAutoPromotable } from '@/lib/merchandising'
 import { idNumerique } from '@/lib/paliers'
 import { MARQUE_HORS_ACCUEIL } from '@/lib/vedettes'
 import { lirePaliers } from '@/lib/paliers/serveur'
 import { estCanette, variantesCadeaux } from '@/lib/paliers/suggestion'
+import type { Barre } from '@/lib/livraison-panier'
 import type { ShopifyProduct } from '@/lib/shopify/types'
 
 // Cross-sell du panier (« Tu peux ajouter ») — best-sellers publiés en
@@ -28,6 +29,12 @@ import type { ShopifyProduct } from '@/lib/shopify/types'
 // le doute, boisson exclue), ni coffret, sans aucun cadeau d'une période en cours ou à venir. `cadeaux` :
 // ces variantes cadeaux (métachamp public), null si illisible : le tiroir ne
 // suggère alors rien.
+//
+// `barre` (25/12/2026) : un parfum de Crunch Bar en stock, pour « Ajoute une barre :
+// point relais offert » (lib/livraison-panier). Jamais un parfum qui sert de cadeau :
+// acheté, il pourrait prendre la remise du cadeau.
+
+const BARRE = 'crunch-bar-barre-proteinee'
 
 /** Prix maximal d'un « petit » article (écart max 15 € pour un cadeau). */
 const PRIX_MAX_PETIT = 30
@@ -53,10 +60,11 @@ const versArticle = (p: ShopifyProduct) => ({
 
 export async function GET() {
   try {
-    const [{ nodes }, bas, paliers] = await Promise.all([
+    const [{ nodes }, bas, paliers, crunch] = await Promise.all([
       getProducts({ first: 100, sortKey: 'BEST_SELLING' }),
       getProducts({ first: 80, sortKey: 'PRICE', query: 'available_for_sale:true' }).catch(() => null),
       lirePaliers().catch(() => null),
+      getProductByHandle(BARRE).catch(() => null),
     ])
 
     const items = nodes
@@ -84,8 +92,21 @@ export async function GET() {
             .slice(0, 30)
         : []
 
+    const parfum = cadeaux && crunch?.variants.nodes.find((v) => v.availableForSale && !cadeaux.has(v.id))
+    const barre: Barre | null =
+      crunch && parfum
+        ? {
+            variantId: parfum.id,
+            nom: 'Crunch Bar',
+            parfum: parfum.title,
+            image: parfum.image?.url ?? crunch.featuredImage?.url ?? null,
+            price: parfum.price.amount,
+            currency: parfum.price.currencyCode,
+          }
+        : null
+
     return NextResponse.json(
-      { items, creatine: creatine ? versArticle(creatine) : null, petits, cadeaux: cadeaux ? [...cadeaux] : null },
+      { items, creatine: creatine ? versArticle(creatine) : null, petits, cadeaux: cadeaux ? [...cadeaux] : null, barre },
       // Cache au CDN (s-maxage) mais PAS dans le navigateur (max-age=0) : le
       // client récupère toujours une liste fraîche (best-sellers / stock à jour)
       // sans re-taper Shopify à chaque fois — le CDN sert sa copie 5 min.
@@ -93,6 +114,6 @@ export async function GET() {
     )
   } catch {
     // Shopify indisponible / pas de clés → section masquée côté front.
-    return NextResponse.json({ items: [], creatine: null, petits: [], cadeaux: null })
+    return NextResponse.json({ items: [], creatine: null, petits: [], cadeaux: null, barre: null })
   }
 }

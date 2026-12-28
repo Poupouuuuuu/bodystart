@@ -239,10 +239,9 @@ describe('résultat', () => {
 
     const [lignes, options] = addItems.mock.calls[0] as unknown as [
       { merchandiseId: string; quantity: number }[],
-      { attributes: { key: string; value: string }[]; clearRelay: boolean },
+      { attributes: { key: string; value: string }[] },
     ]
     expect(lignes.every((l) => l.quantity === 1)).toBe(true)
-    expect(options.clearRelay).toBe(true)
     expect(options.attributes).toEqual([
       { key: '__click_and_collect', value: 'true' },
       { key: 'pickup_location_id', value: LOCATION },
@@ -280,8 +279,7 @@ describe('résultat', () => {
     await parcoursMuscle()
     cliquer('Ajouter au panier')
     await waitFor(() => expect(addItems).toHaveBeenCalledTimes(1))
-    const options = (addItems.mock.calls[0] as unknown as [unknown, { attributes: unknown; clearRelay?: boolean }])[1]
-    expect(options.clearRelay).toBeUndefined()
+    const options = (addItems.mock.calls[0] as unknown as [unknown, { attributes: unknown }])[1]
     expect(options.attributes).toEqual([
       { key: '__click_and_collect', value: 'false' },
       { key: 'pickup_location_id', value: '' },

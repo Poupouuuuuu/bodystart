@@ -8,7 +8,8 @@ import { createElement } from 'react'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, cleanup, waitFor, act } from '@testing-library/react'
 
-const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock } = vi.hoisted(() => ({
+const { getCart, updateCartAttributes, createCart, addToCart, updateCartLine, removeFromCart, gaAddToCart, toastMock, updateCartBuyerIdentity } = vi.hoisted(() => ({
+  updateCartBuyerIdentity: vi.fn(),
   getCart: vi.fn(),
   updateCartAttributes: vi.fn(),
   createCart: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock('@/lib/shopify', () => ({
   getCart: (...a: unknown[]) => getCart(...a),
   updateCartAttributes: (...a: unknown[]) => updateCartAttributes(...a),
   updateCartDiscountCodes: vi.fn(),
-  updateCartBuyerIdentity: vi.fn(),
+  updateCartBuyerIdentity: (...a: unknown[]) => updateCartBuyerIdentity(...a),
 }))
 vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => ({ customer: null }) }))
 vi.mock('@/lib/shopify/customer', () => ({ getStoredToken: () => null }))
@@ -35,7 +36,6 @@ vi.mock('@/lib/analytics', () => ({ gaAddToCart: (...a: unknown[]) => gaAddToCar
 vi.mock('@/lib/meta-pixel', () => ({ metaAddToCart: vi.fn() }))
 
 import { CartProvider, useCartContext } from './CartContext'
-import { RELAY_ATTRIBUTE_KEYS } from '@/lib/mondialRelay'
 import { writeConsent } from '@/lib/consent'
 
 const cart = (attributes: { key: string; value: string | null }[]) => ({
@@ -60,6 +60,7 @@ beforeEach(() => {
   updateCartLine.mockReset()
   removeFromCart.mockReset()
   gaAddToCart.mockReset()
+  updateCartBuyerIdentity.mockReset()
   Object.values(toastMock).forEach((f) => f.mockReset())
   updateCartAttributes.mockReset().mockImplementation(async (_id: string, attrs: { key: string; value: string }[]) => cart(attrs))
 })
@@ -69,30 +70,25 @@ afterEach(() => {
   ctx = null
 })
 
+const monter = async (attributs: { key: string; value: string | null }[], plus: Record<string, unknown> = {}) => {
+  getCart.mockResolvedValue({ ...cart(attributs), ...plus })
+  render(createElement(CartProvider, null, createElement(Probe)))
+  await waitFor(() => expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1'))
+}
+
 describe('setCartAttributes', () => {
-  it('fusionne : garde la source du guide, remplace le mode de retrait, retire le point relais', async () => {
-    getCart.mockResolvedValue(
-      cart([
-        { key: 'source', value: 'guide-conseil' },
-        { key: 'objectif', value: 'muscle' },
-        { key: '__click_and_collect', value: 'false' },
-        { key: RELAY_ATTRIBUTE_KEYS[0], value: '12345' },
-        { key: RELAY_ATTRIBUTE_KEYS[1], value: 'Relais, 1 rue X' },
+  it('fusionne : garde la source du guide, remplace le mode de retrait', async () => {
+    await monter([
+      { key: 'source', value: 'guide-conseil' },
+      { key: 'objectif', value: 'muscle' },
+      { key: '__click_and_collect', value: 'false' },
+    ])
+    await act(() =>
+      ctx!.setCartAttributes([
+        { key: '__click_and_collect', value: 'true' },
+        { key: 'pickup_location_id', value: 'gid://shopify/Location/119350657366' },
       ])
     )
-    render(createElement(CartProvider, null, createElement(Probe)))
-    await waitFor(() => expect(ctx?.cart?.id).toBe('gid://shopify/Cart/1'))
-
-    await act(() =>
-      ctx!.setCartAttributes(
-        [
-          { key: '__click_and_collect', value: 'true' },
-          { key: 'pickup_location_id', value: 'gid://shopify/Location/119350657366' },
-        ],
-        { remove: RELAY_ATTRIBUTE_KEYS }
-      )
-    )
-
     expect(updateCartAttributes).toHaveBeenCalledTimes(1)
     expect(updateCartAttributes.mock.calls[0][1]).toEqual([
       { key: 'source', value: 'guide-conseil' },
@@ -100,6 +96,36 @@ describe('setCartAttributes', () => {
       { key: '__click_and_collect', value: 'true' },
       { key: 'pickup_location_id', value: 'gid://shopify/Location/119350657366' },
     ])
+  })
+})
+
+describe('livraison choisie au paiement (25/12/2026)', () => {
+  it('panier enregistré avant : l’ancien point relais est retiré, une fois, le reste gardé', async () => {
+    await monter([
+      { key: 'source', value: 'guide-conseil' },
+      { key: '_reception', value: 'point relais' },
+      { key: 'Point relais Mondial Relay', value: 'FR-012345' },
+      { key: 'Point relais (adresse)', value: 'Relais, 1 rue X' },
+    ])
+    await waitFor(() => expect(updateCartAttributes).toHaveBeenCalledTimes(1))
+    expect(updateCartAttributes.mock.calls[0][1]).toEqual([{ key: 'source', value: 'guide-conseil' }])
+  })
+  it('retrait : préférence posée une seule fois, l’e-mail du panier redonné', async () => {
+    await monter([], { checkoutUrl: 'https://paiement/1', buyerIdentity: { email: 'a@exemple.fr' } })
+    updateCartBuyerIdentity.mockResolvedValue({ ...cart([]), checkoutUrl: 'https://paiement/2', buyerIdentity: { email: 'a@exemple.fr', preferences: { delivery: { deliveryMethod: ['PICK_UP'] } } } })
+    let url: string | null = null
+    await act(async () => void (url = await ctx!.poserMode(true)))
+    expect(url).toBe('https://paiement/2')
+    expect(updateCartBuyerIdentity).toHaveBeenCalledWith('gid://shopify/Cart/1', { email: 'a@exemple.fr', preferences: { delivery: { deliveryMethod: ['PICK_UP'] } } })
+    await act(async () => void (await ctx!.poserMode(true)))
+    expect(updateCartBuyerIdentity).toHaveBeenCalledTimes(1)
+  })
+  it('livraison sans retrait posé avant : aucun appel, le paiement s’ouvre tout de suite', async () => {
+    await monter([], { checkoutUrl: 'https://paiement/1' })
+    let url: string | null = null
+    await act(async () => void (url = await ctx!.poserMode(false)))
+    expect(url).toBe('https://paiement/1')
+    expect(updateCartBuyerIdentity).not.toHaveBeenCalled()
   })
 })
 

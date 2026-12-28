@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 /** Tiroir du panier (refonte 2027) : ce que le client lit avant de payer. */
-import { createElement, useState } from 'react'
+import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { EtatPalier } from '@/lib/paliers'
 import type { EtatCadeaux } from '@/lib/paliers/panier'
 import type { CartItem } from '@/lib/shopify/types'
@@ -11,19 +11,17 @@ vi.mock('next/link', () => ({
   default: ({ children, ...p }: { children: React.ReactNode }) => createElement('a', p, children),
 }))
 vi.mock('@/components/ui/Image', () => ({ default: (p: { src: string; alt: string }) => createElement('img', { src: p.src, alt: p.alt }) }))
-const panier = vi.hoisted(() => ({ relayPickup: null as unknown, selectRelayPickup: vi.fn(), clearRelayPickup: vi.fn() }))
-vi.mock('@/hooks/useCart', () => ({ useCart: () => panier }))
-vi.mock('@/context/CustomerContext', () => ({ useCustomer: () => ({ customer: null }) }))
-// La carte de Mondial Relay : un choix, une fermeture, ou une panne.
-vi.mock('next/dynamic', () => ({
-  default: () => (p: { onSelected: (s: unknown) => void; onClose: () => void; onUnavailable: () => void }) =>
-    createElement('div', { role: 'dialog' }, ...(['onSelected', 'onClose', 'onUnavailable'] as const).map((k) => createElement('button', { key: k, onClick: () => p[k]({ id: '1' }) }, k))),
+const panier = vi.hoisted(() => ({ valeur: {} as Record<string, unknown> }))
+vi.mock('@/hooks/useCart', () => ({ useCart: () => panier.valeur }))
+vi.mock('@/hooks/useCadeaux', () => ({
+  useCadeaux: () => ({ etat: { etats: [], affiches: {}, lignesOffertes: [], offertsParAchat: 0 }, visible: false, baseCadeau: () => null, retirerCadeau: vi.fn(), ajouterCadeau: vi.fn(), choisirVariante: vi.fn() }),
 }))
+vi.mock('./CagnotteCartWidget', () => ({ CagnotteCartWidget: () => null }))
+vi.mock('./CodeLienPanier', () => ({ default: () => null }))
 
-import JaugePanier, { JaugeLivraison } from './JaugePanier'
+import CadeauxPanier from './CadeauxPanier'
+import CartDrawer from './CartDrawer'
 import LignePanier from './LignePanier'
-import ReceptionPanier, { rappelReception } from './ReceptionPanier'
-import { attributsReception, lireReception, RELAY_ATTRIBUTE_KEYS, type Reception } from '@/lib/mondialRelay'
 
 const texte = () => (document.body.textContent ?? '').replace(/[\u00a0\u202f]/g, ' ')
 afterEach(cleanup)
@@ -40,43 +38,18 @@ const palier = (montant: number, type: 'cadeau' | 'livraison', libelle: string, 
   parAchat: 0,
   ...plus,
 })
-const echelle = (base: number, barre: Partial<EtatPalier> = {}) =>
-  ({
-    etats: [
-      palier(60, 'cadeau', 'Crunch Bar offerte', base, barre),
-      palier(85, 'livraison', 'Livraison offerte (Mondial Relay ou Colissimo)', base),
-      palier(100, 'cadeau', 'Shaker offert', base),
-    ],
-    baseCadeaux: base,
-    horsBase: false,
-    offertsParAchat: 0,
-  }) as unknown as EtatCadeaux
 
-describe('JaugePanier', () => {
-  it('annonce le prochain palier et ce qu’il manque', () => {
-    render(<JaugePanier etat={echelle(36.9)} onAjouter={() => {}} />)
-    expect(texte()).toContain('Plus que 23,10 € pour ta Crunch Bar offerte.')
-    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBe('37')
-    expect(screen.queryByText('Atteint :', { exact: false })).toBeNull()
-  })
-  it('tous les paliers atteints', () => {
-    render(<JaugePanier etat={echelle(126.8)} onAjouter={() => {}} />)
-    expect(texte()).toContain('Tous les paliers sont atteints.')
-    expect(screen.getAllByText('Atteint :', { exact: false })).toHaveLength(3)
-  })
+describe('CadeauxPanier', () => {
+  const etat = (barre: Partial<EtatPalier>, offertsParAchat = 0) => ({ etats: [palier(60, 'cadeau', 'Crunch Bar offerte', 70, barre)], offertsParAchat }) as unknown as EtatCadeaux
   it('cadeau retiré par le client : il peut le reprendre', () => {
     const ajouter = vi.fn()
-    render(<JaugePanier etat={echelle(70, { refuse: true })} onAjouter={ajouter} />)
+    render(<CadeauxPanier etat={etat({ refuse: true })} onAjouter={ajouter} />)
     fireEvent.click(screen.getByRole('button', { name: 'Ajouter mon cadeau' }))
     expect(ajouter).toHaveBeenCalledWith(60)
   })
-  it('cadeau que Shopify n’accorde pas : plus annoncé', () => {
-    render(<JaugePanier etat={echelle(70, { nonAccorde: true })} onAjouter={() => {}} />)
-    expect(texte()).not.toContain('Crunch Bar')
-  })
-  it('sans paliers : la livraison offerte seule', () => {
-    render(<JaugeLivraison valeur={36.9} seuil={85} />)
-    expect(texte()).toContain('Plus que 48,10 € pour la livraison offerte.')
+  it('rien à dire, ou cadeau que Shopify n’accorde pas : rien d’affiché', () => {
+    const { container } = render(<CadeauxPanier etat={etat({ refuse: true, nonAccorde: true })} onAjouter={() => {}} />)
+    expect(container.textContent).toBe('')
   })
 })
 
@@ -111,7 +84,7 @@ describe('LignePanier', () => {
       variantesDispo: [{ id: 'v1', nom: 'Crunch Bar Peanut Butter Cup' }, { id: 'v2', nom: 'Crunch Bar Cookie' }],
     })
     render(<LignePanier item={ligne()} {...base} cadeau={{ etat }} offert onVariante={choisir} />)
-    expect(texte()).toContain('Offert')
+    expect(texte()).toContain('Offerte')
     expect(screen.queryByRole('button', { name: /quantité/ })).toBeNull()
     expect(screen.getByRole('option', { name: 'Cookie' })).toBeTruthy()
     fireEvent.change(screen.getByRole('combobox'), { target: { value: 'v2' } })
@@ -124,100 +97,81 @@ describe('LignePanier', () => {
   })
 })
 
-describe('ReceptionPanier', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-12-29T14:00:00+01:00')) // mardi, boutique ouverte
-    return () => vi.useRealTimers()
-  })
-  const p = { reception: null, portOffert: false, seuil: 85, enCours: false, onChoisir: () => {} }
-  const cliquer = (nom: RegExp) => {
-    const radio = screen.getByRole('radio', { name: nom })
-    fireEvent.pointerDown(radio)
-    fireEvent.click(radio)
+describe('panier allégé : la livraison se choisit au paiement', () => {
+  const barre = { variantId: 'crunch', nom: 'Crunch Bar', parfum: 'Salted Caramel', image: null, price: '2.9', currency: 'EUR' }
+  const reponse = { items: [], creatine: null, petits: [], cadeaux: [], barre }
+  const montrer = async (prix: number, plus: Record<string, unknown> = {}, cart: Record<string, unknown> = {}) => {
+    const argent = { amount: String(prix), currencyCode: 'EUR' }
+    panier.valeur = {
+      cart: {
+        id: 'c1', checkoutUrl: 'https://paiement.test/', attributes: [], discountCodes: [], discountAllocations: [], totalQuantity: 1,
+        lines: { nodes: [ligne({ cost: { totalAmount: argent, subtotalAmount: argent } })] },
+        cost: { subtotalAmount: argent, totalAmount: argent },
+        ...cart,
+      },
+      isOpen: true, isLoading: false, isInitializing: false, closeCart: vi.fn(), updateItem: vi.fn(), removeItem: vi.fn(),
+      addItem: vi.fn(async () => true), flushCartUpdates: vi.fn(async () => {}), setCartAttributes: vi.fn(async () => {}), poserMode: vi.fn(async () => 'https://paiement.test/retrait'),
+      ...plus,
+    }
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => reponse })))
+    await act(async () => void render(<CartDrawer />))
   }
-  /** Le tiroir garde le choix : même chose ici. */
-  function Tiroir(props: Partial<Parameters<typeof ReceptionPanier>[0]>) {
-    const [reception, setReception] = useState<Reception | null>(props.reception ?? null)
-    return <ReceptionPanier {...p} {...props} reception={reception} onChoisir={setReception} />
-  }
+  beforeEach(() => () => vi.unstubAllGlobals())
+  const retrait = () => screen.getByRole('checkbox', { name: 'Je viens le chercher à Coignières, gratuit' }) as HTMLInputElement
 
-  it('trois choix avec leur coût, aucun coché d’avance', () => {
-    render(<ReceptionPanier {...p} />)
-    expect(texte()).toContain('Retrait à CoignièresGratuit, immédiat')
-    expect(texte()).toContain('Point relais4,90 €')
-    expect(texte()).toContain('Domicile6,90 €')
-    expect(screen.getAllByRole('radio').some((r) => (r as HTMLInputElement).checked)).toBe(false)
-    expect(texte()).not.toContain('code promo')
+  it('44,90 € : ce qu’il manque, le prix de la livraison, le total sans port', async () => {
+    await montrer(44.9)
+    expect(texte()).toContain('Plus que 25,10 € pour le point relais offert.')
+    expect(texte()).toContain('Livraisondès 5,90 €, ou retrait gratuit')
+    expect(texte()).toContain('Total44,90 €')
+    expect(texte()).toContain('Point relais, domicile ou retrait : tu choisis à l’étape suivante.')
+    expect(screen.queryAllByRole('radio')).toHaveLength(0)
+    expect(retrait().checked).toBe(false)
+    expect(texte()).not.toContain('Ajoute une barre')
   })
-  it('livraison offerte : la règle du code promo est dite, sauf en retrait', () => {
-    render(<Tiroir portOffert />)
-    expect(texte()).toContain('Point relaisOffertDomicileOffert')
-    expect(texte()).toContain('avec un code promo, il faut 85 € après la remise.')
-    cliquer(/Retrait/)
-    expect(texte()).not.toContain('code promo')
+  it('69,80 € : la barre qui offre le point relais, ajoutée en un toucher', async () => {
+    await montrer(69.8)
+    expect(texte()).toContain('Ajoute une barre : point relais offert')
+    expect(texte()).toContain('Crunch Bar Salted Caramel, 2,90 € au lieu de 5,90 € de livraison.')
+    await act(async () => void fireEvent.click(screen.getByRole('button', { name: 'Ajouter une Crunch Bar Salted Caramel au panier' })))
+    expect(panier.valeur.addItem).toHaveBeenCalledWith('crunch', 1)
   })
-  it('point relais : la carte s’ouvre au toucher, pas au clavier', () => {
-    render(<Tiroir />)
-    cliquer(/Point relais/)
-    fireEvent.click(screen.getByText('onSelected'))
-    expect(panier.selectRelayPickup).toHaveBeenCalledWith({ id: '1' })
-    expect(screen.queryByRole('dialog')).toBeNull()
-    // Déjà choisi, et coché d'avance au paiement : rien à refaire.
-    expect(texte()).not.toContain('Au paiement, choisis')
-    expect(texte()).toMatch(/Arrivée estimée entre le \w+ \d\d\/\d\d et le \w+ \d\d\/\d\d/)
-    cliquer(/Domicile/)
-    // Le relais est coché d'avance au paiement : le rappel est au-dessus de « Commander ».
-    expect(texte()).not.toContain('Au paiement, choisis')
-    const relais = screen.getByRole('radio', { name: /Point relais/ })
-    fireEvent.keyDown(relais, { key: 'ArrowUp' })
-    fireEvent.click(relais)
-    expect(screen.queryByRole('dialog')).toBeNull()
-    expect(screen.getByRole('button', { name: 'Choisir sur la carte' })).toBeTruthy()
+  it('81,80 € puis 119,80 €', async () => {
+    await montrer(81.8)
+    expect(texte()).toContain('Point relais offert. Plus que 28,20 € pour le domicile.')
+    expect(texte()).toContain('Livraisonofferte en point relais')
+    cleanup()
+    await montrer(119.8)
+    expect(texte()).toContain('Livraison offerte.')
+    expect(texte()).toContain('Livraisonofferte')
+    expect(screen.getAllByText('Atteint :', { exact: false })).toHaveLength(2)
   })
-  it('livraison offerte : rien à rechoisir au paiement sous le mode', () => {
-    render(<Tiroir portOffert />)
-    cliquer(/Point relais/)
-    expect(texte()).not.toContain('Au paiement, choisis')
-    cliquer(/Domicile/)
-    expect(texte()).not.toContain('Au paiement, choisis')
+  it('retrait coché : enregistré, plus de barre, et le paiement s’ouvre dessus', async () => {
+    await montrer(69.8, {}, { attributes: [{ key: '__click_and_collect', value: 'true' }] })
+    expect(retrait().checked).toBe(true)
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(texte()).not.toContain('Ajoute une barre')
+    expect(texte()).toContain('Tu confirmes le retrait à l’étape suivante.')
+    const partir = vi.fn()
+    vi.stubGlobal('location', { set href(u: string) { partir(u) } })
+    fireEvent.click(screen.getByRole('link', { name: 'Commander' }))
+    await waitFor(() => expect(partir).toHaveBeenCalledWith('https://paiement.test/retrait'))
+    expect(panier.valeur.poserMode).toHaveBeenCalledWith(true)
   })
-  it('carte en panne : c’est dit, on peut réessayer, et le choix reste', () => {
-    render(<Tiroir />)
-    cliquer(/Point relais/)
-    fireEvent.click(screen.getByText('onUnavailable'))
-    expect(texte()).toContain('La carte des relais ne répond pas. Tu peux commander quand même.')
-    expect((screen.getByRole('radio', { name: /Point relais/ }) as HTMLInputElement).checked).toBe(true)
-    fireEvent.click(screen.getByRole('button', { name: 'Réessayer' }))
-    expect(screen.getByRole('dialog')).toBeTruthy()
+  it('cocher enregistre le retrait ; décocher l’enlève', async () => {
+    await montrer(44.9)
+    await act(async () => void fireEvent.click(retrait()))
+    const poses = () => (panier.valeur.setCartAttributes as ReturnType<typeof vi.fn>).mock.calls.map(([a]) => a[0].value)
+    expect(poses()).toEqual(['true'])
+    expect(panier.valeur.poserMode).toHaveBeenCalledWith(true)
+    await act(async () => void fireEvent.click(retrait()))
+    expect(poses()).toEqual(['true', 'false'])
   })
-  it('rappel sous le total', () => {
-    const lu = (r: Reception | null, offert = false) => rappelReception(r, offert).replace(/\u00a0/g, ' ')
-    expect([lu(null), lu('relais'), lu('domicile'), lu('retrait'), lu(null, true), lu('relais', true)]).toEqual([
-      'Choisis : retrait gratuit ou livraison dès 4,90 €', 'Dont point relais : 4,90 €', 'Dont domicile : 6,90 €',
-      'Retrait gratuit à Coignières', 'Choisis : retrait gratuit ou livraison offerte', 'Point relais offert',
-    ])
-  })
-})
-
-describe('choix enregistré dans le panier', () => {
-  const ID = 'gid://shopify/Location/1'
-  const poser = (panier: { key: string; value: string }[], mode: Reception) => {
-    const { poser, retirer } = attributsReception(mode, ID)
-    const out = new Set([...retirer, ...poser.map((a) => a.key)])
-    return [...panier.filter((a) => !out.has(a.key)), ...poser]
-  }
-  it('se relit tel quel, et un changement ne laisse rien de contradictoire', () => {
-    const relais = [...poser([{ key: 'source', value: 'guide-conseil' }], 'relais'), { key: RELAY_ATTRIBUTE_KEYS[0], value: 'FR-1' }]
-    expect(lireReception([])).toBeNull()
-    expect(lireReception(relais)).toBe('relais')
-    const domicile = poser(relais, 'domicile')
-    expect(lireReception(domicile)).toBe('domicile')
-    expect(domicile.map((a) => a.key)).not.toContain(RELAY_ATTRIBUTE_KEYS[0])
-    const retrait = poser(relais, 'retrait')
-    expect(lireReception(retrait)).toBe('retrait')
-    expect(retrait.map((a) => a.key)).toEqual(['source', '__click_and_collect', 'pickup_location_id'])
-    // Panier d'avant le 23/12/2026 : un point choisi, sans la nouvelle clé.
-    expect(lireReception([{ key: RELAY_ATTRIBUTE_KEYS[0], value: 'FR-1' }])).toBe('relais')
+  it('carte cadeau seule : ni barre, ni retrait', async () => {
+    const argent = { amount: '50', currencyCode: 'EUR' }
+    await montrer(50, {}, { lines: { nodes: [ligne({ cost: { totalAmount: argent, subtotalAmount: argent } }, { isGiftCard: true })] } })
+    expect(screen.queryByRole('checkbox')).toBeNull()
+    expect(screen.queryByRole('progressbar')).toBeNull()
+    expect(texte()).toContain('Carte cadeauEnvoyée par e-mail')
   })
 })

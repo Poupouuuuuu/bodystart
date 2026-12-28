@@ -140,11 +140,14 @@ export const DATES_LIMITES_NOEL: DateLimite[] = [
   { mode: 'Retrait en boutique', quand: `jusqu'au jeudi 24/12 à 16${NBSP}h`, jusqua: '2026-12-24T14:59:59.000Z' },
 ]
 
-/** Envoi des commandes pendant la fermeture de Noël (affiché jusqu'au 27/12 au soir). */
-export const ENVOI_FETES = {
-  texte: 'Les commandes du site passées du 24/12 après-midi au 27/12 partent le lundi 28/12.',
-  jusqua: '2026-12-27T22:59:59.000Z',
-}
+/**
+ * Envoi des commandes autour des fermetures. Même règle que lib/arrivee : départ le
+ * jour même avant midi, sinon à la prochaine ouverture.
+ */
+export const ENVOIS_FETES: { jusqua: string; texte: string }[] = [
+  { jusqua: '2026-12-27T22:59:59.000Z', texte: 'Les commandes du site passées du 24/12 après-midi au 27/12 partent le lundi 28/12.' },
+  { jusqua: '2027-01-02T22:59:59.000Z', texte: 'Les commandes passées du 30/12 après-midi au 01/01 partent le samedi 02/01.' },
+]
 
 /** Horaires des fêtes 2026 (/stores, pied de page, llms.txt), affichés jusqu'au 02/01 au soir. */
 export const HORAIRES_FETES = {
@@ -253,7 +256,7 @@ export function datesLimitesActives(now: Date, lignes: DateLimite[] = DATES_LIMI
 
 /** Phrase sur l'envoi des commandes pendant la fermeture, ou null hors période. */
 export function envoiFetesActif(now: Date): string | null {
-  return now.getTime() <= Date.parse(ENVOI_FETES.jusqua) + 999 ? ENVOI_FETES.texte : null
+  return ENVOIS_FETES.filter((e) => now.getTime() <= Date.parse(e.jusqua) + 999).map((e) => e.texte).join(' ') || null
 }
 
 /** Horaires des fêtes à afficher à `now`, ou null après le 02/01 au soir. */

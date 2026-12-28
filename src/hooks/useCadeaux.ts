@@ -41,7 +41,7 @@ function ecrire(cartId: string, memo: Memo) {
  * les paliers (ajout, retrait, quantité 1). Rien n'est affiché si la route
  * échoue : le panier fonctionne alors comme avant.
  */
-export function useCadeaux({ retraitBoutique }: { retraitBoutique: boolean }) {
+export function useCadeaux() {
   const { cart, syncCadeaux } = useCart()
   const actif = (cart?.totalQuantity ?? 0) > 0
 
@@ -87,9 +87,8 @@ export function useCadeaux({ retraitBoutique }: { retraitBoutique: boolean }) {
       refuses: new Set(memo.refuses),
       choix: memo.choix,
       nonAccordes: memo.nonAccordes,
-      retraitBoutique,
     }),
-    [now, memo, retraitBoutique]
+    [now, memo]
   )
   const etat = useMemo(() => calculerCadeaux(cart, donnees, options), [cart, donnees, options])
 

@@ -6,7 +6,7 @@ import { getBundleComponentImages } from '@/lib/shopify/bundle'
 import { estCoffret } from '@/lib/coffrets'
 import BundleComposite from './BundleComposite'
 import type { ShopifyProduct, ShopifyMetafield } from '@/lib/shopify/types'
-import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/shipping'
+import { COLISSIMO, POINT_RELAIS } from '@/lib/shipping'
 
 interface PackCardV2Props {
   product: ShopifyProduct
@@ -24,7 +24,11 @@ interface PackCardV2Props {
   compactMobile?: boolean
 }
 
-const FRANCO_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS / 100 // euros
+/** Ce que le prix du pack offre à lui seul, ou null. */
+function livraisonDuPack(prix: number): string | null {
+  if (prix * 100 >= COLISSIMO.freeFromCents!) return 'Livraison offerte'
+  return prix * 100 >= POINT_RELAIS.freeFromCents! ? 'Point relais offert' : null
+}
 
 /**
  * Carte pack V2 — page /packs.
@@ -38,7 +42,7 @@ const FRANCO_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS / 100 // euros
  *    Fallback : "Pack complet" si metafield absent.
  *  - Prix barre (variant.compareAtPrice) + prix pack en sapin.
  *  - Pastille moutarde "Economise X €" si savings > 0.
- *  - Chip sage "Livraison offerte" si prix pack >= 85 € (franco declenche).
+ *  - Chip sage « Point relais offert » ou « Livraison offerte » selon le prix du pack (lib/shipping).
  *  - CTA "Voir le pack" qui mene a la fiche.
  */
 function countComposition(metafields?: ShopifyMetafield[] | null): number | null {
@@ -94,10 +98,11 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
 
   // Composants : on prefere le compte des composants Storefront, fallback
   // sur le metafield custom.composition s'il est rempli.
-  const components = hasComponents ? componentImages.length : countComposition(product.metafields)
+  // Quantités comprises : trois pots du même produit font 3 produits, pas 1.
+  const components = hasComponents ? componentImages.reduce((n, c) => n + c.quantity, 0) : countComposition(product.metafields)
   const benefit = extractShortBenefit(product.description)
 
-  const isFranco = priceAmount >= FRANCO_THRESHOLD
+  const livraisonOfferte = livraisonDuPack(priceAmount)
 
   return (
     <Link
@@ -184,7 +189,7 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
         {/* Composants */}
         <div className={cn('inline-flex items-center gap-1.5 text-[12px] text-ink-mute font-medium mb-5', compact && 'hidden sm:inline-flex')}>
           <Package className="w-3.5 h-3.5" />
-          {components ? `${components} produits inclus` : 'Pack complet'}
+          {components ? `${components} produit${components > 1 ? 's' : ''} inclus` : 'Pack complet'}
         </div>
 
         {/* Prix + CTA — au fond de la carte en grille ; en mode « à la une » le
@@ -207,10 +212,10 @@ export default function PackCardV2({ product, featured = false, compactMobile = 
             )}
           </div>
 
-          {isFranco && (
+          {livraisonOfferte && (
             <div className={cn('inline-flex items-center gap-1.5 bg-sage text-spruce text-[11.5px] font-semibold px-2.5 py-1 rounded-full mb-3', compact && 'hidden sm:inline-flex')}>
               <Truck className="w-3 h-3" />
-              Livraison offerte
+              {livraisonOfferte}
             </div>
           )}
 

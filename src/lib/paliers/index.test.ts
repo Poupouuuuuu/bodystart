@@ -18,15 +18,15 @@ const ligne = (over: Partial<LigneCadeau>): LigneCadeau => ({
   id: 'l1', merchandiseId: 'gid://shopify/ProductVariant/1', productId: '111', quantity: 1, subtotal: 0, total: 0, cadeau: null, ...over,
 })
 const ctx = (over: Partial<ContextePaliers>): ContextePaliers => ({
-  baseCadeaux: 0, baseLivraison: 0, stock, lignes: [], refuses: new Set(), retraitBoutique: false, ...over,
+  baseCadeaux: 0, stock, lignes: [], refuses: new Set(), ...over,
 })
 const octobre = periodeActive(config, new Date('2026-10-20T10:00:00Z'))!
 const blackWeek = periodeActive(config, new Date('2026-11-24T10:00:00Z'))!
 
 describe('métachamp et périodes', () => {
-  it('lit les 3 périodes, paliers triés', () => {
+  it('lit les 3 périodes, cadeaux triés ; une ligne « livraison » est ignorée (seuils dans lib/shipping)', () => {
     expect(config.periodes.map((p) => p.nom)).toEqual(['Échelle de cadeaux', 'Black Week', 'Échelle de cadeaux'])
-    expect(octobre.paliers.map((p) => p.montant)).toEqual([60, 85, 100])
+    expect(octobre.paliers.map((p) => p.montant)).toEqual([60, 100])
   })
   it('période selon l’heure, bornes incluses, sans fin pour la dernière', () => {
     expect(periodeActive(config, new Date('2026-10-13T09:29:59Z'))).toBeNull()
@@ -65,12 +65,12 @@ describe('bases', () => {
 
 describe('états et plan', () => {
   it('55 € : rien à ajouter, prochain palier à 5 €', () => {
-    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 55, baseLivraison: 55 }))
+    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 55 }))
     expect(planCadeaux(etats, [], {})).toEqual([])
     expect(prochainPalier(etats)).toMatchObject({ reste: 5, palier: { libelle: 'Crunch Bar offerte' } })
   })
   it('61 € : Crunch Bar ajoutée, première variante en stock', () => {
-    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 61, baseLivraison: 61 }))
+    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 61 }))
     expect(planCadeaux(etats, [], {})).toEqual([{ type: 'ajouter', variantId: DCPB, montant: 60 }])
     const sansDcpb = etatPaliers(octobre, ctx({ baseCadeaux: 61, stock: { ...stock, [DCPB]: false } }))
     expect(planCadeaux(sansDcpb, [], {})).toEqual([{ type: 'ajouter', variantId: PBC, montant: 60 }])
@@ -81,7 +81,7 @@ describe('états et plan', () => {
   })
   it('101 € : shaker ajouté, Crunch Bar déjà là gardée', () => {
     const lignes = [ligne({ id: 'g', merchandiseId: DCPB, cadeau: 60 })]
-    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 101, baseLivraison: 101, lignes }))
+    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 101, lignes }))
     expect(planCadeaux(etats, lignes, {})).toEqual([{ type: 'ajouter', variantId: SHAKER, montant: 100 }])
     expect(prochainPalier(etats)).toBeNull()
   })
@@ -114,23 +114,15 @@ describe('états et plan', () => {
   })
   it('aucune variante en stock : palier masqué', () => {
     const etats = etatPaliers(octobre, ctx({ baseCadeaux: 70, stock: { [SHAKER]: true } }))
-    expect(etats.map((e) => e.palier.montant)).toEqual([85, 100])
+    expect(etats.map((e) => e.palier.montant)).toEqual([100])
   })
   it('Black Week : créatine à 100 €, Crunch Bar d’octobre retirée', () => {
     const lignes = [ligne({ id: 'g', merchandiseId: DCPB, cadeau: 60 })]
-    const etats = etatPaliers(blackWeek, ctx({ baseCadeaux: 120, baseLivraison: 120, lignes }))
+    const etats = etatPaliers(blackWeek, ctx({ baseCadeaux: 120, lignes }))
     expect(planCadeaux(etats, lignes, {})).toEqual([
       { type: 'retirer', lineId: 'g' },
       { type: 'ajouter', variantId: CREA, montant: 100 },
     ])
-  })
-  it('retrait en boutique : pas de palier livraison', () => {
-    expect(etatPaliers(octobre, ctx({ retraitBoutique: true })).map((e) => e.palier.type)).toEqual(['cadeau', 'cadeau'])
-  })
-  it('accessoires seuls : livraison progresse, cadeaux non', () => {
-    const etats = etatPaliers(octobre, ctx({ baseCadeaux: 0, baseLivraison: 90 }))
-    expect(etats.find((e) => e.palier.type === 'livraison')!.atteint).toBe(true)
-    expect(prochainPalier(etats)!.palier.montant).toBe(60)
   })
   it('cadeau facturé (non passé à 0 €) : signalé', () => {
     const lignes = [ligne({ id: 'g', cadeau: 60, subtotal: 2.9, total: 2.9 }), ligne({ id: 'h', cadeau: 100, subtotal: 6.9, total: 0 })]

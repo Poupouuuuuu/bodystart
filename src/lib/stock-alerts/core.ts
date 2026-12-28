@@ -1,3 +1,4 @@
+import { LIVRAISON_OFFERTE } from '@/lib/shipping'
 /**
  * Alerte « me prévenir quand c'est de retour » — logique pure (testable).
  *
@@ -142,7 +143,7 @@ export function buildBackInStockEmail(input: BackInStockEmailInput): BackInStock
     `Bonne nouvelle : ${name} est de retour sur bodystart-nutrition.fr.`,
     rare ? `Il n'y en a pas beaucoup, alors ne traîne pas : ${url}` : `Le voir : ${url}`,
     '',
-    'Retrait gratuit en boutique à Coignières ou livraison partout en France (offerte dès 85 €).',
+    `Retrait gratuit en boutique à Coignières, ou livraison partout en France (${LIVRAISON_OFFERTE}).`,
     '',
     "Tu reçois cet email parce que tu as demandé à être prévenu du retour de ce produit. C'est une alerte unique, pas une newsletter.",
     'BodyStart Nutrition · 8 rue du Pont des Landes, 78310 Coignières · 07 61 84 75 80',
@@ -158,7 +159,7 @@ export function buildBackInStockEmail(input: BackInStockEmailInput): BackInStock
 ${rare ? '      <p style="margin:0 0 12px;font-size:16px;line-height:1.6;">Il n&#39;y en a pas beaucoup, alors ne traîne pas.</p>\n' : ''}      <p style="margin:24px 0 28px;">
         <a href="${url}" style="display:inline-block;background:#1F4D14;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:16px 28px;border-radius:12px;">Voir le produit</a>
       </p>
-      <p style="margin:0;font-size:14px;line-height:1.6;color:#66635D;">Retrait gratuit en boutique à Coignières ou livraison partout en France (offerte dès 85&nbsp;€).</p>
+      <p style="margin:0;font-size:14px;line-height:1.6;color:#66635D;">Retrait gratuit en boutique à Coignières, ou livraison partout en France (${LIVRAISON_OFFERTE.replace(/\u00a0/g, '&nbsp;')}).</p>
     </div>
     <p style="margin:24px 0 0;font-size:12px;line-height:1.6;color:#66635D;">
       Tu reçois cet email parce que tu as demandé à être prévenu du retour de ce produit. C&#39;est une alerte unique, pas une newsletter.<br>

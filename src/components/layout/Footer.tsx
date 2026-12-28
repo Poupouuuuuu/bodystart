@@ -26,7 +26,7 @@ function InstagramIcon({ className }: { className?: string }) {
     </svg>
   )
 }
-import { FREE_SHIPPING_LABEL, MONDIAL_RELAY, PICKUP_PROMISE, formatShippingPrice } from '@/lib/shipping'
+import { DOMICILE_OFFERT, PICKUP_PROMISE, RELAIS_OFFERT } from '@/lib/shipping'
 
 // Footer — copy spec §3.9 et §3.10
 //
@@ -34,11 +34,6 @@ import { FREE_SHIPPING_LABEL, MONDIAL_RELAY, PICKUP_PROMISE, formatShippingPrice
 //
 // Reseaux sociaux : on ne garde QUE Instagram (lien reel quand disponible).
 // Facebook + TikTok masques tant que les comptes ne sont pas prets (spec §3.10).
-//
-// Forfaits livraison sous 85 € (decision Adam 2026-05-23) :
-//   - Mondial Relay : 4,90 €
-//   - Colissimo (domicile) : 6,90 €
-// Au-dessus de 85 € : offerte (les deux methodes).
 const FOOTER_LINKS = {
   compte: [
     { label: 'Mon Compte', href: '/account' },
@@ -69,8 +64,8 @@ const TRUST_BADGES = [
   },
   {
     icon: Truck,
-    label: `Livraison offerte ${FREE_SHIPPING_LABEL}`,
-    sub: `Sinon dès ${formatShippingPrice(MONDIAL_RELAY.priceCents)} (relais)`,
+    label: `Point relais offert ${RELAIS_OFFERT}`,
+    sub: `Domicile offert ${DOMICILE_OFFERT}`,
   },
   {
     icon: Store,

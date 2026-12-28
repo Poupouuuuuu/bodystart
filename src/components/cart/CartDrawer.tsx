@@ -1,9 +1,10 @@
 'use client'
 
 // STANDBY 2026-05-23 : coaching masque (cf. middleware redirect 301), le
-// panier est nutrition seulement. Dessin de la refonte 2027 (maquette du
-// 22/12/2026) : jauge en haut, articles et suggestions qui défilent, puis mode
-// de réception, total et bouton toujours à l'écran.
+// panier est nutrition seulement. Panier allégé du 25/12/2026 : la livraison se
+// choisit au paiement (point relais sur une carte, domicile), le panier n'en dit
+// que le prix. Barre en haut, articles et suggestions qui défilent, puis retrait,
+// total et bouton toujours à l'écran.
 import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import Link from 'next/link'
 import { X } from 'lucide-react'
@@ -11,25 +12,28 @@ import { useCart } from '@/hooks/useCart'
 import { useCadeaux } from '@/hooks/useCadeaux'
 import { formatPrice, cn } from '@/lib/utils'
 import { BODY_START_STORES } from '@/lib/shopify/types'
-import { FREE_SHIPPING_THRESHOLD_CENTS } from '@/lib/shipping'
-import { attributsReception, lireReception, LIVRAISON_ATTRIBUTE_KEYS, type Reception } from '@/lib/mondialRelay'
+import { barreUtile, coutLivraison, paliersLivraison, type Barre } from '@/lib/livraison-panier'
+import { attributsRetrait, estEnRetrait, modeAPoser } from '@/lib/retrait'
+import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import { familyOf, type Family } from '@/lib/merchandising'
 import { CagnotteCartWidget } from './CagnotteCartWidget'
 import CodeLienPanier from './CodeLienPanier'
 import AjoutsPanier from './AjoutsPanier'
-import JaugePanier, { JaugeLivraison } from './JaugePanier'
+import BarrePointRelais from './BarrePointRelais'
+import CadeauxPanier from './CadeauxPanier'
+import JaugeLivraison from './JaugeLivraison'
 import LignePanier from './LignePanier'
-import ReceptionPanier, { rappelReception } from './ReceptionPanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, portChoisi, rappelModeAuPaiement } from '@/lib/panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker } from '@/lib/panier-affichage'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
 
 const activeStore = BODY_START_STORES.find((s) => s.isActive)
-const FREE_SHIPPING_THRESHOLD = FREE_SHIPPING_THRESHOLD_CENTS / 100
+/** « Commander » n'attend jamais Shopify plus longtemps : le paiement s'ouvre quand même. */
+const ATTENTE_MODE_MS = 4000
 
 // « Tu peux ajouter » : réponse minimale de /api/cross-sell, produits à une
 // seule déclinaison (ajout direct, sans choix de parfum).
@@ -47,13 +51,16 @@ type CrossSellItem = {
 }
 
 /** Réponse de /api/cross-sell : best-sellers, petits articles et variantes cadeaux (null = inconnues). */
-type CrossSellData = { items: CrossSellItem[]; creatine: CrossSellItem | null; petits: CrossSellItem[]; cadeaux: Set<string> | null }
+type CrossSellData = { items: CrossSellItem[]; creatine: CrossSellItem | null; petits: CrossSellItem[]; cadeaux: Set<string> | null; barre: Barre | null }
 
 export default function CartDrawer() {
-  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, relayPickup } = useCart()
+  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, poserMode } = useCart()
 
-  /** Retrait, point relais ou domicile ; null tant que le client n'a pas choisi. */
-  const [reception, setReception] = useState<Reception | null>(null)
+  /** « Je viens le chercher à Coignières ». Tout le reste se choisit au paiement. */
+  const [retrait, setRetrait] = useState(false)
+  /** « Commander » touché : le mode se pose, puis le paiement s'ouvre. */
+  const [depart, setDepart] = useState(false)
+  const quandRetrait = useQuandRetrait()
 
   // ─── Cross-sell (fetch LAZY à la 1re ouverture du panier) ───
   const [crossSellData, setCrossSellData] = useState<CrossSellData | null>(null)
@@ -71,6 +78,7 @@ export default function CartDrawer() {
           creatine: (j.creatine as CrossSellItem | null) ?? null,
           petits: Array.isArray(j.petits) ? (j.petits as CrossSellItem[]) : [],
           cadeaux: Array.isArray(j.cadeaux) ? new Set(j.cadeaux as string[]) : null,
+          barre: (j.barre as Barre | null) ?? null,
         })
       })
       .catch(() => {
@@ -123,39 +131,31 @@ export default function CartDrawer() {
     }
   }, [])
 
-  // Le choix de réception vit dans les attributs du panier Shopify (persisté),
-  // pas dans cet état local. Sans cette synchronisation, l'écran réafficherait
-  // « Livraison » alors que le paiement partirait en retrait.
-  const receptionPanier = lireReception(cart?.attributes)
+  // Le retrait vit dans les attributs du panier Shopify (persisté), pas dans cet
+  // état local. Sans cette synchronisation, la case se décocherait toute seule
+  // alors que le paiement partirait en retrait.
+  const retraitPanier = estEnRetrait(cart?.attributes)
   useEffect(() => {
-    setReception(receptionPanier)
-  }, [receptionPanier])
-  const isClickAndCollect = reception === 'retrait'
+    setRetrait(retraitPanier)
+  }, [retraitPanier])
 
   // Panier de cartes cadeaux seulement : rien à livrer ni à retirer (code
-  // envoyé par e-mail). Le choix livraison / retrait et le point relais sont
-  // masqués, et ce qui était déjà choisi est retiré de la commande : sinon la
-  // boutique recevrait une carte marquée « retrait » ou « point relais ».
+  // envoyé par e-mail). La case est masquée, et le retrait déjà coché est retiré
+  // de la commande : sinon la boutique recevrait une carte marquée « retrait ».
   const carteSeule = panierCarteSeule(cart)
-  const modeAEffacer = carteSeule && receptionPanier !== null
+  const modeAEffacer = carteSeule && retraitPanier
   useEffect(() => {
     if (!modeAEffacer) return
-    setCartAttributes(
-      [
-        { key: '__click_and_collect', value: 'false' },
-        { key: 'pickup_location_id', value: '' },
-      ],
-      { remove: LIVRAISON_ATTRIBUTE_KEYS }
-    ).catch(() => {
+    setCartAttributes(attributsRetrait(false, '')).catch(() => {
       /* message déjà affiché par setCartAttributes ; le paiement reste possible */
     })
     // setCartAttributes change à chaque panier : seul le passage à « à effacer » compte.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modeAEffacer])
 
-  // Paliers cadeaux (métachamp bodystart.paliers_cadeaux) : barre de
-  // progression + lignes cadeaux tenues à jour. Masqué si /api/paliers échoue.
-  const cadeaux = useCadeaux({ retraitBoutique: isClickAndCollect })
+  // Cadeaux (métachamp bodystart.paliers_cadeaux) : lignes « Offerte » tenues à
+  // jour. Aucun si /api/paliers échoue.
+  const cadeaux = useCadeaux()
 
   // Verrou scroll quand le panier est ouvert : sinon la molette scrolle
   // l'arrière-plan. On verrouille <html> ET <body> car l'élément scrollable du
@@ -181,7 +181,6 @@ export default function CartDrawer() {
   // qui parcourait la page masquée. C'est le chemin d'achat principal.
   const panelRef = useRef<HTMLDivElement>(null)
   const closeBtnRef = useRef<HTMLButtonElement>(null)
-  const receptionRef = useRef<HTMLDivElement>(null)
   const restoreFocusRef = useRef<HTMLElement | null>(null)
 
   // inert quand fermé : le drawer est juste translate-x-full (hors écran mais
@@ -209,10 +208,9 @@ export default function CartDrawer() {
   useEffect(() => {
     if (!isOpen) return
     function onKeyDown(e: KeyboardEvent) {
-      // Une modale est-elle ouverte AU-DESSUS du drawer (picker point relais
-      // monté DANS le panneau, popup newsletter, lightbox) ? Alors on lui cède
-      // entièrement le clavier : sans ce garde, UN Escape dans le picker
-      // fermait le picker ET tout le panier (2 listeners document).
+      // Une modale est-elle ouverte AU-DESSUS du drawer (lightbox) ? Alors on
+      // lui cède entièrement le clavier : sans ce garde, un seul Escape
+      // fermerait la modale ET tout le panier (2 listeners document).
       const otherDialogOpen = Array.from(
         document.querySelectorAll('[role="dialog"][aria-modal="true"]')
       ).some(
@@ -251,15 +249,11 @@ export default function CartDrawer() {
   const isEmpty = items.length === 0
 
   // Livraison offerte : cartes cadeaux hors du compte, après remises, comme le
-  // tarif Shopify. Le palier du métachamp fait foi ; absent en mode retrait.
+  // tarif Shopify (seuils de lib/shipping).
   const remisesCommande = (cart?.discountAllocations ?? []).reduce((s, a) => s + parseFloat(a.discountedAmount.amount), 0)
-  const palierLivraison = cadeaux.etat.etats.find((e) => e.palier.type === 'livraison')
-  const seuilLivraison = palierLivraison?.palier.montant ?? FREE_SHIPPING_THRESHOLD
-  const totalLivraison = palierLivraison?.base ?? baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
-  const portOffert = totalLivraison >= seuilLivraison
-  const rappelPaiement = rappelModeAuPaiement(reception, portOffert)
-  // Le client voit ce qu'il va payer, port compris (trois visiteurs sur sept s'y sont trompés).
-  const port = cart && !panierCarteSeule(cart) ? portChoisi(reception, portOffert) : 0
+  const totalLivraison = baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
+  // Une barre moins chère que le point relais, et qui le rend gratuit.
+  const barre = retrait || carteSeule ? null : barreUtile(crossSellData?.barre, totalLivraison, remisesCommande)
 
   // « Tu peux ajouter » (lib/panier-affichage), recalculé à chaque changement
   // du panier : un produit ajouté disparaît aussitôt de la liste.
@@ -271,11 +265,14 @@ export default function CartDrawer() {
       .filter((e) => e.palier.type === 'cadeau' && e.atteint)
       .flatMap((e) => (e.palier.variantes ?? []).map((v) => v.id))
   )
-  // Un petit article pour le prochain palier, s'il manque peu (lib/paliers/suggestion).
+  // Un petit article pour le prochain seuil (livraison ou cadeau), s'il manque peu
+  // (lib/paliers/suggestion). Pas de seuil de livraison en retrait, ni en double de la barre.
+  const livraison = retrait || carteSeule ? [] : paliersLivraison(totalLivraison)
+  const etats = [...cadeaux.etat.etats, ...livraison]
   const suggestion =
-    cadeaux.visible && crossSellData && !carteSeule
+    crossSellData && !carteSeule && !barre
       ? choisirSuggestion({
-          etats: cadeaux.etat.etats,
+          etats,
           candidats: [...crossSellData.petits, ...crossSellData.items],
           handlesPanier,
           variantesCadeaux: crossSellData.cadeaux,
@@ -284,8 +281,9 @@ export default function CartDrawer() {
       : null
   // Une protéine ou un gainer sans créatine : la créatine d'abord, avec le palier qu'elle fait atteindre.
   const creatine = carteSeule ? null : creatineDuPanier(crossSellData?.creatine, famillesPanier, cadeauxAtteints)
-  const palierCreatine = creatine && cadeaux.visible ? palierFranchi(creatine, cadeaux.etat.etats, cadeaux.baseCadeau, remisesCommande) : null
+  const palierCreatine = creatine ? palierFranchi(creatine, etats, cadeaux.baseCadeau, remisesCommande) : null
   const accroche = palierCreatine && accrochePalier(palierCreatine)
+  const accrocheSuggestion = suggestion?.suffit ? accrochePalier(suggestion.palier.palier) : null
   // Shaker offert, déjà gagné ou grâce à l'article proposé : pas de shaker payant à côté.
   const shakerOffert =
     cadeaux.etat.etats.some((e) => e.atteint && e.variantesDispo.length > 0 && offreUnShaker(e.palier)) ||
@@ -310,19 +308,27 @@ export default function CartDrawer() {
     }
   }
 
-  async function choisirReception(mode: Reception) {
-    // Une mise à jour à la fois : deux jeux d'attributs ne se croisent pas.
-    if (mode === reception || isLoading || !activeStore) return
-    setReception(mode)
-    // Une seule mise à jour, fusionnée avec les autres attributs du panier.
-    const { poser, retirer } = attributsReception(mode, activeStore.shopifyLocationId)
+  async function ajouterBarre(b: Barre) {
+    if (addingCross) return
+    setAddingCross(b.variantId)
     try {
-      await setCartAttributes(poser, { remove: retirer })
+      await addItem(b.variantId, 1)
+    } finally {
+      setAddingCross(null)
+    }
+  }
+
+  async function cocherRetrait(oui: boolean) {
+    // Une mise à jour à la fois : deux jeux d'attributs ne se croisent pas.
+    if (isLoading || !activeStore) return
+    setRetrait(oui)
+    try {
+      await setCartAttributes(attributsRetrait(oui, activeStore.shopifyLocationId))
+      // Dès maintenant, pour que « Commander » n'attende pas ; revérifié au départ.
+      poserMode(oui).catch(() => {})
     } catch {
-      // Échec réseau (setCartAttributes re-throw) : retour à la vérité du
-      // panier, sinon l'écran affiche « Retrait » alors que le paiement
-      // partirait en livraison, avec des frais de port surprise.
-      setReception(receptionPanier)
+      // Échec réseau (setCartAttributes re-throw) : retour à la vérité du panier.
+      setRetrait(retraitPanier)
     }
   }
 
@@ -354,17 +360,25 @@ export default function CartDrawer() {
     // checkout Shopify chargerait une quantité périmée.
     const pendingIds = Object.keys(qtyTimersRef.current)
     const mustFlush = pendingIds.length > 0 || Object.keys(syncingLines).length > 0
-    if (mustFlush) {
+    // Retrait coché : le paiement s'ouvre dessus (lib/retrait).
+    const enRetrait = retrait && !carteSeule
+    if (mustFlush || modeAPoser(cart.buyerIdentity?.preferences?.delivery?.deliveryMethod, enRetrait)) {
       e.preventDefault()
+      if (depart) return
+      setDepart(true)
       const flushes = pendingIds.map((id) => {
         clearTimeout(qtyTimersRef.current[id])
         delete qtyTimersRef.current[id]
         const q = pendingQty[id]
         return q != null ? updateItem(id, q) : Promise.resolve()
       })
-      void Promise.all([...flushes, flushCartUpdates()]).finally(() => {
-        window.location.href = cart.checkoutUrl
-      })
+      void Promise.allSettled([...flushes, flushCartUpdates()])
+        .then(() => Promise.race([poserMode(enRetrait), new Promise<null>((r) => setTimeout(r, ATTENTE_MODE_MS, null))]))
+        .catch(() => null)
+        .then((url) => {
+          window.location.href = url ?? cart.checkoutUrl
+          setTimeout(() => setDepart(false), 3000) // retour arrière : le bouton redevient normal
+        })
     }
     // GA4 begin_checkout avant redirection vers le checkout Shopify
     // (no-op sans consentement ; n'empêche jamais la navigation).
@@ -439,11 +453,7 @@ export default function CartDrawer() {
           </div>
         ) : (
           <>
-            {carteSeule ? null : cadeaux.visible ? (
-              <JaugePanier etat={cadeaux.etat} onAjouter={cadeaux.ajouterCadeau} />
-            ) : (
-              !isClickAndCollect && <JaugeLivraison valeur={totalLivraison} seuil={seuilLivraison} />
-            )}
+            {!carteSeule && !retrait && <JaugeLivraison base={totalLivraison} />}
 
             <div className="tiroir-articles -mx-5 px-5">
               <ul aria-label="Articles du panier">
@@ -478,10 +488,14 @@ export default function CartDrawer() {
                 })}
               </ul>
 
+              <CadeauxPanier etat={cadeaux.etat} onAjouter={cadeaux.ajouterCadeau} />
+
+              {barre && <BarrePointRelais barre={barre} enAjout={addingCross !== null} onAjouter={() => void ajouterBarre(barre)} />}
+
               <AjoutsPanier
                 articles={ajouts}
                 mentions={{
-                  ...(suggestion?.suffit && { [suggestion.article.handle]: `et tu atteins ${suggestion.palier.palier.montant}\u00a0€` }),
+                  ...(suggestion && accrocheSuggestion && { [suggestion.article.handle]: `avec ${accrocheSuggestion}` }),
                   ...(creatine && accroche && { [creatine.handle]: `avec ${accroche}` }),
                 }}
                 enAjout={addingCross}
@@ -494,83 +508,61 @@ export default function CartDrawer() {
 
               <CagnotteCartWidget />
 
-              <p className="pb-5 pt-4 text-[13.5px] text-ink-mute">
-                {carteSeule ? 'Paiement sécurisé.' : 'Paiement sécurisé, retour sous 14 jours.'} Une question{'\u00a0'}?{' '}
+              {/* Aucun champ de code sur le site : tout se tape au paiement Shopify. */}
+              <p className="pt-4 text-[13.5px] text-ink-mute">
+                {carteSeule ? 'Paiement sécurisé.' : 'Code promo ou carte cadeau\u00a0: au paiement. Paiement sécurisé, retour sous 14 jours.'} Une question{'\u00a0'}?{' '}
                 <a href={`tel:${activeStore?.phone.replace(/\s/g, '')}`} className="whitespace-nowrap py-3 underline underline-offset-[3px]">
                   {activeStore?.phone}
                 </a>
               </p>
+              {/* Porte de sortie au pouce : la croix est hors de portée d'une main sur un grand téléphone. */}
+              <button onClick={closeCart} className="mb-1 block min-h-[44px] w-full text-center text-[14px] text-ink-mute underline underline-offset-[3px] hover:text-ink">
+                Continuer mes achats
+              </button>
             </div>
 
             {cart && (
-              <>
-                <div ref={receptionRef} className="flex-shrink-0 border-t border-ligne pt-1 text-[14.5px] text-ink-mute">
-                  {carteSeule ? (
-                    <p className="flex justify-between py-1.5">
-                      Carte cadeau <b className="font-semibold text-ink">Envoyée par e-mail</b>
-                    </p>
-                  ) : (
-                    <ReceptionPanier
-                      reception={reception}
-                      portOffert={portOffert}
-                      seuil={seuilLivraison}
-                      enCours={isLoading}
-                      onChoisir={(mode) => void choisirReception(mode)}
+              <div className="tiroir-pied z-10 -mx-5 flex-shrink-0 border-t border-ligne bg-white px-5 pb-[max(0.25rem,env(safe-area-inset-bottom))] text-[14.5px] text-ink-mute">
+                {!carteSeule && (
+                  <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 leading-tight text-ink">
+                    <input
+                      type="checkbox"
+                      checked={retrait}
+                      onChange={(e) => void cocherRetrait(e.target.checked)}
+                      className="h-[18px] w-[18px] flex-shrink-0 accent-ink"
                     />
-                  )}
-                  {/* Aucun champ de code sur le site : tout se tape au paiement Shopify. */}
-                  {!carteSeule && (
-                    <p className="flex justify-between py-1">
-                      Code promo ou carte cadeau <b className="font-semibold text-ink">Au paiement</b>
-                    </p>
-                  )}
-                  <CodeLienPanier />
-                  {/* Remises (cagnotte, code parrain…) : le client voit ce qui est déduit, pas seulement un total qui change. */}
-                  {remisesCommande > 0 && (
-                    <p className="flex justify-between py-1">
-                      Remises
-                      <b className="font-semibold tabular-nums text-ink">
-                        −{formatPrice({ amount: remisesCommande.toFixed(2), currencyCode: cart.cost.subtotalAmount.currencyCode })}
-                      </b>
-                    </p>
-                  )}
-                </div>
-
-                <div className="tiroir-pied z-10 -mx-5 flex-shrink-0 bg-white px-5 pb-[max(0.25rem,env(safe-area-inset-bottom))]">
-                  <p className="flex items-center justify-between py-2 text-[19px] font-bold">
-                    <span>
-                      {port > 0 ? 'Total avec livraison' : 'Total'}
-                      {/* Téléphone : le choix de réception est plus haut dans le défilement, son coût est rappelé ici. */}
-                      {!carteSeule && (
-                        <button
-                          type="button"
-                          onClick={() => receptionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })}
-                          className="tiroir-rappel -my-3 py-3 text-left text-[13.5px] font-normal leading-tight text-ink-mute underline underline-offset-[3px]"
-                        >
-                          {rappelReception(reception, portOffert)}
-                        </button>
-                      )}
-                    </span>
-                    <span className="tabular-nums">
-                      {formatPrice({ ...cart.cost.totalAmount, amount: (parseFloat(cart.cost.totalAmount.amount) + port).toFixed(2) })}
-                    </span>
+                    Je viens le chercher à Coignières, gratuit
+                  </label>
+                )}
+                <CodeLienPanier />
+                {/* Remises (cagnotte, code parrain…) : le client voit ce qui est déduit, pas seulement un total qui change. */}
+                {remisesCommande > 0 && (
+                  <p className="flex justify-between py-1">
+                    Remises
+                    <b className="font-semibold tabular-nums text-ink">
+                      −{formatPrice({ amount: remisesCommande.toFixed(2), currencyCode: cart.cost.subtotalAmount.currencyCode })}
+                    </b>
                   </p>
-                  {/* Jamais bloquant : sans point choisi, la boutique prend le plus proche (/livraison, /faq). */}
-                  {!carteSeule && reception === 'relais' && !relayPickup && (
-                    <p className="pb-2 text-[13.5px] leading-snug text-ink-mute">
-                      Pas de point relais choisi{'\u00a0'}: on prendra le plus proche de ton adresse.
-                    </p>
-                  )}
-                  {!carteSeule && rappelPaiement && <p className="pb-2 text-[14.5px] font-semibold leading-snug text-ink">{rappelPaiement}</p>}
-                  <a href={cart.checkoutUrl} onClick={allerAuPaiement} className="bouton bouton-achat survol-achat w-full">
-                    Commander
-                  </a>
-                  {/* Porte de sortie au pouce : la croix est hors de portée d'une main sur un grand téléphone. */}
-                  <button onClick={closeCart} className="block min-h-[44px] w-full text-center text-[14px] text-ink-mute underline underline-offset-[3px] hover:text-ink">
-                    Continuer mes achats
-                  </button>
-                </div>
-              </>
+                )}
+                <p className="flex justify-between gap-3 pt-1">
+                  {carteSeule ? 'Carte cadeau' : retrait ? 'Retrait à Coignières' : 'Livraison'}
+                  <b className="text-right font-semibold text-ink">
+                    {carteSeule ? 'Envoyée par e-mail' : retrait ? `gratuit${quandRetrait ? `, ${quandRetrait}` : ''}` : coutLivraison(totalLivraison)}
+                  </b>
+                </p>
+                <p className="flex justify-between pb-2 pt-1 text-[19px] font-bold text-ink">
+                  Total
+                  <span className="tabular-nums">{formatPrice(cart.cost.totalAmount)}</span>
+                </p>
+                <a href={cart.checkoutUrl} onClick={allerAuPaiement} aria-busy={depart} className="bouton bouton-achat survol-achat w-full">
+                  {depart ? 'Un instant…' : 'Commander'}
+                </a>
+                {!carteSeule && (
+                  <p className="py-2 text-center text-[13px] leading-snug">
+                    {retrait ? 'Tu confirmes le retrait à l’étape suivante.' : 'Point relais, domicile ou retrait\u00a0: tu choisis à l’étape suivante.'}
+                  </p>
+                )}
+              </div>
             )}
           </>
         )}

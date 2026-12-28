@@ -96,7 +96,7 @@ describe('offreDe', () => {
   it('hors période : offre permanente vers les meilleures ventes', () => {
     const o = offreDe(null, false)
     expect(o.cle).toBe('permanente')
-    expect(o.titre).toContain('85\u00a0€')
+    expect(o.titre).toContain('70\u00a0€')
     expect(o.lien).toBe('/products')
   })
 

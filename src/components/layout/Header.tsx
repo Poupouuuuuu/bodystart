@@ -14,7 +14,7 @@ import { useCustomer } from '@/context/CustomerContext'
 import { cn, formatPrice } from '@/lib/utils'
 import type { ShopifyCollection } from '@/lib/shopify/types'
 import { RAYONS_VISIBLES } from '@/lib/menu'
-import { FREE_SHIPPING_LABEL } from '@/lib/shipping'
+import { RELAIS_OFFERT } from '@/lib/shipping'
 import {
   COOKIE_APERCU_SAISON,
   dateSaison,
@@ -265,8 +265,8 @@ export default function Header({ saison = [], rangServeur = -1, apercu = null, p
               bandeau.texte
             ) : (
               <>
-                Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Livraison offerte{' '}
-                {FREE_SHIPPING_LABEL}.
+                Retrait gratuit<span className="max-sm:hidden"> en boutique</span> à Coignières. Point relais offert{' '}
+                {RELAIS_OFFERT}.
               </>
             )}
           </p>

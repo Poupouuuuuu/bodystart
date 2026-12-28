@@ -6,6 +6,7 @@ import { useCart } from '@/hooks/useCart'
 import { BODY_START_STORES } from '@/lib/shopify/types'
 import { LIBELLES_BUDGET, LIBELLES_CONTRAINTES, LIBELLES_SEANCES, formatCents } from '@/lib/conseil/libelles'
 import type { Ligne, Reponses, Resultat, VarianteProposee } from '@/lib/conseil/types'
+import { attributsRetrait } from '@/lib/retrait'
 import { formatPoids, frenchSpacing } from '@/lib/typo'
 import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import { cn } from '@/lib/utils'
@@ -145,12 +146,10 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
     }
     await addItems(lignesPanier, {
       attributes: [
-        // Mêmes attributs que le passage en « Retrait » du tiroir panier.
-        { key: '__click_and_collect', value: 'true' },
-        { key: 'pickup_location_id', value: boutique.shopifyLocationId },
+        // Coche « Je viens le chercher » dans le panier.
+        ...attributsRetrait(true, boutique.shopifyLocationId),
         ...attributsGuide,
       ],
-      clearRelay: true,
     })
     setEnCours(null)
   }
@@ -161,9 +160,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
     setAlerte(null)
     await addItems(lignesPanier, {
       attributes: [
-        // Mêmes attributs que le passage en « Livraison » du tiroir panier.
-        { key: '__click_and_collect', value: 'false' },
-        { key: 'pickup_location_id', value: '' },
+        ...attributsRetrait(false, ''),
         ...attributsGuide,
       ],
     })
@@ -306,7 +303,7 @@ export default function ResultatConseil({ resultat, reponses, objectifLibelle, t
               <Truck className="h-4 w-4 shrink-0" aria-hidden="true" />
               {enCours === 'livraison' ? 'Ajout…' : 'Ajouter au panier'}
             </button>
-            <p className="mt-2 text-center text-[13px] text-ink-mute">Livraison à domicile ou en point relais.</p>
+            <p className="mt-2 text-center text-[13px] text-ink-mute">Point relais, domicile ou retrait{'\u00a0'}: tu choisis au paiement.</p>
             <button
               type="button"
               onClick={allerBoutique}

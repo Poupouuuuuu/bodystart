@@ -26,9 +26,8 @@
 // achetées, Shopify offre les 2 Crunch et le shaker saute (accepté, message).
 
 import type { ShopifyCart } from '@/lib/shopify/types'
-import { sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import {
-  CADEAU_ATTR, baseCadeaux, baseLivraison, cadeauxPayants, etatPaliers, idNumerique, periodeActive, planCadeaux, transfertsCadeaux,
+  CADEAU_ATTR, baseCadeaux, cadeauxPayants, etatPaliers, idNumerique, periodeActive, planCadeaux, transfertsCadeaux,
   type ActionCadeau, type EtatPalier, type LigneCadeau, type Palier, type Periode,
 } from './index'
 
@@ -107,7 +106,6 @@ export function calculerCadeaux(
     choix: Readonly<Record<number, string>>
     /** Paliers refusés par Shopify → contexte du refus. */
     nonAccordes?: Readonly<Record<number, string>>
-    retraitBoutique: boolean
   }
 ): EtatCadeaux {
   const vide: EtatCadeaux = {
@@ -121,18 +119,13 @@ export function calculerCadeaux(
   const tous = new Set(donnees.ensembles.flat())
   const baseDe = (palier: Palier & { ensemble?: number }) =>
     baseCadeaux(lignes, ensembles[palier.ensemble ?? -1] ?? new Set<string>())
-  const remisesCommande = (cart.discountAllocations ?? []).reduce((s, a) => s + Number(a.discountedAmount.amount), 0)
-  // Carte cadeau hors base, comme le sous-total que Shopify compare au seuil de livraison.
-  const livraison = baseLivraison(sousTotalHorsCarte(cart), remisesCommande)
 
   const signature = signatureCodes(cart)
   const ctx = {
     baseCadeaux: baseDe,
-    baseLivraison: livraison,
     stock: donnees.stock,
     lignes,
     refuses: options.refuses,
-    retraitBoutique: options.retraitBoutique,
   }
   // Refus de Shopify encore valables : même contexte qu'au moment du refus.
   const provisoires = etatPaliers(periode, ctx)
