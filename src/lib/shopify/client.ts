@@ -7,6 +7,8 @@
 // Même contrat qu'avant : renvoie `data`, lève une Error si HTTP non-OK ou si
 // la réponse contient `errors` (comportement de graphql-request conservé).
 
+import { porteOrdre } from '../ordre-rendu-porte'
+
 const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN
 const storefrontAccessToken = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN
 const adminAccessToken = process.env.SHOPIFY_ADMIN_API_ACCESS_TOKEN
@@ -40,7 +42,14 @@ interface GraphQLResponse<T> {
 /** Limite de débit de Shopify atteinte : la demande n'a pas été exécutée, on peut la refaire telle quelle, écriture comprise. */
 class DebitDepasse extends Error {}
 
-async function graphqlRequest<T>(
+/** Sur le serveur, les réponses arrivent dans l'ordre des demandes (lib/ordre-rendu) : une page inchangée sort identique. */
+function graphqlRequest<T>(...a: Parameters<typeof demander>): Promise<T> {
+  const lire = () => demander<T>(...a)
+  const { enOrdre } = porteOrdre()
+  return enOrdre ? enOrdre(lire) : lire()
+}
+
+async function demander<T>(
   url: string,
   headers: Record<string, string>,
   query: string,

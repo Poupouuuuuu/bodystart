@@ -9,7 +9,7 @@
 // la remise Shopify citée par le métachamp (aujourd'hui « Produits TVA 5,5% ») :
 // exactement ce que compte Shopify, sans identifiant de collection en dur.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { shopifyAdminFetch, shopifyFetch } from '@/lib/shopify/client'
 import { idNumerique, parsePaliers, sansRemisesInactives, type Palier, type PaliersConfig, type Periode } from './index'
 
@@ -136,7 +136,7 @@ async function lireRemises(remises: string[]): Promise<Remises> {
 }
 
 // Collection : relue au plus toutes les 15 min. Stock : au plus toutes les 5 min.
-const remisesEnCache = unstable_cache(lireRemises, ['paliers-remises'], { revalidate: 900 })
+const remisesEnCache = cacheOrdonne(lireRemises, ['paliers-remises'], { revalidate: 900 })
 
 /**
  * Statut de chaque remise (ACTIVE, EXPIRED, SCHEDULED), relu au plus toutes les
@@ -144,7 +144,7 @@ const remisesEnCache = unstable_cache(lireRemises, ['paliers-remises'], { revali
  * 40 pots, 21/11/2026) retire son palier sans déploiement. Remise introuvable :
  * statut « absente » (palier retiré).
  */
-const statutsEnCache = unstable_cache(
+const statutsEnCache = cacheOrdonne(
   async (ids: string[]): Promise<Record<string, string | null>> => {
     if (ids.length === 0) return {}
     const data = await shopifyAdminFetch<{ nodes: ({ id?: string; automaticDiscount?: { status?: string } | null } | null)[] }>(
@@ -160,7 +160,7 @@ const statutsEnCache = unstable_cache(
   ['paliers-statuts'],
   { revalidate: 120 }
 )
-const stockEnCache = unstable_cache(
+const stockEnCache = cacheOrdonne(
   async (ids: string[]): Promise<Record<string, boolean>> => {
     if (ids.length === 0) return {}
     const data = await shopifyFetch<{ nodes: ({ id: string; availableForSale: boolean } | null)[] }>(GET_STOCK, { ids })
@@ -232,7 +232,7 @@ export async function chargerPaliers(): Promise<PaliersPublics | null> {
  * Métachamp seul (sans l'API Admin), relu au plus toutes les 15 min : pour la
  * mention du cadeau sur sa fiche produit. Une erreur n'est pas mise en cache.
  */
-export const lirePaliers = unstable_cache(
+export const lirePaliers = cacheOrdonne(
   async (): Promise<PaliersConfig | null> => {
     const data = await shopifyFetch<{ shop: { metafield: { value: string } | null } }>(GET_PALIERS)
     return parsePaliers(data.shop.metafield?.value)

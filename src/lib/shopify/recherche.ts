@@ -2,7 +2,7 @@
 // seulement les fiches publiées sur le site : la réserve n'y est jamais) mis
 // en cache, puis moteur pur de lib/recherche.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { rechercherCorrige, rechercherProches, type Trouvaille, type VarianteRecherchable } from '@/lib/recherche'
 import { computeCardPrice, type PrixVariante } from '@/lib/product-price'
 import { shopifyFetch } from './client'
@@ -35,7 +35,7 @@ async function chargerIndex(): Promise<FicheIndex[]> {
 }
 
 /** Index partagé par /api/search et /search, renouvelé toutes les 10 minutes. */
-const indexEnCache = unstable_cache(chargerIndex, ['recherche-index-v3'], { revalidate: 600 })
+const indexEnCache = cacheOrdonne(chargerIndex, ['recherche-index-v3'], { revalidate: 600 })
 
 /**
  * Tout le catalogue publié sur le site, meilleures ventes d'abord, avec le

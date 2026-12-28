@@ -17,6 +17,7 @@ const base = (connues: string[], error: { message: string } | null = null) =>
 const B = 'https://bodystart-nutrition.fr/api'
 const PAIEMENT = { topic: 'ORDERS_PAID', uri: `${B}/loyalty/shopify-webhook` }
 const MAJ = { topic: 'ORDERS_UPDATED', uri: `${B}/loyalty/shopify-webhook-refund` }
+const PRODUIT = { topic: 'PRODUCTS_UPDATE', uri: `${B}/indexnow/webhook` }
 const STOCK = { topic: 'INVENTORY_LEVELS_UPDATE', uri: `${B}/stock-alert/webhook` }
 
 /** Fausse boutique : ses alertes, ses ventes, et ce que le site y écrit. */
@@ -39,31 +40,43 @@ const shopify = (nodes: object[]) =>
 
 beforeEach(() => {
   m.admin.mockReset()
-  alertes = [PAIEMENT, MAJ, STOCK]
+  alertes = [PAIEMENT, MAJ, PRODUIT, STOCK]
   refusCreation = null
   vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://bodystart-nutrition.fr')
 })
 afterEach(() => vi.unstubAllEnvs())
 
 describe('alertes de vente', () => {
-  it('le cas du 24/12 : les deux manquent, elles sont recréées telles qu’en juin, l’alerte de stock reste', async () => {
-    alertes = [STOCK]
+  it('le cas du 24/12 : les deux manquent, elles sont recréées telles qu’en juin, les autres restent', async () => {
+    alertes = [PRODUIT, STOCK]
     shopify([])
     const r = await ventesManquantes(base([]), MAINTENANT)
-    expect(r.alertes).toEqual({ paiement: 'recréée', maj: 'recréée', autres: ['INVENTORY_LEVELS_UPDATE /api/stock-alert/webhook'] })
+    expect(r.alertes).toEqual({ paiement: 'recréée', maj: 'recréée', produit: 'présente', autres: ['INVENTORY_LEVELS_UPDATE /api/stock-alert/webhook'] })
     expect(appels('webhookSubscriptionCreate').map((c) => c[1])).toEqual([
       { topic: 'ORDERS_PAID', alerte: { uri: PAIEMENT.uri, format: 'JSON' } },
       { topic: 'ORDERS_UPDATED', alerte: { uri: MAJ.uri, format: 'JSON' } },
     ])
-    expect(alertes).toEqual([STOCK, PAIEMENT, MAJ])
+    expect(alertes).toEqual([PRODUIT, STOCK, PAIEMENT, MAJ])
     // Une heure après : rien à refaire.
     m.admin.mockClear()
     expect((await ventesManquantes(base([]), MAINTENANT)).alertes).toMatchObject({ paiement: 'présente', maj: 'présente' })
     expect(appels('webhookSubscriptionCreate')).toHaveLength(0)
   })
 
+  it('« Mise à jour de produit » : créée si elle manque ; refusée par Shopify, elle est notée sans alerter', async () => {
+    alertes = [PAIEMENT, MAJ, STOCK]
+    shopify([])
+    expect((await ventesManquantes(base([]), MAINTENANT)).alertes).toMatchObject({ produit: 'recréée' })
+    expect(appels('webhookSubscriptionCreate').map((c) => c[1])).toEqual([{ topic: 'PRODUCTS_UPDATE', alerte: { uri: PRODUIT.uri, format: 'JSON' } }])
+    alertes = [PAIEMENT, MAJ, STOCK]
+    refusCreation = 'droit manquant'
+    const r = await ventesManquantes(base([]), MAINTENANT)
+    expect(r.alertes).toMatchObject({ paiement: 'présente', maj: 'présente', produit: 'impossible : droit manquant' })
+    expect(r.etat).toBe('ok')
+  })
+
   it('une seule manque : une seule est créée', async () => {
-    alertes = [PAIEMENT]
+    alertes = [PAIEMENT, PRODUIT]
     shopify([])
     expect((await ventesManquantes(base([]), MAINTENANT)).alertes).toMatchObject({ paiement: 'présente', maj: 'recréée' })
     expect(appels('webhookSubscriptionCreate')).toHaveLength(1)

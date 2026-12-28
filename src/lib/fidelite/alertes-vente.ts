@@ -1,4 +1,4 @@
-// Les deux alertes de vente dont vit la cagnotte, créées par l'application du site
+// Les alertes de vente dont vit la cagnotte, créées par l'application du site
 // (11/06/2026) et donc signées avec sa clé, SHOPIFY_WEBHOOK_SECRET. Celles créées
 // à la main dans l'admin sont signées avec une autre clé : le site les refuse.
 //
@@ -7,7 +7,12 @@
 // peut aussi retirer une alerte après des échecs répétés (site en panne). Toutes
 // les heures, celles qui manquent sont recréées (/api/fidelite/veille).
 //
-// Crée ces deux alertes, rien d'autre. Ne supprime et ne modifie jamais.
+// Même chose pour « Mise à jour de produit » (28/12/2026), qui prévient Bing d'une fiche
+// modifiée (/api/indexnow/webhook) : créée à la main dans l'admin, elle était refusée à
+// chaque appel (569 sur 569 le 25/12). Elle ne touche pas la cagnotte : si elle manque,
+// c'est noté dans le relevé, sans alerter.
+//
+// Crée ces trois alertes, rien d'autre. Ne supprime et ne modifie jamais.
 // Production seulement (moteurActif, dans la route).
 import { shopifyAdminFetch } from '@/lib/shopify/client'
 import { getSiteUrl } from '@/lib/site-url'
@@ -15,11 +20,12 @@ import { getSiteUrl } from '@/lib/site-url'
 const ALERTES = {
   paiement: { topic: 'ORDERS_PAID', chemin: '/api/loyalty/shopify-webhook' },
   maj: { topic: 'ORDERS_UPDATED', chemin: '/api/loyalty/shopify-webhook-refund' },
+  produit: { topic: 'PRODUCTS_UPDATE', chemin: '/api/indexnow/webhook' },
 } as const
 
 const LIRE = 'query AlertesDuSite { webhookSubscriptions(first: 100) { nodes { topic uri } } }'
 const CREER = /* GraphQL */ `
-  mutation CreerAlerteVente($topic: WebhookSubscriptionTopic!, $alerte: WebhookSubscriptionInput!) {
+  mutation CreerAlerte($topic: WebhookSubscriptionTopic!, $alerte: WebhookSubscriptionInput!) {
     webhookSubscriptionCreate(topic: $topic, webhookSubscription: $alerte) {
       webhookSubscription { id }
       userErrors { message }
@@ -31,6 +37,8 @@ export interface EtatAlertes {
   /** « présente », « recréée », ou « impossible : … ». */
   paiement: string
   maj: string
+  /** Fiche modifiée, pour Bing : sans effet sur la cagnotte. */
+  produit: string
   /** Autres alertes de l'application (stock…), pour information. */
   autres: string[]
 }
@@ -56,6 +64,7 @@ export async function assurerAlertesVente(): Promise<EtatAlertes> {
   return {
     paiement: await assurer(ALERTES.paiement),
     maj: await assurer(ALERTES.maj),
+    produit: await assurer(ALERTES.produit),
     autres: nodes.filter((n) => !Object.values(ALERTES).some((a) => est(n, a))).map((n) => `${n.topic} ${n.uri.replace(site, '')}`),
   }
 }

@@ -1,3 +1,4 @@
+import '@/lib/ordre-rendu'
 import ZonePrincipale from '@/components/layout/ZonePrincipale'
 import { Suspense } from 'react'
 
