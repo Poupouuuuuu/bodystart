@@ -4,6 +4,7 @@
 
 import type { Family } from './merchandising'
 import type { Palier } from './paliers'
+import type { ShopifyCart } from './shopify/types'
 import { statutOuverture, type PlageHoraire } from './store-hours'
 
 const OFFERT = /^(.+?) offert(e)?$/i
@@ -53,6 +54,16 @@ export function creatineDuPanier<T extends { variantId: string | null }>(
 
 /** Palier dont le cadeau est un shaker : en proposer un à plein prix juste à côté n'a pas de sens. */
 export const offreUnShaker = (p: Pick<Palier, 'type' | 'libelle'> | null | undefined): boolean => p?.type === 'cadeau' && /shaker/i.test(p.libelle)
+
+/**
+ * Total affiché, sans les frais de port : Shopify les ajoute à `totalAmount` dès qu'une
+ * adresse est sur le panier, alors que la livraison se choisit au paiement (28/12/2026).
+ */
+export function totalSansPort(cart: Pick<ShopifyCart, 'cost'>, remisesCommande: number) {
+  const { totalAmount, subtotalAmount } = cart.cost
+  const articles = Math.round((parseFloat(subtotalAmount.amount) - remisesCommande) * 100) / 100
+  return { ...totalAmount, amount: Math.min(parseFloat(totalAmount.amount), Math.max(0, articles)).toFixed(2) }
+}
 
 /** Nombre d'articles proposés sous « Tu peux ajouter ». */
 export const MAX_AJOUTS = 2

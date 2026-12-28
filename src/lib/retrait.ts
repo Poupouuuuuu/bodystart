@@ -28,10 +28,16 @@ export const sansAncienRelais = <T extends { key: string }>(attributs: T[]): T[]
   attributs.some((a) => ANCIENS.includes(a.key)) ? attributs.filter((a) => !ANCIENS.includes(a.key)) : null
 
 /** Mode que Shopify ouvre au paiement (préférence du panier). */
-export type ModePaiement = 'PICK_UP' | 'SHIPPING'
+export const MODES_PAIEMENT = ['PICK_UP', 'SHIPPING'] as const
+export type ModePaiement = (typeof MODES_PAIEMENT)[number]
 
-/** Mode à poser avant de partir au paiement ; null : déjà bon. */
+/**
+ * Mode à poser avant de partir au paiement ; null : déjà bon. Jamais `PICKUP_POINT` :
+ * ouvert d'avance, l'onglet des points relais s'affiche sans aucun point (essai sur
+ * iPhone du 28/12/2026, position juste). Un panier qui le porte encore le perd.
+ */
 export function modeAPoser(prefere: string[] | null | undefined, retrait: boolean): ModePaiement | null {
-  const enRetrait = !!prefere?.includes('PICK_UP')
-  return enRetrait === retrait ? null : retrait ? 'PICK_UP' : 'SHIPPING'
+  const actuel = prefere?.find((m) => m !== 'SHIPPING') ?? 'SHIPPING'
+  const voulu = retrait ? 'PICK_UP' : 'SHIPPING'
+  return actuel === voulu ? null : voulu
 }

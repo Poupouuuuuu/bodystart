@@ -7,7 +7,7 @@
 // Règle (10/10/2026) : arrêt définitif = redirection vers le remplaçant ou la
 // catégorie ; rupture temporaire = la fiche reste en ligne.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { shopifyFetch } from './client'
 
 const GET_PRODUCT_REDIRECTS = /* GraphQL */ `
@@ -50,7 +50,7 @@ export function parseProductRedirects(value: string | null | undefined): Record<
 // Cache d'une heure au plus : une ligne ajoutée par Claude Gestion est
 // suivie dans l'heure, sans redéploiement. En échec : table vide (vrai 404),
 // non mise en cache puisque la fonction lève.
-const loadProductRedirects = unstable_cache(
+const loadProductRedirects = cacheOrdonne(
   async () => {
     const data = await shopifyFetch<{ shop: { metafield: { value: string } | null } }>(GET_PRODUCT_REDIRECTS)
     return parseProductRedirects(data.shop.metafield?.value)

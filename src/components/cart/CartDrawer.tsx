@@ -12,7 +12,8 @@ import { useCart } from '@/hooks/useCart'
 import { useCadeaux } from '@/hooks/useCadeaux'
 import { formatPrice, cn } from '@/lib/utils'
 import { BODY_START_STORES } from '@/lib/shopify/types'
-import { barreUtile, coutLivraison, paliersLivraison, type Barre } from '@/lib/livraison-panier'
+import { aideRelais, barreUtile, coutLivraison, paliersLivraison, type Barre } from '@/lib/livraison-panier'
+import { avecCompte } from '@/lib/connexion-code/navigateur'
 import { attributsRetrait, estEnRetrait, modeAPoser } from '@/lib/retrait'
 import { useQuandRetrait } from '@/hooks/useQuandRetrait'
 import { familyOf, type Family } from '@/lib/merchandising'
@@ -26,7 +27,7 @@ import LignePanier from './LignePanier'
 import DatesLimitesNoel from '@/components/fetes/DatesLimitesNoel'
 import { datesLimitesActives } from '@/lib/fermetures'
 import { CADEAU_ATTR, baseLivraison } from '@/lib/paliers'
-import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker } from '@/lib/panier-affichage'
+import { accrochePalier, choisirAjouts, creatineDuPanier, offreUnShaker, totalSansPort } from '@/lib/panier-affichage'
 import { choisirSuggestion, palierFranchi } from '@/lib/paliers/suggestion'
 import { estLigneCarte, panierCarteSeule, sousTotalHorsCarte } from '@/lib/carte-cadeau'
 import { gaBeginCheckout } from '@/lib/analytics'
@@ -54,7 +55,7 @@ type CrossSellItem = {
 type CrossSellData = { items: CrossSellItem[]; creatine: CrossSellItem | null; petits: CrossSellItem[]; cadeaux: Set<string> | null; barre: Barre | null }
 
 export default function CartDrawer() {
-  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, poserMode } = useCart()
+  const { cart, isOpen, isLoading, isInitializing, closeCart, addItem, updateItem, flushCartUpdates, removeItem, setCartAttributes, poserMode, lienPaiement, compteAuPaiement } = useCart()
 
   /** « Je viens le chercher à Coignières ». Tout le reste se choisit au paiement. */
   const [retrait, setRetrait] = useState(false)
@@ -360,9 +361,10 @@ export default function CartDrawer() {
     // checkout Shopify chargerait une quantité périmée.
     const pendingIds = Object.keys(qtyTimersRef.current)
     const mustFlush = pendingIds.length > 0 || Object.keys(syncingLines).length > 0
-    // Retrait coché : le paiement s'ouvre dessus (lib/retrait).
+    // Le paiement s'ouvre sur le bon onglet (lib/retrait), avec le compte du client connecté.
     const enRetrait = retrait && !carteSeule
-    if (mustFlush || modeAPoser(cart.buyerIdentity?.preferences?.delivery?.deliveryMethod, enRetrait)) {
+    const lien = e.currentTarget.href
+    if (mustFlush || compteAuPaiement || modeAPoser(cart.buyerIdentity?.preferences?.delivery?.deliveryMethod, enRetrait)) {
       e.preventDefault()
       if (depart) return
       setDepart(true)
@@ -373,10 +375,10 @@ export default function CartDrawer() {
         return q != null ? updateItem(id, q) : Promise.resolve()
       })
       void Promise.allSettled([...flushes, flushCartUpdates()])
-        .then(() => Promise.race([poserMode(enRetrait), new Promise<null>((r) => setTimeout(r, ATTENTE_MODE_MS, null))]))
+        .then(() => Promise.race([lienPaiement(enRetrait), new Promise<null>((r) => setTimeout(r, ATTENTE_MODE_MS, null))]))
         .catch(() => null)
         .then((url) => {
-          window.location.href = url ?? cart.checkoutUrl
+          window.location.href = url ?? lien
           setTimeout(() => setDepart(false), 3000) // retour arrière : le bouton redevient normal
         })
     }
@@ -552,14 +554,14 @@ export default function CartDrawer() {
                 </p>
                 <p className="flex justify-between pb-2 pt-1 text-[19px] font-bold text-ink">
                   Total
-                  <span className="tabular-nums">{formatPrice(cart.cost.totalAmount)}</span>
+                  <span className="tabular-nums">{formatPrice(totalSansPort(cart, remisesCommande))}</span>
                 </p>
-                <a href={cart.checkoutUrl} onClick={allerAuPaiement} aria-busy={depart} className="bouton bouton-achat survol-achat w-full">
+                <a href={compteAuPaiement ? avecCompte(cart.checkoutUrl) : cart.checkoutUrl} onClick={allerAuPaiement} aria-busy={depart} className="bouton bouton-achat survol-achat w-full">
                   {depart ? 'Un instant…' : 'Commander'}
                 </a>
                 {!carteSeule && (
                   <p className="py-2 text-center text-[13px] leading-snug">
-                    {retrait ? 'Tu confirmes le retrait à l’étape suivante.' : 'Point relais, domicile ou retrait\u00a0: tu choisis à l’étape suivante.'}
+                    {retrait ? 'Tu confirmes le retrait à l’étape suivante.' : aideRelais(totalLivraison)}
                   </p>
                 )}
               </div>

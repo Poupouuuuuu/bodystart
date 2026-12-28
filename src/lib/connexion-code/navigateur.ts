@@ -45,18 +45,17 @@ export const adresseParDefaut = (id: string) => modifier('/api/compte/adresses',
 export const supprimerAdresse = (id: string) => modifier('/api/compte/adresses', 'DELETE', { id })
 export const modifierNom = (nom: { firstName: string; lastName: string }) => modifier('/api/compte/moi', 'PATCH', nom)
 
-/** Rattache le panier au compte, une fois par panier et par jeton. Null : rien à changer. */
-export async function lierPanier(cartId: string, lien: string): Promise<ShopifyCart | null> {
+/** Rattache le panier au compte, une fois par panier, par jeton et par adresse par défaut. Null : rien à changer. */
+export async function lierPanier(cartId: string, lien: string, mode: ModePaiement): Promise<ShopifyCart | null> {
   const cle = `${cartId}|${lien}`
   try {
     if (localStorage.getItem(PANIER_LIE) === cle) return null
   } catch {}
-  const res = await envoyer('/api/compte/panier', 'POST', { cartId })
-  if (!res.ok) return null
+  const cart = await preparerPanier(cartId, mode)
   try {
     localStorage.setItem(PANIER_LIE, cle)
   } catch {}
-  return ((await res.json()) as { cart: ShopifyCart | null }).cart
+  return cart
 }
 
 /** Ferme la session ici puis chez Shopify, qui ramène à l'accueil. */
@@ -74,9 +73,24 @@ export async function seDeconnecter(): Promise<void> {
   await new Promise(() => {})
 }
 
-/** Retrait ou livraison ouvert d'avance au paiement, sans perdre le compte rattaché au panier. */
-export async function changerModePanier(cartId: string, mode: ModePaiement): Promise<ShopifyCart | null> {
+/** Onglet voulu, adresse par défaut et compte posés sur le panier, côté serveur. */
+export async function preparerPanier(cartId: string, mode: ModePaiement): Promise<ShopifyCart | null> {
   const res = await envoyer('/api/compte/panier', 'POST', { cartId, mode })
-  if (!res.ok) throw new Error(`mode non enregistré (${res.status})`)
+  if (!res.ok) throw new Error(`panier non préparé (${res.status})`)
   return ((await res.json()) as { cart: ShopifyCart | null }).cart
+}
+
+/**
+ * Lien de paiement d'un client connecté. `sso=silent` (Shopify) : le paiement reprend
+ * la session ouverte chez eux par le code reçu par e-mail. Session finie : paiement
+ * de visiteur, avec l'adresse déjà posée sur le panier.
+ */
+export function avecCompte(lien: string): string {
+  try {
+    const url = new URL(lien)
+    url.searchParams.set('sso', 'silent')
+    return url.toString()
+  } catch {
+    return lien
+  }
 }

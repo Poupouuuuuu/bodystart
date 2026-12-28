@@ -5,9 +5,9 @@ import { synchroniserFiche } from '@/lib/indexnow-serveur'
 // ============================================================
 // POST /api/indexnow/webhook : Shopify `products/update`
 // ============================================================
-// À créer dans l'admin Shopify (Paramètres → Notifications → Webhooks,
-// format JSON) : signé alors avec le secret partagé de la boutique
-// (SHOPIFY_WEBHOOK_SECRET), comme les webhooks fidélité et alertes de stock.
+// Créée par l'application du site (lib/fidelite/alertes-vente, chaque heure) et donc
+// signée avec SHOPIFY_WEBHOOK_SECRET. Celle créée à la main dans l'admin a une autre
+// clé : refusée ici, à supprimer de l'admin.
 // Shopify l'envoie aussi à chaque mouvement de stock : la fiche n'est soumise
 // que si son contenu utile a changé (lib/indexnow-serveur), sinon 200 sans
 // rien faire. Erreur Shopify ou IndexNow : 500, Shopify rejoue.

@@ -3,7 +3,7 @@
 // ne rend un produit que s'il est publié sur le canal du site. Relu au plus
 // toutes les 15 minutes ; en cas d'erreur, pas de lien, et rien en cache.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { LIEN_CARTE_CADEAU } from '@/lib/menu'
 import { shopifyFetch } from './client'
 
@@ -15,7 +15,7 @@ const REQUETE = /* GraphQL */ `
   }
 `
 
-const lire = unstable_cache(
+const lire = cacheOrdonne(
   async (): Promise<boolean> => {
     const handle = LIEN_CARTE_CADEAU.href.replace('/products/', '')
     const data = await shopifyFetch<{ product: { isGiftCard: boolean } | null }>(REQUETE, { handle })

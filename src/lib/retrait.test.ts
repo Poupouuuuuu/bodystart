@@ -15,6 +15,9 @@ describe('retrait coché dans le panier', () => {
     expect(modeAPoser(null, true)).toBe('PICK_UP')
     expect(modeAPoser(['PICK_UP'], false)).toBe('SHIPPING')
   })
+  it('onglet des relais forcé (essai du 28/12/2026) : retiré du panier', () => {
+    expect([modeAPoser(['PICKUP_POINT'], false), modeAPoser(['PICKUP_POINT'], true)]).toEqual(['SHIPPING', 'PICK_UP'])
+  })
   it('ancien point relais retiré d’un panier enregistré, le reste gardé', () => {
     const source = { key: 'source', value: 'guide-conseil' }
     expect(sansAncienRelais([source, { key: '_reception', value: 'point relais' }, { key: 'Point relais Mondial Relay', value: 'FR-1' }, { key: 'Point relais (adresse)', value: 'x' }])).toEqual([source])

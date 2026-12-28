@@ -12,7 +12,7 @@ const cles = async () => (await getSaison()).map((p) => p.cle).filter(Boolean)
 
 describe('bandeau coupé depuis Shopify', () => {
   beforeEach(() => {
-    vi.useFakeTimers({ now: new Date('2026-12-28T12:00:00Z') })
+    vi.useFakeTimers({ now: new Date('2026-12-28T12:00:00Z'), toFake: ['Date'] })
     shopifyFetch.mockResolvedValue({ shop: { metafield: null } })
   })
   it('lit une ou plusieurs clés, rien quand le métachamp est vide ou absent', async () => {

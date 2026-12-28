@@ -3,7 +3,7 @@
 // La période active est recalculée dans le navigateur à l'heure pile
 // (components/layout/Header), le cache ne retarde donc pas les bascules.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { cookies } from 'next/headers'
 import { periodesAnnonce } from '@/lib/fermetures'
 import { COOKIE_APERCU_SAISON, annoncesDansLesSaisons, lireApercu, lireSaison, type ApercuSaison, type PeriodeSaison } from '@/lib/saison'
@@ -13,7 +13,7 @@ import { shopifyFetch } from './client'
 const GET_SAISON = `query Saison { shop { metafield(namespace: "bodystart", key: "saison") { value } } }`
 
 /** Une erreur n'est pas mise en cache (elle remonte) : la saison revient au prochain essai. */
-const saisonEnCache = unstable_cache(
+const saisonEnCache = cacheOrdonne(
   async (): Promise<PeriodeSaison[]> => {
     const data = await shopifyFetch<{ shop: { metafield: { value: string } | null } }>(GET_SAISON)
     return lireSaison(data.shop.metafield?.value ?? null)
@@ -23,7 +23,7 @@ const saisonEnCache = unstable_cache(
 )
 
 /** Relu toutes les 15 min ; le header vérifie en direct (/api/bandeau). */
-export const coupuresEnCache = unstable_cache(clesCoupees, ['bandeau-coupe-v1'], { revalidate: 900 })
+export const coupuresEnCache = cacheOrdonne(clesCoupees, ['bandeau-coupe-v1'], { revalidate: 900 })
 
 /**
  * Périodes du mode saison (metafield) et bandeaux des fermetures

@@ -5,7 +5,7 @@
 
 import type { OffresVariantes } from '@/lib/carte-produit'
 import { aDesVariantes } from '@/lib/variantes-masquees'
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { plusVendus } from '@/lib/accueil-rayons'
 import { composerVedettes, lireVedettes } from '@/lib/vedettes'
 import type { ShopifyProduct } from './types'
@@ -16,7 +16,7 @@ import { GET_PRODUITS_PAR_IDS, requeteProduitsParHandles } from './queries/produ
 const GET_VEDETTES = `query Vedettes { shop { metafield(namespace: "bodystart", key: "accueil_vedettes") { value } } }`
 
 /** Une erreur n'est pas mise en cache (elle remonte) : la liste revient au prochain essai. */
-const handlesEnCache = unstable_cache(
+const handlesEnCache = cacheOrdonne(
   async (): Promise<string[]> => {
     const data = await shopifyFetch<{ shop: { metafield: { value: string } | null } }>(GET_VEDETTES)
     return lireVedettes(data.shop.metafield?.value ?? null)
@@ -41,7 +41,7 @@ interface ReponseVentes {
 }
 
 /** Identifiants produit (gid) par chiffre d'affaires décroissant sur 60 jours. */
-const ventesEnCache = unstable_cache(
+const ventesEnCache = cacheOrdonne(
   async (): Promise<string[]> => {
     const data = await shopifyAdminFetch<ReponseVentes>(VENTES_60J)
     const r = data.shopifyqlQuery

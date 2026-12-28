@@ -5,7 +5,7 @@
 // coffrets s'ajoutent dans la page (images déjà lues). Sans Shopify : les
 // tuiles restent, sans image.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { CATEGORY_PAGES } from '@/lib/categories'
 import { shopifyFetch } from './client'
 
@@ -39,7 +39,7 @@ export function rayonsExistants() {
 
 type Reponse = Record<string, { nodes: { featuredImage: { url: string; altText: string | null } | null }[] } | null>
 
-const imagesEnCache = unstable_cache(
+const imagesEnCache = cacheOrdonne(
   async (): Promise<RayonAccueil['image'][]> => {
     const rayons = rayonsExistants()
     const variables = Object.fromEntries(

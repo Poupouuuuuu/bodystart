@@ -36,7 +36,7 @@ export default function ConfidentialitePage() {
           </div>
           {/* Date figée : refléter le dernier vrai changement, pas le jour de la visite. */}
           <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-mute border-t border-spruce/10 pt-4">
-            Dernière mise à jour : 3 juillet 2026
+            Dernière mise à jour : 28 décembre 2026
           </p>
         </div>
 
@@ -181,6 +181,10 @@ export default function ConfidentialitePage() {
               de ces données peuvent être transférées en dehors de l&apos;Union européenne ;
               dans ce cas, ces transferts sont encadrés par des garanties appropriées (clauses
               contractuelles types de la Commission européenne ou mécanismes équivalents).
+            </p>
+            <p className="mt-4 text-ink leading-relaxed text-base">
+              Quand vous saisissez une adresse, le texte tapé est envoyé au service public
+              d&apos;adresses (IGN) pour vous proposer la bonne, sans votre nom ni votre e-mail.
             </p>
           </section>
 

@@ -4,7 +4,8 @@ import Link from 'next/link'
 import { useState } from 'react'
 import { accord, VERSION_ACCORD } from '@/lib/partenaires/accord'
 import { fixe } from '@/components/marketing/PageProgramme'
-import { Case, Champ } from './champs'
+import ChampAdresse from '@/components/ui/ChampAdresse'
+import { Case, CHAMP, Champ } from './champs'
 
 const PANNE = "L'accord n'est pas enregistré et ton code n'est pas actif. Réessaie dans un instant."
 const ERREURS: Record<string, string> = {
@@ -94,7 +95,21 @@ export default function AccordPartenaire({
         <summary className="inline-flex min-h-[44px] cursor-pointer items-center underline underline-offset-[3px]">Tu as une entreprise{'\u00a0'}?</summary>
         <p className="mb-3 mt-1 text-ink-mute">Écris sa raison sociale à la place de ton nom. Le reste est facultatif.</p>
         <div className="grid gap-x-5 gap-y-4 min-[701px]:grid-cols-2">
-          <Champ id="adresse" label="Adresse postale" maxLength={240} autoComplete="street-address" {...champ('adresse')} />
+          <div>
+            <label htmlFor="adresse" className="mb-2 block text-[15px] font-semibold">
+              Adresse postale
+            </label>
+            <ChampAdresse
+              id="adresse"
+              name="adresse"
+              maxLength={240}
+              autoComplete="off"
+              className={CHAMP}
+              value={c.adresse}
+              onSaisie={(adresse) => setC((x) => ({ ...x, adresse }))}
+              onChoix={(a) => setC((x) => ({ ...x, adresse: `${a.rue}, ${a.codePostal} ${a.ville}` }))}
+            />
+          </div>
           <Champ id="pays" label="Pays où tu paies tes impôts" maxLength={60} autoComplete="country-name" {...champ('pays')} />
           <Champ id="siret" label="SIRET" inputMode="numeric" maxLength={20} autoComplete="off" {...champ('siret')} />
         </div>

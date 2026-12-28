@@ -23,6 +23,7 @@ import {
   UPDATE_CART_ATTRIBUTES,
   UPDATE_CART_DISCOUNT_CODES,
   UPDATE_CART_BUYER_IDENTITY,
+  LIRE_LIEN_PAIEMENT,
 } from './queries/cart'
 import {
   GET_BLOG_ARTICLES,
@@ -282,6 +283,12 @@ export async function getCart(cartId: string) {
     { cartId }
   )
   return data.cart
+}
+
+/** Lien de paiement relu au moment de partir : Shopify en donne un nouveau à chaque lecture. */
+export async function lireLienPaiement(cartId: string): Promise<string | null> {
+  const { cart } = await shopifyFetch<{ cart: { checkoutUrl: string } | null }>(LIRE_LIEN_PAIEMENT, { cartId })
+  return cart?.checkoutUrl ?? null
 }
 
 export async function updateCartAttributes(

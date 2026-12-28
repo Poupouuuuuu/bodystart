@@ -4,7 +4,7 @@
 // annoncées : le site n'affiche jamais un moyen qu'il n'a pas vu.
 // Mise en mots : lib/paiement.ts. Utilisé par le pied de page, la FAQ et /stores.
 
-import { unstable_cache } from 'next/cache'
+import { cacheOrdonne } from '@/lib/ordre-rendu'
 import { shopifyFetch } from './client'
 import { moyensPaiement, REGLAGES_REPLI, type MoyensPaiement, type ReglagesPaiement } from '@/lib/paiement'
 
@@ -24,7 +24,7 @@ interface Reponse {
 }
 
 // Une erreur n'est pas mise en cache : la lecture suivante réessaie.
-const lireReglages = unstable_cache(
+const lireReglages = cacheOrdonne(
   async (): Promise<ReglagesPaiement> => {
     const data = await shopifyFetch<Reponse>(GET_PAIEMENT)
     const p = data.shop.paymentSettings
