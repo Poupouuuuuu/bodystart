@@ -13,13 +13,18 @@ describe('arrivée estimée', () => {
     expect(jourDeDepart(H, new Date('2027-01-12T11:00:00Z'))).toBe('2027-01-13')
     expect(jourDeDepart(H, new Date('2027-01-16T15:00:00Z'))).toBe('2027-01-18') // samedi après-midi : lundi
     expect(jourDeDepart(H, new Date('2026-12-24T18:00:00Z'))).toBe('2026-12-28') // comme le bandeau
-    expect(jourDeDepart(H, new Date('2026-12-30T15:00:00Z'))).toBe('2027-01-02') // fermé le 31 et le 1er
+    expect(jourDeDepart(H, new Date('2026-12-30T15:00:00Z'))).toBe('2027-01-04') // fermé du 31 au 3
   })
   it('jours ouvrés : ni week-end, ni jour férié', () => {
     expect(relais('2026-12-24T18:00:00Z')).toEqual({ du: '2026-12-30', au: '2026-12-31' })
     expect(domicile('2026-12-24T18:00:00Z')).toEqual({ du: '2026-12-30', au: '2027-01-04' })
     expect(texteArrivee(domicile('2026-12-24T18:00:00Z'))).toBe('entre le mercredi 30/12 et le lundi 04/01')
     expect(texteArrivee(relais('2026-12-24T18:00:00Z'), true)).toBe('entre le 30/12 et le 31/12')
+  })
+  it('fermeture du 31/12 au 03/01 : départ le lundi 4, comme une commande du lundi matin', () => {
+    for (const t of ['2026-12-30T12:00:00Z', '2026-12-31T09:00:00Z', '2027-01-02T09:00:00Z', '2027-01-03T20:00:00Z', '2027-01-04T09:00:00Z']) {
+      expect([relais(t), domicile(t)], t).toEqual([{ du: '2027-01-06', au: '2027-01-07' }, { du: '2027-01-06', au: '2027-01-08' }])
+    }
   })
   it('jours fériés, fixes et mobiles', () => {
     // Pâques 2027 : 28 mars. Pâques 2028 : 16 avril.

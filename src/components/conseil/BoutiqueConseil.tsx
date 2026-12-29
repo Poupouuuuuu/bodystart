@@ -41,7 +41,7 @@ export default function BoutiqueConseil() {
         ))}
         {/* Décision du 02/11/2026 : ouvert les jours fériés aux horaires habituels. */}
         <li>Ouvert les jours fériés</li>
-        {/* Exception des fêtes : même ligne qu'en pied de page, retirée seule le 01/01 au soir. */}
+        {/* Exception des fêtes : même ligne qu'en pied de page, retirée seule le 03/01 au soir. */}
         {fetes && (
           <li>
             <Link

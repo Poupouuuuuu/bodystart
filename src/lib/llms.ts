@@ -103,7 +103,7 @@ export function buildLlmsTxt(allProducts: LlmsProduct[], siteUrl: string, now: D
       `Ouvert du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche.`,
     ''
   )
-  // Horaires des fêtes (lib/fermetures) : retirés seuls le 02/01 au soir.
+  // Horaires des fêtes (lib/fermetures) : retirés seuls le 03/01 au soir.
   const fetes = horairesFetesActifs(now)
   if (fetes) {
     const sansInsecable = (t: string) => t.replace(/\u00a0/g, ' ')

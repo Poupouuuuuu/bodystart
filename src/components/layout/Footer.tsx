@@ -188,7 +188,7 @@ export default async function Footer({
               07 61 84 75 80
             </a>
             <p className="leading-relaxed text-ink-mute">Du lundi au samedi, 11&nbsp;h à 19&nbsp;h, jours fériés compris</p>
-            {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 01/01 au soir. */}
+            {/* Horaires des fêtes (lib/fermetures) : exception aux jours fériés, retirée seule le 03/01 au soir. */}
             {fetes && (
               <Link
                 href="/stores#horaires-fetes"

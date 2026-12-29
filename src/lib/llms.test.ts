@@ -73,14 +73,14 @@ describe('llms.txt', () => {
     expect(txt).toContain('du lundi au samedi, de 11 h à 19 h, jours fériés compris ; fermé le dimanche, même quand un jour férié tombe un dimanche.')
   })
 
-  it('horaires des fêtes : présents jusqu’au 02/01 au soir, puis retirés seuls', () => {
+  it('horaires des fêtes : présents jusqu’au 03/01 au soir, puis retirés seuls', () => {
     const avant = buildLlmsTxt(POOL, 'https://bodystart-nutrition.fr/', new Date('2026-12-10T10:00:00Z'))
     const ligne = avant.split('\n').find((l) => l.startsWith('Horaires des fêtes'))!
-    expect(ligne).toContain('Horaires des fêtes : jeudi 24/12 : 11 h à 16 h ; vendredi 25')
-    expect(ligne).toContain('jeudi 31/12 et vendredi 01/01 : fermé')
-    expect(ligne).toContain('fermé le 25/12 et le 01/01')
+    expect(ligne).toContain('Horaires des fêtes : mercredi 30/12 : 11 h à 19 h ; ')
+    expect(ligne).toContain('du jeudi 31/12 au dimanche 03/01 : fermé ; lundi 04/01 : réouverture à 11 h')
+    expect(ligne).toContain('Exception aux jours fériés : fermé le 01/01.')
     expect(ligne).not.toMatch(/\u00a0|[–—]/)
-    const apres = buildLlmsTxt(POOL, 'https://bodystart-nutrition.fr/', new Date('2027-01-03T10:00:00Z'))
+    const apres = buildLlmsTxt(POOL, 'https://bodystart-nutrition.fr/', new Date('2027-01-03T23:00:01Z'))
     expect(apres).not.toContain('Horaires des fêtes')
   })
 

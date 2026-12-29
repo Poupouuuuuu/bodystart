@@ -51,6 +51,8 @@ export const JOURS_SPECIAUX: JourSpecial[] = [
   { date: '2026-12-26', libelle: 'samedi 26 décembre', horaires: null },
   { date: '2026-12-31', libelle: 'jeudi 31 décembre', horaires: null },
   { date: '2027-01-01', libelle: 'vendredi 1er janvier', horaires: null },
+  // Ajouté par l'utilisateur le 29/12/2026 (Gestion). Le dimanche 03/01 est fermé comme tous les dimanches.
+  { date: '2027-01-02', libelle: 'samedi 2 janvier', horaires: null },
 ]
 
 export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
@@ -103,8 +105,8 @@ export const BANDEAUX_ANNONCE: BandeauAnnonce[] = [
   },
   {
     du: '2026-12-30T18:00:00.000Z', // 30/12 à 19 h
-    au: '2027-01-01T22:59:59.000Z', // 01/01, 23 h 59 59
-    texte: `Boutique fermée les 31/12 et 01/01. On rouvre le samedi 02/01 à 11${NBSP}h.`,
+    au: '2027-01-03T22:59:59.000Z', // 03/01, 23 h 59 59
+    texte: `Boutique fermée jusqu'au lundi 04/01 à 11${NBSP}h. Le site reste ouvert${NBSP}: les commandes partent le lundi 4.`,
     lien: '/stores',
   },
 ]
@@ -146,26 +148,25 @@ export const DATES_LIMITES_NOEL: DateLimite[] = [
  */
 export const ENVOIS_FETES: { jusqua: string; texte: string }[] = [
   { jusqua: '2026-12-27T22:59:59.000Z', texte: 'Les commandes du site passées du 24/12 après-midi au 27/12 partent le lundi 28/12.' },
-  { jusqua: '2027-01-02T22:59:59.000Z', texte: 'Les commandes passées du 30/12 après-midi au 01/01 partent le samedi 02/01.' },
+  { jusqua: '2027-01-03T22:59:59.000Z', texte: 'Les commandes passées du 30/12 après-midi au 03/01 partent le lundi 04/01.' },
 ]
 
-/** Horaires des fêtes 2026 (/stores, pied de page, llms.txt), affichés jusqu'au 02/01 au soir. */
+/** Horaires des fêtes 2026 (/stores, pied de page, llms.txt), affichés jusqu'au 03/01 au soir. */
 export const HORAIRES_FETES = {
-  jusqua: '2027-01-02T22:59:59.000Z',
+  jusqua: '2027-01-03T22:59:59.000Z',
   lignes: [
-    `Jeudi 24/12${NBSP}: 11${NBSP}h à 16${NBSP}h`,
-    `Vendredi 25, samedi 26 et dimanche 27/12${NBSP}: fermé`,
-    `Lundi 28, mardi 29 et mercredi 30/12${NBSP}: 11${NBSP}h à 19${NBSP}h`,
-    `Jeudi 31/12 et vendredi 01/01${NBSP}: fermé`,
-    `Samedi 02/01${NBSP}: 11${NBSP}h à 19${NBSP}h`,
+    `Mercredi 30/12${NBSP}: 11${NBSP}h à 19${NBSP}h`,
+    `Du jeudi 31/12 au dimanche 03/01${NBSP}: fermé`,
+    `Lundi 04/01${NBSP}: réouverture à 11${NBSP}h`,
   ],
   /** Exception aux « jours fériés compris » de la règle générale. */
-  exception: `Exception aux jours fériés${NBSP}: fermé le 25/12 et le 01/01.`,
+  exception: `Exception aux jours fériés${NBSP}: fermé le 01/01.`,
 }
 
 /**
  * Résumé des fêtes du pied de page (lien vers /stores#horaires-fetes) : chaque
- * phrase ne cite que les dates encore à venir. Planning du 02/12/2026.
+ * phrase ne cite que les dates encore à venir. Planning du 02/12/2026, 2 janvier
+ * ajouté le 29/12.
  */
 export const RESUMES_FETES: { jusqua: string; texte: string }[] = [
   {
@@ -177,8 +178,8 @@ export const RESUMES_FETES: { jusqua: string; texte: string }[] = [
     texte: `Fêtes${NBSP}: fermé jusqu'au 27/12, le 31/12 et le 01/01, horaires ici`,
   },
   {
-    jusqua: '2027-01-01T22:59:59.000Z', // 01/01, 23 h 59 59
-    texte: `Fêtes${NBSP}: fermé le 31/12 et le 01/01, horaires ici`,
+    jusqua: '2027-01-03T22:59:59.000Z', // 03/01, 23 h 59 59
+    texte: `Fermé du 31 décembre au 3 janvier, réouverture lundi 4 janvier à 11${NBSP}h`,
   },
 ]
 
@@ -259,12 +260,12 @@ export function envoiFetesActif(now: Date): string | null {
   return ENVOIS_FETES.filter((e) => now.getTime() <= Date.parse(e.jusqua) + 999).map((e) => e.texte).join(' ') || null
 }
 
-/** Horaires des fêtes à afficher à `now`, ou null après le 02/01 au soir. */
+/** Horaires des fêtes à afficher à `now`, ou null après le 03/01 au soir. */
 export function horairesFetesActifs(now: Date): typeof HORAIRES_FETES | null {
   return now.getTime() <= Date.parse(HORAIRES_FETES.jusqua) + 999 ? HORAIRES_FETES : null
 }
 
-/** Phrase des fêtes du pied de page à `now`, ou null une fois le 01/01 passé. */
+/** Phrase des fêtes du pied de page à `now`, ou null une fois le 03/01 passé. */
 export function resumeFetesActif(now: Date): string | null {
   return RESUMES_FETES.find((r) => now.getTime() <= Date.parse(r.jusqua) + 999)?.texte ?? null
 }

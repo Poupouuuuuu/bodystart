@@ -34,7 +34,9 @@ describe('quandRetrait', () => {
     expect(quandRetrait(hours, new Date('2026-12-26T13:00:00Z'))).toBe(`lundi 28/12 à 11${N}h`)
     // 24/12 après 16 h, 30/12 après 19 h (Digital, 22/12/2026)
     expect(quandRetrait(hours, new Date('2026-12-24T15:30:00Z'))).toBe(`lundi 28/12 à 11${N}h`)
-    expect(quandRetrait(hours, new Date('2026-12-30T18:30:00Z'))).toBe(`samedi 02/01 à 11${N}h`)
+    expect(quandRetrait(hours, new Date('2026-12-30T18:30:00Z'))).toBe(`lundi 04/01 à 11${N}h`)
+    expect(quandRetrait(hours, new Date('2027-01-02T13:00:00Z'))).toBe(`lundi 04/01 à 11${N}h`)
+    expect(quandRetrait(hours, new Date('2027-01-03T13:00:00Z'))).toBe(`demain à 11${N}h`)
   })
 })
 
