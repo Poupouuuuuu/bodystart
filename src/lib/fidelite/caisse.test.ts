@@ -11,7 +11,7 @@ import { ajouterAchat } from './caisse'
 const MAINTENANT = new Date('2026-12-28T14:30:00Z')
 const euros = (amount: string) => ({ shopMoney: { amount } })
 const vente = (id: number, o: object = {}) => ({
-  id: `gid://shopify/Order/${id}`, sourceName: 'pos', processedAt: '2026-12-28T14:25:00Z', cancelledAt: null, test: false,
+  id: `gid://shopify/Order/${id}`, name: `#${id}`, sourceName: 'pos', processedAt: '2026-12-28T14:25:00Z', cancelledAt: null, test: false,
   displayFinancialStatus: 'PAID', discountCodes: ['Réduction'], customer: null, totalPriceSet: euros('33.21'), ...o,
 })
 let ventes: object[] = []
@@ -49,7 +49,7 @@ beforeEach(() => {
 
 describe('ajouter un achat payé au comptoir', () => {
   it('numéro inconnu : fiche et cagnotte créées, vente créditée au format de la caisse', async () => {
-    expect(await ajouter()).toEqual({ issue: 'ajoute', commande: '1', gainCents: 99, bonusCents: 300, ventesPossibles: 1 })
+    expect(await ajouter()).toEqual({ issue: 'ajoute', commande: '1', numero: '#1', gainCents: 99, bonusCents: 300, ventesPossibles: 1, ouverte: 'neuf' })
     // Ni e-mail, ni accord publicitaire.
     expect(creations()[0][1]).toEqual({ input: { firstName: 'Ana', phone: '+33639980001' } })
     expect(m.creer).toHaveBeenCalledWith(client, { phone: '+33639980001', firstName: 'Ana', shopifyCustomerId: 'gid://shopify/Customer/7', source: 'in_store' })
@@ -65,12 +65,23 @@ describe('ajouter un achat payé au comptoir', () => {
 
   it('membre connu : ni fiche ni nom touchés ; ancien membre sans fiche Shopify : relié', async () => {
     m.cagnotte.mockResolvedValue({ id: 'c', shopify_customer_id: null, shopify_caisse_id: 'gid://shopify/Customer/3' })
-    expect((await ajouter()).issue).toBe('ajoute')
+    expect(await ajouter()).toMatchObject({ issue: 'ajoute', ouverte: null })
     expect(m.crediter.mock.calls[0][5]).toBe('c')
     expect([creations().length, m.creer.mock.calls.length, m.relie.mock.calls.length]).toEqual([0, 0, 0])
     m.cagnotte.mockResolvedValue({ id: 'c', shopify_customer_id: null, shopify_caisse_id: null })
-    await ajouter()
+    expect(await ajouter()).toMatchObject({ ouverte: null })
     expect(m.relie).toHaveBeenCalledWith({ shopify_caisse_id: 'gid://shopify/Customer/7', bon_max_cents: -1 })
+  })
+
+  it('mobile déjà sur une fiche Shopify (compte du site) : cagnotte créée, mais pas ouverte par cet envoi', async () => {
+    m.fiche.mockResolvedValue('gid://shopify/Customer/9')
+    expect(await ajouter()).toMatchObject({ issue: 'ajoute', ouverte: null })
+    // Refus de Shopify puis fiche retrouvée (double envoi) : pas neuve non plus.
+    m.fiche.mockReset().mockResolvedValueOnce(null).mockResolvedValue('gid://shopify/Customer/9')
+    const normal = m.shopify.getMockImplementation()!
+    m.shopify.mockImplementation(async (q: string) => (q.includes('customerCreate') ? { customerCreate: { customer: null, userErrors: [{ message: 'pris' }] } } : normal(q)))
+    expect(await ajouter()).toMatchObject({ issue: 'ajoute', ouverte: null })
+    expect(creations()).toHaveLength(1)
   })
 
   it.each([

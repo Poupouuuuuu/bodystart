@@ -17,6 +17,8 @@ const ERREURS: Record<string, string> = {
   mobile_vide: 'Écris ton numéro de mobile.',
   mobile: 'Ce numéro ne passe pas. Vérifie-le.',
   montant: 'Écris le montant que tu viens de payer, par exemple 34,90.',
+  email: 'Cet e-mail ne passe pas. Vérifie-le, ou laisse la case vide.',
+  limite: `Limite atteinte sur cette page\u00a0: un achat par jour, 3 achats en 30\u00a0jours. ${COMPTOIR}`,
   introuvable: `On ne retrouve pas cet achat. Vérifie le montant. S’il est bon, donne ton numéro au comptoir\u00a0: on l’ajoute pour toi.`,
   trop_d_essais: `Trop d’essais. ${COMPTOIR}`,
   fermee: `Cette page est fermée pour le moment. ${COMPTOIR}`,
@@ -27,27 +29,37 @@ const CHAMP = 'h-[54px] w-full rounded-bouton border border-ink-mute bg-white px
 const lisible = (e164: string) => (/^\+33\d{9}$/.test(e164) ? `0${e164.slice(3)}`.replace(/(\d\d)(?=\d)/g, '$1\u00a0') : e164)
 const euros = (cents: number) => formatPrice({ amount: String(cents / 100), currencyCode: 'EUR' })
 
-type Fini = { deja: true } | { deja: false; gainCents: number; bonusCents: number }
+type Fini = { deja: true } | { deja: false; gainCents: number; bonusCents: number; vente: string | null }
 
-/** « Ajoute cet achat à ta cagnotte » : prénom, mobile, montant payé. */
+/**
+ * « Ajoute cet achat à ta cagnotte » : prénom, mobile, montant payé, e-mail si le
+ * client veut la voir en ligne. L'écran de fin est le même que le mobile ou
+ * l'e-mail soient déjà connus ou non : il ne dit rien sur un autre compte.
+ */
 export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
   const [prenom, setPrenom] = useState('')
   const [mobile, setMobile] = useState('')
   const [valide, setValide] = useState(true)
   const [montant, setMontant] = useState('')
+  const [email, setEmail] = useState('')
   const [envoi, setEnvoi] = useState(false)
   const [erreur, setErreur] = useState<string | null>(null)
   const [fini, setFini] = useState<Fini | null>(null)
   const titre = useRef<HTMLHeadingElement>(null)
+  const alerte = useRef<HTMLParagraphElement>(null)
 
   useEffect(() => {
     if (fini) titre.current?.focus()
   }, [fini])
+  // Le bandeau des cookies peut couvrir le bas de l'écran.
+  useEffect(() => {
+    if (erreur) alerte.current?.scrollIntoView?.({ block: 'center' })
+  }, [erreur, envoi])
 
   async function envoyer(e: React.FormEvent) {
     e.preventDefault()
     if (envoi) return
-    const manque = !prenom.trim() ? 'prenom' : !valide ? 'mobile' : !mobile ? 'mobile_vide' : !/^\d{1,5}([.,]\d{1,2})?\s?€?$/.test(montant.trim()) ? 'montant' : null
+    const manque = !prenom.trim() ? 'prenom' : !valide ? 'mobile' : !mobile ? 'mobile_vide' : !/^\d{1,5}([.,]\d{1,2})?\s?€?$/.test(montant.trim()) ? 'montant' : email.trim() && !/^\S+@\S+\.\S+$/.test(email.trim()) ? 'email' : null
     if (manque) return setErreur(ERREURS[manque])
     setErreur(null)
     setEnvoi(true)
@@ -55,10 +67,10 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
       const res = await fetch('/api/caisse', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prenom, mobile, montant }),
+        body: JSON.stringify({ prenom, mobile, montant, email: email.trim() }),
       })
-      const json = (await res.json().catch(() => ({}))) as { error?: string; gainCents?: number; bonusCents?: number }
-      if (res.ok) setFini({ deja: false, gainCents: json.gainCents ?? 0, bonusCents: json.bonusCents ?? 0 })
+      const json = (await res.json().catch(() => ({}))) as { error?: string; gainCents?: number; bonusCents?: number; vente?: string }
+      if (res.ok) setFini({ deja: false, gainCents: json.gainCents ?? 0, bonusCents: json.bonusCents ?? 0, vente: json.vente ?? null })
       else if (json.error === 'deja') setFini({ deja: true })
       else setErreur(ERREURS[json.error ?? ''] ?? ERREURS.indisponible)
     } catch {
@@ -70,7 +82,7 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
 
   const total = fini && !fini.deja ? fini.gainCents + fini.bonusCents : 0
   return (
-    <section className="mx-4 self-center rounded-bloc bg-sage px-5 py-7 max-[559px]:self-stretch min-[560px]:w-[520px] min-[560px]:px-9 min-[560px]:py-9">
+    <section className="mx-4 self-center rounded-bloc bg-sage px-5 py-6 max-[559px]:self-stretch min-[560px]:w-[520px] min-[560px]:px-9 min-[560px]:py-9">
       {!ouverte ? (
         <>
           <h1 className="text-[clamp(30px,8vw,42px)] leading-[1.05]">Ajoute cet achat à ta cagnotte</h1>
@@ -97,8 +109,23 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
           )}
           {!fini.deja && (
             <p className="mt-6 text-[18px]">
-              Ajouté au <strong className="whitespace-nowrap">{lisible(mobile)}</strong>. Ce n’est pas ton numéro&nbsp;? Dis-le au comptoir.
+              {fini.vente && <>Vente {fini.vente}, </>}
+              {fini.vente ? 'ajoutée' : 'Ajouté'} au <strong className="whitespace-nowrap">{lisible(mobile)}</strong>. Ce n’est pas ton numéro&nbsp;? Dis-le au
+              comptoir.
             </p>
+          )}
+          {!fini.deja && email.trim() && (
+            <div className="mt-5 rounded-bouton bg-white px-4 py-4 text-[17px]">
+              <p>
+                Pour voir ta cagnotte en ligne&nbsp;: connecte-toi avec <strong className="break-all">{email.trim()}</strong>, puis entre ce même mobile.
+              </p>
+              <Link href="/account" className="bouton bouton-achat survol-achat mt-4 w-full">
+                Me connecter
+              </Link>
+              <p className="mt-4 text-[15px] text-ink-mute">
+                Tu avais déjà une cagnotte, avec ce numéro ou un autre&nbsp;? Dis-le au comptoir.
+              </p>
+            </div>
           )}
           <p className="mt-4 text-[18px]">La prochaine fois, donne ton numéro en caisse.</p>
           <Link href="/cagnotte" className="mt-3 inline-flex min-h-[44px] items-center text-[16px] underline underline-offset-[3px]">
@@ -106,7 +133,7 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
           </Link>
         </div>
       ) : (
-        <form onSubmit={envoyer} noValidate className="space-y-4">
+        <form onSubmit={envoyer} noValidate className="space-y-3.5">
           <h1 className="text-[clamp(30px,8vw,42px)] leading-[1.05]">Ajoute cet achat à ta cagnotte</h1>
           <p className="text-[17px]">
             Tu viens de payer&nbsp;? Fais-le tout de suite, ça marche pendant 30&nbsp;minutes. +3&nbsp;€ dans ta cagnotte au premier achat.
@@ -137,8 +164,14 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
             </label>
             <input id="caisse-montant" value={montant} onChange={(e) => setMontant(e.target.value)} maxLength={9} inputMode="decimal" autoComplete="off" placeholder="34,90" className={CHAMP} />
           </div>
+          <div>
+            <label htmlFor="caisse-email" className="mb-2 block text-[15px] font-semibold">
+              Ton e-mail <span className="font-normal text-ink-mute">(facultatif, pour voir ta cagnotte sur le site)</span>
+            </label>
+            <input id="caisse-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" autoCapitalize="none" spellCheck={false} className={CHAMP} />
+          </div>
           {erreur && (
-            <p role="alert" className="rounded-bouton bg-white px-4 py-3 text-[16px] font-medium text-terracotta">
+            <p ref={alerte} role="alert" className="rounded-bouton bg-white px-4 py-3 text-[16px] font-medium text-terracotta">
               {erreur}
             </p>
           )}
@@ -150,8 +183,8 @@ export default function AjouterAchat({ ouverte }: { ouverte: boolean }) {
           </p>
           {/* Même texte que l'affichette du comptoir (Gestion, 23/12/2026). */}
           <p className="text-[14px] leading-[1.45] text-ink-mute">
-            En donnant ton numéro, tu acceptes qu’on garde tes achats pour ta cagnotte, jusqu’à 3&nbsp;ans après le dernier. Pas de pub par SMS sans
-            ton accord. Pour arrêter&nbsp;: dis-le-nous ou écris à{' '}
+            En donnant ton numéro, tu acceptes qu’on garde tes achats pour ta cagnotte, jusqu’à 3&nbsp;ans après le dernier. Ton e-mail sert
+            seulement à la retrouver en ligne. Pas de pub par SMS ni par e-mail sans ton accord. Pour arrêter&nbsp;: dis-le-nous ou écris à{' '}
             <a href="mailto:contact@bodystart-nutrition.fr" className="underline underline-offset-2">
               contact@bodystart-nutrition.fr
             </a>

@@ -1,12 +1,13 @@
 import { NextRequest } from 'next/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn(), permis: vi.fn(), recentes: vi.fn() }))
+const m = vi.hoisted(() => ({ creer: vi.fn(), adherer: vi.fn(), codeBs: vi.fn(), telephone: vi.fn(), parrain: vi.fn(), fiche: vi.fn(), dejaLa: vi.fn(), permis: vi.fn(), recentes: vi.fn(), retrouver: vi.fn() }))
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }))
 vi.mock('@/lib/fidelite/ouverture', () => ({ CAGNOTTE_OUVERTE: true }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: m.adherer }))
 vi.mock('@/lib/fidelite/avant-activation', () => ({ rattraperSansBloquer: m.recentes }))
 vi.mock('@/lib/fidelite/bons', () => ({ ecrireTelephone: m.telephone }))
+vi.mock('@/lib/fidelite/retrouver', () => ({ retrouverParEmail: m.retrouver }))
 vi.mock('@/lib/fidelite/fiches', () => ({ ficheParTelephone: m.fiche, cagnotteDeLaFiche: m.dejaLa }))
 vi.mock('@/lib/loyalty/session', () => ({
   resolveLoyaltyForSession: async () => ({ state: 'not_enrolled', shopify: { id: 'gid://shopify/Customer/9', email: 'a@exemple.fr', firstName: 'Ana' } }),
@@ -28,6 +29,7 @@ beforeEach(() => {
   m.creer.mockResolvedValue({ id: 'c', email: null, referralCode: 'BS-ABCDE', loyaltyBalanceCents: 0 })
   m.parrain.mockResolvedValue({ data: null })
   m.recentes.mockResolvedValue(0)
+  m.retrouver.mockResolvedValue(null)
   m.permis.mockImplementation(async (_: unknown, code: string | null) => code)
 })
 
@@ -67,6 +69,20 @@ describe('activation, cagnotte ouverte', () => {
     m.fiche.mockResolvedValue('gid://shopify/Customer/9')
     m.dejaLa.mockResolvedValue({ id: 'autre' })
     expect((await envoyer()).status).toBe(200)
+  })
+
+  it('cagnotte ouverte sur /caisse avec l’e-mail de ce compte : retrouvée, rien n’est créé', async () => {
+    m.retrouver.mockResolvedValue(2)
+    m.fiche.mockResolvedValue('gid://shopify/Customer/42')
+    m.dejaLa.mockResolvedValue({ id: 'autre' })
+    const res = await envoyer()
+    expect([res.status, await res.json()]).toEqual([200, { ok: true, retrouvee: true, commandesAjoutees: 2 }])
+    expect(m.retrouver).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ id: 'gid://shopify/Customer/9', email: 'a@exemple.fr' }), '+33612345678')
+    expect([m.creer.mock.calls.length, m.telephone.mock.calls.length]).toEqual([0, 0])
+    // Sans accord : pas même cherchée.
+    m.retrouver.mockClear()
+    expect((await envoyer({ accord: undefined })).status).toBe(400)
+    expect(m.retrouver).not.toHaveBeenCalled()
   })
 
   it('code tapé inconnu : on le dit ; code d’un vieux lien : ignoré sans bloquer', async () => {

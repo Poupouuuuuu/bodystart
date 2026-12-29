@@ -9,6 +9,8 @@
 //   - Une vente ne compte qu'une fois : la base refuse une référence déjà vue,
 //     même si l'équipe ajoute ensuite le client à la vente dans Shopify.
 //   - Le numéro n'est pas vérifié : la réponse ne dit jamais s'il est connu.
+//   - L'e-mail (facultatif) ne sert pas ici : rien n'est cherché ni rattaché
+//     avec. Voir ouverture-caisse et retrouver.
 //
 // Pour fermer la page seule, sans toucher à la cagnotte : métachamp boutique
 // `bodystart.caisse_coupee` = oui (non, ou vide : ouverte).
@@ -26,6 +28,7 @@ const PAUSES_MS = [3000, 3000, 3000, 3000, 3000]
 type Argent = { shopMoney: { amount: string } }
 type Vente = {
   id: string
+  name: string
   sourceName: string | null
   processedAt: string
   cancelledAt: string | null
@@ -43,7 +46,8 @@ type Detail = {
 type Cagnotte = { id: string; shopify_customer_id: string | null; shopify_caisse_id: string | null }
 
 export type Ajout =
-  | { issue: 'ajoute'; commande: string; gainCents: number; bonusCents: number; ventesPossibles: number }
+  /** `numero` : celui du ticket (#2434). `ouverte` : la cagnotte que cet envoi vient d'ouvrir, sinon null. */
+  | { issue: 'ajoute'; commande: string; numero: string; gainCents: number; bonusCents: number; ventesPossibles: number; ouverte: string | null }
   | { issue: 'coupee' | 'introuvable' | 'deja' | 'limite' | 'numero_refuse' }
 
 export const enCents = (euros: string) => Math.round(Number.parseFloat(euros.replace(',', '.')) * 100)
@@ -61,7 +65,7 @@ export async function caisseCoupee(): Promise<boolean> {
 const VENTES = `query VentesCaisse {
   shop { metafield(namespace: "bodystart", key: "caisse_coupee") { value } }
   orders(first: 40, sortKey: CREATED_AT, reverse: true) {
-    nodes { id sourceName processedAt cancelledAt test displayFinancialStatus discountCodes customer { id } totalPriceSet { shopMoney { amount } } }
+    nodes { id name sourceName processedAt cancelledAt test displayFinancialStatus discountCodes customer { id } totalPriceSet { shopMoney { amount } } }
   }
 }`
 
@@ -97,30 +101,34 @@ async function commandeDe(v: Vente): Promise<CommandePayee> {
 }
 
 /** Fiche Shopify au prénom et au mobile donnés, sans accord publicitaire : la caisse la retrouve par le numéro. */
-async function creerFiche(prenom: string, e164: string): Promise<string | null> {
+async function creerFiche(prenom: string, e164: string): Promise<{ gid: string | null; neuve: boolean }> {
   const { customerCreate: r } = await shopifyAdminFetch<{ customerCreate: { customer: { id: string } | null; userErrors: { message: string }[] } }>(
     'mutation FicheCaisse($input: CustomerInput!) { customerCreate(input: $input) { customer { id } userErrors { message } } }',
     { input: { firstName: prenom, phone: e164 } }
   )
   // Refus : la fiche vient d'être créée (double envoi), ou Shopify n'accepte pas ce numéro.
-  return r.customer?.id ?? ficheParTelephone(e164)
+  return r.customer ? { gid: r.customer.id, neuve: true } : { gid: await ficheParTelephone(e164), neuve: false }
 }
 
-/** La cagnotte de ce numéro, créée au besoin. Un membre connu garde son nom et ses liens. */
-async function membreDe(client: SupabaseClient, connue: Cagnotte | null, prenom: string, e164: string): Promise<string | null> {
-  if (connue?.shopify_customer_id || connue?.shopify_caisse_id) return connue.id
-  const gid = (await ficheParTelephone(e164)) ?? (await creerFiche(prenom, e164))
+/**
+ * La cagnotte de ce numéro, créée au besoin. Un membre connu garde son nom et ses liens.
+ * `ouverte` : ni la cagnotte ni la fiche Shopify n'existaient avant cet envoi.
+ */
+async function membreDe(client: SupabaseClient, connue: Cagnotte | null, prenom: string, e164: string): Promise<{ id: string; ouverte: boolean } | null> {
+  if (connue?.shopify_customer_id || connue?.shopify_caisse_id) return { id: connue.id, ouverte: false }
+  const deja = await ficheParTelephone(e164)
+  const { gid, neuve } = deja ? { gid: deja, neuve: false } : await creerFiche(prenom, e164)
   if (!connue) {
     if (!gid) return null
     const nouveau = await createLoyaltyCustomer(client, { phone: e164, firstName: prenom, shopifyCustomerId: gid, source: 'in_store' })
-    return nouveau?.id ?? null
+    return nouveau && { id: nouveau.id, ouverte: neuve }
   }
   if (gid) {
     // Ancien membre sans fiche Shopify : relié, pour que la caisse voie ses bons.
     const { error } = await client.from('loyalty_customers').update({ shopify_caisse_id: gid, bon_max_cents: -1 }).eq('id', connue.id).is('shopify_caisse_id', null)
     if (error && error.code !== '23505') throw new Error(`[caisse] rattachement : ${error.message}`)
   }
-  return connue.id
+  return { id: connue.id, ouverte: false }
 }
 
 type Recherche = { issue: 'coupee' | 'introuvable' | 'deja' } | { issue: 'trouvee'; libres: Vente[]; connue: Cagnotte | null }
@@ -172,8 +180,13 @@ export async function ajouterAchat(
   const membre = await membreDe(client, connue, e.prenom, e.e164)
   if (!membre) return { issue: 'numero_refuse' }
   for (const v of libres) {
-    const c = await traiterCommandePayee(client, await commandeDe(v), undefined, false, true, membre)
-    if (c.issue === 'credite') return { issue: 'ajoute', commande: c.orderRef, gainCents: c.gainCents ?? 0, bonusCents: c.bonusCents, ventesPossibles: libres.length }
+    const c = await traiterCommandePayee(client, await commandeDe(v), undefined, false, true, membre.id)
+    if (c.issue === 'credite') {
+      return {
+        issue: 'ajoute', commande: c.orderRef, numero: v.name, gainCents: c.gainCents ?? 0, bonusCents: c.bonusCents,
+        ventesPossibles: libres.length, ouverte: membre.ouverte ? membre.id : null,
+      }
+    }
     // Prise à l'instant par quelqu'un d'autre : la suivante au même montant.
     if (c.issue !== 'deja_traite') break
   }

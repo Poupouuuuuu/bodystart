@@ -103,6 +103,10 @@ export default function ConfidentialitePage() {
                 dernier achat&nbsp;; passé ce délai, votre nom, votre numéro et votre adresse e-mail sont effacés et seuls des montants anonymes
                 restent. Elles sont hébergées par nos prestataires (Shopify, Supabase, Vercel).
               </p>
+              <p className="mt-4 text-ink leading-relaxed text-base">
+                Si vous donnez votre adresse e-mail sur la page ouverte par le QR code de la boutique, elle sert seulement à retrouver votre cagnotte à votre
+                première connexion sur le site. Nous n&apos;en gardons qu&apos;une empreinte, qui ne permet pas de lire l&apos;adresse, pendant un an au plus, chez notre prestataire Upstash.
+              </p>
             </section>
           )}
 

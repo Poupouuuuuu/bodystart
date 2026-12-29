@@ -58,7 +58,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
             : { phone, accord, referredByCode: parrain.trim().toUpperCase() || readReferralCookie(), codeSaisi: !!parrain.trim() }
         ),
       })
-      const json = (await res.json().catch(() => ({}))) as { error?: string; commandesAjoutees?: number }
+      const json = (await res.json().catch(() => ({}))) as { error?: string; commandesAjoutees?: number; retrouvee?: boolean }
       if (CAGNOTTE_OUVERTE && json.error === 'phone_refused') return setAvecTicket(true)
       if (!res.ok) {
         setErreur(res.status === 429 ? "Trop d'essais. Réessaye dans quelques minutes." : (ERREURS[json.error ?? ''] ?? 'Ça n’a pas marché. Réessaye dans un instant.'))
@@ -66,7 +66,7 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
       }
       const n = json.commandesAjoutees ?? 0
       const recentes = n === 0 ? '' : n === 1 ? ', ta commande récente est ajoutée' : `, tes ${n} commandes récentes sont ajoutées`
-      toast.success(`Ta cagnotte est ${avecTicket ? 'retrouvée' : 'activée'}${recentes}`)
+      toast.success(`Ta cagnotte est ${avecTicket || json.retrouvee ? 'retrouvée' : 'activée'}${recentes}`)
       onActivee()
     } catch {
       setErreur('Pas de réseau. Réessaye.')
@@ -82,9 +82,9 @@ export default function ActiverCagnotte({ onActivee }: { onActivee: () => void }
       </h2>
       <p>
         {avecTicket
-          ? 'Tu as déjà acheté en boutique avec ce numéro\u00a0? Recopie ton dernier ticket pour retrouver ta cagnotte.'
+          ? 'Tu as déjà acheté en boutique avec ce numéro\u00a0? Recopie ton dernier ticket pour retrouver ta cagnotte. Tu l’as ouverte avec le QR code du comptoir\u00a0? Prends le numéro de vente affiché ce jour-là.'
           : CAGNOTTE_OUVERTE
-          ? 'Ton numéro de téléphone devient ta carte, sur le site et au comptoir. Ton premier achat te rapporte 3\u00a0€ en plus.'
+          ? 'Ton numéro de téléphone devient ta carte, sur le site et au comptoir. Ton premier achat te rapporte 3\u00a0€ en plus. Tu as déjà ajouté un achat au comptoir\u00a0? Entre le même mobile.'
           : 'Ton numéro de téléphone sert à retrouver ta cagnotte.'}
       </p>
       <div>

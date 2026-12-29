@@ -22,6 +22,7 @@ import { rattraperSansBloquer } from '@/lib/fidelite/avant-activation'
 import { adherer } from '@/lib/fidelite/moteur'
 import { cagnotteDeLaFiche, ficheParTelephone } from '@/lib/fidelite/fiches'
 import { CAGNOTTE_OUVERTE } from '@/lib/fidelite/ouverture'
+import { retrouverParEmail } from '@/lib/fidelite/retrouver'
 import { PARTENAIRES_OUVERTS } from '@/lib/partenaires/ouverture'
 import { parrainPermis } from '@/lib/partenaires/programme'
 import { createLoyaltyCustomer } from '@/lib/loyalty/upsert-customer'
@@ -89,8 +90,11 @@ export async function POST(req: NextRequest) {
         : { data: null }
       if (!parrain) return NextResponse.json({ error: 'code_parrain' }, { status: 400 })
     }
-    // Numéro d'une cagnotte née en caisse : le client la retrouve avec son ticket (me/ticket).
+    // Numéro d'une cagnotte née en caisse : retrouvée si le client l'a ouverte sur /caisse
+    // avec l'e-mail de ce compte, sinon avec son ticket (me/ticket).
     if (CAGNOTTE_OUVERTE) {
+      const commandesAjoutees = await retrouverParEmail(admin, session.shopify, e164)
+      if (commandesAjoutees !== null) return NextResponse.json({ ok: true, retrouvee: true, commandesAjoutees })
       const fiche = await ficheParTelephone(e164)
       if (fiche && fiche !== session.shopify.id && (await cagnotteDeLaFiche<{ id: string }>(admin, fiche, 'id'))) {
         return NextResponse.json({ error: 'phone_refused' }, { status: 409 })

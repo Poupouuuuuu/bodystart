@@ -37,6 +37,7 @@ vi.mock('@/lib/loyalty/supabase-admin', () => ({ getLoyaltyAdminClient: () => ba
 vi.mock('@/lib/loyalty/referral-shopify', () => ({ ensureReferralCodeShopify: async () => {} }))
 // Le reste du programme ouvert est contrôlé par cagnotte.test.ts.
 vi.mock('@/lib/fidelite/fiches', () => ({ ficheParTelephone: async () => null, cagnotteDeLaFiche: async () => null }))
+vi.mock('@/lib/fidelite/retrouver', () => ({ retrouverParEmail: async () => null }))
 vi.mock('@/lib/fidelite/moteur', () => ({ adherer: async () => {} }))
 vi.mock('@/lib/fidelite/bons', () => ({ ecrireTelephone: async () => {} }))
 vi.mock('@/lib/loyalty/session', () => ({ resolveLoyaltyForSession: async () => ({ state: 'not_enrolled', shopify: { ...session } }) }))
